@@ -82,7 +82,7 @@ export function plaatsSprite(doc = document) {
   d.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${Object.entries(PAD).map(([k, p]) => `<symbol id="i-${k}" viewBox="0 0 512 512"><path fill-rule="evenodd" d="${p}"/></symbol>`).join('')}</svg>`;
   doc.body.prepend(d);
 }
-export const icoon = (k, klas = '') => `<svg class="i ${klas}" viewBox="0 0 512 512" aria-hidden="true"><use href="#i-${k}"/></svg>`;
+export const icoon = (k, klas = '') => `<svg class="i ${klas}" viewBox="0 0 512 512" aria-hidden="true"><use href="#i-${String(k).replace(/\W/g, '')}"/></svg>`;
 
 // Canvas: teken een icoon met het midden op (x, y) en breedte b.
 const paden2 = new Map();

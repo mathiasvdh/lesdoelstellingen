@@ -14,6 +14,7 @@ export function vertel(R, z, e, wie = (p) => z.sp[p].naam) {
   switch (e.e) {
     case 'ronde': return `${RONDENAAM[e.ronde]} begint. ${wie(e.start)} speelt eerst.`;
     case 'stelAan': return `${N} stelt ${kaart(e.c)} aan in {r${e.r}}.`;
+    case 'plaats': return e.bis ? `${N} stelt ook ${kaart(e.c)} aan in {r${e.r}}.` : '';
     case 'actie': return `${N} kiest {r${e.r}}.`;
     case 'betaal': return `${N} betaalt ${e.x.flatMap((n, i) => Array.from({ length: n }, () => t(i))).join(' ')}.`;
     case 'idee': return e.van === 'bib' ? `${N} pakt ${e.z === 5 ? '{idee} en maakt er ' : ''}${t(e.t)}${e.z === 5 ? ' van' : ' uit de Bibliotheek'}.` : `${N} krijgt ${e.n > 1 ? `${e.n} ` : ''}${t(e.t)}.`;

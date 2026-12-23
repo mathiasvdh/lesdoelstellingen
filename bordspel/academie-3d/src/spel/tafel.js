@@ -31,6 +31,7 @@ export class Tafel {
     const ev = [];
     this.M.ev = ev;
     f();
+    ev.push({ e: 'stapel', n: this.s.stapel.length, af: this.s.af.length });
     return { ev, dec: this.s.dec };
   }
 
@@ -45,15 +46,16 @@ export class Tafel {
     return { i, extra: b.extra ? b.extra(this.s, i) : null };
   }
 
-  doe(i, extra = null) {
+  doe(i, extra = null, log = 0) {
     const p = this.s.dec.p;
     const voor = kloon(this.s);
     const stap = this.vang(() => this.M.doe(i, extra));
     stap.p = p;
     // Terugnemen kan tot er iets nieuws op tafel komt of iemand anders gekozen heeft.
-    const klaar = stap.ev.some((e) => e.e === 'eindeBeurt');
-    if (stap.ev.some(onthult) || (!klaar && stap.dec && stap.dec.p !== p)) this.vorige = [];
-    else this.vorige.push({ p, s: voor });
+    // Wat na het einde van de beurt komt (doel, nieuwe ronde), zie je pas als de beurt bevestigd is.
+    const j = stap.ev.findIndex((e) => e.e === 'eindeBeurt'); const klaar = j >= 0;
+    if ((klaar ? stap.ev.slice(0, j) : stap.ev).some(onthult) || (!klaar && stap.dec && stap.dec.p !== p)) this.vorige = [];
+    else this.vorige.push({ p, s: voor, log });
     stap.klaar = klaar;
     return stap;
   }
@@ -67,7 +69,7 @@ export class Tafel {
     this.vorige = begin ? [] : this.vorige.slice(0, -1);
     this.s = x.s;
     this.M.s = this.s;
-    return true;
+    return x;
   }
 
   // De beurt ligt vast: vanaf hier niet meer terug.

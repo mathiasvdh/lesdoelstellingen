@@ -5,7 +5,7 @@ import { korteNaam } from './data/namen.js';
 import { RONDENAAM } from './data/tekst.js';
 import { Tafel } from './spel/tafel.js';
 import { Regie } from './spel/regie.js';
-import { schermAf, zichtVan } from './spel/zicht.js';
+import { pasToe, schermAf, zichtVan } from './spel/zicht.js';
 import { Gast, Gastheer, foutzin, kanOnline } from './net/online.js';
 import { Wereld } from './scene/wereld.js';
 import { Geluid } from './audio/geluid.js';
@@ -39,6 +39,11 @@ class App {
     this.maakWereld();
     this.pasIn();
     addEventListener('resize', () => this.maat());
+    // In een verborgen tabblad tekent de browser niet. Speel dan zonder beweging verder, anders staat een online spel stil.
+    document.addEventListener('visibilitychange', () => {
+      this.regie.tempo(document.hidden ? Infinity : TEMPO[this.I.tempo]);
+      if (document.hidden) { this.wereld.klok.klaar(); for (const e of $$('.vlieger')) for (const x of e.getAnimations()) x.finish(); }
+    });
     addEventListener('pointerdown', () => this.geluid.wek(), true);
     addEventListener('keydown', () => this.geluid.wek(), true);
   }
@@ -80,7 +85,7 @@ class App {
   }
 
   async instellen() {
-    const x = await instellingen(this.I, (k, v) => { this.I[k] = v; bewaard.zet('instellingen', this.I); this.pasIn(); if (k === 'geluid') { this.geluid.wek(); this.geluid.speel('idee', 2); } }, { inSpel: !this.inMenu });
+    const x = await instellingen(this.I, (k, v) => { this.I[k] = v; bewaard.zet('instellingen', this.I); this.pasIn(); if (k === 'geluid') { this.geluid.wek(); this.geluid.speel('idee', 2); } }, { inSpel: !this.inMenu, online: this.net ? { code: this.net.code, maker: true } : this.gast ? { code: this.gast.code } : null });
     if (x === 'menu') this.menu();
     if (x === 'regels') regels();
   }
@@ -91,7 +96,7 @@ class App {
     if (this.net) { this.net.sluit(); this.net = null; }
     if (this.gast) { this.gast.sluit(); this.gast = null; }
     this.sluitVensters();
-    this.scherm.wis(); this.scherm.meldWeg();
+    this.scherm.wis(); this.scherm.meldWeg(); this.regie.stop();
     this.inMenu = true;
     document.body.classList.add('in-menu');
     if (this.beeldkwaliteit !== this.I.kwaliteit) { this.maakWereld(); this.pasIn(); }
@@ -155,6 +160,7 @@ class App {
   }
 
   async speel(T, { rond = false, net = null } = {}) {
+    if (this.gast) { this.gast.sluit(); this.gast = null; }
     if (this.inMenu) this.verlaatMenu();
     const sein = ++this.sein;
     this.T = T; this.net = net; this.stapnr = 0; this.wachtKlaar = null; this.eindzin = null;
@@ -163,6 +169,8 @@ class App {
     const kijker = mensen.length ? (T.dec && mensen.includes(T.dec.p) ? T.dec.p : mensen[0]) : 0;
     this.regie.log = T.log || [];
     this.wereld.sfeer(T.s.ronde, false);
+    // Samen aan dit scherm: eerst doorgeven, dan pas de hand tonen.
+    if (mensen.length > 1 && T.s.fase === 'spel' && T.dec.p === kijker) { await doorgeven(T.spelers[kijker]); if (sein !== this.sein) return; }
     this.toonStand(kijker);
     if (net) for (const z of net.zetels) this.stuurStand(z);
     if (T.s.fase === 'opzet') await this.opzet(sein, rond);
@@ -178,7 +186,7 @@ class App {
   }
 
   toonStand(kijker = this.regie.kijker, bord = kijker) {
-    this.regie.zet(zichtVan(this.T.s, kijker), { kijker, spelers: this.T.spelers, alleen: this.mensen.length <= 1, bord });
+    this.regie.zet(zichtVan(this.T.s, kijker), { kijker, spelers: this.T.spelers, alleen: this.mensen.length === 1, bord });
   }
 
   async opzet(sein, rond = false) {
@@ -209,7 +217,7 @@ class App {
     const ev = stappen.at(-1).ev;
     this.zend(ev.filter((e) => ['ronde', 'beurt'].includes(e.e)));
     z.fase = 'spel'; z.ronde = 0; z.bib = z.bib.slice();
-    this.regie.zet(z, { spelers: T.spelers, alleen: this.mensen.length <= 1 });
+    this.regie.zet(z, { spelers: T.spelers, alleen: this.mensen.length === 1 });
     this.bewaar();
     await this.regie.speel(ev.filter((e) => ['ronde', 'beurt'].includes(e.e)));
     this.toonStand(this.regie.kijker, this.regie.bord);
@@ -231,18 +239,16 @@ class App {
         const a = await this.antwoordVan(p, ['doe', 'terug'], sein);
         if (sein !== this.sein) return;
         if (!a) continue; // de computer neemt over
-        if (a.t === 'terug') { if (T.terug()) this.herstel(); else this.stuurStand(this.net.zetel(p)); continue; }
+        if (a.t === 'terug') { const x = T.terug(); if (x) this.herstel(x); else this.stuurStand(this.net.zetel(p)); continue; }
         if (!Number.isInteger(a.i) || a.i < 0 || a.i >= d.opt.length) { this.stuurStand(this.net.zetel(p)); continue; }
-        if (d.k === 'hoofd') this.merk = this.regie.log.length;
-        stap = T.doe(a.i);
+        stap = T.doe(a.i, null, this.regie.log.length);
       } else {
         if (this.regie.kijker !== p) { await doorgeven(sp); if (sein !== this.sein) return; this.toonStand(p); } else if (this.regie.bord !== p) await this.regie.toonBord(p);
         const a = await this.scherm.vraag(d, { terug: T.kanTerug(p) });
         if (sein !== this.sein) return;
         this.geluid.speel('klik');
-        if (a.terug) { T.terug(); this.herstel(); continue; }
-        if (d.k === 'hoofd') this.merk = this.regie.log.length;
-        stap = T.doe(a.i);
+        if (a.terug) { this.herstel(T.terug()); continue; }
+        stap = T.doe(a.i, null, this.regie.log.length);
       }
       if (stap.klaar && (sp.soort === 'ver' || (sp.soort === 'mens' && this.I.bevestig)) && T.kanTerug(p)) {
         // Toon de eigen zet, maar wacht met de volgende speler tot de beurt bevestigd is.
@@ -255,7 +261,7 @@ class App {
         else { const a = await this.antwoordVan(p, ['klaar'], sein); if (a) x = a.ja; }
         if (sein !== this.sein) return;
         this.wachtKlaar = null;
-        if (!x) { T.terug(true); this.herstel(); continue; }
+        if (!x) { this.herstel(T.terug(true)); continue; }
         T.sluitAf();
         this.zend(stap.ev.slice(j + 1));
         await this.regie.speel(stap.ev.slice(j + 1));
@@ -273,10 +279,11 @@ class App {
   vraagKlaar() { return this.scherm.bevestig('Beurt klaar?', 'Je kan je beurt nog overdoen.', [['Klaar', 1], ['Overdoen', 0, 'terug']]); }
 
   // Een zet is teruggenomen: logboek inkorten en overal de vorige stand tonen.
-  herstel() {
-    this.regie.log.length = Math.min(this.regie.log.length, this.merk ?? 1e9);
+  herstel(x) {
+    this.regie.log.length = Math.min(this.regie.log.length, x.log);
     this.toonStand(this.mensen.length > 1 ? this.T.dec.p : this.regie.kijker, this.regie.bord);
     if (this.net) { this.stapnr++; for (const z of this.net.zetels) this.stuurStand(z); }
+    this.bewaar();
   }
 
   // --- samen online: dit toestel leidt het spel ---
@@ -296,13 +303,13 @@ class App {
     const computers = []; let v = null;
     const spelers = () => uniek([{ naam: ik.naam, avatar: ik.avatar, soort: 'mens', zelf: true }, ...net.zetels.map((z) => ({ naam: z.naam, avatar: z.avatar, soort: 'ver', zetel: z })), ...computers]);
     const deel = () => { const s = spelers().map(({ naam, avatar, soort, niveau }) => ({ naam, avatar, soort, niveau })); for (const z of net.zetels) net.stuur(z, { t: 'lobby', spelers: s }); };
-    const net = new Gastheer({ dieren: AVATARS.map(([k]) => k), bij: (soort) => { if (soort === 'post') return; if (v) v.teken(); deel(); if (soort === 'binnen') this.geluid.speel('idee', 2); } });
+    const net = new Gastheer({ merk: MERK, vol: () => spelers().length >= 5, dieren: AVATARS.map(([k]) => k), bij: (soort) => { if (soort === 'post') return; if (v) v.teken(); deel(); if (soort === 'binnen') this.geluid.speel('idee', 2); } });
     if (!await this.openLijn(net)) return;
     const link = location.protocol.startsWith('http') ? `${location.origin}${location.pathname}?spel=${net.code}` : null;
     v = wachtkamer({
       code: net.code, link, spelers,
       erbij: (niveau) => { const [avatar, naam] = AVATARS.find(([k]) => !spelers().some((x) => x.avatar === k)); computers.push({ naam, avatar, soort: 'computer', niveau }); deel(); },
-      weg: (x) => { const i = computers.findIndex((c) => c.avatar === x.avatar); if (i >= 0) computers.splice(i, 1); deel(); },
+      weg: (x) => { const i = spelers().filter((y) => y.soort === 'computer').findIndex((y) => y.naam === x.naam); if (i >= 0) computers.splice(i, 1); deel(); },
     });
     if (await v !== 'start') { net.sluit(); return; }
     const lijst = spelers();
@@ -314,7 +321,7 @@ class App {
 
   // Een bewaard online spel: open dezelfde kamer opnieuw. De anderen komen terug met dezelfde code.
   async hervatOnline(T, x) {
-    const net = new Gastheer({ code: x.code, zetels: x.zetels, dieren: AVATARS.map(([k]) => k), bij: (soort, z) => this.netnieuws(soort, z) });
+    const net = new Gastheer({ merk: MERK, code: x.code, zetels: x.zetels, dieren: AVATARS.map(([k]) => k), bij: (soort, z) => this.netnieuws(soort, z) });
     if (await this.openLijn(net)) await this.speel(T, { net });
   }
 
@@ -355,18 +362,20 @@ class App {
 
   // Wat speler z mag zien: de stand, en de keuze als die speler aan zet is.
   standVoor(z) {
-    const { T } = this; const mijn = T.dec && T.dec.p === z.p && this.wachtKlaar === null;
-    return { z: zichtVan(T.s, z.p), dec: mijn ? T.dec : null, terug: mijn && T.kanTerug(z.p), klaar: this.wachtKlaar === z.p };
+    const { T } = this; const wacht = this.wachtKlaar !== null; const mijn = T.dec && T.dec.p === z.p && !wacht;
+    // Wacht de beurt nog op bevestiging, dan tonen we enkel wat al gespeeld is.
+    const beeld = zichtVan(wacht ? T.vorige.at(-1).s : T.s, z.p);
+    if (wacht) for (const e of this.gespeeld) pasToe(beeld, schermAf(e, z.p));
+    return { z: beeld, dec: mijn ? T.dec : null, terug: mijn && T.kanTerug(z.p), klaar: this.wachtKlaar === z.p };
   }
 
   stuurStand(z) {
-    // Tijdens het bevestigen zit het vervolg van de beurt al in de stand: tel die stap mee.
-    this.net.stuur(z, { t: 'stand', n: this.stapnr + (this.wachtKlaar !== null ? 1 : 0), nu: this.stapnr, jij: z.p, spelers: this.T.spelers.map(({ naam, avatar, soort, niveau, kleur }) => ({ naam, avatar, soort, niveau, kleur })), log: this.regie.log.slice(-200), ...this.standVoor(z) });
+    this.net.stuur(z, { t: 'stand', n: this.stapnr, nu: this.stapnr, jij: z.p, spelers: this.T.spelers.map(({ naam, avatar, soort, niveau, kleur }) => ({ naam, avatar, soort, niveau, kleur })), log: this.regie.log.slice(-200).map((x) => ({ p: x.p, tekst: x.open ?? x.tekst, soort: x.soort, ronde: x.ronde })), ...this.standVoor(z) });
   }
 
   // Stuurt gebeurtenissen naar iedereen. `bevestig`: speler die de beurt nog moet afsluiten, of -1 als dat hier gebeurt.
   zend(ev, bevestig = null) {
-    this.stapnr++; this.wachtKlaar = bevestig;
+    this.stapnr++; this.wachtKlaar = bevestig; this.gespeeld = ev;
     if (!this.net) return;
     for (const z of this.net.zetels) {
       const m = { t: 'stap', n: this.stapnr, nu: this.stapnr, ev: ev.map((e) => schermAf(e, z.p)) };
@@ -378,12 +387,12 @@ class App {
   async doeMee(ik) {
     let sleutel = bewaard.lees('sleutel');
     if (!sleutel) { sleutel = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, '0')).join(''); bewaard.zet('sleutel', sleutel); }
-    const net = new Gast({ code: ik.code, naam: ik.naam, avatar: ik.avatar, sleutel, bij: (soort, reden) => this.gastnieuws(net, soort, reden) });
+    const net = new Gast({ code: ik.code, naam: ik.naam, avatar: ik.avatar, sleutel, merk: MERK, bij: (soort, reden) => this.gastnieuws(net, soort, reden) });
     const bezig = venster('Samen online spelen', el('p', {}, 'De verbinding wordt gemaakt.'), { klas: 'klein', sluitbaar: false });
     try { await net.verbind(); } catch (e) { bezig.dicht(); net.sluit(); this.online(ik.code, e.type === 'nee' ? e.reden : foutzin(e)); return; }
     bezig.dicht();
     this.gast = net;
-    const lobby = wachtenOp();
+    const lobby = this.lobby = wachtenOp();
     lobby.then((x) => { if (x === 'weg' && this.gast === net) { net.sluit(); this.gast = null; this.sein++; } });
     await this.gastlus(net, ++this.sein, lobby);
   }
@@ -391,8 +400,13 @@ class App {
   gastnieuws(net, soort, reden) {
     if (this.gast !== net) return;
     if (soort === 'weg') this.scherm.meld('De verbinding is weg. We proberen opnieuw.');
-    if (soort === 'terug') { this.scherm.meldWeg(); this.scherm.wis(); this.sluitVensters(); this.gastlus(net, ++this.sein); }
-    if (soort === 'nee') { const eind = this.regie.z && this.regie.z.fase === 'einde'; this.gast = null; if (eind) return; this.sein++; this.menu(); this.online('', reden); }
+    if (soort === 'terug') {
+      // Zat je nog in de wachtkamer, dan blijft die staan.
+      const lobby = this.inMenu ? this.lobby : null;
+      this.scherm.meldWeg(); this.scherm.wis(); if (!lobby) this.sluitVensters();
+      this.gastlus(net, ++this.sein, lobby);
+    }
+    if (soort === 'nee') { this.gast = null; if (net.eind) return; this.sein++; this.menu(); this.online('', reden); }
   }
 
   async gastlus(net, sein, lobby = null) {
@@ -443,11 +457,12 @@ class App {
   sluitVensters() { for (const d of $$('#vensters dialog')) { if (d.open) d.close(); d.remove(); } }
 
   async slot() {
-    if (this.gast) await this.regie.toonBord(this.regie.kijker);
+    const gast = !this.T.s; // wie online meespeelde, heeft geen eigen motor
+    if (gast) await this.regie.toonBord(this.regie.kijker);
     else { bewaard.weg('spel'); this.toonStand(this.regie.kijker, this.regie.kijker); }
-    const samen = this.net || this.gast; const alleen = samen ? null : isAlleen(this.T.spelers);
+    const samen = this.net || gast; const alleen = samen ? null : isAlleen(this.T.spelers);
     if (alleen && !this.eindzin) this.eindzin = this.telAlleen(alleen);
-    const x = await einde(R, this.regie.z, this.T.spelers, this.regie.kijker, this.eindzin);
+    const x = await einde(R, this.regie.z, this.T.spelers, this.regie.kijker, alleen ? this.eindzin : null);
     if (x === 'nieuw' && (samen || alleen)) { this.menu(); this.kies(samen ? 'online' : 'alleen'); } else if (x === 'nieuw') this.nieuw(this.T.spelers);
     else if (x === 'menu') this.menu();
     else this.scherm.bevestig('Het spel is afgelopen', 'Klik bovenaan op een speler om die academie te bekijken.', [['Uitslag', 1, 'punt'], ['Startscherm', 0, 'tempel']]).then((y) => (y ? this.slot() : this.menu()));
@@ -479,7 +494,11 @@ function uniek(lijst) {
 }
 
 // Een startkeuze die over de lijn kwam: enkel de velden die we verwachten.
-const opzetUit = (k) => ({ kaarten: Array.from(k.kaarten, Number), idee: Array.from(k.idee, Number), bonus: Number(k.bonus) });
+const rij = (x) => (Array.isArray(x) && x.length <= 5 ? x.map(Number) : []);
+const opzetUit = (k) => ({ kaarten: rij(k.kaarten), idee: rij(k.idee), bonus: Number(k.bonus) });
+
+// Een getal dat verandert zodra er een kaart of doel anders is. Zo merken twee toestellen dat ze een andere versie gebruiken.
+const MERK = [...JSON.stringify([R.kaarten, R.doelen, R.bonussen])].reduce((h, c) => (Math.imul(h, 33) ^ c.codePointAt(0)) >>> 0, 5381);
 
 async function start() {
   // Op de website kan je het spel op het beginscherm van een gsm of tablet zetten. Het opent dan als app.

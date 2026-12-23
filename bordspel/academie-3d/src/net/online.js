@@ -8,7 +8,7 @@
 // Berichten van gastheer naar gast: nee, lobby, stand, stap, spelers, tik, dicht
 import { Peer } from 'peerjs';
 
-const VERSIE = 1;
+const VERSIE = 2;
 const VOOR = 'de-academie-3d-';
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // zonder I en O, die op cijfers lijken
 const maakCode = () => Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');
@@ -43,11 +43,11 @@ const naamVan = (t) => String(t || '').replace(/[{}]/g, '').replace(/\s+/g, ' ')
 // --- Gastheer ---
 export class Gastheer {
   // zetels: [{ sleutel, naam, avatar, p }] van een bewaard spel, of leeg voor een nieuw spel.
-  constructor({ code = null, zetels = [], bij = () => {}, dieren = [] } = {}) {
+  constructor({ code = null, zetels = [], bij = () => {}, dieren = [], vol = () => false, merk = 0 } = {}) {
     this.vast = !!code; this.code = code || maakCode();
     this.zetels = zetels.map((z) => ({ ...z, lijn: null, post: [] }));
     this.bij = bij; // wordt geroepen bij elke wijziging: bij(soort, zetel)
-    this.dieren = dieren;
+    this.dieren = dieren; this.vol = vol; this.merk = merk;
     this.bezig = zetels.length > 0; // het spel loopt al: geen nieuwe spelers meer
     this.klok = setInterval(() => this.tik(), 4000);
     addEventListener('pagehide', this.uit = () => this.sluit());
@@ -66,9 +66,10 @@ export class Gastheer {
     return new Promise((ja, nee) => {
       const peer = new Peer(VOOR + this.code, { debug: 0, ...dienst() });
       let klaar = false;
-      peer.on('open', () => { klaar = true; this.peer = peer; ja(); });
+      const klok = setTimeout(() => { if (!klaar) { peer.destroy(); nee({ type: 'timeout' }); } }, 15000);
+      peer.on('open', () => { klaar = true; clearTimeout(klok); this.peer = peer; ja(); });
       peer.on('connection', (c) => { c.on('data', (x) => { const m = lees(x); if (m) this.ontvang(c, m); }); c.on('close', () => this.verloren(c)); c.on('error', () => this.verloren(c)); });
-      peer.on('error', (e) => { if (!klaar) { peer.destroy(); nee(e); } });
+      peer.on('error', (e) => { if (!klaar) { clearTimeout(klok); peer.destroy(); nee(e); } });
       peer.on('disconnected', () => { if (klaar && !peer.destroyed) setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 2500); });
     });
   }
@@ -84,18 +85,19 @@ export class Gastheer {
 
   hallo(c, m) {
     const nee = (reden) => { c.send(pak({ t: 'nee', reden })); setTimeout(() => c.close(), 600); };
-    if (m.v !== VERSIE) { nee('Jullie gebruiken een andere versie van het spel. Herlaad allebei de pagina.'); return; }
+    if (m.v !== VERSIE || m.merk !== this.merk) { nee('Jullie gebruiken een andere versie van het spel. Herlaad allebei de pagina.'); return; }
     const naam = naamVan(m.naam) || 'Gast';
     const sleutel = String(m.sleutel || '').slice(0, 40);
     let z = this.zetels.find((x) => x.sleutel === sleutel) || this.zetels.find((x) => !x.lijn && this.bezig && x.naam.toLowerCase() === naam.toLowerCase());
     if (!z) {
       if (this.bezig) { nee('Dit spel is al begonnen.'); return; }
-      if (this.zetels.length >= 4) { nee('Dit spel is vol.'); return; }
+      if (this.zetels.length >= 4 || this.vol()) { nee('Dit spel is vol.'); return; }
       z = { sleutel, naam, avatar: this.dieren.includes(m.avatar) ? m.avatar : null, p: null, post: [] };
       this.zetels.push(z);
     }
-    if (z.lijn && z.lijn !== c) z.lijn.close();
+    const oud = z.lijn;
     z.sleutel = sleutel; z.lijn = c; z.laatst = Date.now(); z.post = [];
+    if (oud && oud !== c) { if (oud.open) oud.send(pak({ t: 'dicht', reden: 'Je speelt verder in een ander venster.' })); setTimeout(() => oud.close(), 600); }
     this.bij('binnen', z);
   }
 
@@ -121,8 +123,8 @@ export class Gastheer {
 
 // --- Gast ---
 export class Gast {
-  constructor({ code, naam, avatar, sleutel, bij = () => {} }) {
-    this.code = nettecode(code); this.ik = { naam: naamVan(naam), avatar, sleutel };
+  constructor({ code, naam, avatar, sleutel, bij = () => {}, merk = 0 }) {
+    this.code = nettecode(code); this.ik = { naam: naamVan(naam), avatar, sleutel, merk };
     this.bij = bij; this.post = []; this.wachter = null; this.dicht = false;
     addEventListener('pagehide', this.uit = () => this.sluit());
   }
@@ -170,7 +172,8 @@ export class Gast {
   }
 
   binnen(m) {
-    if (m.t === 'dicht') { this.sluit(); this.bij('nee', 'De maker heeft het spel gesloten.'); return; }
+    if ((m.ev || []).some((e) => e.e === 'einde') || (m.z && m.z.fase === 'einde')) this.eind = true;
+    if (m.t === 'dicht') { this.sluit(); this.bij('nee', m.reden || 'De maker heeft het spel gesloten.'); return; }
     if (this.wachter) { const w = this.wachter; this.wachter = null; w(m); } else this.post.push(m);
   }
 

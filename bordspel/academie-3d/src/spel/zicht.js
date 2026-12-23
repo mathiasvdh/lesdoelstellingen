@@ -99,6 +99,7 @@ export function pasToe(z, e) {
     case 'open': z.open[e.plek] = e.c; if (e.c >= 0) z.stapel = Math.max(0, z.stapel - 1); break;
     case 'openNieuw': z.open = e.open.slice(); break;
     case 'schud': z.stapel = z.af; z.af = 0; break;
+    case 'stapel': z.stapel = e.n; z.af = e.af; break;
     case 'kracht': if (e.kl === 'roze') q.rijen[e.r][e.i].u = 1; break;
     case 'rust': q.rijen[e.r][e.i].u = 0; break;
     case 'doel':

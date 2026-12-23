@@ -581,7 +581,7 @@ export class Motor {
     const q = this.s.sp[t.p];
     for (let i = 0; i < 5; i++) q.idee[i] -= x[i];
     this.meld({ e: 'betaal', p: t.p, x, c: t.c });
-    this.duw({ t: 'plaats', p: t.p, c: t.c, r: t.r });
+    this.duw({ t: 'plaats', p: t.p, c: t.c, r: t.r, bis: t.bis });
     const n = BOEKKOST[q.rijen[t.r].length];
     if (n) this.duw({ t: 'boekkost', p: t.p, n, eieren: t.extra && t.extra.boeken });
   }
@@ -613,7 +613,7 @@ export class Motor {
     const rij = q.rijen[t.r];
     rij.push({ c: t.c, e: 0, b: 0, g: [], u: 0 });
     const i = rij.length - 1;
-    this.meld({ e: 'plaats', p: t.p, c: t.c, r: t.r, i });
+    this.meld({ e: 'plaats', p: t.p, c: t.c, r: t.r, i, ...(t.bis ? { bis: 1 } : {}) });
     this.duw({ t: 'roze', p: t.p, w: `A${t.r}` });
     const kr = this.kaart(t.c).kracht;
     if (kr && kr.kl === 'wit') this.duw({ t: 'kracht', p: t.p, r: t.r, i });
@@ -1079,7 +1079,7 @@ export class Motor {
 
   na_extra(d, o, extra) {
     if (o.a === 'niet') return;
-    this.duw({ t: 'aanstellen', p: d.p, c: o.c, r: o.r, extra });
+    this.duw({ t: 'aanstellen', p: d.p, c: o.c, r: o.r, extra, bis: 1 });
   }
 
   o_bonus(t, op) {

@@ -22,6 +22,8 @@ export function venster(titel, inhoud, { klas = '', knoppen = [], sluitbaar = tr
     el('div.venster-in', {}, inhoud),
     knoppen.length ? el('footer', {}, knoppen.map(([tekst, x, hoofd, icoon]) => el(`button.knop${hoofd ? '.hoofd' : ''}`, { type: 'button', onclick: () => dicht(typeof x === 'function' ? x() : x) }, icoon ? ico(icoon) : null, tekst))) : null]);
   d.addEventListener('cancel', (e) => { e.preventDefault(); if (sluitbaar) dicht(); });
+  // Na enkele keren Escape sluit de browser het venster toch. Een venster dat moet blijven staan, gaat dan weer open.
+  d.addEventListener('close', () => { if (!d.isConnected) return; if (sluitbaar) dicht(); else d.showModal(); });
   d.addEventListener('click', (e) => { if (e.target === d && sluitbaar) dicht(); });
   document.getElementById('vensters').append(d);
   d.showModal();
@@ -169,13 +171,15 @@ export function logboek(log, spelers) {
 }
 
 // --- Instellingen ---
-export function instellingen(I, wijzig, { inSpel = false } = {}) {
+// `online`: { code, maker } tijdens een online spel. Valt iemand weg, dan heb je de code weer nodig.
+export function instellingen(I, wijzig, { inSpel = false, online = null } = {}) {
   // Op een gsm neemt de adresbalk plaats in. Vanaf het beginscherm opent het spel zonder die balk.
   const alsApp = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
   const tip = opSite() && !alsApp && matchMedia('(pointer: coarse)').matches;
   const keuze = (naam, sleutel, opties, uitleg = null) => el('fieldset', {}, el('legend', {}, naam), el('div.keuzes', {}, opties.map(([x, tekst]) => el('label', {}, el('input', { type: 'radio', name: sleutel, checked: I[sleutel] === x, onchange: () => wijzig(sleutel, x) }), el('span', {}, tekst)))), uitleg ? el('p', {}, uitleg) : null);
   const vink = (naam, sleutel, uitleg) => el('label.vink', {}, el('input', { type: 'checkbox', checked: I[sleutel], onchange: (e) => wijzig(sleutel, e.target.checked) }), el('span', {}, el('b', {}, naam), el('small', {}, uitleg)));
   return venster('Instellingen', [
+    online ? el('div.codekaart.klein', {}, el('span', {}, 'Code van dit spel'), el('b', { 'aria-label': online.code.split('').join(' ') }, online.code), el('small', {}, 'Viel iemand weg? Met deze code komt die weer binnen.')) : null,
     keuze('Tempo', 'tempo', [['rustig', 'Rustig'], ['gewoon', 'Gewoon'], ['vlot', 'Vlot'], ['meteen', 'Zonder beweging']]),
     el('fieldset', {}, el('legend', {}, 'Geluid'), el('input', { type: 'range', min: 0, max: 1, step: 0.05, value: I.geluid, 'aria-label': 'Geluidssterkte', oninput: (e) => wijzig('geluid', +e.target.value) })),
     keuze('Tekst op de kaarten', 'tekst', [[1, 'Gewoon'], [1.15, 'Groter'], [1.3, 'Grootst']]),
@@ -184,7 +188,7 @@ export function instellingen(I, wijzig, { inSpel = false } = {}) {
     tip ? el('p.klein', {}, 'Speel je op een gsm of tablet? Kies in het menu van je browser "Zet op beginscherm" of "Toevoegen aan startscherm". Dan opent het spel zonder adresbalk.') : null,
     vink('Volg de andere spelers', 'volg', 'Toon het bord van wie aan de beurt is.'),
     vink('Bevestig je beurt', 'bevestig', 'Zolang er niets nieuws onthuld is, kan je je beurt overdoen.'),
-    inSpel ? el('p.klein', {}, 'Ga je naar het startscherm, dan blijft je spel bewaard.') : null,
+    inSpel ? el('p.klein', {}, !online ? 'Ga je naar het startscherm, dan blijft je spel bewaard.' : online.maker ? 'Ga je naar het startscherm, dan stopt het spel voor iedereen. Het blijft bewaard: later spelen jullie met dezelfde code verder.' : 'Ga je naar het startscherm, dan verlaat je het spel. Met de code kan je weer meedoen zolang het loopt.') : null,
   ], { klas: 'instelvenster', knoppen: [inSpel ? ['Naar het startscherm', 'menu', false, 'tempel'] : null, inSpel ? ['Spelregels', 'regels', false, 'r0'] : null, ['Klaar', null, true]].filter(Boolean) });
 }
 
@@ -212,7 +216,9 @@ export function einde(R, z, spelers, kijker, onder = null) {
   const best = (k) => Math.max(...e.map((x) => x[k]));
   const orde = e.map((_, p) => p).sort((a, b) => e[b].totaal - e[a].totaal || e[b].rest - e[a].rest);
   const alleen = spelers.filter((x) => x.soort === 'mens').length === 1;
-  const kop = w.length === 1 && alleen && w[0] === kijker ? `Je wint met ${e[w[0]].totaal} punten` : w.length > 1 ? `${w.map(naam).join(' en ')} winnen samen` : `${naam(w[0])} wint met ${e[w[0]].totaal} punten`;
+  // Gelijke punten, en toch een winnaar: dan beslisten de ideeën die over waren.
+  const punten = `${e[w[0]].totaal} punten${w.length === 1 && e.filter((x) => x.totaal === e[w[0]].totaal).length > 1 ? ' en de meeste ideeën over' : ''}`;
+  const kop = w.length > 1 ? `${w.map(naam).join(' en ')} winnen samen` : alleen && w[0] === kijker ? `Je wint met ${punten}` : `${naam(w[0])} wint met ${punten}`;
   const tabel = el('table.eindtabel', {},
     el('thead', {}, el('tr', {}, el('th', {}, el('span.sr', {}, 'Bron van punten')), orde.map((p) => el('th', { scope: 'col', stijl: { '--kl': `var(--sp${spelers[p].kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(spelers[p].avatar, spelers[p].kleur)), naam(p))))),
     el('tbody', {}, POSTEN.map(([k, tekst, icoon]) => el('tr', {}, el('th', { scope: 'row' }, el('span.post', {}, ico(icoon), tekst)), orde.map((p) => el('td', {}, el(`span${e[p][k] && e[p][k] === best(k) ? '.best' : ''}`, {}, e[p][k]))))),

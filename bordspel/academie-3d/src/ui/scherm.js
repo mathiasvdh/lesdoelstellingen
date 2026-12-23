@@ -239,7 +239,7 @@ export class Scherm {
   vraag(d, { terug = false } = {}) {
     const v = beschrijf(this.R, this.z, d);
     return new Promise((ja) => {
-      this.kies = { d, v, kaart: null, terug, antwoord: (x) => { this.kies = null; this.wis(); ja(x); } };
+      this.kies = { d, v, kaart: null, terug, antwoord: (x) => { this.wis(); ja(x); } };
       this.toonVraag();
       if (this.metToetsen) this.zetFocus();
     });
@@ -247,7 +247,9 @@ export class Scherm {
 
   antwoord(i) { if (this.kies) this.kies.antwoord({ i }); }
 
+  // Haalt de vraag weg, ook als ze niet beantwoord is (startscherm, verbroken verbinding).
   wis() {
+    this.kies = null;
     this.vraagVak.classList.remove('open');
     leeg(this.vraagTekst); leeg(this.vraagKnoppen);
     for (const e of $$('.kan, .gekozen, .dim, .doelwit', this.laag)) e.classList.remove('kan', 'gekozen', 'dim', 'doelwit');
@@ -310,6 +312,7 @@ export class Scherm {
     }
     if (v.doelen.some((x) => x.w === 'kaart' || x.w === 'levenswerk')) this.toonKeuzeblad(v);
     for (const k of v.knoppen) this.knop(k.tekst, antw(k.i), null, k.hoofd);
+    if (!eigen && v.doelen.some((x) => ['rij', 'plek', 'vrij'].includes(x.w))) this.knop('Naar je eigen bord', () => this.doe.bekijk(this.kijker));
     if (terug && kaart === null) this.knop('Terug', () => this.kies.antwoord({ terug: 1 }), 'terug');
   }
 
@@ -430,7 +433,8 @@ export class Scherm {
     if (e.key === 'Tab' || e.key.startsWith('Arrow')) this.metToetsen = true;
     if (e.target.closest && e.target.closest('dialog, input, select, textarea')) return;
     if (document.querySelector('dialog[open], .rondleiding')) return;
-    if (e.key === 'Escape') { if (this.kies && this.kies.kaart !== null) { this.kies.kaart = null; this.toonVraag(); } else this.doe.menu(); return; }
+    if (document.body.classList.contains('in-menu')) return;
+    if (e.key === 'Escape') { e.preventDefault(); if (this.kies && this.kies.kaart !== null) { this.kies.kaart = null; this.toonVraag(); } else this.doe.menu(); return; }
     if ((e.key === 'z' || e.key === 'Z') && this.kies && this.kies.terug) { this.kies.antwoord({ terug: 1 }); return; }
     if ('123'.includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { this.klikRij(+e.key - 1); return; }
     if (e.key === 'l' || e.key === 'L') this.doe.logboek();
@@ -442,7 +446,7 @@ export class Scherm {
     return new Promise((ja) => {
       this.kopTekst(kop, uitleg, null);
       leeg(this.vraagKnoppen);
-      knoppen.forEach(([tekst, waarde, icoon], j) => { const b = this.knop(tekst, () => { this.kies = null; this.wis(); ja(waarde); }, icoon, j === 0); if (j === 0 && this.metToetsen) b.focus(); });
+      knoppen.forEach(([tekst, waarde, icoon], j) => { const b = this.knop(tekst, () => { this.wis(); ja(waarde); }, icoon, j === 0); if (j === 0 && this.metToetsen) b.focus(); });
       this.kies = null;
     });
   }

@@ -2,19 +2,19 @@
 // Houdt het beeld `z` bij dat de speler ziet en laat het per gebeurtenis meelopen met de motor.
 import { korteNaam } from '../data/namen.js';
 import { RONDENAAM, krachtTekst } from '../data/tekst.js';
-import { pasToe } from './zicht.js';
+import { pasToe, schermAf } from './zicht.js';
 import { vertel } from './verhaal.js';
 import { el, ico, munt } from '../ui/basis.js';
 import { portret, warmPortret } from '../ui/portret.js';
 import { prent } from '../ui/beelden.js';
 
 // Deze gebeurtenissen vertellen niets nieuws voor wie zelf speelt: de speler zag zijn eigen keuze al.
-const STIL_VOOR_MIJ = new Set(['actie', 'stelAan', 'betaal', 'idee', 'ideeWeg', 'boek', 'boekWeg', 'bewaar', 'trek', 'weg', 'bonus', 'herrol', 'citeer', 'verplaats']);
+const STIL_VOOR_MIJ = new Set(['actie', 'stelAan', 'plaats', 'betaal', 'idee', 'ideeWeg', 'boek', 'boekWeg', 'bewaar', 'trek', 'weg', 'bonus', 'herrol', 'citeer', 'verplaats']);
 
 export class Regie {
   constructor({ R, wereld, scherm, geluid, bijDoel }) {
     this.R = R; this.w = wereld; this.s = scherm; this.g = geluid; this.bijDoel = bijDoel;
-    this.z = null; this.kijker = 0; this.bord = 0; this.volg = true; this.log = [];
+    this.z = null; this.kijker = 0; this.bord = 0; this.volg = true; this.log = []; this.nr = 0;
     this.wie = (p) => (p === this.kijker && this.alleen ? 'Jij' : this.z.sp[p].naam);
   }
 
@@ -24,7 +24,7 @@ export class Regie {
 
   // Zet een beeld meteen neer, zonder beweging (nieuw spel, hervatten, terugnemen).
   zet(z, { kijker = this.kijker, spelers = this.spelers, alleen = this.alleen, bord = kijker } = {}) {
-    this.z = z; this.kijker = kijker; this.spelers = spelers; this.alleen = alleen; this.bord = bord;
+    this.nr++; this.z = z; this.kijker = kijker; this.spelers = spelers; this.alleen = alleen; this.bord = bord;
     this.w.pion.groep.visible = false;
     this.w.bord.toon(z.sp[bord].rijen, { beweeg: false });
     this.w.bieb.toonStenen(z.bib);
@@ -56,15 +56,18 @@ export class Regie {
 
   vlieg(stuk, a, b, duur = 520) { return this.s.vlieg(stuk, a, b, { duur, snelheid: this.snel }); }
 
-  async speel(ev) { for (const e of ev) await this.een(e); this.ververs(); }
+  // Komt er intussen een ander beeld, of ga je naar het startscherm, dan stopt het afspelen.
+  async speel(ev) { const nr = this.nr; for (const e of ev) { if (nr !== this.nr) return; await this.een(e); } if (nr === this.nr) this.ververs(); }
+
+  stop() { this.nr++; }
 
   async een(e) {
     const { z, w, s, g, R } = this;
     const K = w.klok;
     const mij = e.p === this.kijker;
     const hier = e.p === this.bord;
-    const zin = vertel(R, z, e, this.wie);
-    if (zin && !['betaal'].includes(e.e)) this.log.push({ p: e.p ?? null, tekst: zin, soort: e.e, ronde: e.e === 'ronde' ? e.ronde : z.ronde });
+    const zin = vertel(R, z, schermAf(e, this.alleen ? this.kijker : null), this.wie);
+    if (zin && !['betaal'].includes(e.e)) this.log.push({ p: e.p ?? null, tekst: zin, open: vertel(R, z, schermAf(e, null), (p) => z.sp[p].naam), soort: e.e, ronde: e.e === 'ronde' ? e.ronde : z.ronde });
     if (zin && e.p !== undefined && e.e !== 'betaal' && !(mij && STIL_VOOR_MIJ.has(e.e))) s.meld(zin, { p: e.p });
     if (e.c >= 0) warmPortret(R.kaarten[e.c]);
     const pas = () => { pasToe(z, e); this.ververs(); };
@@ -156,7 +159,7 @@ export class Regie {
       case 'weg': {
         const van = s.midden(s.handPlek(e.p));
         pas(); g.speel('kaart');
-        await this.vlieg(this.kaartje(e.c), van, [van[0], innerHeight + 120], 320);
+        await this.vlieg(this.kaartje(mij ? e.c : -1), van, [van[0], innerHeight + 120], 320);
         break;
       }
       case 'bibliotheek': pas(); g.speel('rol'); await w.bieb.rol(z.bib); w.vuil = true; s.plaats(); break;

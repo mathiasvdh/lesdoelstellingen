@@ -189,7 +189,8 @@ export class Wereld {
     return this.vak([new THREE.Vector3(x - KAART.b / 2, 0.04, OPEN.z), new THREE.Vector3(x + KAART.b / 2, 0.06 + KAART.h * Math.cos(0.52), OPEN.z - KAART.h * Math.sin(0.52))]);
   }
 
-  async sfeer(ronde, beweeg = true) {
+  async sfeer(r, beweeg = true) {
+    const ronde = Math.min(r, SFEER.length - 1); // na de laatste ronde blijft de sfeer van die ronde
     const s = SFEER[ronde];
     const a = { zon: this.zon.color.clone(), kr: this.zon.intensity, h: this.hemel.color.clone(), g: this.hemel.groundColor.clone(), v: this.hemel.intensity, p: this.zon.position.clone(), t: this.tafel.material.color.clone() };
     const b = { zon: new THREE.Color(s.zon), h: new THREE.Color(s.hemel), g: new THREE.Color(s.grond), p: new THREE.Vector3(...s.van), t: new THREE.Color(s.tafel) };
