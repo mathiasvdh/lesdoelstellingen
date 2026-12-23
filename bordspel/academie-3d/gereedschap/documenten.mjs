@@ -145,6 +145,12 @@ const uitslagP = (x) => (x.gehaald === null ? 'geen streefwaarde' : x.gehaald ? 
 const kracht = (R, s, n) => { const u = METING[n][s]; return [...u.kaarten].filter((x) => x.g >= 60).sort((x, y) => y.d - x.d); };
 const spreiding = (s, n) => { const xs = kracht(null, s, n); const mm = gem(xs.map((x) => x.d)); const ruis = gem(xs.map((x) => (100 ** 2 * (1 / n) * (1 - 1 / n)) / x.g)); return Math.sqrt(Math.max(0, gem(xs.map((x) => (x.d - mm) ** 2)) - ruis)); };
 const top = (R, s, n, a, b) => kracht(R, s, n).slice(a, b).map((x) => `${R.kaarten[x.c].naam} (${plus(x.d, 0)})`).join(', ');
+// Hoe zeker zijn de lijsten met sterkste en zwakste kaarten? De marge hangt af van hoe vaak een kaart gespeeld is.
+const marge = () => {
+  const xs = [[A, 'a'], [W, 'w']].flatMap(([R, s]) => { const k = kracht(R, s, 2); return [...k.slice(0, 10), ...k.slice(-10)].map((x) => ({ naam: R.kaarten[x.c].naam, d: x.d, g: x.g, f: 98 / Math.sqrt(x.g) })); });
+  const g = xs.map((x) => x.g); const f = xs.map((x) => x.f); const toeval = xs.filter((x) => Math.abs(x.d) < x.f).map((x) => x.naam);
+  return `Deze kaarten zijn ${Math.min(...g)} tot ${Math.max(...g)} keer gespeeld. De foutenmarge is ${nl(Math.min(...f), 0)} tot ${nl(Math.max(...f), 0)} procentpunt naar boven of onder.${toeval.length ? ` Bij ${en(toeval)} kan het verschil toeval zijn.` : ''}`;
+};
 const NIV = { student: 'Student', docent: 'Docent', professor: 'Professor' };
 const zelf = (nv, n) => NIVEAUS.find((x) => x.wat === 'zelf' && x.niveau === nv && x.spelers === n);
 const duel = (a, b) => NIVEAUS.find((x) => x.wat === 'duel' && x.a === a && x.b === b);
@@ -167,9 +173,9 @@ Computerspelers speelden Wingspan en De Academie duizenden keren, met dezelfde s
 
 ## 1. Verdeling over de tijd en de tradities
 
-${(() => { const V = [['voor 500', -9999, 500], ['500 tot 1400', 500, 1400], ['1400 tot 1600', 1400, 1600], ['1600 tot 1700', 1600, 1700], ['1700 tot 1800', 1700, 1800], ['1800 tot 1900', 1800, 1900], ['na 1900', 1900, 9999]]; return tabel(['Geboren', 'Denkers', 'Aandeel', ...TRADNAAM], V.map(([t, a, b]) => { const ks = A.kaarten.filter((k) => k.geboren >= a && k.geboren < b); return [t, ks.length, pct(ks.length), ...[0, 1, 2, 3, 4].map((i) => ks.filter((k) => k.trad === i).length)]; })); })()}
+${(() => { const V = [['voor 500', -9999, 500], ['500 tot 1400', 500, 1400], ['1400 tot 1600', 1400, 1600], ['1600 tot 1700', 1600, 1700], ['1700 tot 1800', 1700, 1800], ['1800 tot 1900', 1800, 1900], ['vanaf 1900', 1900, 9999]]; return tabel(['Geboren', 'Denkers', 'Aandeel', ...TRADNAAM], V.map(([t, a, b]) => { const ks = A.kaarten.filter((k) => k.geboren >= a && k.geboren < b); return [t, ks.length, pct(ks.length), ...[0, 1, 2, 3, 4].map((i) => ks.filter((k) => k.trad === i).length)]; })); })()}
 
-Van de 170 denkers zijn er ${A.kaarten.filter((k) => k.kenmerk.includes('v')).length} vrouwen en ${A.kaarten.filter((k) => k.kenmerk.includes('u')).length} denkers die buiten Europa, de VS en Canada geboren zijn. De stroming staat op elke kaart en in \`denkers.md\`.
+Van de 170 denkers zijn er ${A.kaarten.filter((k) => k.kenmerk.includes('v')).length} vrouwen en ${A.kaarten.filter((k) => k.kenmerk.includes('u')).length} denkers die buiten Europa, de VS en Canada geboren zijn. De stroming van elke denker staat in de Denkersgids van het spel.
 
 ---
 
@@ -185,7 +191,7 @@ De groenblauwe en gele krachten bestaan in Wingspan enkel in de uitbreidingen.
 
 ${tabel(['Kost', 'Wingspan: kaarten', 'Wingspan: punten', 'Academie: kaarten', 'Academie: punten', 'Academie: laagste en hoogste'], [0, 1, 2, 3].map((k) => [k, pkW[k].length, nl(gem(pkW[k])), pkA[k].length, nl(gem(pkA[k])), `${Math.min(...pkA[k])} tot ${Math.max(...pkA[k])}`]))}
 
-De oude formule (kost x 2,5 + 1) gaf kaarten van 7 tot 9 punten bij kost 3. Dat was te veel: ook in Wingspan zijn zulke kaarten gemiddeld maar ${nl(gem(pkW[3]))} punten waard. De punten zeggen niets over hoe belangrijk een denker is.
+De oude formule (kost x 2,5 + 1) gaf kaarten van 8 tot 10 punten bij kost 3. Dat was te veel: ook in Wingspan zijn zulke kaarten gemiddeld maar ${nl(gem(pkW[3]))} punten waard. De punten zeggen niets over hoe belangrijk een denker is.
 
 ---
 
@@ -193,7 +199,7 @@ De oude formule (kost x 2,5 + 1) gaf kaarten van 7 tot 9 punten bij kost 3. Dat 
 
 ${tabel(['Rijen op de kaart', 'Wingspan', 'De Academie'], RIJSOORT.map(([k, t]) => [t, tel(W, (x) => x.rijen.join(''))[k] || 0, tel(A, (x) => x.rijen.join(''))[k] || 0]))}
 
-In de eerste versie pasten ongeveer 95 kaarten in alle drie de rijen. Dan maakt de keuze van een rij weinig uit. Nu passen er ${ENKEL} in een enkele rij (Wingspan ${ENKELW}).
+In de eerste versie pasten 80 kaarten in alle drie de rijen en nog eens 80 in Lezen en Schrijven. Dan maakt de keuze van een rij weinig uit. Nu passen er ${ENKEL} in een enkele rij (Wingspan ${ENKELW}).
 
 ---
 
@@ -205,7 +211,7 @@ ${tabel(['Idee', 'Keer gevraagd', 'Aandeel'], [...IDEENAAM.map((n, i) => [`${IDE
 
 ## 6. Het testprotocol, uitgevoerd
 
-De testen A tot E stonden al in dit document. Hieronder staan de uitkomsten bij 4 spelers (${nl(METING[4].a.partijen, 0)} partijen).
+De testen A tot E stonden al in dit document. Enkel de meting van de eerste denker in de eerste 3 beurten is nieuw. Hieronder staan de uitkomsten bij 4 spelers (${nl(METING[4].a.partijen, 0)} partijen).
 
 ${tabel(['Test', 'Wat er gemeten is', 'Doel', 'De Academie', 'Wingspan', 'Uitkomst'], P.map((x) => [x.test, x.vraag, x.doel, x.a, x.w, uitslagP(x)]))}
 
@@ -213,7 +219,7 @@ ${lijst([
     `**A. Begin.** Een speler stelt gemiddeld ${nl(METING[4].a.begin.inRonde[0])} denkers aan in ronde 1. In Wingspan is dat ${nl(METING[4].w.begin.inRonde[0])}.`,
     `**B. Motor.** Het doel van 2 krachten per beurt ligt hoger dan wat Wingspan zelf haalt: ${nl(METING[4].w.bruinPerBeurt[2], 2)} in ronde 3 en ${nl(METING[4].w.bruinPerBeurt[3], 2)} in ronde 4. De Academie haalt ${nl(METING[4].a.bruinPerBeurt[2], 2)} en ${nl(METING[4].a.bruinPerBeurt[3], 2)}. Het doel is losgelaten, want hoger mikken geeft een ander spel dan Wingspan.`,
     `**D. Roze.** Met 2 spelers werken ${nl(METING[2].a.rozePerPartij)} roze krachten per spel, met 3 spelers ${nl(METING[3].a.rozePerPartij)} en met 5 spelers ${nl(METING[5].a.rozePerPartij)}. Hoe meer spelers, hoe meer een roze kracht waard is. In Wingspan is dat ook zo.`,
-    `**E. Bouwstijlen.** Een bord telt als breed als de rijen hoogstens 1 denker verschillen. Anders telt de langste rij. De zwakste stijl wint ${E.a}, in Wingspan ${E.w}.`,
+    `**E. Bouwstijlen.** Een bord telt als breed als de rijen hoogstens 1 denker verschillen. Anders telt de langste rij. Zijn twee rijen samen het langst, dan telt het bord als twee rijen. De zwakste stijl wint ${E.a}, in Wingspan ${E.w}.`,
   ])}
 
 ${tabel(['Bouwstijl (4 spelers)', 'Wingspan: borden', 'Wingspan: wint', 'Academie: borden', 'Academie: wint'], Object.keys(METING[4].a.stijl).map((k) => [k, `${nl(METING[4].w.stijl[k].deel)}%`, `${nl(METING[4].w.stijl[k].wint)}%`, `${nl(METING[4].a.stijl[k].deel)}%`, `${nl(METING[4].a.stijl[k].wint)}%`]))}
@@ -243,9 +249,11 @@ ${lijst([
     `Wingspan, zwakst: ${top(W, 'w', 2, -10)}.`,
   ])}
 
+${marge()}
+
 Bij een eerste meting sprongen enkele denkers eruit. De waarden van 23 denkers zijn daarna bijgesteld. Daniel Dennett bijvoorbeeld paste in twee rijen en won te vaak: hij hoort nu enkel nog in Spreken.
 
-Voor Wingspan bestaat een [analyse van 4500 partijen op Board Game Arena](https://boardgamegeek.com/thread/3447665/more-stats-from-analysing-4500-wingspan-games-on-b). Die noemt ${en(VIER)} de sterkste vogels. In deze meting staan ze op plaats ${en(plaats)} van de ${vogels.length}.
+Voor Wingspan bestaat een [analyse van 4500 partijen op Board Game Arena](https://boardgamegeek.com/thread/3447665/more-stats-from-analysing-4500-wingspan-games-on-b). Die noemt ${en(VIER)} de sterkste vogels. In deze meting staan ze op plaats ${en(plaats)} van de ${vogels.length} vogels die minstens 60 keer gespeeld zijn.
 
 ---
 
@@ -261,16 +269,16 @@ ${tabel(KOP, [
     vergelijk('Startspeler wint', (u) => u.perStoel[0].winst, 1, '%'), vergelijk('Roze krachten per spel', (u) => u.rozePerPartij), vergelijk('Bruine krachten per speler', (u) => u.bruinPerSpeler),
   ])}
 
-${ZOEKER ? `### De oude app met dezelfde soort speler
+${ZOEKER ? `### De oude app naast Wingspan en de nieuwe versie
 
-De oude app draait niet op de nieuwe spelmotor. Daarom speelde een ander soort computerspeler (een zoeker, die mogelijke zetten uitprobeert) de drie versies met 2 spelers.
+De oude app draait niet op de nieuwe spelmotor. Daarom speelde een ander soort computerspeler de drie versies met 2 spelers: een zoeker, die mogelijke zetten uitprobeert. In de oude app probeert hij elke zet ${OUD.zoeker.instellingen.zoeker.k} keer uit. In de andere twee begint hij met 8 keer en probeert hij de beste zetten vaker. Met ${OUD.veel.instellingen.zoeker.k} pogingen per zet haalt hij in de oude app gemiddeld ${nl(OUD.veel.score.gemiddeld, 0)} punten.
 
 ${tabel(['', 'Wingspan', 'Oude app', 'Nieuwe versie'], [
     ['Partijen', ZOEKER.w.partijen, OUD.zoeker.partijen, ZOEKER.a.partijen],
     ...[['Gemiddelde score', (u) => nl(u.score.gemiddeld)], ['Standaardafwijking', (u) => nl(u.score.sd)], ['Voorsprong op de tweede', (u) => nl(u.marge.gemiddeld)], ['Beurten: Lezen of voedsel', (u) => `${nl(u.acties.lezen)}%`], ['Beurten: Schrijven of eieren', (u) => `${nl(u.acties.schrijven)}%`], ['Startspeler wint', (u) => `${nl(u.perStoel[0].winst)}%`], ['Leider na ronde 1 wint', (u) => `${nl(u.leiderWint[0])}%`], ['Roze krachten per spel', (u) => nl(u.rozePerPartij)]].map(([t, f]) => [t, f(ZOEKER.w), f(OUD.zoeker), f(ZOEKER.a)]),
   ])}
 
-Bij ${nl(ZOEKER.a.partijen, 0)} partijen heeft een winstkans een foutenmarge van ongeveer ${nl(196 * Math.sqrt(0.24 / ZOEKER.a.partijen), 0)} procentpunt naar boven of onder, bij de ${nl(OUD.zoeker.partijen, 0)} partijen van de oude app ongeveer ${nl(196 * Math.sqrt(0.24 / OUD.zoeker.partijen), 0)}. De tabel met 2 tot 5 spelers hierboven is nauwkeuriger, want daar zijn het duizenden partijen.` : ''}
+Bij ${nl(ZOEKER.a.partijen, 0)} partijen heeft een winstkans een foutenmarge van ongeveer ${nl(196 * Math.sqrt(0.24 / ZOEKER.a.partijen), 0)} procentpunt naar boven of onder. De tabel met 2 tot 5 spelers hierboven is nauwkeuriger, want daar zijn het duizenden partijen.` : ''}
 
 ---
 
@@ -278,9 +286,9 @@ Bij ${nl(ZOEKER.a.partijen, 0)} partijen heeft een winstkans een foutenmarge van
 
 ${tabel(['Niveau in het spel', 'Gemiddeld met 2', 'Gemiddeld met 3', 'Gemiddeld met 4'], ['student', 'docent', 'professor'].map((nv) => [NIV[nv], ...[2, 3, 4].map((n) => (zelf(nv, n) ? nl(zelf(nv, n).gemiddeld) : ''))]))}
 
-${lijst([duel('docent', 'student'), duel('professor', 'docent'), duel('professor', 'student')].filter(Boolean).map((d) => `${NIV[d.a]} wint ${nl(d.wint)}% van de partijen tegen ${NIV[d.b]} (${d.partijen} partijen).`))}
+${lijst([duel('docent', 'student'), duel('professor', 'docent'), duel('professor', 'student')].filter(Boolean).map((d) => (d.wint === 100 ? `${NIV[d.a]} won alle ${d.partijen} partijen tegen ${NIV[d.b]}.` : `${NIV[d.a]} wint ${nl(d.wint, 0)}% van de partijen tegen ${NIV[d.b]} (${d.partijen} partijen, foutenmarge ${nl(d.fout, 0)} procentpunt).`)))}
 
-Aan tafel speel je alleen tegen de Automaat (zie de spelregels). Zo vaak wint een speler:
+Speel je aan tafel in je eentje, dan speel je tegen de Automaat (zie de spelregels). Zo vaak wint een speler:
 
 ${tabel(['Niveau van de Automaat', 'Beginner (zoals Student)', 'Geoefend (zoals Docent)', 'Sterk (zoals Professor)'], [['Student', -20], ['Docent', 0], ['Professor', 20], ['Decaan', 30]].map(([t, x]) => [`${t} (${x > 0 ? `+${x}` : x < 0 ? `\u2212${-x}` : 'geen verschil'})`, wintVan('student', x), wintVan('docent', x), wintVan('professor', x)]))}
 
@@ -290,7 +298,7 @@ ${tabel(['Niveau van de Automaat', 'Beginner (zoals Student)', 'Geoefend (zoals 
 
 ${tabel(['Spelers', 'Aanpassing'], [[1, 'tegen de Automaat aan tafel, of tegen 1, 2 of 3 computerspelers op de computer'], [2, 'geen: ook de tweede plaats van een paradigmaverschuiving krijgt punten'], [3, 'geen'], [4, 'geen'], [5, 'geen extra open kaart meer; dat hoeft in Wingspan ook niet']])}
 
-${VR(5, 'docent', 'boeken') ? `Met 5 spelers liggen er zelden meer dan ${VR(5, 'docent', 'boeken').p95} boeken tegelijk op tafel. Vijf heel sterke spelers komen soms aan ${VR(5, 'professor', 'boeken')?.p95 ?? ''}. In de doos zitten er 120. Raken ze toch op, dan gebruik je iets anders als boek, want de voorraad is onbeperkt. Voor de ideeën volstaan 75 fiches.` : ''}
+${VR(5, 'docent', 'boeken') ? `Met 5 spelers liggen er zelden meer dan ${VR(5, 'docent', 'boeken').p95} boeken tegelijk op tafel. Vijf heel sterke spelers komen soms aan ${VR(5, 'professor', 'boeken')?.p95 ?? ''}. In de doos zitten er 120. Raken ze toch op, dan gebruik je iets anders als boek, want de voorraad is onbeperkt. Voor de ideeën volstaan 75 fiches meestal, 15 van elke soort. Met 5 spelers is een soort in ongeveer ${nl(VR(5, 'docent', 'soort op').deel, 0)}% van de partijen even op.` : ''}
 
 ---
 
@@ -300,6 +308,7 @@ ${lijst([
     'Computerspelers voelen geen spanning en vergeten geen kracht. Of het spel leuk is en of de uitleg duidelijk is, zie je enkel aan tafel.',
     `Echte spelers halen in Wingspan gemiddeld [71 tot 90 punten](https://boardgamegeek.com/thread/3447665/more-stats-from-analysing-4500-wingspan-games-on-b), afhankelijk van hun niveau. De computerspeler zit daar met ${nl(METING[2].w.score.gemiddeld)} tussen.`,
     'De winstkans per kaart is ook beïnvloed door wanneer spelers die kaart kiezen. Een kaart die enkel wie voorstaat kan betalen, lijkt sterker dan ze is.',
+    'De computerspeler leerde De Academie voor de waarden van 23 denkers bijgesteld zijn. Hij speelt die kaarten misschien iets minder goed dan zou kunnen.',
   ])}
 `;
 
@@ -413,7 +422,7 @@ ${lijst([
     'Draait in de browser, als een bestand, ook zonder internet.',
     'Drie terrassen in 3D: achteraan Lezen, in het midden Schrijven, vooraan Spreken. Naast het bord staan de Bibliotheek en de open kaarten.',
     'Het decor en het licht veranderen per ronde.',
-    'Alleen tegen 1, 2 of 3 computerspelers op drie niveaus, samen op een toestel, of online met een code.',
+    'In je eentje tegen 1, 2 of 3 computerspelers op drie niveaus, samen op een toestel, of online met een code.',
     'De computer en het spel aan tafel volgen dezelfde regels en kaarten. Enkel alleen spelen verschilt: aan tafel is er de Automaat, op de computer zijn er computerspelers.',
   ])}
 

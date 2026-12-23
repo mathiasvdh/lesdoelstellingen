@@ -8,6 +8,7 @@
     "build": "node build.mjs",
     "test": "node --test \"test/*.test.mjs\"",
     "sim": "node sim/vergelijk.mjs",
+    "meten": "node sim/alles.mjs",
     "documenten": "node gereedschap/regels.mjs && node gereedschap/documenten.mjs && node gereedschap/verslag.mjs && node gereedschap/handleiding.mjs"
   },
   "dependencies": {

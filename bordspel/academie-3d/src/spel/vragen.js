@@ -24,6 +24,9 @@ export function rijTekst(len, r) {
   return `${wat}${ruil}`;
 }
 
+// Ligt er een denker op het bord waar nog een boek bij kan?
+export const plaatsVoorBoek = (R, q) => q.rijen.some((rij) => rij.some((x) => x.e < R.kaarten[x.c].cap));
+
 // Waarom kan deze kaart nu niet aangesteld worden? Leeg als het wel kan.
 export function waaromNiet(R, q, c) {
   const k = R.kaarten[c];
@@ -64,7 +67,7 @@ export function beschrijf(R, z, d) {
       V.kop = 'Kies je actie';
       V.uitleg = d.opt.some((o) => o.a === 'A') ? 'Stel een denker aan uit je hand, of kies Lezen, Schrijven of Spreken.' : 'Je kan nu geen denker aanstellen. Kies Lezen, Schrijven of Spreken.';
       d.opt.forEach((o, i) => {
-        if (o.a === 'R') doel('rij', i, { r: o.r }, `${RIJNAAM[o.r]}: ${rijTekst(q.rijen[o.r].length, o.r)}`);
+        if (o.a === 'R') doel('rij', i, { r: o.r, letop: o.r === 1 && !plaatsVoorBoek(R, q) ? 'Er is nergens plaats voor een {boek}' : null }, `${RIJNAAM[o.r]}: ${rijTekst(q.rijen[o.r].length, o.r)}`);
         else aanstellen(o, i);
       });
       break;
@@ -86,7 +89,7 @@ export function beschrijf(R, z, d) {
     case 'steen': {
       const kan = d.opt.some((o) => o.z !== undefined);
       V.kop = kan ? 'Pak een idee uit de Bibliotheek' : 'Er ligt geen passend idee';
-      V.uitleg = d.opt.some((o) => o.her) ? 'Alle stenen tonen hetzelfde. Je mag ze eerst opnieuw gooien.' : nog.trim();
+      V.uitleg = d.opt.some((o) => o.her) ? (z.bib.length === 1 ? 'Er ligt nog maar 1 steen. Je mag eerst alle stenen opnieuw gooien.' : 'Alle stenen tonen hetzelfde. Je mag ze eerst opnieuw gooien.') : nog.trim();
       d.opt.forEach((o, i) => {
         if (o.z !== undefined) doel('steen', i, { z: o.z, t: o.t }, `Pak {${IDEETEKEN[o.t]}} ${IDEENAAM[o.t]}${o.z === 5 ? ' met het Wilde Idee' : ''}`);
         else knop(o.her ? 'Alle stenen opnieuw gooien' : 'Geen idee pakken', i, !kan && !!o.her);
@@ -94,14 +97,14 @@ export function beschrijf(R, z, d) {
       break;
     }
     case 'alleOfHer':
-      V.kop = 'Alle stenen tonen hetzelfde';
-      V.uitleg = 'Je mag ze eerst opnieuw gooien.';
+      V.kop = z.bib.length === 1 ? 'Er ligt nog maar 1 steen' : 'Alle stenen tonen hetzelfde';
+      V.uitleg = 'Je mag eerst alle stenen opnieuw gooien.';
       d.opt.forEach((o, i) => knop(o ? 'Alle stenen opnieuw gooien' : d.kan ? `Pak ${veel(d.kan, 'idee', 'ideeën')}` : 'Geen idee pakken', i, !o && !!d.kan));
       break;
     case 'bewaren':
       V.kop = `Bewaar je {${IDEETEKEN[d.soort]}} op ${op(d.r, d.i)}?`;
       V.uitleg = 'Een bewaard idee is 1 punt waard op het einde. Je kan er niet meer mee betalen.';
-      d.opt.forEach((o, i) => knop(o ? 'Bewaren voor 1 punt' : 'In mijn voorraad houden', i, !!o));
+      d.opt.forEach((o, i) => knop(o ? 'Bewaren voor 1 punt' : 'Zelf houden', i, !!o));
       break;
     case 'leg':
       V.kop = d.n > 1 ? `Leg een boek (nog ${d.n})` : 'Leg een boek';

@@ -198,7 +198,7 @@ const LEVENSWERK = {
   'De Stad der Vrouwen': [/^Vrouwen/, (d) => VROUWEN.has(d.naam)],
   Wereldburger: [/buiten Europa, de VS en Canada/, (d) => LANDEN_BUITEN.test(d.plaats)],
   'Dichters en Denkers': [/literair/, (d) => d.kenmerk.includes('l')],
-  'Verboden Boeken': [/vervolgd, verbannen of gevangengezet/, (d) => d.kenmerk.includes('b')],
+  'Verboden Denkers': [/vervolgd werden om politiek, geloof of afkomst/, (d) => d.kenmerk.includes('b')],
   'De Natuurfilosoof': [/wiskundige, natuurwetenschapper of arts/, (d) => d.kenmerk.includes('w')],
   'De Klassieken': [/voor 1600/, (d) => d.jaar < 1600],
   Tijdgenoten: [/1900 of later/, (d) => d.jaar >= 1900],
@@ -977,10 +977,10 @@ test('geel: elke gele denker van de Academie is hierboven beschreven, met dezelf
   const lijst = ACA.K.map((d, c) => ({ ...d, c })).filter((d) => d.code.startsWith('geel '));
   assert.ok(lijst.length > 0);
   const TEKST = {
-    rij: /^1 punt per denker in \{r[012]\}\.$/, hand: /^1 punt per \{kaart\} in je hand \(hoogstens (\d+)\)\.$/,
-    idee: /^1 punt per idee dat je over hebt \(hoogstens (\d+)\)\.$/, kortste: /^(\d+) punten per denker in je kortste rij\.$/,
-    citaten: /^1 punt per (\d+) geciteerde kaarten in je academie \(hoogstens (\d+)\)\.$/, boekenhier: /^1 punt extra per \{boek\} op deze denker\.$/,
-    boeken: /^1 punt per (\d+) \{boek\} in je academie\.$/, tradities: /^1 punt per traditie in je academie \(hoogstens 4\)\.$/,
+    rij: /^1 punt per denker in \{r[012]\}\.$/, hand: /^1 punt per \{kaart\} in je hand \(hoogstens (\d+) punten\)\.$/,
+    idee: /^1 punt per idee dat je over hebt \(hoogstens (\d+) punten\)\.$/, kortste: /^(\d+) punten per denker in je kortste rij\.$/,
+    citaten: /^1 punt per (\d+) geciteerde kaarten in je academie \(hoogstens (\d+) punten\)\.$/, boekenhier: /^1 punt extra per \{boek\} op deze denker\.$/,
+    boeken: /^1 punt per (\d+) \{boek\} in je academie\.$/, tradities: /^1 punt per traditie in je academie \(hoogstens 4\)\. Een \{tX\} denker telt hier voor 1 traditie die je nog mist\.$/,
   };
   for (const { c, naam, code } of lijst) {
     const [, wat, ...getallen] = code.split(' ');

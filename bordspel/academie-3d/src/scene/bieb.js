@@ -90,7 +90,7 @@ export class Bieb {
     const rest = [0, 1, 2, 3, 4, 5].filter((x) => x !== t);
     const v = rest[(i * 2 + t) % 5]; const z = rest[(i * 3 + 1 + t) % 5 === (i * 2 + t) % 5 ? (i * 3 + 2 + t) % 5 : (i * 3 + 1 + t) % 5];
     const a = this.zijMat || [];
-    return [a[z], a[rest[0]], a[t], a[rest[4]], a[v], a[rest[2]]];
+    return [a[z], a[rest[0]], a[t], a[rest[4]], a[t], a[rest[2]]];
   }
 
   // bib: lijst zijden in de Bibliotheek. Toont stenen op volgorde; de rest staat op de trap.

@@ -684,7 +684,7 @@ export class Motor {
       if (t.geen && t.geen.some((y) => y[0] === r && y[1] === i)) return false;
       return !(t.niet && t.niet[0] === r && t.niet[1] === i);
     });
-    if (!opt.length) return;
+    if (!opt.length) { this.meld({ e: 'geenPlaats', p: t.p }); return; }
     this.vraag(t.p, 'leg', opt, { n: t.n, taak: t, bij: t.bij });
   }
 

@@ -82,6 +82,7 @@ class App {
   async instellen() {
     const x = await instellingen(this.I, (k, v) => { this.I[k] = v; bewaard.zet('instellingen', this.I); this.pasIn(); if (k === 'geluid') { this.geluid.wek(); this.geluid.speel('idee', 2); } }, { inSpel: !this.inMenu });
     if (x === 'menu') this.menu();
+    if (x === 'regels') regels();
   }
 
   // --- startscherm ---
@@ -147,6 +148,7 @@ class App {
   }
 
   async nieuw(spelers, { seed = (Math.random() * 2 ** 32) >>> 0, rond = false } = {}) {
+    if (this.inMenu && bewaard.lees('spel') && !await venster('Een nieuw spel beginnen?', el('p', {}, 'Je hebt nog een spel lopen. Begin je een nieuw spel, dan is het oude weg.'), { klas: 'klein', knoppen: [['Terug', null], ['Nieuw spel', 1, true]] })) return;
     this.verlaatMenu();
     const T = new Tafel(R, { spelers, seed });
     await this.speel(T, { rond });
@@ -163,7 +165,7 @@ class App {
     this.wereld.sfeer(T.s.ronde, false);
     this.toonStand(kijker);
     if (net) for (const z of net.zetels) this.stuurStand(z);
-    if (T.s.fase === 'opzet') await this.opzet(sein);
+    if (T.s.fase === 'opzet') await this.opzet(sein, rond);
     if (sein !== this.sein) return;
     if (rond) this.rondStraks(sein);
     await this.lus(sein);
@@ -179,7 +181,7 @@ class App {
     this.regie.zet(zichtVan(this.T.s, kijker), { kijker, spelers: this.T.spelers, alleen: this.mensen.length <= 1, bord });
   }
 
-  async opzet(sein) {
+  async opzet(sein, rond = false) {
     const T = this.T;
     const stappen = [];
     for (let p = 0; p < T.spelers.length; p++) {
@@ -188,7 +190,7 @@ class App {
       if (T.spelers[p].soort === 'ver') continue;
       if (this.mensen.length > 1) await doorgeven(T.spelers[p]);
       this.toonStand(p);
-      const keuze = await opzetvenster(R, T.s.sp[p].opzet, { naam: T.spelers[p].naam, doelen: T.s.doelen, alleen: this.mensen.length <= 1 });
+      const keuze = await opzetvenster(R, T.s.sp[p].opzet, { naam: T.spelers[p].naam, doelen: T.s.doelen, alleen: this.mensen.length <= 1, rond });
       if (sein !== this.sein) return;
       stappen.push(T.opzet(p, keuze));
     }

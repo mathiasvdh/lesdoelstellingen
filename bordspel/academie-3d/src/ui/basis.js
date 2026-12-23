@@ -47,7 +47,7 @@ export function rijk(tekst, { woorden = false } = {}) {
     if (IDEETEKEN.includes(t) || t === 'idee') zicht.append(munt(t, { klas: 'inl', stil: true }));
     else if (t[0] === 'r' && t.length === 2) zicht.append(el(`span.rijw.r${t[1]}`, {}, ico(t), RIJNAAM[+t[1]]));
     else if (t[0] === 't' && t.length === 2) zicht.append(el(`span.tradw.${t}`, {}, ico(t), TRADBIJ[TRADTEKEN.indexOf(t[1])]));
-    else zicht.append(el('span.ding', {}, ico(t), woorden ? LOS[t] : ''));
+    else zicht.append(el('span.ding', {}, ico(t), woorden ? (t === 'boek' && tekst.startsWith('{boek}') ? 'boeken' : LOS[t]) : ''));
   }
   f.append(zicht, el('span.sr', {}, platteTekst(tekst)));
   return f;

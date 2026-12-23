@@ -18,7 +18,7 @@ const K = { w: kaarten('w', W), a: kaarten('a', A) };
 const zwermHoog = Math.max(...['w', 'a'].map((s) => { const h = {}; for (const x of K[s]) { const b = Math.max(-25, Math.min(22.5, 2.5 * Math.floor(x.d / 2.5))); h[b] = (h[b] || 0) + 1; } return Math.max(...Object.values(h)); }));
 const bronnen = [['kaarten', 'Punten op de kaarten'], ['eieren', 'Eieren of boeken'], ['doelen', 'Doelen per ronde'], ['geciteerd', 'Kaarten onder een kaart'], ['bonus', 'Bonuskaart of levenswerk'], ['opgeslagen', 'Voedsel of ideeën op kaarten'], ['overig', 'Gele krachten']];
 const acties = [['aanstellen', 'Een kaart spelen'], ['lezen', 'Voedsel of ideeën nemen'], ['schrijven', 'Eieren of boeken leggen'], ['spreken', 'Kaarten trekken']];
-const stijlen = [['breed', 'Breed bord'], ['lezen', 'Vooral voedsel of Lezen'], ['schrijven', 'Vooral eieren of Schrijven'], ['spreken', 'Vooral kaarten of Spreken']];
+const stijlen = [['breed', 'Breed bord'], ['lezen', 'Vooral voedsel of Lezen'], ['schrijven', 'Vooral eieren of Schrijven'], ['spreken', 'Vooral kaarten of Spreken'], ['twee rijen', 'Twee even lange rijen']];
 const feiten = [['Gemiddelde eindscore', 'score.gemiddeld', 1, ''], ['Standaardafwijking', 'score.sd', 1, ''], ['Score van de winnaar', 'winnaar', 1, ''], ['Voorsprong op de tweede', 'marge.gemiddeld', 1, ''], ['Kaarten op het bord', 'kaartenGespeeld.gemiddeld', 1, ''], ['Keer dat de leiding wisselt', 'leiderswissels', 1, ''], ['Startspeler wint', 'perStoel.0.winst', 1, '%'], ['Roze krachten per spel', 'rozePerPartij', 1, ''], ['Bruine krachten per speler', 'bruinPerSpeler', 1, '']];
 const oudRij = (naam, f, eenheid = '', d = 0) => ({ eenheid, d, naam, rijen: [['w', 'Wingspan', ZOEKER?.w], ['o', 'Oude app', OUD.zoeker], ['a', 'Nieuw', ZOEKER?.a]].filter((x) => x[2]).map(([k, t, u]) => ({ k, naam: t, v: f(u) })) });
 const oud = [['g-oud-score', oudRij('Gemiddelde score', (u) => u.score.gemiddeld)], ['g-oud-lezen', oudRij('Beurten voor voedsel of Lezen', (u) => u.acties.lezen, '%')], ['g-oud-start', oudRij('Startspeler wint', (u) => u.perStoel[0].winst, '%')], ['g-oud-leider', oudRij('Leider na ronde 1 wint', (u) => u.leiderWint[0], '%')]];
@@ -39,6 +39,7 @@ const laag = Math.min(...verschil); const hoog = Math.max(...verschil);
 const tussen = Math.round(laag) === Math.round(hoog) ? `ongeveer ${Math.round(hoog)}` : `${Math.round(laag)} tot ${Math.round(hoog)}`;
 const maxAandeel = Math.max(...N.flatMap((n) => bronnen.map(([k]) => Math.abs(METING[n].a.aandeel[k] - METING[n].w.aandeel[k]))));
 const maxActie = Math.max(...N.flatMap((n) => acties.map(([k]) => Math.abs(METING[n].a.acties[k] - METING[n].w.acties[k]))));
+const maxRonde = Math.max(...N.flatMap((n) => acties.flatMap(([k]) => [0, 1, 2, 3].map((r) => Math.abs(METING[n].a.actiesPerRonde[r][k] - METING[n].w.actiesPerRonde[r][k])))));
 const m2 = METING[2]; const m4 = METING[4]; const telOud = (ok) => MECHANIEKEN.flatMap((g) => g[1]).filter((x) => x.ok === ok).length;
 const NIV = { student: 'Student', docent: 'Docent', professor: 'Professor' };
 const zelf = (nv, n) => NIVEAUS.find((x) => x.wat === 'zelf' && x.niveau === nv && x.spelers === n); const duel = (a, b) => NIVEAUS.find((x) => x.wat === 'duel' && x.a === a && x.b === b);
@@ -83,7 +84,7 @@ ${readFileSync(hier('./verslag/pagina.css'), 'utf8')}</style>
 <p>De twee verdelingen vallen bijna samen. Bij elk spelersaantal scoort De Academie ${tussen} punten hoger.</p>
 <div class="twee scheef"><div class="paneel"><h3>Hoe vaak komt welke score voor?</h3><p>Aandeel van de spelers per vak van 5 punten</p>${graf('g-scores', 'Verdeling van de eindscores')}</div>
 <div class="paneel"><h3>De cijfers</h3><div class="rol" style="margin-top:.4rem"><table class="getal"><thead><tr><th scope="col" id="feitkop">2 spelers</th><th scope="col">Wingspan</th><th scope="col">Academie</th></tr></thead><tbody id="feiten"></tbody></table></div></div></div>
-${alsTabel(KOP, [perN('Gemiddelde eindscore', (u) => u.score.gemiddeld), perN('Standaardafwijking', (u) => u.score.sd), perN('Laagste tien procent', (u) => u.score.p10, 0), perN('Hoogste tien procent', (u) => u.score.p90, 0), perN('Score van de winnaar', (u) => u.winnaar), perN('Voorsprong op de tweede', (u) => u.marge.gemiddeld), perN('Verschil tussen eerste en laatste', (u) => u.eersteLaatste), perN('Kaarten op het bord', (u) => u.kaartenGespeeld.gemiddeld), perN('Startspeler wint', (u) => u.perStoel[0].winst, 1, '%')])}
+${alsTabel(KOP, [perN('Gemiddelde eindscore', (u) => u.score.gemiddeld), perN('Standaardafwijking', (u) => u.score.sd), perN('Tien procent haalt hoogstens', (u) => u.score.p10, 0), perN('Tien procent haalt minstens', (u) => u.score.p90, 0), perN('Score van de winnaar', (u) => u.winnaar), perN('Voorsprong op de tweede', (u) => u.marge.gemiddeld), perN('Verschil tussen eerste en laatste', (u) => u.eersteLaatste), perN('Kaarten op het bord', (u) => u.kaartenGespeeld.gemiddeld), perN('Startspeler wint', (u) => u.perStoel[0].winst, 1, '%')])}
 </section>
 
 <section class="breed"><h2>Waar de punten vandaan komen</h2>
@@ -106,14 +107,14 @@ ${alsTabel(KOP, [...[0, 1, 2].map((r) => perN(`Leider na ronde ${r + 1} wint`, (
 </section>
 
 <section class="breed"><h2>Sterke en zwakke kaarten</h2>
-<p>Elk punt is een kaart. Rechts van de streep staan kaarten waarmee spelers vaker winnen dan gemiddeld, links kaarten waarmee ze minder vaak winnen. Dit zijn partijen met 2 spelers. Een verschil van 5 procentpunt kan bij weinig gespeelde kaarten toeval zijn.</p>
+<p>Elk punt is een kaart die minstens 60 keer gespeeld is. Rechts van de streep staan kaarten waarmee spelers vaker winnen dan gemiddeld, links kaarten waarmee ze minder vaak winnen. Dit zijn partijen met 2 spelers. Een verschil van 5 procentpunt kan bij weinig gespeelde kaarten toeval zijn.</p>
 <div class="twee"><div class="paneel"><h3>Wingspan</h3><p>Verschil in winstkans, in procentpunt (pp)</p>${graf('g-kaart-w', 'Winstkans per kaart in Wingspan')}</div><div class="paneel"><h3>De Academie</h3><p>Verschil in winstkans, in procentpunt (pp)</p>${graf('g-kaart-a', 'Winstkans per kaart in De Academie')}</div></div>
-<p>De meting herkent wat spelers weten: een <a href="${BGG}">analyse van 4500 partijen op Board Game Arena</a> noemt Common Raven, Chihuahuan Raven, Killdeer en Franklin\u2019s Gull de sterkste vogels. Hier staan die op plaats ${plaats.join(', ').replace(/, (\d+)$/, ' en $1')} van de ${K.w.length}.</p>
+<p>De meting herkent wat spelers weten: een <a href="${BGG}">analyse van 4500 partijen op Board Game Arena</a> noemt Common Raven, Chihuahuan Raven, Killdeer en Franklin\u2019s Gull de sterkste vogels. Hier staan die op plaats ${plaats.join(', ').replace(/, (\d+)$/, ' en $1')} van de ${K.w.length} vogels.</p>
 <details><summary>Toon de sterkste en zwakste kaarten</summary><div class="twee"><div><h3>Wingspan, sterkst</h3>${lijstK(K.w.slice(0, 10))}</div><div><h3>De Academie, sterkst</h3>${lijstK(K.a.slice(0, 10))}</div><div><h3>Wingspan, zwakst</h3>${lijstK(K.w.slice(-10).reverse())}</div><div><h3>De Academie, zwakst</h3>${lijstK(K.a.slice(-10).reverse())}</div></div></details>
 </section>
 
 ${ZOEKER ? `<section class="breed"><h2>De oude app speelde anders</h2>
-<p>Een ander soort computerspeler, die mogelijke zetten uitprobeert, speelde de drie versies met 2 spelers. In de oude app liepen de scores hoger op en was Lezen bijna nooit de moeite. Een doel gaf het aantal zelf als punten: De Encyclopedie leverde gemiddeld ${nl(19.8)} punten op. Speler 1 begon elke ronde en won vaker.</p>
+<p>Een ander soort computerspeler, die mogelijke zetten uitprobeert, speelde de drie versies met 2 spelers. In de oude app liepen de scores hoger op en was Lezen bijna nooit de moeite. Een doel gaf het aantal zelf als punten: De Encyclopedie leverde gemiddeld ${nl(OUD.zoeker.extra.doelen['De Encyclopedie'].gemiddeld)} punten op. Speler 1 begon elke ronde en won vaker.</p>
 <div class="vier">${oud.map(([id, r]) => `<div class="paneel"><h3>${r.naam}</h3>${graf(id, r.naam)}</div>`).join('')}</div>
 <p>Ook de krachten klopten vaak niet. Van de 170 kaarten deden er 64 precies wat erop stond en 26 nooit iets.</p></section>` : ''}
 
@@ -127,7 +128,7 @@ ${ZOEKER ? `<section class="breed"><h2>De oude app speelde anders</h2>
 <div class="rol"><table class="mech"><thead><tr><th scope="col">Mechaniek</th><th scope="col">Wingspan</th><th scope="col">Oude app</th><th scope="col">Nieuwe versie</th></tr></thead><tbody>${MECHANIEKEN.map(([kop, rijen]) => `<tr class="kopje"><th scope="colgroup" colspan="4">${kop}</th></tr>${rijen.map((x) => `<tr><th scope="row">${esc(x.m)}</th><td data-k="Wingspan">${esc(x.w)}</td><td data-k="Oude app">${stand(x.ok, WOORD[x.ok])}<br>${esc(x.o)}</td><td data-k="Nieuw">${esc(x.n)}${x.eigen ? ' <strong>(eigen invulling)</strong>' : ''}</td></tr>`).join('')}`).join('')}</tbody></table></div></section>
 
 <section class="breed"><h2>Alleen spelen</h2>
-<p>Op de computer speel je tegen 1, 2 of 3 computerspelers. Aan tafel speel je tegen de Automaat, die elke beurt een kaart omdraait.</p>
+<p>Op de computer speel je in je eentje tegen 1, 2 of 3 computerspelers. Aan tafel speel je tegen de Automaat, die elke beurt een kaart omdraait.</p>
 <div class="twee"><div class="paneel"><h3>Computerspelers in het spel</h3><p>Gemiddelde score tegen spelers van hetzelfde niveau</p>${tabel(['Niveau', '2 spelers', '3 spelers', '4 spelers'], ['student', 'docent', 'professor'].map((nv) => [NIV[nv], ...[2, 3, 4].map((n) => (zelf(nv, n) ? nl(zelf(nv, n).gemiddeld) : ''))]))}<p>${[duel('docent', 'student'), duel('professor', 'docent')].filter(Boolean).map((d) => `${NIV[d.a]} wint ${nl(d.wint, 0)}% van de partijen tegen ${NIV[d.b]}.`).join(' ')}</p></div>
 <div class="paneel"><h3>De Automaat aan tafel</h3><p>Zo vaak wint een speler die speelt zoals de computer op dat niveau</p>${tabel(['Automaat', 'Student', 'Docent', 'Professor'], [['Student', -20], ['Docent', 0], ['Professor', 20], ['Decaan', 30]].map(([t, x]) => [`${t} (${x > 0 ? `+${x}` : x < 0 ? `\u2212${-x}` : '0'})`, wintVan('student', x), wintVan('docent', x), wintVan('professor', x)]))}</div></div></section>
 
@@ -151,11 +152,12 @@ const eis = (goed, wat) => { if (!goed) throw new Error(`Deze zin klopt niet mee
 const rA = (n, s, k) => METING[n][s].actiesPerRonde.map((r) => r[k]);
 eis(N.every((n) => ['w', 'a'].every((s) => rA(n, s, 'schrijven')[3] > rA(n, s, 'schrijven')[0] + 10 && rA(n, s, 'lezen')[0] > rA(n, s, 'lezen')[3] + 5)), 'eerst verzamelen, daarna boeken leggen');
 eis(laag > 0, 'De Academie scoort bij elk spelersaantal hoger');
-const zinActies = `In ronde 1 nemen spelers vaker voedsel of ideeën, in ronde 4 leggen ze vooral eieren of boeken. Die opbouw is in beide spellen gelijk. Over het hele spel verschilt geen enkele actie meer dan ${nl(maxActie)} procentpunt.`;
+const zinActies = `In ronde 1 nemen spelers vaker voedsel of ideeën dan in ronde 4. In ronde 4 leggen ze vooral eieren of boeken. Dat verloop lijkt in beide spellen op elkaar. Over het hele spel verschilt geen enkele actie meer dan ${nl(maxActie)} procentpunt, in een aparte ronde hoogstens ${nl(maxRonde)}.`;
 const mis = P.filter((x) => x.gehaald === false);
 const zinnen = [];
 for (const x of mis) {
-  if (x.test === 'B') zinnen.push(`Het doel van 2 bruine krachten per beurt haalt ook Wingspan niet (${x.w}). Dat doel lag te hoog.`);
+  if (x.test === 'A') zinnen.push(`Niet elke speler begint met een kaart van 0 of 1 idee (${x.a}, in Wingspan ${x.w}). Dat hangt af van het toeval bij het delen.`);
+  else if (x.test === 'B') zinnen.push(`Het doel van 2 bruine krachten per beurt haalt ook Wingspan niet (${x.w}). Dat doel lag te hoog.`);
   else if (x.test === 'D') { eis(m4.a.rozePerPartij > 20, 'roze boven 20'); zinnen.push(`Roze krachten werken iets vaker dan gepland (${x.a} keer per spel, in Wingspan ${x.w}).`); } else if (x.test === 'E') zinnen.push(`De zwakste bouwstijl wint ${x.a}, in Wingspan ${x.w}. Wie enkel op die rij inzet, heeft het in beide spellen moeilijker.`);
   else throw new Error(`Geen uitleg bij test ${x.test}: ${x.vraag}`);
 }

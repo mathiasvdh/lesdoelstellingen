@@ -103,19 +103,22 @@ export class Scherm {
         onclick: () => this.doe.doel(r),
       }, z.n > 2 ? null : el('span.doel-tekst', { 'aria-hidden': 'true' }, rijk(t.d.tekst)), el('span.doel-kort', { 'aria-hidden': 'true' }, doelkort(t.d)), el('b', { 'aria-hidden': 'true' }, t.klaar ? `+${t.pt[this.kijker]}` : mijn)));
     }
+    const had = this.spelerVak.contains(document.activeElement) ? document.activeElement.dataset.p : null;
     leeg(this.spelerVak);
     this.spelerVak.classList.toggle('veel', z.n > 3);
     this.boven.classList.toggle('veel', z.n > 3);
     z.sp.forEach((s, p) => {
       const sp = this.spelers[p];
-      this.spelerVak.append(el(`button.speler${p === z.aan ? '.aan' : ''}${p === this.bord ? '.kijk' : ''}`, {
+      const pt = z.eind ? z.eind[p].totaal : tussenstand(R, z, p);
+      this.spelerVak.append(el(`button.speler${p === z.aan && !z.eind ? '.aan' : ''}${p === this.bord ? '.kijk' : ''}`, {
         type: 'button', stijl: { '--kl': `var(--sp${sp.kleur})` }, 'data-p': p,
-        'aria-label': `${s.naam}${p === z.aan ? ', aan zet' : ''}. ${tussenstand(R, z, p)} punten op tafel, ${s.idee.reduce((a, b) => a + b)} ideeën, ${s.hand.length} kaarten in de hand. Bekijk deze academie`,
+        'aria-label': `${s.naam}${p === z.aan && !z.eind ? ', aan zet' : ''}. ${pt} punten op tafel, ${s.idee.reduce((a, b) => a + b)} ideeën, ${s.hand.length} kaarten in de hand. Bekijk deze academie`,
         onclick: () => this.doe.bekijk(p),
       }, el('span.avatar', { 'aria-hidden': 'true' }, dier(sp.avatar, sp.kleur)),
       el('span.sp-naam', { 'aria-hidden': 'true' }, s.naam),
-      el('span.sp-cijfers', { 'aria-hidden': 'true' }, ico('punt'), el('span', {}, tussenstand(R, z, p)), ico('idee', 'los'), el('span', {}, s.idee.reduce((a, b) => a + b)), ico('kaart', 'los'), el('span', {}, s.hand.length))));
+      el('span.sp-cijfers', { 'aria-hidden': 'true' }, ico('punt'), el('span', {}, pt), ico('idee', 'los'), el('span', {}, s.idee.reduce((a, b) => a + b)), ico('kaart', 'los'), el('span', {}, s.hand.length))));
     });
+    if (had !== null) $(`[data-p="${had}"]`, this.spelerVak)?.focus();
   }
 
   toonIdeeen() {
@@ -127,13 +130,16 @@ export class Scherm {
   toonHand() {
     const { z, R } = this;
     const q = z.sp[this.kijker];
-    const oud = new Map($$('.hk', this.handVak).map((e) => [+e.dataset.c, e]));
+    const werken = this.werken();
+    // Krijgt de speler er een levenswerk bij, dan kunnen er andere kaarten meetellen: dan maken we alles opnieuw.
+    const vers = String(werken) !== this.handVak.dataset.werken; this.handVak.dataset.werken = String(werken);
+    const oud = new Map(vers ? [] : $$('.hk', this.handVak).map((e) => [+e.dataset.c, e]));
     leeg(this.handVak);
     if (!q.hand.length) this.handVak.append(el('p.hand-leeg', {}, 'Je hand is leeg. Met Spreken trek je kaarten.'));
     q.hand.forEach((c) => {
       let e = oud.get(c);
       if (!e) {
-        e = this.aanwijs(handkaart(R, c), () => ({ c }));
+        e = this.aanwijs(handkaart(R, c, { werken }), () => ({ c }));
         const knop = e;
         e.addEventListener('click', () => this.klikHand(c, knop));
       }
@@ -143,9 +149,12 @@ export class Scherm {
     this.handVak.style.setProperty('--n', q.hand.length);
   }
 
+  // De levenswerken van wie kijkt. Die van een ander zijn onbekend (-1).
+  werken() { return (this.z.sp[this.kijker].bonus || []).filter((b) => b >= 0); }
+
   toonWerken() {
     const { z, R } = this;
-    const eigen = z.sp[this.kijker].bonus.filter((b) => b >= 0);
+    const eigen = this.werken();
     leeg(this.werkVak);
     // Meer dan een levenswerk, of een gsm: korte tegels, zodat de open kaarten en de hand vrij blijven.
     // De volledige tegel komt dan bij aanwijzen of met een tik.
@@ -217,7 +226,7 @@ export class Scherm {
     this.grootVak.classList.toggle('bijwerk', lw !== null);
     if (lw !== null) { leeg(this.grootVak).append(levenswerk(this.R, lw, { z: this.z, p: this.kijker })); this.grootVak.classList.remove('links'); this.grootVak.hidden = false; return; }
     const reden = !slot && this.kies && ['hoofd', 'extra'].includes(this.kies.d.k) && this.z.sp[this.kijker].hand.includes(c) ? waaromNiet(this.R, this.z.sp[this.kijker], c) : '';
-    leeg(this.grootVak).append(grotekaart(this.R, c, { slot, extra: reden ? el('p.reden', {}, rijk(reden)) : null }));
+    leeg(this.grootVak).append(grotekaart(this.R, c, { slot, werken: this.werken(), extra: reden ? el('p.reden', {}, rijk(reden)) : null }));
     this.grootVak.classList.toggle('links', !rechts && (v.left + v.right) / 2 > innerWidth * 0.5);
     this.grootVak.hidden = false;
     this.grootVak.scrollTop = 0;
@@ -264,6 +273,11 @@ export class Scherm {
     if (v.bron && v.bron[0] === this.bord) this.slotKnop[v.bron[1]][v.bron[2]].classList.add('doelwit');
 
     const eigen = this.bord === this.kijker;
+    if (!eigen && !v.doelen.some((x) => ['open', 'stapel', 'steen'].includes(x.w))) {
+      this.kopTekst(`Dit is de academie van ${this.z.sp[this.bord].naam}`, 'Ga terug naar je eigen bord om te kiezen.', null);
+      this.knop('Naar mijn bord', () => this.doe.bekijk(this.kijker), 'terug');
+      return;
+    }
     const vrij = v.doelen.filter((x) => x.w === 'vrij');
     const kanHand = new Set([...v.doelen.filter((x) => x.w === 'hand').map((x) => x.c), ...vrij.filter((x) => x.c !== undefined).map((x) => x.c)]);
     if (kanHand.size || ['hoofd', 'extra', 'weg', 'citeer', 'ruilKaart'].includes(d.k)) {
@@ -322,7 +336,7 @@ export class Scherm {
     const { R } = this;
     leeg(this.blad).append(el('div.blad-in', { role: 'group', 'aria-label': platteTekst(v.kop) }, v.doelen.map((x) => {
       if (x.w === 'levenswerk') { const b = levenswerk(R, x.b, { z: this.z, p: this.kijker, knop: true }); b.addEventListener('click', () => this.antwoord(x.i)); return b; }
-      return el('button.kaartknop', { type: 'button', 'aria-label': x.tekst, onclick: () => this.antwoord(x.i) }, grotekaart(R, x.c));
+      return el('button.kaartknop', { type: 'button', 'aria-label': x.tekst, onclick: () => this.antwoord(x.i) }, grotekaart(R, x.c, { werken: this.werken() }));
     })));
     this.blad.hidden = false;
   }
@@ -333,7 +347,18 @@ export class Scherm {
   klikRij(r) {
     if (!this.kies || this.bord !== this.kijker) return;
     const x = this.kies.v.doelen.find((y) => y.w === 'rij' && y.r === r) || (this.kies.kaart !== null && this.kies.v.doelen.find((y) => y.w === 'vrij' && y.r === r && y.c === this.kies.kaart));
-    if (x && !(x.w === 'rij' && this.kies.kaart !== null)) this.antwoord(x.i);
+    if (!x || (x.w === 'rij' && this.kies.kaart !== null)) return;
+    if (x.letop && this.kies.gewaarschuwd !== r) { this.kies.gewaarschuwd = r; this.letOp(x, r); return; }
+    this.antwoord(x.i);
+  }
+
+  // Een actie die niets oplevert, vraagt een tweede klik.
+  letOp(x, r) {
+    this.kopTekst(x.letop, `Kies je toch {r${r}}, dan krijg je geen boeken.`, null);
+    leeg(this.vraagKnoppen);
+    this.knop(`Toch {r${r}}`, () => this.antwoord(x.i));
+    this.knop('Andere actie', () => { this.kies.gewaarschuwd = null; this.toonVraag(); }, 'terug', true);
+    if (this.metToetsen) this.zetFocus();
   }
 
   klikSlot(r, i) {

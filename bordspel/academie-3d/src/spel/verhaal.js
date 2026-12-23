@@ -19,6 +19,7 @@ export function vertel(R, z, e, wie = (p) => z.sp[p].naam) {
     case 'idee': return e.van === 'bib' ? `${N} pakt ${e.z === 5 ? '{idee} en maakt er ' : ''}${t(e.t)}${e.z === 5 ? ' van' : ' uit de Bibliotheek'}.` : `${N} krijgt ${e.n > 1 ? `${e.n} ` : ''}${t(e.t)}.`;
     case 'ideeWeg': return `${N} geeft ${t(e.t)} af.`;
     case 'boek': return `${N} legt ${e.n} {boek} op ${op(e.p, e.r, e.i)}.`;
+    case 'geenPlaats': return `${N} vindt geen plaats voor een {boek}.`;
     case 'boekWeg': return `${N} haalt 1 {boek} weg bij ${op(e.p, e.r, e.i)}.`;
     case 'bewaar': return `${N} bewaart ${t(e.t)} op ${op(e.p, e.r, e.i)}.`;
     case 'citeer': return `${op(e.p, e.r, e.i)} citeert ${kaart(e.c)}.`;

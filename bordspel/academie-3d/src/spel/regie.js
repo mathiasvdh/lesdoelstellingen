@@ -40,6 +40,7 @@ export class Regie {
     this.s.plekken.classList.add('wissel');
     this.w.pion.groep.visible = false;
     await this.w.bord.wissel(this.z.sp[p].rijen, { beweeg: this.snel !== Infinity });
+    this.w.vuil = true;
     this.s.plekken.classList.remove('wissel');
     this.s.toonTafel();
   }
@@ -47,7 +48,7 @@ export class Regie {
   // Portretten van kaarten die zo dadelijk op het bord kunnen komen.
   warm() { for (const c of [...this.z.open, ...this.z.sp[this.kijker].hand]) if (c >= 0) warmPortret(this.R.kaarten[c]); }
 
-  ververs() { this.warm(); this.s.toon(this.z, { kijker: this.kijker, bord: this.bord, spelers: this.spelers }); }
+  ververs() { this.warm(); this.w.vuil = true; this.s.toon(this.z, { kijker: this.kijker, bord: this.bord, spelers: this.spelers }); }
 
   mid(v) { return [v.l + v.b / 2, v.t + v.h / 2]; }
 
@@ -64,7 +65,7 @@ export class Regie {
     const hier = e.p === this.bord;
     const zin = vertel(R, z, e, this.wie);
     if (zin && !['betaal'].includes(e.e)) this.log.push({ p: e.p ?? null, tekst: zin, soort: e.e, ronde: e.e === 'ronde' ? e.ronde : z.ronde });
-    if (zin && e.p !== undefined && !(mij && STIL_VOOR_MIJ.has(e.e))) s.meld(zin, { p: e.p });
+    if (zin && e.p !== undefined && e.e !== 'betaal' && !(mij && STIL_VOOR_MIJ.has(e.e))) s.meld(zin, { p: e.p });
     if (e.c >= 0) warmPortret(R.kaarten[e.c]);
     const pas = () => { pasToe(z, e); this.ververs(); };
     const bij = (e.bij && e.bij[0] === e.p) ? e.bij : null;

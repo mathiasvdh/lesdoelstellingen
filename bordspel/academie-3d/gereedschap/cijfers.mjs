@@ -19,7 +19,8 @@ export const NIVEAUS = regels('niveaus.jsonl');
 export const VOORRAAD = regels('voorraad.jsonl');
 export const AUTOMAAT = existsSync(new URL('automaat.json', UIT)) ? lees('automaat.json') : [];
 const oud = (naam) => JSON.parse(readFileSync(new URL(`../sim/oud/uitslag/${naam}.json`, import.meta.url), 'utf8'));
-export const OUD = { zoeker: oud('zoeker-2'), vuist: { 2: oud('vuistregel-2'), 3: oud('vuistregel-3'), 4: oud('vuistregel-4') } };
+// zoeker: evenveel pogingen als in de andere twee spellen. veel: met 120 pogingen per zet.
+export const OUD = { zoeker: oud('zoeker-2'), veel: oud('zoeker-2-k120'), vuist: { 2: oud('vuistregel-2'), 3: oud('vuistregel-3'), 4: oud('vuistregel-4') } };
 
 export const nl = (x, d = 1) => (x === null || x === undefined || Number.isNaN(x) ? '' : Number(x).toLocaleString('nl-BE', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: Math.abs(x) >= 10000 }).replace('-', '\u2212'));
 export const plus = (x, d = 1) => (Number(x.toFixed(d)) > 0 ? `+${nl(x, d)}` : nl(Number(x.toFixed(d)) === 0 ? 0 : x, d));
@@ -51,17 +52,17 @@ export const MECHANIEKEN = [
   ]],
   ['Krachten', [
     { m: 'Krachten doen wat er staat', w: 'ja', o: '64 van de 170 deden precies wat er stond, 26 deden nooit iets', ok: 'nee', n: 'alle krachten: tekst en werking komen uit dezelfde gegevens' },
-    { m: 'Bruin: bij elke rij-actie', w: 'van rechts naar links, je mag weigeren', o: 'van rechts naar links', ok: 'ja', n: 'hetzelfde als Wingspan' },
+    { m: 'Bruin: bij elke rij-actie', w: 'van rechts naar links, je mag weigeren', o: 'van rechts naar links', ok: 'ja', n: 'van rechts naar links; weigeren mag bij een kracht die iets kost of ook een ander helpt' },
     { m: 'Wit: bij het spelen', w: 'een keer', o: '6 van de 32 klopten volledig', ok: 'deels', n: 'hetzelfde als Wingspan' },
     { m: 'Roze: tijdens de beurt van een ander', w: 'een keer tussen twee beurten', o: '1 van de 9 deed iets', ok: 'nee', n: 'hetzelfde als Wingspan, met de naam Tijdgeest' },
-    { m: 'Einde van de ronde en van het spel', w: 'enkel in de uitbreidingen', o: '14 groenblauwe en 9 gele krachten', ok: 'ja', n: '8 groenblauwe en 8 gele krachten', eigen: true },
+    { m: 'Einde van de ronde en van het spel', w: 'enkel in de uitbreidingen', o: '14 groenblauwe en 9 gele krachten', ok: 'nee', n: '8 groenblauwe en 8 gele krachten', eigen: true },
     { m: 'Voedsel bewaren op een kaart', w: '1 punt per stuk', o: 'de app kon het, maar geen enkele kaart gebruikte het', ok: 'nee', n: 'ideeën bewaren, 1 punt per stuk' },
     { m: 'Kaarten onder een vogel', w: 'uit de hand of van de stapel', o: 'altijd de bovenste van de stapel', ok: 'deels', n: 'citeren, uit de hand of van de stapel' },
     { m: 'Jagen op vleugelwijdte', w: 'bovenste kaart omdraaien: kleiner dan de grens?', o: 'bestond niet', ok: 'nee', n: 'Navolging en Kritiek: later of vroeger geboren dan de grens?', eigen: true },
     { m: 'Jagen met dobbelstenen', w: 'gooi de stenen buiten het voederhuisje', o: 'bestond niet', ok: 'nee', n: 'Onderzoek: gooi de stenen buiten de Bibliotheek' },
     { m: 'Kracht herhalen', w: 'op 3 vogels', o: 'bestond niet', ok: 'nee', n: 'op 4 denkers' },
     { m: 'Tweede kaart spelen', w: 'op 10 vogels', o: 'bestond niet', ok: 'nee', n: '' },
-    { m: 'Krachten voor alle spelers', w: 'op 14 vogels', o: 'stond op 3 kaarten, de app voerde het anders uit', ok: 'nee', n: '' },
+    { m: 'Krachten voor alle spelers', w: 'op 14 vogels', o: 'stond op 3 kaarten, de app deed er niets mee', ok: 'nee', n: '' },
   ]],
   ['Doelen en punten', [
     { m: 'Nestsoorten', w: 'kom, holte, grond, platform en ster', o: 'tradities, met eclectisch als ster', ok: 'ja', n: 'hetzelfde: vier tradities, eclectisch telt overal mee' },
@@ -95,7 +96,7 @@ export function protocol() {
   const laagst = (u) => stijl(u).sort((x, y) => x[1].wint - y[1].wint)[0];
   return [
     rij('A', 'Denkers die 0 of 1 idee kosten', 'minstens 35 tot 40', `${cheap(A)}`, `${cheap(W)}`, cheap(A) >= 35),
-    rij('A', 'Spelers met minstens 1 zo\u2019n kaart bij het begin', 'zoveel mogelijk', `${nl(m4.a.begin.minstensEen)}%`, `${nl(m4.w.begin.minstensEen)}%`, null),
+    rij('A', 'Spelers met minstens 1 zo\u2019n kaart bij het begin', 'elke speler', `${nl(m4.a.begin.minstensEen)}%`, `${nl(m4.w.begin.minstensEen)}%`, m4.a.begin.minstensEen >= 100),
     rij('A', 'Eerste denker in de eerste 3 beurten', 'zoveel mogelijk', `${nl(m4.a.begin.binnenDrie)}%`, `${nl(m4.w.begin.binnenDrie)}%`, null),
     rij('B', 'Bruine krachten per beurt in ronde 3', '2 of meer', nl(m4.a.bruinPerBeurt[2], 2), nl(m4.w.bruinPerBeurt[2], 2), m4.a.bruinPerBeurt[2] >= 2),
     rij('C', 'Gemiddelde eindscore', '75 tot 95', nl(m4.a.score.gemiddeld), nl(m4.w.score.gemiddeld), m4.a.score.gemiddeld >= 75 && m4.a.score.gemiddeld <= 95),

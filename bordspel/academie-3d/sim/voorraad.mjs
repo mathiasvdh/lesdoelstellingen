@@ -19,8 +19,13 @@ for (let g = 1; g <= Number(ps); g++) {
   speelPartij(R, B, g * 31, { waarnemer: { naBeurt: kijk, gebeurtenis: (e, s) => { if (e.e === 'einde' || e.e === 'doel') kijk(s); } } });
   boeken.push(b); ideeen.push(i); soort.push(t); kaarten.push(k);
 }
+// Van elke soort liggen er 15 ideefiches in de doos. In hoeveel partijen hebben de spelers er samen ooit meer?
+const GRENS = 15; const op = (100 * soort.filter((x) => x > GRENS).length) / soort.length;
+const regel = (x) => { if (process.env.JSON_UIT) fs.appendFileSync(process.env.JSON_UIT, `${JSON.stringify({ spelers: n, niveau, partijen: Number(ps), ...x })}\n`); };
+regel({ wat: 'soort op', grens: GRENS, deel: op });
+console.log(`${n} spelers, ${niveau}: meer dan ${GRENS} van een soort in ${op.toFixed(1)}% van de partijen`);
 const q = (a, f) => [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * f))];
 for (const [naam, a] of [['boeken', boeken], ['ideeën, met bewaarde', ideeen], ['meeste van een soort in de hand', soort], ['kaarten uit de stapel', kaarten]]) {
-  if (process.env.JSON_UIT) fs.appendFileSync(process.env.JSON_UIT, `${JSON.stringify({ spelers: n, niveau, partijen: Number(ps), wat: naam, midden: q(a, 0.5), p95: q(a, 0.95), hoogste: Math.max(...a) })}\n`);
+  regel({ wat: naam, midden: q(a, 0.5), p95: q(a, 0.95), hoogste: Math.max(...a) });
   console.log(`${n} spelers, ${niveau}: ${naam}: midden ${q(a, 0.5)}, 95% ${q(a, 0.95)}, hoogste ${Math.max(...a)}`);
 }

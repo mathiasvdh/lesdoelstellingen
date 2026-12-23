@@ -19,6 +19,15 @@ export const KLEUR = {
   geel: { naam: 'Einde van het spel', uitleg: 'Levert op het einde van het spel extra punten op.' },
 };
 
+// Kenmerken uit denkers.js. Vijf levenswerken tellen ermee, daarom staan ze op de grote kaart en in denkers.md.
+export const KENMERK = {
+  v: 'vrouw',
+  u: 'geboren buiten Europa, de VS en Canada',
+  l: 'schreef ook literair werk',
+  b: 'vervolgd om politiek, geloof of afkomst',
+  w: 'ook wiskundige, natuurwetenschapper of arts',
+};
+
 const idee = (t) => (t === '*' ? '{idee}' : Array.isArray(t) ? t.map((x) => `{${IDEETEKEN[x]}}`).join(' of ') : `{${IDEETEKEN[t]}}`);
 const tr = (t) => `{t${TRADTEKEN[t]}}`;
 export const jaartal = (j) => (j < 0 ? `${-j} v.Chr.` : `${j}`);
@@ -31,11 +40,11 @@ function zin(op) {
       if (op.alle) return `Pak alle ${idee(op.t)} uit de Bibliotheek`;
       if (op.uit === 'bib') {
         if (op.t === '*') return 'Pak 1 idee uit de Bibliotheek';
-        return `Pak 1 ${idee(op.t)} uit de Bibliotheek, als die er ligt`;
+        return `Pak 1 ${idee(op.t)} uit de Bibliotheek, als het er ligt`;
       }
       if (op.t === '*') return op.n > 1 ? `Pak ${op.n} ideeën naar keuze uit de voorraad` : 'Pak 1 idee naar keuze uit de voorraad';
       return `Pak ${op.n || 1} ${idee(op.t)} uit de voorraad`;
-    case 'bewaar': return `Neem 1 ${idee(op.t)} uit de voorraad en bewaar die op deze denker`;
+    case 'bewaar': return `Neem 1 ${idee(op.t)} uit de voorraad en bewaar het op deze denker`;
     case 'boek': {
       const n = op.n || 1;
       if (op.op === 'hier') return `Leg ${n} {boek} op deze denker`;
@@ -45,7 +54,7 @@ function zin(op) {
     case 'boekElk':
       return op.rij !== undefined ? `Leg 1 {boek} op elke denker in {r${op.rij}}` : `Leg 1 {boek} op elke ${tr(op.trad)} denker`;
     case 'trek': return `Trek ${op.n || 1} {kaart}${op.stapel ? ' van de stapel' : ''}`;
-    case 'citeerStapel': return `Citeer ${op.n || 1} {kaart} van de stapel: schuif ze onder deze denker`;
+    case 'citeerStapel': return `Citeer ${op.n || 1} {kaart} van de stapel (schuif ze onder deze denker)`;
     case 'hergooi': return 'Gooi alle stenen opnieuw in de Bibliotheek';
     case 'ververs': return 'Vervang de 3 open kaarten';
     default: throw new Error(`Geen zin voor ${op.o}`);
@@ -70,7 +79,7 @@ function volzin(op) {
     case 'ruilIdee':
       if (op.t === '*' && op.dan[0].o === 'idee') return 'Je mag 1 idee ruilen voor een ander idee uit de voorraad.';
       return `Je mag 1 ${idee(op.t)} afgeven. Doe je dat, dan volgt: ${klein(reeks(op.dan))}.`;
-    case 'verplaats': return 'Ligt deze denker achteraan in de rij? Dan mag je de kaart naar een andere rij verplaatsen.';
+    case 'verplaats': return 'Ligt deze denker achteraan in de rij? Dan mag je de kaart gratis naar een andere rij verplaatsen.';
     case 'allen': {
       const d = op.doe[0];
       if (d.o === 'trek') return 'Elke speler trekt 1 {kaart} van de stapel.';
@@ -80,10 +89,10 @@ function volzin(op) {
     case 'minste': {
       const d = op.doe[0];
       const wat = d.o === 'trek' ? 'trekt 1 {kaart}' : d.o === 'idee' ? 'pakt 1 idee uit de Bibliotheek' : 'legt 1 {boek} op een denker naar keuze';
-      return `Wie de minste denkers in {r${op.rij}} heeft, ${wat}. Bij een gelijke stand geldt dat voor elk van hen.`;
+      return `Wie de minste denkers in {r${op.rij}} heeft, ${wat}. Bij een gelijke stand geldt dat voor elk van hen.${d.o === 'boek' ? '' : ' Jij kiest wie begint.'}`;
     }
     case 'elkBib': return 'Elke speler pakt 1 idee uit de Bibliotheek. Jij kiest wie begint.';
-    case 'herhaal': return 'Herhaal een bruine kracht van een andere denker in deze rij.';
+    case 'herhaal': return 'Herhaal een bruine kracht van een andere denker in deze rij. Een kracht die zelf herhaalt, mag je niet kiezen.';
     case 'speel': return `Je mag meteen nog een denker aanstellen${op.rij.length === 1 ? ` in {r${op.rij[0]}}` : ''}. Je betaalt de gewone kosten.`;
     case 'bonus': return 'Trek 2 levenswerken en hou er 1.';
     case 'verdeel': return 'Trek 1 {kaart} per speler en nog 1 extra. Elke speler kiest er 1, jij eerst. De kaart die overblijft, is voor jou.';
@@ -95,7 +104,7 @@ function volzin(op) {
 function punt(op) {
   const n = op.n || 1;
   const p = `${n} ${n === 1 ? 'punt' : 'punten'}`;
-  const max = op.max ? ` (hoogstens ${op.max})` : '';
+  const max = op.max ? ` (hoogstens ${op.max} punten)` : '';
   switch (op.wat) {
     case 'rij': return `${p} per denker in {r${op.x}}${max}.`;
     case 'trad': return `${p} per ${tr(op.x)} denker${max}.`;
@@ -105,7 +114,7 @@ function punt(op) {
     case 'citaten': return `${p} per ${op.per} geciteerde kaarten in je academie${max}.`;
     case 'boekenHier': return `${p} extra per {boek} op deze denker${max}.`;
     case 'boeken': return `${p} per ${op.per} {boek} in je academie${max}.`;
-    case 'tradities': return `${p} per traditie in je academie (hoogstens 4).`;
+    case 'tradities': return `${p} per traditie in je academie (hoogstens 4). Een ${tr(4)} denker telt hier voor 1 traditie die je nog mist.`;
     case 'maat': return `${p} per denker geboren tussen ${jaartal(op.van)} en ${jaartal(op.tot)}${max}.`;
     default: throw new Error(`Geen tekst voor ${op.wat}`);
   }
@@ -139,10 +148,12 @@ const NAAM = {
 IDEETEKEN.forEach((c, i) => { NAAM[c] = `idee ${IDEENAAM[i]}`; });
 TRADTEKEN.forEach((c, i) => { NAAM[`t${c}`] = TRADBIJ[i]; });
 export function platteTekst(t) {
-  return t.replace(/(\d+) \{(boek|kaart)\}/g, (_, n, w) => `${n} ${+n === 1 ? w : w === 'boek' ? 'boeken' : 'kaarten'}`)
+  return t.replace(/ of \{([WOILM])\}/g, (_, w) => ` of ${IDEENAAM[IDEETEKEN.indexOf(w)]}`)
+    .replace(/(\d+) \{(boek|kaart)\}/g, (_, n, w) => `${n} ${+n === 1 ? w : w === 'boek' ? 'boeken' : 'kaarten'}`)
     .replace(/(\d+) \{([WOILM])\}/g, (_, n, w) => `${n} ${+n === 1 ? 'idee' : 'ideeën'} ${IDEENAAM[IDEETEKEN.indexOf(w)]}`)
     .replace(/met \{([WOILM])\} in/g, (_, w) => `met ${IDEENAAM[IDEETEKEN.indexOf(w)]} in`)
     .replace(/alle \{([WOILM])\}/g, (_, w) => `alle ideeën ${IDEENAAM[IDEETEKEN.indexOf(w)]}`)
+    .replace(/^\{boek\}/, 'boeken')
     .replace(/\{(\w+)\}/g, (_, k) => NAAM[k] ?? k).trim();
 }
 

@@ -5,10 +5,12 @@ import { writeFileSync } from 'node:fs';
 import { bonusPunten } from '../src/engine/motor.js';
 import { REGELS } from '../src/data/regels.js';
 import { TEGELS, maakAcademie } from '../src/data/set.js';
-import { IDEENAAM, IDEESYMBOOL, KLEUR, RIJNAAM, TRADNAAM, jaartal, krachtTekst, platteTekst } from '../src/data/tekst.js';
+import { IDEENAAM, IDEESYMBOOL, KENMERK, KLEUR, RIJNAAM, TRADNAAM, jaartal, krachtTekst, platteTekst } from '../src/data/tekst.js';
+import { AUTOMAAT, gem } from './cijfers.mjs';
 
 const R = maakAcademie();
 const p = (t) => platteTekst(String(t));
+const begin = (t) => { const s = p(t.replace(/^\{boek\}/, 'boeken')); return s.charAt(0).toUpperCase() + s.slice(1); };
 const cel = (t) => p(t).replace(/\|/g, '/');
 const tabel = (kop, rijen) => [`| ${kop.map(cel).join(' | ')} |`, `|${kop.map(() => '---').join('|')}|`, ...rijen.map((r) => `| ${r.map(cel).join(' | ')} |`)].join('\n');
 
@@ -39,13 +41,14 @@ const TAFEL = `## Aan tafel klaarzetten
 ${[
     'Zet de Bibliotheek in het midden en gooi de vijf stenen erin.',
     'Leg de idee-fiches per soort en de boeken klaar. Raken fiches op, gebruik dan iets anders: de voorraad is onbeperkt.',
-    'Schud de denkerskaarten. Leg er 3 open naast de Bibliotheek. De rest is de stapel.',
+    'Schud de denkerskaarten. Leg er 3 open naast de Bibliotheek. De rest is de stapel. Kaarten die je aflegt, komen ernaast op een aflegstapel. Is de stapel leeg, schud dan de aflegstapel. Dat is de nieuwe stapel.',
     'Schud de tegels met paradigmaverschuivingen, draai ze willekeurig om en leg er 4 op een rij, een per ronde.',
+    'Schud de levenswerken en leg ze gedekt op een stapel.',
     'Elke speler neemt een bord en 8 blokjes van een kleur.',
     'Kies willekeurig wie begint. Die krijgt het startspelerteken.',
   ].map((x, i) => `${i + 1}. ${x}`).join('\n')}
 
-Met de blokjes tel je je beurten. Kies je een rij, zet dan een blokje op de eerste lege plaats van die rij en schuif het naar links langs je denkers. Het blokje blijft links van de rij staan tot de ronde voorbij is. Stel je een denker aan, zet dan een blokje boven je bord. Na elke ronde leg je een blokje op de paradigmaverschuiving, op de plaats die je haalde. Daardoor heb je elke ronde een beurt minder.`;
+Met de blokjes tel je je beurten. Kies je een rij, zet dan een blokje op de eerste lege plaats van die rij en schuif het naar links langs je denkers. Is de rij vol, begin dan bij de vijfde denker. Het blokje blijft links van de rij staan tot de ronde voorbij is. Stel je een denker aan, zet dan een blokje boven je bord. Na elke ronde leg je een blokje op de paradigmaverschuiving, op de plaats die je haalde. Haalde je geen plaats, leg het blokje dan naast de tegel. Daardoor heb je elke ronde een beurt minder.`;
 
 // Alleen spelen aan tafel. De punten per niveau komen uit sim/automaat.mjs.
 const ALLEEN = `## Alleen spelen aan tafel
@@ -63,9 +66,11 @@ ${tabel(['Traditie', 'De Automaat', 'Wat je doet'], [
 
 ${[
     'Stelt hij niet aan, of is er geen plaats meer in de rijen van de denker? Leg de omgedraaide kaart dan op de aflegstapel.',
+    'Zijn twee keuzes even goed? Neem dan de bovenste rij, en daarin wat het meest links ligt. Passen er twee stenen, neem dan het idee dat eerst op de kaart staat.',
+    'Het Wilde Idee telt voor hem niet als een idee uit de kost. Hij gooit de stenen enkel opnieuw als de Bibliotheek leeg is.',
     'De krachten van zijn denkers werken niet.',
     'Jouw roze krachten werken tijdens zijn beurt zoals bij een gewone speler.',
-    'Geeft een van jouw krachten iets aan alle spelers, dan krijgt hij niets.',
+    'Geeft een van jouw krachten iets aan andere spelers, dan krijgt hij niets. Kijkt een kracht wie de minste denkers in een rij heeft, dan tel je hem wel mee.',
     'De paradigmaverschuivingen tel je zoals bij twee spelers.',
   ].map((x) => `- ${x}`).join('\n')}
 
@@ -73,7 +78,7 @@ Op het einde krijgt de Automaat de punten op zijn denkers, 1 punt per boek, 1 pu
 
 ${tabel(['Niveau', 'De Automaat krijgt'], [['Student', '20 punten minder'], ['Docent', 'wat hij heeft'], ['Professor', '20 punten meer'], ['Decaan', '30 punten meer']])}
 
-Ter vergelijking: op niveau Docent haalt de Automaat gemiddeld ongeveer 64 punten. In de computerversie speel je alleen tegen 1, 2 of 3 computerspelers.`;
+Ter vergelijking: op niveau Docent haalt de Automaat gemiddeld ongeveer ${Math.round(gem(AUTOMAAT.find((x) => x.niveau === 'docent').au))} punten. In de computerversie speel je in je eentje tegen 1, 2 of 3 computerspelers.`;
 
 const trap = (b) => (b.per ? `${b.per} ${b.per === 1 ? 'punt' : 'punten'} per stuk` : b.trap.map(([n, v], i, a) => `${i + 1 < a.length ? (a[i + 1][0] - 1 > n ? `${n} tot ${a[i + 1][0] - 1}` : n) : `${n} of meer`}: ${v} punten`).join(', '));
 for (const b of R.bonussen) if (!b.per) for (const [n, v] of b.trap) if (bonusPunten(b, n) !== v) throw new Error(`Trap klopt niet: ${b.naam}`);
@@ -81,29 +86,40 @@ for (const b of R.bonussen) if (!b.per) for (const [n, v] of b.trap) if (bonusPu
 const WOORDEN = [
   ['Academie', 'je eigen bord met drie rijen'],
   ['Denker', 'een kaart met een filosoof of wetenschapper'],
+  ['Aanstellen', 'een denker uit je hand op je bord leggen'],
   ['Idee', 'grondstof waarmee je denkers betaalt'],
   ['Wilde Idee', 'telt als elk idee dat je wil'],
   ['Bibliotheek', 'de toren met de vijf stenen'],
   ['Boek', '1 punt waard, en nodig om verder in een rij te komen'],
   ['Citeren', 'een kaart onder een denker schuiven, voor 1 punt'],
   ['Bewaren', 'een idee op een denker leggen, voor 1 punt'],
-  ['Dialoog', 'nieuwe kaarten trekken met Spreken'],
+  ['Dialoog', 'wat je voert als je Spreken kiest: je trekt nieuwe kaarten'],
+  ['Aflegstapel', 'de stapel met kaarten die afgelegd zijn'],
+  ['Voorraad', 'fiches en boeken die van niemand zijn'],
   ['Paradigmaverschuiving', 'het doel van een ronde, voor alle spelers'],
   ['Levenswerk', 'je eigen doel, voor het einde van het spel'],
   ['Traditie', `de manier van denken: ${TRADNAAM.slice(0, 4).join(', ')}. Een ${TRADNAAM[4]}e denker telt bij alle vier mee`],
 ];
 
+// De levenswerken die van een kenmerk afhangen, met de namen van wie meetelt.
+const KENMERKEN = Object.keys(KENMERK).map((c) => {
+  const b = R.bonussen.find((x) => x.beeld === c); if (!b) throw new Error(`Geen levenswerk voor kenmerk ${c}`);
+  return `- **${b.naam}** (${KENMERK[c]}): ${R.kaarten.filter(b.kaart).map((k) => k.naam).join(', ')}.`;
+}).join('\n');
+
 const doc = `# De Academie - Spelregels
 
 > Dit document komt rechtstreeks uit het spel (\`node gereedschap/regels.mjs\` in de map \`academie-3d\`). Pas het niet met de hand aan.
 
-De Academie is een spel voor 1 tot 5 spelers vanaf 14 jaar. Een spel duurt 40 tot 70 minuten.
+De Academie is een spel voor 1 tot 5 spelers vanaf 14 jaar. Een spel duurt naar schatting 40 tot 70 minuten.
 
 ${hoofdstuk('doel')}
 
 ## De vijf ideeën
 
-${tabel(['Idee', 'Symbool'], IDEENAAM.map((n, i) => [n, IDEESYMBOOL[i]]))}
+${tabel(['Idee', 'Symbool'], [...IDEENAAM.map((n, i) => [n, IDEESYMBOOL[i]]), ['Wilde Idee', 'ster']])}
+
+Een ster in de kost van een denker is een idee naar keuze.
 
 ## In de doos
 
@@ -119,11 +135,15 @@ ${ALLEEN}
 
 Elke tegel heeft twee kanten. Er komen er vier in het spel, een per ronde.
 
-${tabel(['Tegel', 'Voorkant', 'Achterkant'], TEGELS.map(([a, b], i) => [i + 1, `${R.doelen[a].naam}: ${R.doelen[a].tekst.replace(/^\{boek\}/, 'boeken')}`, `${R.doelen[b].naam}: ${R.doelen[b].tekst.replace(/^\{boek\}/, 'boeken')}`]))}
+${tabel(['Tegel', 'Voorkant', 'Achterkant'], TEGELS.map(([a, b], i) => [i + 1, ...[a, b].map((x) => `${R.doelen[x].naam}: ${begin(R.doelen[x].tekst)}`)]))}
 
 ## De levenswerken
 
 ${tabel(['Levenswerk', 'Wat telt', 'Punten'], R.bonussen.map((b) => [b.naam, b.tekst, trap(b)]))}
+
+Vijf levenswerken kijken naar het leven van een denker. Enkel wat bij Kenmerken op de kaart staat, telt mee. Dit zijn de denkers per levenswerk:
+
+${KENMERKEN}
 
 ## Woordenlijst
 
@@ -132,7 +152,11 @@ ${tabel(['Woord', 'Betekenis'], WOORDEN)}
 ${hoofdstuk('denkers')}
 `;
 
-const jaren = (k) => `${k.ca === 'ca' ? 'ca. ' : ''}${jaartal(k.geboren)}${k.overleden === null ? '' : ` tot ${jaartal(k.overleden)}`}`;
+const jaren = (k) => {
+  const voor = { ca: 'ca. ', trad: 'Volgens de overlevering ' }[k.ca] || '';
+  if (k.overleden === null) return `${voor ? `${voor}geboren` : 'Geboren'} in ${jaartal(k.geboren)}`;
+  return `${voor}${jaartal(k.geboren)} tot ${jaartal(k.overleden)}`;
+};
 const kost = (k) => {
   if (!k.kostTot) return 'niets';
   const d = k.kost.flatMap((n, i) => (n ? [`${n > 1 ? `${n} ` : ''}${IDEENAAM[i]}`] : []));
@@ -153,6 +177,7 @@ ${[
     `- Traditie: ${TRADNAAM[k.trad]}. Rij: ${k.rijen.map((r) => RIJNAAM[r]).join(', ')}. Kost: ${kost(k)}. Punten: ${k.vp}. Boeken: ${k.cap}.`,
     k.kracht ? `- ${KLEUR[k.kracht.kl].naam}: ${p(krachtTekst(k.kracht))}` : '- Geen kracht.',
     k.kracht && k.waarom ? `- Waarom deze kracht: ${k.waarom}` : null,
+    k.kenmerk.length ? `- Kenmerken: ${k.kenmerk.map((c) => KENMERK[c]).join('; ')}.` : null,
   ].filter(Boolean).join('\n')}`).join('\n\n')}
 `;
 

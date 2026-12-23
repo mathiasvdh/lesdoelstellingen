@@ -71,7 +71,7 @@ export const LEVENSWERKEN = [
   { naam: 'De Stad der Vrouwen', tekst: 'Vrouwen in je academie', kaart: heeft('v'), per: 2, beeld: 'v' },
   { naam: 'Wereldburger', tekst: 'Denkers geboren buiten Europa, de VS en Canada', kaart: heeft('u'), trap: [[2, 3], [4, 8]], beeld: 'u' },
   { naam: 'Dichters en Denkers', tekst: 'Denkers die ook literair werk schreven', kaart: heeft('l'), trap: [[2, 3], [4, 7]], beeld: 'l' },
-  { naam: 'Verboden Boeken', tekst: 'Denkers die vervolgd, verbannen of gevangengezet werden', kaart: heeft('b'), trap: [[4, 3], [6, 6]], beeld: 'b' },
+  { naam: 'Verboden Denkers', tekst: 'Denkers die vervolgd werden om politiek, geloof of afkomst', kaart: heeft('b'), trap: [[4, 3], [6, 6]], beeld: 'b' },
   { naam: 'De Natuurfilosoof', tekst: 'Denkers die ook wiskundige, natuurwetenschapper of arts waren', kaart: heeft('w'), trap: [[2, 3], [4, 7]], beeld: 'w' },
   { naam: 'De Klassieken', tekst: 'Denkers geboren voor 1600', kaart: (k) => k.maat < 1600, trap: [[4, 3], [6, 6]], beeld: 'oud' },
   { naam: 'Tijdgenoten', tekst: 'Denkers geboren in 1900 of later', kaart: (k) => k.maat >= 1900, trap: [[4, 3], [6, 6]], beeld: 'nieuw' },

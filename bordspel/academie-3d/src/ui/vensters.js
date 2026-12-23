@@ -184,7 +184,8 @@ export function instellingen(I, wijzig, { inSpel = false } = {}) {
     tip ? el('p.klein', {}, 'Speel je op een gsm of tablet? Kies in het menu van je browser "Zet op beginscherm" of "Toevoegen aan startscherm". Dan opent het spel zonder adresbalk.') : null,
     vink('Volg de andere spelers', 'volg', 'Toon het bord van wie aan de beurt is.'),
     vink('Bevestig je beurt', 'bevestig', 'Zolang er niets nieuws onthuld is, kan je je beurt overdoen.'),
-  ], { klas: 'instelvenster', knoppen: [inSpel ? ['Naar het startscherm', 'menu', false, 'tempel'] : null, ['Klaar', null, true]].filter(Boolean) });
+    inSpel ? el('p.klein', {}, 'Ga je naar het startscherm, dan blijft je spel bewaard.') : null,
+  ], { klas: 'instelvenster', knoppen: [inSpel ? ['Naar het startscherm', 'menu', false, 'tempel'] : null, inSpel ? ['Spelregels', 'regels', false, 'r0'] : null, ['Klaar', null, true]].filter(Boolean) });
 }
 
 // --- Paradigmaverschuiving ---
@@ -210,7 +211,8 @@ export function einde(R, z, spelers, kijker, onder = null) {
   const naam = (p) => z.sp[p].naam;
   const best = (k) => Math.max(...e.map((x) => x[k]));
   const orde = e.map((_, p) => p).sort((a, b) => e[b].totaal - e[a].totaal || e[b].rest - e[a].rest);
-  const kop = w.length > 1 ? `${w.map(naam).join(' en ')} winnen samen` : `${naam(w[0])} wint met ${e[w[0]].totaal} punten`;
+  const alleen = spelers.filter((x) => x.soort === 'mens').length === 1;
+  const kop = w.length === 1 && alleen && w[0] === kijker ? `Je wint met ${e[w[0]].totaal} punten` : w.length > 1 ? `${w.map(naam).join(' en ')} winnen samen` : `${naam(w[0])} wint met ${e[w[0]].totaal} punten`;
   const tabel = el('table.eindtabel', {},
     el('thead', {}, el('tr', {}, el('th', {}, el('span.sr', {}, 'Bron van punten')), orde.map((p) => el('th', { scope: 'col', stijl: { '--kl': `var(--sp${spelers[p].kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(spelers[p].avatar, spelers[p].kleur)), naam(p))))),
     el('tbody', {}, POSTEN.map(([k, tekst, icoon]) => el('tr', {}, el('th', { scope: 'row' }, el('span.post', {}, ico(icoon), tekst)), orde.map((p) => el('td', {}, el(`span${e[p][k] && e[p][k] === best(k) ? '.best' : ''}`, {}, e[p][k]))))),

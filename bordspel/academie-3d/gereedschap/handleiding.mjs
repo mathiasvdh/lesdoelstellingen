@@ -195,9 +195,9 @@ ${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen
 
 <section><h2>9. Snelle tips</h2>
 <ul class="tips">
-<li><b>Zit je vast?</b> Klik op het vraagteken (rechts boven) voor uitleg bij het scherm.</li>
+<li><b>Zit je vast?</b> Klik op het vraagteken (rechtsboven) voor uitleg bij het scherm.</li>
 <li><b>Kan je een kaart niet spelen?</b> Klik op de kaart. Dan staat er waarom het niet lukt.</li>
-<li><b>Verkeerd geklikt?</b> Klik op ${knop('Terug')}. Na je beurt kan je nog op ${knop('Overdoen')} klikken.</li>
+<li><b>Verkeerd geklikt?</b> Klik op ${knop('Terug')}. Na je beurt kan je soms nog op ${knop('Overdoen')} klikken. Dat kan enkel zolang je niets nieuws zag, zoals een nieuwe kaart.</li>
 <li><b>Boeken zijn belangrijk.</b> Je hebt ze nodig om verder in een rij te komen.</li>
 <li><b>Bruine krachten</b> zijn het sterkst als ze vaak werken. Stel die denkers dus vroeg aan.</li>
 <li><b>Let op je levenswerk.</b> Hou er rekening mee als je kaarten kiest.</li>
@@ -209,6 +209,7 @@ ${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen
 <li>Op het eindscherm staan vragen <b>om over na te praten</b>, over denkers die op het bord liggen.</li>
 <li>In de <b>Denkersgids</b> op het startscherm zoek je elke denker op. Je kan de tekst laten voorlezen.</li>
 <li>Is de tijd om? Je spel blijft bewaard in deze browser. Klik later op ${knop('Verder spelen')}.</li>
+<li>Speel je online? Dan staat het spel enkel bij wie het maakte. Schrijf de <b>code</b> op: de anderen vullen later dezelfde code in.</li>
 </ul>
 <p class="slot">Veel plezier met De Academie! Vergeet niet na het spelen het <b>feedbackformulier</b> in te vullen.</p>
 </div></section>

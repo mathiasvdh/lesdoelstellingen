@@ -13,6 +13,12 @@ const A = 1; // de Automaat zit op plaats 1
 class Tafel extends Motor {
   // Krachten die iedereen iets geven, geven de Automaat niets.
   dan(t, ops, p = t.p) { if (p !== A) super.dan(t, ops, p); }
+
+  // De krachten op het bord van de Automaat werken niet, ook niet zijn witte of roze.
+  t_kracht(t) { if (t.p !== A) super.t_kracht(t); }
+
+  // Hij krijgt ook geen ideeën uit een steen.
+  t_steen(t) { if (t.p !== A) super.t_steen(t); }
 }
 
 export function beurtAutomaat(M, boeken) {
@@ -32,7 +38,7 @@ export function beurtAutomaat(M, boeken) {
   s.af.push(c);
   if (k.trad === 1) { // empirisch: lezen. Een steen weg met een idee van de kaart, anders een willekeurige.
     if (!s.bib.length) M.gooiAlles();
-    const wil = s.bib.findIndex((z) => z < 5 && k.kost[z] > 0);
+    const wil = s.bib.findIndex((z) => z < 5 && k.kost[z] > 0); // de stenen liggen op volgorde: het eerste idee van de kaart
     const i = wil >= 0 ? wil : Math.floor(M.kans() * s.bib.length);
     const z = s.bib[i]; s.bib.splice(i, 1);
     if (z < 5) s.pakt |= 1 << z;
@@ -70,7 +76,8 @@ export async function speel(R, bot, seed, boeken) {
     M.doe(d.opt.length - 1); // een keuze door een kracht van de speler: de Automaat past waar het kan
   }
   const a = eindscore(R, s, A);
-  return { ik: s.eind[0], aut: { ...a, geciteerd: gedekt, totaal: a.totaal + gedekt }, doelen: s.uitslag.map((u) => u.pt), tel, stenen: 0 };
+  // Gele krachten van de Automaat tellen niet mee.
+  return { ik: s.eind[0], aut: { ...a, overig: 0, geciteerd: gedekt, totaal: a.totaal - a.overig + gedekt }, doelen: s.uitslag.map((u) => u.pt), tel };
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {

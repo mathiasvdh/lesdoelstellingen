@@ -1,6 +1,6 @@
 // Kaarten als HTML: klein in de hand, groot om te lezen, levenswerken en paradigmaverschuivingen.
 import { BOEKKOST, bonusPunten, telBonus, telDoel } from '../engine/motor.js';
-import { IDEETEKEN, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, krachtPicto, krachtTekst, platteTekst } from '../data/tekst.js';
+import { IDEETEKEN, KENMERK, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, krachtPicto, krachtTekst, platteTekst } from '../data/tekst.js';
 import { korteNaam } from '../data/namen.js';
 import { portret } from './portret.js';
 import { prent } from './beelden.js';
@@ -43,25 +43,33 @@ function letter(naam) {
 }
 
 // Kaart in de hand. Volledige inhoud zit in het label, zodat een schermlezer niets mist.
-export function handkaart(R, c) {
+// werken: de levenswerken van de speler. Telt de denker voor een ervan mee, dan staat er een zegel op de kaart.
+export function handkaart(R, c, { werken = [] } = {}) {
   const k = R.kaarten[c];
+  const teltVoor = werken.filter((b) => telt(R, b, c)).map((b) => R.bonussen[b].naam);
   const kr = k.kracht;
   const naam = korteNaam(k.naam);
   return el(`button.hk.t${TRADTEKEN[k.trad]}`, {
     type: 'button', 'data-c': c,
-    'aria-label': `${k.naam}. ${k.vp} ${k.vp === 1 ? 'punt' : 'punten'}, ${platteTekst(kostTekst(k))}, kan in ${lijst(k.rijen.map((r) => RIJNAAM[r]))}, ${TRADNAAM[k.trad]}, plaats voor ${k.cap} ${k.cap === 1 ? 'boek' : 'boeken'}. ${kr ? `${KRACHT[kr.kl].naam}: ${platteTekst(krachtTekst(kr))}` : 'Geen kracht.'}`,
+    'aria-label': `${k.naam}. ${k.vp} ${k.vp === 1 ? 'punt' : 'punten'}, ${platteTekst(kostTekst(k))}, kan in ${lijst(k.rijen.map((r) => RIJNAAM[r]))}, ${TRADNAAM[k.trad]}, plaats voor ${k.cap} ${k.cap === 1 ? 'boek' : 'boeken'}. ${kr ? `${KRACHT[kr.kl].naam}: ${platteTekst(krachtTekst(kr))}` : 'Geen kracht.'}${teltVoor.length ? ` Telt mee voor ${teltVoor.join(' en ')}.` : ''}`,
   },
   el('span.beeld', { 'aria-hidden': 'true' }, portret(k)),
   el('span.kop', { 'aria-hidden': 'true' }, kosten(k), punten(k.vp)),
+  teltVoor.length ? el('span.telt', { 'aria-hidden': 'true' }, ico('zegel')) : null,
   el('span.naam', { 'aria-hidden': 'true', stijl: { fontSize: letter(naam) } }, naam),
   el('span.onder', { 'aria-hidden': 'true' }, rijtekens(k), el('span.boektal', {}, k.cap, ico('boek'))),
   el(`span.kr.k${kr ? kr.kl : 'geen'}`, { 'aria-hidden': 'true' }, kr ? picto(kr) : 'geen kracht'));
 }
 
+// Telt deze denker mee voor dat levenswerk? Enkel bij levenswerken die naar de kaart zelf kijken.
+export const telt = (R, b, c) => !!(R.bonussen[b].past && R.bonussen[b].past[c]);
+
 // Grote kaart om te lezen. slot: toestand op het bord ({e,b,g}) als de denker al aangesteld is.
-export function grotekaart(R, c, { slot = null, extra = null, lees = null } = {}) {
+// werken: de levenswerken van de speler, om te tonen voor welk ervan deze denker meetelt.
+export function grotekaart(R, c, { slot = null, extra = null, lees = null, werken = [] } = {}) {
   const k = R.kaarten[c];
   const kr = k.kracht;
+  const teltVoor = werken.filter((b) => telt(R, b, c)).map((b) => R.bonussen[b].naam);
   const citaten = slot && slot.g.length ? slot.g.filter((x) => x >= 0).map((x) => korteNaam(R.kaarten[x].naam)) : [];
   return el(`article.gk.t${TRADTEKEN[k.trad]}`, { 'data-c': c, 'aria-label': k.naam },
     el('div.gk-kop', {},
@@ -74,12 +82,14 @@ export function grotekaart(R, c, { slot = null, extra = null, lees = null } = {}
     el('div.gk-spel', {},
       el('span', {}, el('small', {}, 'Kost'), kosten(k)),
       el('span', {}, el('small', {}, 'Rij'), rijtekens(k)),
-      el('span', {}, el('small', {}, 'Boeken'), slot ? boekjes(k.cap, slot.e) : boekjes(k.cap))),
+      el('span', {}, el('small', {}, 'Boeken'), !k.cap ? el('span', {}, 'geen') : slot ? boekjes(k.cap, slot.e) : boekjes(k.cap))),
     kr ? el(`div.gk-kracht.k${kr.kl}`, {}, el('b', {}, ico(kr.kl), KRACHT[kr.kl].naam), el('p', {}, rijk(krachtTekst(kr)))) : el('div.gk-kracht.kgeen', {}, el('p', {}, 'Deze denker heeft geen kracht.')),
     el('div.gk-idee', {},
+      teltVoor.length ? el('p.teltvoor', {}, el('span.telt', { 'aria-hidden': 'true' }, ico('zegel')), el('span', {}, 'Telt mee voor ', el('b', {}, teltVoor.join(' en ')))) : null,
       el('h4', {}, k.begrip),
       el('p', {}, k.kernidee),
       k.waarom && kr ? el('p.waarom', {}, el('b', {}, 'Waarom deze kracht? '), k.waarom) : null,
+      k.kenmerk.length ? el('p.kenmerken', {}, el('b', {}, 'Kenmerken: '), `${k.kenmerk.map((x) => KENMERK[x]).join('; ')}.`) : null,
       citaten.length ? el('p.waarom', {}, el('b', {}, 'Citeert: '), citaten.join(', ')) : null,
       slot && slot.b ? el('p.waarom', {}, el('b', {}, 'Bewaarde ideeën: '), slot.b) : null,
       extra),
@@ -120,8 +130,8 @@ export function doelkort(d) {
     case 'boekenRij': return [ico('boek'), w('in'), rij(d.x)];
     case 'boekenTrad': return [ico('boek'), w('op'), trad(d.x)];
     case 'tradBoek': return [trad(d.x), w('met'), ico('boek')];
-    case 'sets': return [ico('boek'), w('in'), rij(0), rij(1), rij(2)];
-    default: return [ico('mens'), 'in totaal'];
+    case 'sets': return [ico('boek'), 'reeks'];
+    default: return [ico('mens'), 'totaal'];
   }
 }
 export { BOEKKOST };
