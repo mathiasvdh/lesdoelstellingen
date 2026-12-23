@@ -9,7 +9,7 @@ import { doeltegel, grotekaart, leestekst, levenswerk } from './kaart.js';
 import { portret } from './portret.js';
 import { dier, prent } from './beelden.js';
 import { kanVoorlezen, leesVoor, zwijg } from '../audio/stem.js';
-import { $, $$, el, ico, leeg, munt, rijk, voeg } from './basis.js';
+import { $, $$, el, ico, leeg, munt, rijk, voeg, opSite } from './basis.js';
 
 // Toont een venster en geeft een belofte die afloopt met de waarde van de knop (of null bij sluiten).
 export function venster(titel, inhoud, { klas = '', knoppen = [], sluitbaar = true, breed = false, onder = null } = {}) {
@@ -170,6 +170,9 @@ export function logboek(log, spelers) {
 
 // --- Instellingen ---
 export function instellingen(I, wijzig, { inSpel = false } = {}) {
+  // Op een gsm neemt de adresbalk plaats in. Vanaf het beginscherm opent het spel zonder die balk.
+  const alsApp = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
+  const tip = opSite() && !alsApp && matchMedia('(pointer: coarse)').matches;
   const keuze = (naam, sleutel, opties, uitleg = null) => el('fieldset', {}, el('legend', {}, naam), el('div.keuzes', {}, opties.map(([x, tekst]) => el('label', {}, el('input', { type: 'radio', name: sleutel, checked: I[sleutel] === x, onchange: () => wijzig(sleutel, x) }), el('span', {}, tekst)))), uitleg ? el('p', {}, uitleg) : null);
   const vink = (naam, sleutel, uitleg) => el('label.vink', {}, el('input', { type: 'checkbox', checked: I[sleutel], onchange: (e) => wijzig(sleutel, e.target.checked) }), el('span', {}, el('b', {}, naam), el('small', {}, uitleg)));
   return venster('Instellingen', [
@@ -178,6 +181,7 @@ export function instellingen(I, wijzig, { inSpel = false } = {}) {
     keuze('Tekst op de kaarten', 'tekst', [[1, 'Gewoon'], [1.15, 'Groter'], [1.3, 'Grootst']]),
     keuze('Beeld', 'kwaliteit', [['laag', 'Snel'], ['midden', 'Gewoon'], ['hoog', 'Scherp']], 'Hapert het beeld? Kies Snel. De wijziging geldt bij het volgende spel.'),
     document.fullscreenEnabled ? el('button.knop', { type: 'button', stijl: { justifySelf: 'start' }, onclick: () => { const vol = document.fullscreenElement; Promise.resolve(vol ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); } }, ico('scherm'), document.fullscreenElement ? 'Volledig scherm verlaten' : 'Volledig scherm') : null,
+    tip ? el('p.klein', {}, 'Speel je op een gsm of tablet? Kies in het menu van je browser "Zet op beginscherm" of "Toevoegen aan startscherm". Dan opent het spel zonder adresbalk.') : null,
     vink('Volg de andere spelers', 'volg', 'Toon het bord van wie aan de beurt is.'),
     vink('Bevestig je beurt', 'bevestig', 'Zolang er niets nieuws onthuld is, kan je je beurt overdoen.'),
   ], { klas: 'instelvenster', knoppen: [inSpel ? ['Naar het startscherm', 'menu', false, 'tempel'] : null, ['Klaar', null, true]].filter(Boolean) });
@@ -234,14 +238,12 @@ function kiesPaar(op) {
 }
 
 export function over(R) {
-  // De eerste versie van de app staat enkel op de website naast deze, niet in een los bestand of een ingebed venster.
-  const opSite = location.protocol.startsWith('http') && self === top;
   return venster('Over dit spel', [
     el('p', {}, 'De Academie is een spel over filosofen. De opbouw van het spel volgt Wingspan van Elizabeth Hargrave (Stonemaier Games). De Academie is een eigen bewerking en geen officiële uitgave.'),
     el('p', {}, `Het spel telt ${R.kaarten.length} denkers. De feiten zijn nagekeken in december 2026. De portretten zijn vrije tekeningen in de stijl van een linosnede. Van veel oude denkers bestaat geen portret uit hun eigen tijd.`),
     el('p', {}, 'Iconen: ', el('a', { href: 'https://game-icons.net/', target: '_blank', rel: 'noopener' }, 'game-icons.net'), `, makers ${MAKERS.join(', ')}, licentie `, el('a', { href: 'https://creativecommons.org/licenses/by/3.0/', target: '_blank', rel: 'noopener' }, 'CC BY 3.0'), '. De kleuren zijn aangepast. Letters: Vollkorn en Atkinson Hyperlegible Next, licentie SIL OFL. 3D: three.js, licentie MIT. Samen spelen: PeerJS, licentie MIT.'),
     el('p', {}, 'Het spel bewaart enkel op dit toestel wat je instelt en waar je zit. Er gaan geen gegevens naar een server. Speel je samen online, dan zoekt een openbare dienst (PeerJS) de verbinding tussen de toestellen.'),
-    opSite ? el('p', {}, el('a', { href: 'klassiek/' }, 'Naar de eerste versie van de app')) : null,
+    opSite() ? el('p', {}, el('a', { href: 'klassiek/' }, 'Naar de eerste versie van de app')) : null,
     el('details.licenties', {}, el('summary', {}, 'Volledige licentieteksten'), el('pre', { tabIndex: 0 }, (document.getElementById('licenties')?.textContent || '').replaceAll('<\\/', '</'))),
   ], { klas: 'klein-venster', knoppen: [['Sluiten', null, true]] });
 }

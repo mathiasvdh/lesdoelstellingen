@@ -21,7 +21,7 @@ import { alleenvenster } from './ui/alleenvenster.js';
 import { eindzin, isAlleen, standVan, telUitslag } from './spel/alleen.js';
 import { winnaars } from './engine/motor.js';
 import { AVATARS, doelvenster, doorgeven, einde, gids, hoofdmenu, instellingen, logboek, nieuwspel, over, regels, venster } from './ui/vensters.js';
-import { $, $$, bewaard, el, ico, leeg } from './ui/basis.js';
+import { $, $$, bewaard, el, ico, leeg, opSite } from './ui/basis.js';
 
 const R = maakAcademie();
 const TEMPO = { rustig: 0.65, gewoon: 1, vlot: 1.9, meteen: Infinity };
@@ -480,6 +480,8 @@ function uniek(lijst) {
 const opzetUit = (k) => ({ kaarten: Array.from(k.kaarten, Number), idee: Array.from(k.idee, Number), bonus: Number(k.bonus) });
 
 async function start() {
+  // Op de website kan je het spel op het beginscherm van een gsm of tablet zetten. Het opent dan als app.
+  if (opSite()) document.head.append(...[['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icoon-180.png'], ['icon', 'icoon-192.png']].map(([rel, href]) => el('link', { rel, href })));
   plaatsSprite();
   document.body.append(el('div', { id: 'vensters' }), el('div.draai', {}, ico('draai'), el('p', {}, 'Draai je toestel een kwartslag. De Academie past het best op een breed scherm.')));
   await Promise.all([laadBeelden(), ...['700 40px Vollkorn', '700 20px "Atkinson Hyperlegible Next"', '400 20px "Atkinson Hyperlegible Next"'].map((f) => document.fonts.load(f, 'aŽë'))]);
@@ -492,6 +494,10 @@ async function start() {
   window.academie = app;
   const code = new URLSearchParams(location.search).get('spel');
   if (code) app.online(code);
+  // Op claude.ai herlaadt de pagina als er een nieuwe versie van de app is. Een lopend spel gaat dan verder waar het was.
+  const hot = window.claude?.hot;
+  hot?.snapshot?.(() => (app.T?.s?.fase === 'spel' && !app.inMenu && !app.gast ? { spel: bewaard.lees('spel') } : {}));
+  hot?.ready?.((d) => { if (d?.spel) { bewaard.zet('spel', d.spel); app.kies('verder'); } });
 }
 start();
 export { korteNaam, venster };

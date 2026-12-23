@@ -1,6 +1,6 @@
 # De Academie 3D: broncode
 
-Hier staat alles waaruit de app gemaakt wordt. De app zelf is een enkel bestand: `../app/index.html`. GitHub Pages zet dat bestand online. De eerste versie van de app staat in `../app/klassiek/`.
+Hier staat alles waaruit de app gemaakt wordt. De app zelf is een enkel bestand: `../app/index.html`. GitHub Pages zet dat bestand online. De eerste versie van de app staat in `../app/klassiek/`. Met `../app/manifest.webmanifest` en de pictogrammen ernaast kan je het spel op het beginscherm van een gsm zetten; de pictogrammen komen van `gereedschap/icoon.cjs`.
 
 ## Aan de slag
 

@@ -30,17 +30,30 @@ function picto(kr) {
   return el('span.picto', { 'aria-hidden': 'true' }, krachtPicto(kr).map((d) => (typeof d === 'string' ? el('span', {}, d) : IDEETEKEN.includes(d.k) || d.k === 'idee' ? munt(d.k, { stil: true }) : ico(d.k))));
 }
 
+// Is een naam te lang voor een kaart in de hand, dan worden de letters kleiner. Zo valt er niets van de naam weg.
+const NAAMVAK = 6.6; const NAAMLETTER = 1.02; // breedte van het vak en grootte van de letter in rem, zie .hk .naam
+const naammaat = new Map(); let meter = null;
+function letter(naam) {
+  if (!naammaat.has(naam)) {
+    meter ||= document.createElement('canvas').getContext('2d'); meter.font = '700 100px Vollkorn, serif';
+    const nodig = meter.measureText(naam).width / 100;
+    naammaat.set(naam, nodig * NAAMLETTER > NAAMVAK * 0.98 ? `${((NAAMVAK * 0.98) / nodig).toFixed(3)}rem` : '');
+  }
+  return naammaat.get(naam);
+}
+
 // Kaart in de hand. Volledige inhoud zit in het label, zodat een schermlezer niets mist.
 export function handkaart(R, c) {
   const k = R.kaarten[c];
   const kr = k.kracht;
+  const naam = korteNaam(k.naam);
   return el(`button.hk.t${TRADTEKEN[k.trad]}`, {
     type: 'button', 'data-c': c,
     'aria-label': `${k.naam}. ${k.vp} ${k.vp === 1 ? 'punt' : 'punten'}, ${platteTekst(kostTekst(k))}, kan in ${lijst(k.rijen.map((r) => RIJNAAM[r]))}, ${TRADNAAM[k.trad]}, plaats voor ${k.cap} ${k.cap === 1 ? 'boek' : 'boeken'}. ${kr ? `${KRACHT[kr.kl].naam}: ${platteTekst(krachtTekst(kr))}` : 'Geen kracht.'}`,
   },
   el('span.beeld', { 'aria-hidden': 'true' }, portret(k)),
   el('span.kop', { 'aria-hidden': 'true' }, kosten(k), punten(k.vp)),
-  el('span.naam', { 'aria-hidden': 'true' }, korteNaam(k.naam)),
+  el('span.naam', { 'aria-hidden': 'true', stijl: { fontSize: letter(naam) } }, naam),
   el('span.onder', { 'aria-hidden': 'true' }, rijtekens(k), el('span.boektal', {}, k.cap, ico('boek'))),
   el(`span.kr.k${kr ? kr.kl : 'geen'}`, { 'aria-hidden': 'true' }, kr ? picto(kr) : 'geen kracht'));
 }

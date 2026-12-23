@@ -85,6 +85,8 @@ export class Wereld {
     this.scene.add(this.pion.groep);
 
     this.vorige = 0;
+    // Een browser mag het beeld loslaten, bijvoorbeeld als je op een gsm even iets anders doet. Is het terug, dan tekenen we opnieuw.
+    doek.addEventListener('webglcontextrestored', () => { this.vuil = true; });
     this.lus = this.lus.bind(this);
     this.sfeer(0, false);
   }

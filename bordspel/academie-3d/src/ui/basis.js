@@ -54,6 +54,9 @@ export function rijk(tekst, { woorden = false } = {}) {
 }
 export const plat = platteTekst;
 
+// Staat de app op haar eigen website, en dus niet in een los bestand of een ingebed venster?
+export const opSite = () => location.protocol.startsWith('http') && window.self === window.top;
+
 // Jaartallen: "ca. 469 tot 399 v.Chr.", "geboren in 1938", "volgens de overlevering 551 tot 479 v.Chr."
 export function leefjaren(k) {
   const voor = { ca: 'ca. ', trad: 'volgens de overlevering ' }[k.ca] || '';
