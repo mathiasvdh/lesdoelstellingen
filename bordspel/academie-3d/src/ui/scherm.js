@@ -23,7 +23,7 @@ export class Scherm {
     this.w.volgers.add(() => this.plaats());
     this.stop = new AbortController();
     addEventListener('keydown', (e) => this.toets(e), { signal: this.stop.signal });
-    addEventListener('pointerdown', () => { this.metToetsen = false; }, { capture: true, signal: this.stop.signal });
+    addEventListener('pointerdown', (e) => { this.metToetsen = false; this.vinger = e.pointerType === 'touch'; }, { capture: true, signal: this.stop.signal });
   }
 
   // Dit scherm verdwijnt omdat er een nieuw komt: niet meer luisteren naar toetsen en muis.
@@ -45,7 +45,7 @@ export class Scherm {
     // Vaste knoppen boven de 3D-plaatsen
     this.rijKnop = [0, 1, 2].map((r) => el(`button.rijbord.r${r}`, { type: 'button', onclick: () => this.klikRij(r) }));
     this.slotKnop = [0, 1, 2].map((r) => [0, 1, 2, 3, 4].map((i) => this.aanwijs(el('button.slot', { type: 'button', onclick: () => this.klikSlot(r, i) }), () => { const x = this.opBord(r, i); return x && { c: x.c, slot: x }; })));
-    this.openKnop = [0, 1, 2].map((i) => this.aanwijs(el('button.open', { type: 'button', onclick: () => this.klikDoel('open', (x) => x.o === i) }), () => (this.z.open[i] >= 0 ? { c: this.z.open[i] } : null)));
+    this.openKnop = [0, 1, 2].map((i) => this.aanwijs(el('button.open', { type: 'button', onclick: () => this.klikOpen(i) }), () => (this.z.open[i] >= 0 ? { c: this.z.open[i] } : null)));
     this.stapelKnop = el('button.open.stapel', { type: 'button', onclick: () => this.klikDoel('stapel', () => true) });
     this.steenKnop = [0, 1, 2, 3, 4].map((i) => el('button.steen', { type: 'button', onclick: () => this.klikSteen(i) }));
     voeg(this.plekken, [this.rijKnop, this.slotKnop, this.steenKnop, this.openKnop, this.stapelKnop]);
@@ -53,7 +53,7 @@ export class Scherm {
       this.ideeVak = el('div.ideeen', { role: 'group', 'aria-label': 'Jouw ideeën' }),
       this.handVak = el('div.hand', { role: 'group', 'aria-label': 'Jouw hand' }),
       this.werkVak = el('div.werken', { role: 'group', 'aria-label': 'Jouw levenswerk' }));
-    this.grootVak = el('aside.groot', { hidden: true, 'aria-live': 'off' });
+    this.grootVak = el('aside.groot', { hidden: true, 'aria-live': 'off', onclick: () => this.verbergGroot() });
     this.meldVak = el('div.melding', { role: 'status', 'aria-live': 'polite' });
     this.vliegVak = el('div.vlieg', { 'aria-hidden': 'true' });
     this.blad = el('div.blad', { hidden: true });
@@ -132,7 +132,8 @@ export class Scherm {
       let e = oud.get(c);
       if (!e) {
         e = this.aanwijs(handkaart(R, c), () => ({ c }));
-        e.addEventListener('click', () => this.klikHand(c));
+        const knop = e;
+        e.addEventListener('click', () => this.klikHand(c, knop));
       }
       e.classList.remove('kan', 'gekozen', 'dim');
       this.handVak.append(e);
@@ -149,7 +150,7 @@ export class Scherm {
     for (const b of eigen) {
       if (eigen.length === 1) { this.werkVak.append(levenswerk(R, b, { z, p: this.kijker })); continue; }
       const e = this.aanwijs(levenswerk(R, b, { z, p: this.kijker, kort: true }), () => ({ lw: b }));
-      e.addEventListener('click', () => this.toonGroot(e, { lw: b }));
+      e.addEventListener('click', () => this.toonGroot(e, { lw: b }, { vast: this.vinger }));
       this.werkVak.append(e);
     }
   }
@@ -203,15 +204,19 @@ export class Scherm {
     return e;
   }
 
-  toonGroot(bij, { c, slot = null, lw = null }) {
+  // vast: getoond na een tik met de vinger, een tik op de kaart zelf sluit ze.
+  // rechts: laat het bord vrij, want daar moet nog een plaats gekozen worden.
+  toonGroot(bij, { c, slot = null, lw = null }, { vast = false, rechts = false } = {}) {
     const v = bij.getBoundingClientRect();
     clearTimeout(this.grootKlok);
+    this.grootVak.classList.toggle('vast', !!vast);
     this.grootVak.classList.toggle('bijwerk', lw !== null);
     if (lw !== null) { leeg(this.grootVak).append(levenswerk(this.R, lw, { z: this.z, p: this.kijker })); this.grootVak.classList.remove('links'); this.grootVak.hidden = false; return; }
     const reden = !slot && this.kies && ['hoofd', 'extra'].includes(this.kies.d.k) && this.z.sp[this.kijker].hand.includes(c) ? waaromNiet(this.R, this.z.sp[this.kijker], c) : '';
     leeg(this.grootVak).append(grotekaart(this.R, c, { slot, extra: reden ? el('p.reden', {}, rijk(reden)) : null }));
-    this.grootVak.classList.toggle('links', (v.left + v.right) / 2 > innerWidth * 0.5);
+    this.grootVak.classList.toggle('links', !rechts && (v.left + v.right) / 2 > innerWidth * 0.5);
     this.grootVak.hidden = false;
+    this.grootVak.scrollTop = 0;
   }
 
   verbergGroot() { clearTimeout(this.grootKlok); this.grootKlok = setTimeout(() => { this.grootVak.hidden = true; }, 60); }
@@ -234,6 +239,7 @@ export class Scherm {
     leeg(this.vraagTekst); leeg(this.vraagKnoppen);
     for (const e of $$('.kan, .gekozen, .dim, .doelwit', this.laag)) e.classList.remove('kan', 'gekozen', 'dim', 'doelwit');
     for (const e of $$('.merk', this.plekken)) e.remove();
+    if (this.grootVak.classList.contains('vast')) this.verbergGroot();
     this.sluitBlad();
   }
 
@@ -274,7 +280,7 @@ export class Scherm {
     if (kaart !== null) {
       const plaatsen = vrij.filter((x) => x.c === kaart);
       this.kopTekst(plaatsen.length ? `Waar stel je ${korteNaam(this.R.kaarten[kaart].naam)} aan?` : `${korteNaam(this.R.kaarten[kaart].naam)} kan nu niet`, plaatsen.length ? 'Kies een gemarkeerde plaats op je bord.' : waaromNiet(this.R, this.z.sp[this.kijker], kaart), null);
-      this.knop('Andere kaart', () => { this.kies.kaart = null; this.toonVraag(); }, 'terug');
+      this.knop('Andere kaart', () => { this.kies.kaart = null; this.verbergGroot(); this.toonVraag(); }, 'terug');
     }
     for (const x of v.doelen) {
       if (x.w === 'open') this.openKnop[x.o].classList.add('kan');
@@ -334,20 +340,42 @@ export class Scherm {
       if (K.kaart === null && this.z.sp[this.bord].rijen[r].length === i) { this.klikRij(r); return; }
     }
     const x = this.opBord(r, i);
-    if (x) { this.toonGroot(this.slotKnop[r][i], { c: x.c, slot: x }); }
+    if (x) { this.toonGroot(this.slotKnop[r][i], { c: x.c, slot: x }, { vast: this.vinger }); }
   }
 
-  klikHand(c) {
+  // Met de vinger kan je een kaart niet aanwijzen. De eerste tik toont ze groot, daarna kies je ze met de
+  // knop of met een tweede tik. `doel` is wat de keuze zou doen, of niets als je de kaart enkel bekijkt.
+  bekijk(e, c, doel) {
+    if (doel) {
+      const K = this.kies;
+      this.toonVraag();
+      K.bekeken = c;
+      leeg(this.vraagKnoppen);
+      e.classList.add('gekozen');
+      this.knop(doel.tekst, () => this.antwoord(doel.i), null, true);
+      this.knop('Andere kaart', () => { K.bekeken = null; this.verbergGroot(); this.toonVraag(); }, 'terug');
+    }
+    this.toonGroot(e, { c }, { vast: true });
+  }
+
+  klikOpen(i) {
+    const c = this.z.open[i];
+    const x = this.kies && this.kies.v.doelen.find((y) => y.w === 'open' && y.o === i);
+    if (this.vinger && c >= 0 && !(x && this.kies.bekeken === c)) { this.bekijk(this.openKnop[i], c, x); return; }
+    if (x) this.antwoord(x.i);
+  }
+
+  klikHand(c, e) {
     const K = this.kies;
-    if (!K) return;
+    if (!K) { if (this.vinger) this.bekijk(e, c, null); return; }
     const direct = K.v.doelen.find((x) => x.w === 'hand' && x.c === c);
-    if (direct) { this.antwoord(direct.i); return; }
-    if (!['hoofd', 'extra'].includes(K.d.k)) return;
+    if (direct) { if (this.vinger && K.bekeken !== c) this.bekijk(e, c, direct); else this.antwoord(direct.i); return; }
+    if (!['hoofd', 'extra'].includes(K.d.k)) { if (this.vinger) this.bekijk(e, c, null); return; }
     const mag = K.v.doelen.filter((x) => x.w === 'vrij' && x.c === c);
     K.kaart = K.kaart === c ? null : c;
     this.doe.geluid(mag.length ? 'kaart' : 'nee');
     this.toonVraag();
-    this.verbergGroot();
+    if (this.vinger && K.kaart !== null) this.toonGroot(e, { c }, { vast: true, rechts: true }); else this.verbergGroot();
     if (mag.length && this.metToetsen && K.kaart !== null) this.slotKnop[mag[0].r][mag[0].p].focus();
   }
 

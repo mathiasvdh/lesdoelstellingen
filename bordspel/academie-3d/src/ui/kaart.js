@@ -74,6 +74,8 @@ export function grotekaart(R, c, { slot = null, extra = null, lees = null } = {}
 }
 export const leestekst = (k) => `${k.naam}. ${k.begrip}. ${k.kernidee} ${k.uitleg}`;
 
+// Zachte koppeltekens, zodat het langste woord in een smalle tegel netjes afbreekt.
+const breekbaar = (t) => t.replace('natuurwetenschapper', 'natuur\u00ADweten\u00ADschapper');
 const TREDE = (b) => (b.per ? [`${b.per} ${b.per === 1 ? 'punt' : 'punten'} per stuk`] : b.trap.map(([n, v], i, a) => `${i + 1 < a.length ? `${n}${a[i + 1][0] - 1 > n ? ` tot ${a[i + 1][0] - 1}` : ''}` : `${n} of meer`}: ${v} punten`));
 // Levenswerk met stand (z = beeld, p = speler).
 // kort: enkel de prent, de naam en de stand (de rest staat in de grote tegel bij aanwijzen).
@@ -85,7 +87,7 @@ export function levenswerk(R, b, { z = null, p = 0, knop = false, kort = false }
   return el(`${knop ? 'button' : 'div'}.lw`, { type: knop ? 'button' : undefined, 'data-b': b },
     prent(`lw:${x.naam}`),
     el('b.lw-naam', {}, x.naam),
-    el('span.lw-tekst', {}, rijk(x.tekst)),
+    el('span.lw-tekst', {}, rijk(breekbaar(x.tekst))),
     el('span.lw-trap', {}, TREDE(x).map((t) => el('span', {}, t))),
     nu === null ? null : el('span.lw-nu', {}, `${z.fase === 'einde' ? '' : 'Nu '}${nu}, goed voor ${punten}`));
 }
