@@ -98,7 +98,7 @@ Op elke denker past een vast aantal boeken. Dat aantal staat op de kaart. Past e
 
 Trek je een kaart, neem dan een open kaart of de bovenste van de stapel. Dat kies je voor elke kaart opnieuw. De open kaarten worden pas aangevuld op het einde van de beurt.
 
-Bij 1, 3 en 5 denkers mag je ook een keer ruilen. Bij Lezen geef je een kaart af voor een extra idee, bij Schrijven een idee voor een extra boek en bij Spreken een boek voor een extra kaart.
+Bij 1, 3 en 5 denkers mag je ook een keer ruilen. Bij Lezen leg je een kaart af en pak je een extra idee uit de Bibliotheek. Bij Schrijven geef je een idee af en leg je een extra boek. Bij Spreken haal je een boek weg en trek je een extra kaart.
 
 Daarna werken de bruine krachten in die rij, van rechts naar links. Een kracht die iets kost of ook een ander helpt, mag je weigeren.
 
@@ -133,7 +133,19 @@ Enkele woorden komen vaak terug:
 - Bewaren: leg een idee op een denker. Een bewaard idee is 1 punt waard. Je kan er niet meer mee betalen.
 - Navolging en Kritiek: draai de bovenste kaart van de stapel om. Navolging zoekt een denker die later geboren is, Kritiek een denker die vroeger geboren is. Lukt het, dan citeert je denker die kaart. Lukt het niet, dan leg je ze af.
 - Onderzoek: gooi de stenen die niet in de Bibliotheek liggen. Valt het gezochte idee of het Wilde Idee, dan bewaar je 1 keer het gezochte idee. De stenen blijven daarna naast de Bibliotheek. Liggen alle stenen in de Bibliotheek, dan lukt het onderzoek niet.
-- Herhalen: kies een andere denker in deze rij met een bruine kracht en voer die kracht uit. Een kracht die zelf herhaalt, mag je niet kiezen.
+- Herhalen: kies een andere denker in deze rij met een bruine kracht en voer die kracht uit. Een kracht die zelf herhaalt, mag je niet kiezen. Staat er "deze denker" in de kracht, dan is dat de denker van wie je de kracht herhaalt: boeken, ideeën en kaarten komen bij die denker.
+
+## Tradities
+
+Een traditie is een manier van denken. Elke denker hoort bij een traditie. Paradigmaverschuivingen, levenswerken en sommige krachten letten daarop.
+
+| Wie | Wat ze doen |
+|---|---|
+| contemplatieve denkers | denken na over het innerlijk leven en over wat er bestaat |
+| empirische denkers | steunen op waarneming en onderzoek |
+| dialectische denkers | zoeken inzicht via gesprek en tegenstellingen |
+| normatieve denkers | vragen wat goed en rechtvaardig is |
+| eclectische denkers | passen in meer dan een traditie en tellen bij alle vier mee |
 
 ## Einde van een ronde
 
@@ -148,7 +160,7 @@ Enkele woorden komen vaak terug:
 | De Verlichting | 6 | 3 | 2 |
 | De Moderne Tijd | 7 | 4 | 3 |
 
-Zijn twee spelers gelijk, dan nemen ze samen twee plaatsen in. Tel de punten van die plaatsen op en deel ze, naar beneden afgerond. Een voorbeeld: in De Oudheid zijn twee spelers samen eerste. Ze delen 4 en 1, dus elk krijgt 2 punten. De volgende speler is derde.
+De vierde en de vijfde krijgen niets. Zijn spelers gelijk, dan nemen ze samen zoveel plaatsen in als ze met spelers zijn. Tel de punten van die plaatsen op en deel ze, naar beneden afgerond. Een voorbeeld: in De Oudheid zijn twee spelers samen eerste. Ze delen 4 en 1, dus elk krijgt 2 punten. De volgende speler is derde.
 
 ## Punten tellen
 
@@ -178,7 +190,7 @@ Is de Automaat aan de beurt, leg dan een van zijn blokjes weg en draai de bovens
 - Het Wilde Idee telt voor hem niet als een idee uit de kost. Hij gooit de stenen enkel opnieuw als de Bibliotheek leeg is.
 - De krachten van zijn denkers werken niet.
 - Jouw roze krachten werken tijdens zijn beurt zoals bij een gewone speler.
-- Geeft een van jouw krachten iets aan andere spelers, dan krijgt hij niets. Kijkt een kracht wie de minste denkers in een rij heeft, dan tel je hem wel mee.
+- Geeft een van jouw krachten iets aan andere spelers, dan krijgt hij niets. Bij Montesquieu trek je 3 kaarten: jij houdt er 2 en legt er 1 af. Kijkt een kracht wie de minste denkers in een rij heeft, dan tel je hem wel mee.
 - De paradigmaverschuivingen tel je zoals bij twee spelers.
 
 Op het einde krijgt de Automaat de punten op zijn denkers, 1 punt per boek, 1 punt per gedekte kaart en zijn punten voor de paradigmaverschuivingen. Dan volgt het niveau.

@@ -3,7 +3,7 @@
 //
 // Blokken: tekst (alinea), { lijst: [] }, { stappen: [] }, { tabel: { kop: [], rijen: [[]] } }.
 import { BEURTEN, BOEKKOST, DOELPUNTEN, OPBRENGST, RUIL } from '../engine/motor.js';
-import { KLEUR, RONDENAAM } from './tekst.js';
+import { KLEUR, RONDENAAM, TRADTEKEN, TRADUITLEG } from './tekst.js';
 
 const n = [0, 1, 2, 3, 4, 5];
 export const REGELS = [
@@ -43,7 +43,7 @@ export const REGELS = [
     { tabel: { kop: ['Denkers in de rij', '{r0}', '{r1}', '{r2}', 'Ruilen'], rijen: n.map((i) => [i, OPBRENGST[0][i] === 1 ? '1 idee' : `${OPBRENGST[0][i]} ideeën`, `${OPBRENGST[1][i]} {boek}`, `${OPBRENGST[2][i]} {kaart}`, RUIL[i] ? 'ja' : '']) } },
     'Op elke denker past een vast aantal boeken. Dat aantal staat op de kaart. Past een boek nergens meer, dan krijg je het niet.',
     'Trek je een kaart, neem dan een open kaart of de bovenste van de stapel. Dat kies je voor elke kaart opnieuw. De open kaarten worden pas aangevuld op het einde van de beurt.',
-    'Bij 1, 3 en 5 denkers mag je ook een keer ruilen. Bij {r0} geef je een kaart af voor een extra idee, bij {r1} een idee voor een extra boek en bij {r2} een boek voor een extra kaart.',
+    'Bij 1, 3 en 5 denkers mag je ook een keer ruilen. Bij {r0} leg je een kaart af en pak je een extra idee uit de Bibliotheek. Bij {r1} geef je een idee af en leg je een extra boek. Bij {r2} haal je een boek weg en trek je een extra kaart.',
     'Daarna werken de bruine krachten in die rij, van rechts naar links. Een kracht die iets kost of ook een ander helpt, mag je weigeren.',
   ] },
   { k: 'bibliotheek', kop: 'De Bibliotheek', blokken: [
@@ -66,8 +66,12 @@ export const REGELS = [
       'Bewaren: leg een idee op een denker. Een bewaard idee is 1 punt waard. Je kan er niet meer mee betalen.',
       'Navolging en Kritiek: draai de bovenste kaart van de stapel om. Navolging zoekt een denker die later geboren is, Kritiek een denker die vroeger geboren is. Lukt het, dan citeert je denker die kaart. Lukt het niet, dan leg je ze af.',
       'Onderzoek: gooi de stenen die niet in de Bibliotheek liggen. Valt het gezochte idee of het Wilde Idee, dan bewaar je 1 keer het gezochte idee. De stenen blijven daarna naast de Bibliotheek. Liggen alle stenen in de Bibliotheek, dan lukt het onderzoek niet.',
-      'Herhalen: kies een andere denker in deze rij met een bruine kracht en voer die kracht uit. Een kracht die zelf herhaalt, mag je niet kiezen.',
+      'Herhalen: kies een andere denker in deze rij met een bruine kracht en voer die kracht uit. Een kracht die zelf herhaalt, mag je niet kiezen. Staat er "deze denker" in de kracht, dan is dat de denker van wie je de kracht herhaalt: boeken, ideeën en kaarten komen bij die denker.',
     ] },
+  ] },
+  { k: 'tradities', kop: 'Tradities', blokken: [
+    'Een traditie is een manier van denken. Elke denker hoort bij een traditie. Paradigmaverschuivingen, levenswerken en sommige krachten letten daarop.',
+    { tabel: { kop: ['Wie', 'Wat ze doen'], rijen: TRADTEKEN.map((t, i) => [`{t${t}} denkers`, TRADUITLEG[i]]) } },
   ] },
   { k: 'ronde', kop: 'Einde van een ronde', blokken: [
     { stappen: [
@@ -76,7 +80,7 @@ export const REGELS = [
       'De drie open kaarten worden vervangen en de volgende speler begint de nieuwe ronde.',
     ] },
     { tabel: { kop: ['Ronde', 'Eerste', 'Tweede', 'Derde'], rijen: DOELPUNTEN.map((d, i) => [RONDENAAM[i], ...d]) } },
-    `Zijn twee spelers gelijk, dan nemen ze samen twee plaatsen in. Tel de punten van die plaatsen op en deel ze, naar beneden afgerond. Een voorbeeld: in ${RONDENAAM[0]} zijn twee spelers samen eerste. Ze delen ${DOELPUNTEN[0][0]} en ${DOELPUNTEN[0][1]}, dus elk krijgt ${Math.floor((DOELPUNTEN[0][0] + DOELPUNTEN[0][1]) / 2)} punten. De volgende speler is derde.`,
+    `De vierde en de vijfde krijgen niets. Zijn spelers gelijk, dan nemen ze samen zoveel plaatsen in als ze met spelers zijn. Tel de punten van die plaatsen op en deel ze, naar beneden afgerond. Een voorbeeld: in ${RONDENAAM[0]} zijn twee spelers samen eerste. Ze delen ${DOELPUNTEN[0][0]} en ${DOELPUNTEN[0][1]}, dus elk krijgt ${Math.floor((DOELPUNTEN[0][0] + DOELPUNTEN[0][1]) / 2)} punten. De volgende speler is derde.`,
   ] },
   { k: 'punten', kop: 'Punten tellen', blokken: [
     { lijst: [

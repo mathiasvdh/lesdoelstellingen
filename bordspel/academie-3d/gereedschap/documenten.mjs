@@ -278,7 +278,9 @@ ${tabel(['', 'Wingspan', 'Oude app', 'Nieuwe versie'], [
     ...[['Gemiddelde score', (u) => nl(u.score.gemiddeld)], ['Standaardafwijking', (u) => nl(u.score.sd)], ['Voorsprong op de tweede', (u) => nl(u.marge.gemiddeld)], ['Beurten: Lezen of voedsel', (u) => `${nl(u.acties.lezen)}%`], ['Beurten: Schrijven of eieren', (u) => `${nl(u.acties.schrijven)}%`], ['Startspeler wint', (u) => `${nl(u.perStoel[0].winst)}%`], ['Leider na ronde 1 wint', (u) => `${nl(u.leiderWint[0])}%`], ['Roze krachten per spel', (u) => nl(u.rozePerPartij)]].map(([t, f]) => [t, f(ZOEKER.w), f(OUD.zoeker), f(ZOEKER.a)]),
   ])}
 
-Bij ${nl(ZOEKER.a.partijen, 0)} partijen heeft een winstkans een foutenmarge van ongeveer ${nl(196 * Math.sqrt(0.24 / ZOEKER.a.partijen), 0)} procentpunt naar boven of onder. De tabel met 2 tot 5 spelers hierboven is nauwkeuriger, want daar zijn het duizenden partijen.` : ''}
+Bij ${nl(ZOEKER.a.partijen, 0)} partijen heeft een winstkans een foutenmarge van ongeveer ${nl(196 * Math.sqrt(0.24 / ZOEKER.a.partijen), 0)} procentpunt naar boven of onder. De tabel met 2 tot 5 spelers hierboven is nauwkeuriger, want daar zijn het duizenden partijen.
+
+Bij deze computerspeler heeft de startspeler een klein voordeel in de oude app (${nl(OUD.zoeker.perStoel[0].winst)}%) en in de nieuwe versie (${nl(ZOEKER.a.perStoel[0].winst)}%). Bij de computerspeler die het spel zelf leerde, is dat voordeel er niet: ${nl(METING[2].a.perStoel[0].winst)}% in ${nl(METING[2].a.partijen, 0)} partijen.` : ''}
 
 ---
 
@@ -298,7 +300,7 @@ ${tabel(['Niveau van de Automaat', 'Beginner (zoals Student)', 'Geoefend (zoals 
 
 ${tabel(['Spelers', 'Aanpassing'], [[1, 'tegen de Automaat aan tafel, of tegen 1, 2 of 3 computerspelers op de computer'], [2, 'geen: ook de tweede plaats van een paradigmaverschuiving krijgt punten'], [3, 'geen'], [4, 'geen'], [5, 'geen extra open kaart meer; dat hoeft in Wingspan ook niet']])}
 
-${VR(5, 'docent', 'boeken') ? `Met 5 spelers liggen er zelden meer dan ${VR(5, 'docent', 'boeken').p95} boeken tegelijk op tafel. Vijf heel sterke spelers komen soms aan ${VR(5, 'professor', 'boeken')?.p95 ?? ''}. In de doos zitten er 120. Raken ze toch op, dan gebruik je iets anders als boek, want de voorraad is onbeperkt. Voor de ideeën volstaan 75 fiches meestal, 15 van elke soort. Met 5 spelers is een soort in ongeveer ${nl(VR(5, 'docent', 'soort op').deel, 0)}% van de partijen even op.` : ''}
+${VR(5, 'docent', 'boeken') ? `Met 5 geoefende spelers (zoals Docent) liggen er in 95% van de partijen hoogstens ${VR(5, 'docent', 'boeken').p95} boeken tegelijk op tafel. Met 5 heel sterke spelers (zoals Professor) is dat ${VR(5, 'professor', 'boeken')?.p95 ?? ''}. In de doos zitten er 120. Raken ze toch op, dan gebruik je iets anders als boek, want de voorraad is onbeperkt. Voor de ideeën volstaan 75 fiches meestal, 15 van elke soort. Met 5 spelers is een soort in ongeveer ${nl(VR(5, 'docent', 'soort op').deel, 0)}% van de partijen even op.` : ''}
 
 ---
 
@@ -307,7 +309,7 @@ ${VR(5, 'docent', 'boeken') ? `Met 5 spelers liggen er zelden meer dan ${VR(5, '
 ${lijst([
     'Computerspelers voelen geen spanning en vergeten geen kracht. Of het spel leuk is en of de uitleg duidelijk is, zie je enkel aan tafel.',
     `Echte spelers halen in Wingspan gemiddeld [71 tot 90 punten](https://boardgamegeek.com/thread/3447665/more-stats-from-analysing-4500-wingspan-games-on-b), afhankelijk van hun niveau. De computerspeler zit daar met ${nl(METING[2].w.score.gemiddeld)} tussen.`,
-    'De winstkans per kaart is ook beïnvloed door wanneer spelers die kaart kiezen. Een kaart die enkel wie voorstaat kan betalen, lijkt sterker dan ze is.',
+    'De winstkans per kaart hangt ook af van wie de kaart kiest. Wie al voorstaat, kan dure kaarten makkelijker betalen. Daardoor lijken die sterker dan ze zijn.',
     'De computerspeler leerde De Academie voor de waarden van 23 denkers bijgesteld zijn. Hij speelt die kaarten misschien iets minder goed dan zou kunnen.',
   ])}
 `;

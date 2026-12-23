@@ -8,6 +8,8 @@ export const IDEESYMBOOL = ['weegschaal', 'oog', 'spiegel', 'passer', 'sfeer'];
 export const IDEETEKEN = ['W', 'O', 'I', 'L', 'M'];
 export const TRADNAAM = ['contemplatief', 'empirisch', 'dialectisch', 'normatief', 'eclectisch'];
 export const TRADTEKEN = ['C', 'E', 'D', 'N', 'X'];
+// Wat denkers uit elke traditie doen, in eenvoudige woorden: 'Contemplatieve denkers ...'
+export const TRADUITLEG = ['denken na over het innerlijk leven en over wat er bestaat', 'steunen op waarneming en onderzoek', 'zoeken inzicht via gesprek en tegenstellingen', 'vragen wat goed en rechtvaardig is', 'passen in meer dan een traditie en tellen bij alle vier mee'];
 export const TRADBIJ = ['contemplatieve', 'empirische', 'dialectische', 'normatieve', 'eclectische'];
 export const RIJNAAM = ['Lezen', 'Schrijven', 'Spreken'];
 export const RONDENAAM = ['De Oudheid', 'De Middeleeuwen', 'De Verlichting', 'De Moderne Tijd'];

@@ -34,7 +34,7 @@ export const SPELWAARDEN = `
 22|E|LS|LM|3|4|citeer>L/M|Hij legde Aristoteles uit. In christelijk Europa noemde men hem daarom de Commentator.
 23|N|S|WM?|4|4|wit boekelk N|Hij ordende de joodse wet in een werk van veertien boeken.
 24|D|S|WLM|6|4|navolging|Zijn Summa was eeuwenlang een vertrekpunt voor latere denkers.
-25|E|L|LM|4|3|roze LL bewaar L|Telkens iemand logisch redeneert, komt zijn scheermes van pas.
+25|E|L|LM|4|3|roze LL bewaar L|Telkens als iemand logisch redeneert, komt zijn scheermes van pas.
 26|N|SP|WO?|6|2|wit alle O|Hij wou kijken naar hoe mensen werkelijk zijn.
 27|X|LSP|WI|3|4|verplaats|Erasmus reisde een groot deel van zijn leven door Europa.
 28|N|LSP|W|4|2|elkbib|Op het eiland Utopia bestaat geen privébezit.
@@ -158,7 +158,7 @@ export const SPELWAARDEN = `
 146|D|P|W/L|3|3|wit trek 2|Zijn lessen staan gratis online en trokken een groot publiek.
 147|N|L|WO?|7|2|minste L bib|Kijk eerst naar wie het minst vrij is om te kiezen.
 148|N|LSP|W?|6|3|allen trek|Wereldburgers blijven met elkaar in gesprek.
-149|D|SP|IM?|6|2|kritiek|In Speculum leest ze Plato en Freud opnieuw en tegen de haren in.
+149|D|SP|IM?|6|2|kritiek|In Speculum leest ze Plato en Freud opnieuw, tegen de draad in.
 150|D|S|IL|3|4|citeer>I|Elke tekst bestaat uit andere teksten.
 151|E|P|OI|5|3|onderzoek I|Haraway verbindt biologie met vragen over wie we zijn.
 152|D|P|M|3|3|blauw trek 1|Geen enkele uitleg is de laatste.

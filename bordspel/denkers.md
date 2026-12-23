@@ -222,7 +222,7 @@ ca. 1287 tot 1347, Ockham (Engeland). Kernwerk: Summa logicae (ca. 1323).
 - **Scheermes van Ockham**: Neem niet meer dingen aan dan nodig is om iets te verklaren.
 - Traditie: empirisch. Rij: Lezen. Kost: Logica, Metafysica. Punten: 4. Boeken: 3.
 - Tijdgeest: Als een andere speler Lezen kiest en minstens 1 idee Logica pakt: neem 1 idee Logica uit de voorraad en bewaar het op deze denker.
-- Waarom deze kracht: Telkens iemand logisch redeneert, komt zijn scheermes van pas.
+- Waarom deze kracht: Telkens als iemand logisch redeneert, komt zijn scheermes van pas.
 - Kenmerken: vervolgd om politiek, geloof of afkomst.
 
 ## Niccolò Machiavelli
@@ -1298,7 +1298,7 @@ Geboren in 1930, Blaton (België). Kernwerk: Speculum (1974).
 - **Seksueel verschil**: De filosofie sprak over de mens en bedoelde de man.
 - Traditie: dialectisch. Rij: Schrijven, Spreken. Kost: Identiteit, Metafysica, 1 naar keuze. Punten: 6. Boeken: 2.
 - Tijdens de beurt: Kritiek: draai de bovenste kaart van de stapel om. Is die denker voor 1930 geboren? Schuif de kaart onder deze denker. Anders leg je ze af.
-- Waarom deze kracht: In Speculum leest ze Plato en Freud opnieuw en tegen de haren in.
+- Waarom deze kracht: In Speculum leest ze Plato en Freud opnieuw, tegen de draad in.
 - Kenmerken: vrouw.
 
 ## Julia Kristeva

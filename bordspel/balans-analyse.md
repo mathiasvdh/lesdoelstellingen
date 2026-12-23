@@ -182,6 +182,8 @@ De oude app draait niet op de nieuwe spelmotor. Daarom speelde een ander soort c
 
 Bij 1200 partijen heeft een winstkans een foutenmarge van ongeveer 3 procentpunt naar boven of onder. De tabel met 2 tot 5 spelers hierboven is nauwkeuriger, want daar zijn het duizenden partijen.
 
+Bij deze computerspeler heeft de startspeler een klein voordeel in de oude app (54,9%) en in de nieuwe versie (53,8%). Bij de computerspeler die het spel zelf leerde, is dat voordeel er niet: 49,2% in 5000 partijen.
+
 ---
 
 ## 9. Computerspelers en Automaat
@@ -217,7 +219,7 @@ Speel je aan tafel in je eentje, dan speel je tegen de Automaat (zie de spelrege
 | 4 | geen |
 | 5 | geen extra open kaart meer; dat hoeft in Wingspan ook niet |
 
-Met 5 spelers liggen er zelden meer dan 107 boeken tegelijk op tafel. Vijf heel sterke spelers komen soms aan 129. In de doos zitten er 120. Raken ze toch op, dan gebruik je iets anders als boek, want de voorraad is onbeperkt. Voor de ideeën volstaan 75 fiches meestal, 15 van elke soort. Met 5 spelers is een soort in ongeveer 10% van de partijen even op.
+Met 5 geoefende spelers (zoals Docent) liggen er in 95% van de partijen hoogstens 107 boeken tegelijk op tafel. Met 5 heel sterke spelers (zoals Professor) is dat 129. In de doos zitten er 120. Raken ze toch op, dan gebruik je iets anders als boek, want de voorraad is onbeperkt. Voor de ideeën volstaan 75 fiches meestal, 15 van elke soort. Met 5 spelers is een soort in ongeveer 10% van de partijen even op.
 
 ---
 
@@ -225,5 +227,5 @@ Met 5 spelers liggen er zelden meer dan 107 boeken tegelijk op tafel. Vijf heel 
 
 - Computerspelers voelen geen spanning en vergeten geen kracht. Of het spel leuk is en of de uitleg duidelijk is, zie je enkel aan tafel.
 - Echte spelers halen in Wingspan gemiddeld [71 tot 90 punten](https://boardgamegeek.com/thread/3447665/more-stats-from-analysing-4500-wingspan-games-on-b), afhankelijk van hun niveau. De computerspeler zit daar met 80,7 tussen.
-- De winstkans per kaart is ook beïnvloed door wanneer spelers die kaart kiezen. Een kaart die enkel wie voorstaat kan betalen, lijkt sterker dan ze is.
+- De winstkans per kaart hangt ook af van wie de kaart kiest. Wie al voorstaat, kan dure kaarten makkelijker betalen. Daardoor lijken die sterker dan ze zijn.
 - De computerspeler leerde De Academie voor de waarden van 23 denkers bijgesteld zijn. Hij speelt die kaarten misschien iets minder goed dan zou kunnen.

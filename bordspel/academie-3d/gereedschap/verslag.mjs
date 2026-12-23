@@ -31,7 +31,7 @@ const stand = (k, t) => `<span class="stand ${k}"><svg viewBox="0 0 18 18" aria-
 const WOORD = { ja: 'zoals Wingspan', deels: 'deels', nee: 'ontbrak of week af' };
 const tabel = (kop, rijen, klas = 'getal') => `<div class="rol" tabindex="0" role="region" aria-label="${esc(kop[0] || 'Tabel')}"><table class="${klas}"><thead><tr>${kop.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rijen.map((r) => `<tr>${r.map((x, i) => (i ? `<td>${x}</td>` : `<th scope="row">${x}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
 const alsTabel = (kop, rijen) => `<details><summary>Toon de cijfers als tabel</summary>${tabel(kop, rijen)}</details>`;
-const KOP = ['', ...N.flatMap((n) => [`Wingspan, ${n} sp.`, `Academie, ${n} sp.`])];
+const KOP = ['', ...N.flatMap((n) => [`Wingspan,<br>${n} sp.`, `Academie,<br>${n} sp.`])];
 const perN = (naam, f, d = 1, na = '') => [naam, ...N.flatMap((n) => ['w', 'a'].map((s) => `${nl(f(METING[n][s]), d)}${na}`))];
 const graf = (id, label) => `<div class="graf" id="${id}" role="group" aria-label="${esc(label)}"></div>`;
 const verschil = N.map((n) => METING[n].a.score.gemiddeld - METING[n].w.score.gemiddeld);
@@ -138,7 +138,7 @@ ${ZOEKER ? `<section class="breed"><h2>De oude app speelde anders</h2>
 <ul class="lijstje">
 <li>Computerspelers vergeten geen kracht en voelen geen spanning. Of het spel leuk is en of de uitleg duidelijk is, zie je enkel aan tafel.</li>
 <li>Echte spelers halen in Wingspan gemiddeld <a href="${BGG}">71 tot 90 punten</a> op Board Game Arena, afhankelijk van hun niveau. De computerspeler zit daar met ${nl(m2.w.score.gemiddeld)} punten tussen.</li>
-<li>De winstkans per kaart hangt ook af van wie de kaart kiest. Een dure kaart die enkel wie voorstaat kan betalen, lijkt sterker dan ze is.</li>
+<li>De winstkans per kaart hangt ook af van wie de kaart kiest. Wie al voorstaat, kan dure kaarten makkelijker betalen. Daardoor lijken die sterker dan ze zijn.</li>
 <li>De uitbreidingen van Wingspan zijn niet nagespeeld. De groenblauwe en gele krachten van De Academie hebben daardoor geen ijkpunt.</li>
 </ul></section>
 </main>

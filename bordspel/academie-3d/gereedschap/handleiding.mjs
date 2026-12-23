@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { PAD } from '../src/ui/iconen.js';
 import { BEURTEN, BOEKKOST, DOELPUNTEN, OPBRENGST, RUIL } from '../src/engine/motor.js';
-import { IDEENAAM, IDEESYMBOOL, IDEETEKEN, KLEUR, RIJNAAM, RONDENAAM } from '../src/data/tekst.js';
+import { IDEENAAM, IDEESYMBOOL, IDEETEKEN, KLEUR, RIJNAAM, RONDENAAM, TRADBIJ, TRADTEKEN, TRADUITLEG } from '../src/data/tekst.js';
 import { NIVEAUS } from '../src/spel/computer.js';
 
 const hier = (p) => new URL(p, import.meta.url);
@@ -78,7 +78,7 @@ ${stappen([
     `Kies hoe sterk ze spelen: ${niveaus}.`,
     `Klik op ${knop('Start')}.`,
   ])}
-${tip('Eerste keer?', `Klik op het startscherm op ${knop('Rondleiding')}. Die toont in ongeveer 1 minuut wat alles op het scherm betekent.`)}</div>
+${tip('Eerste keer?', `De knop ${knop('Rondleiding')} op het startscherm toont in ongeveer 1 minuut wat alles op het scherm betekent.`)}</div>
 ${beeld('alleen', 'Venster Alleen spelen, met de keuze voor 1, 2 of 3 computers en de niveaus Student, Docent en Professor.')}
 </div>
 <div class="naast gelijk">
@@ -157,25 +157,27 @@ ${tip('2 voor 1', 'Heb je niet het juiste idee? Dan tellen 2 andere ideeën same
 </div>
 <h3>Hoe meer denkers in een rij, hoe meer die rij opbrengt</h3>
 <div class="rol"><table class="opbrengst"><thead><tr><th>Denkers in de rij</th>${[0, 1, 2, 3, 4, 5].map((i) => `<th scope="col">${i}</th>`).join('')}</tr></thead><tbody>${[0, 1, 2].map((r) => `<tr><th scope="row">${rij(r)}</th>${OPBRENGST[r].map((n) => `<td>${keer(WAT[r][0], n, WAT[r].slice(1))}</td>`).join('')}</tr>`).join('')}<tr class="ruil"><th scope="row">Je mag 1 keer ruilen</th>${RUIL.map((x) => `<td>${x ? `${teken('ja', 'ja')}` : ''}</td>`).join('')}</tr></tbody></table></div>
-<p class="ruiltekst">Ruilen: bij Lezen geef je een kaart voor een extra idee, bij Schrijven een idee voor een extra boek, bij Spreken een boek voor een extra kaart.</p>
+<p class="ruiltekst">Ruilen: bij Lezen geef je een kaart voor een extra idee uit de Bibliotheek, bij Schrijven een idee voor een extra boek, bij Spreken een boek voor een extra kaart.</p>
 </section>
 
 <section class="blad"><h2>6. De kaart van een denker</h2>
 <div class="naast">
-${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen.`, [[1, 'punten', 'l', -3, 0], [2, 'kost', 'lb', 11, 1.7], [3, 'rij', 'lb', 7.8, 1.7], [4, 'boeken', 'lb', -4.2, 1.7], [5, 'traditie', 'l', 24.5, 0], [6, 'kracht', 'rb', -4.4, 5], [7, 'kernidee', 'rb', -4.4, 5], [8, 'kenmerken', 'r', -4.4, 0]])}
+${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen.`, [[1, 'punten', 'l', -3, 0], [2, 'kost', 'lb', 11, 1.7], [3, 'rij', 'lb', 7.8, 1.7], [4, 'boeken', 'lb', -4.2, 1.7], [5, 'traditie', 'l', 24.5, 0], [6, 'kracht', 'rb', -4.4, 5], [7, 'kernidee', 'rb', -4.4, 2.8], [8, 'kenmerken', 'r', -1.6, 0]])}
 <div>${legende([
     ['Punten.', 'Die krijg je op het einde van het spel.'],
     ['Kost.', 'De ideeën die je moet betalen.'],
     ['Rij.', 'In welke rij de denker past.'],
     ['Boeken.', 'Hoeveel boeken er op de kaart passen.'],
-    ['Traditie.', 'De manier van denken. Belangrijk voor doelen en krachten.'],
+    ['Traditie.', 'De manier van denken. Zie onderaan.'],
     ['Kracht.', 'De kleur zegt wanneer ze werkt. Zie deel 7.'],
     ['Kernidee.', 'Waar deze denker voor staat, en waarom die net deze kracht heeft.'],
     ['Kenmerken.', 'Sommige levenswerken tellen ze mee.'],
   ])}
 <h3>De 5 soorten ideeën</h3>
 <ul class="ideeen">${IDEENAAM.map((n, i) => `<li>${munt(i)}<b>${n}</b> <span>${IDEESYMBOOL[i]}</span></li>`).join('')}<li><span class="munt midee">${teken('idee')}</span><b>Wilde Idee</b> <span>telt als elk idee</span></li></ul></div>
-</div></section>
+</div>
+<div class="samen"><h3>De 5 tradities</h3>
+<ul class="tradities">${TRADTEKEN.map((c, i) => `<li><span class="trad t${c}">${teken(`t${c}`)}</span><span><b>${TRADBIJ[i].charAt(0).toUpperCase()}${TRADBIJ[i].slice(1)} denkers</b> ${TRADUITLEG[i]}.</span></li>`).join('')}</ul></div></section>
 
 <section><h2>7. Krachten (kleuren)</h2>
 <table class="krachten"><tbody>${['wit', 'bruin', 'roze', 'blauw', 'geel'].map((k) => `<tr><th scope="row"><span class="kracht k${k}">${teken(k)}${wanneer[k]}</span></th><td><b>${KLEUR[k].naam}.</b> ${KLEUR[k].uitleg}</td></tr>`).join('')}</tbody></table>

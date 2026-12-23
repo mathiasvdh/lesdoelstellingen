@@ -64,4 +64,10 @@ details { margin-top: .9rem; } summary { cursor: pointer; font-weight: 600; colo
   .mech thead { display: none; } .mech tr { display: block; padding: .8rem 0; border-bottom: 1px solid var(--raster); } .mech th, .mech td { display: block; border: 0; padding: .1rem 0; } .mech td[data-k]::before { content: attr(data-k) ': '; font-weight: 650; }
   .mech .kopje { padding-top: 1.4rem; }
 }
-@media print { .keuze { position: static; } .paneel { break-inside: avoid; } details { display: none; } }
+@page { size: A4; margin: 13mm 12mm; }
+@media print {
+  html { font-size: 13.5px; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: none; }
+  .breed { width: 100%; } .kop { border-radius: .6rem; padding: 1.6rem 1.4rem 0; } section { padding-top: 1.7rem; } main { padding-bottom: 0; }
+  .keuze { position: static; background: none; margin-top: 1rem; } .paneel, p, li, tr { break-inside: avoid; } details { display: none; }
+  h2, h3 { break-after: avoid; } h2 + p { break-after: avoid; } .graf svg { height: auto; max-height: 66mm; } .getal td, .getal th { padding-top: .28rem; padding-bottom: .28rem; }
+}

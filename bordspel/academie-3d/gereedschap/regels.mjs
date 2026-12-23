@@ -70,7 +70,7 @@ ${[
     'Het Wilde Idee telt voor hem niet als een idee uit de kost. Hij gooit de stenen enkel opnieuw als de Bibliotheek leeg is.',
     'De krachten van zijn denkers werken niet.',
     'Jouw roze krachten werken tijdens zijn beurt zoals bij een gewone speler.',
-    'Geeft een van jouw krachten iets aan andere spelers, dan krijgt hij niets. Kijkt een kracht wie de minste denkers in een rij heeft, dan tel je hem wel mee.',
+    'Geeft een van jouw krachten iets aan andere spelers, dan krijgt hij niets. Bij Montesquieu trek je 3 kaarten: jij houdt er 2 en legt er 1 af. Kijkt een kracht wie de minste denkers in een rij heeft, dan tel je hem wel mee.',
     'De paradigmaverschuivingen tel je zoals bij twee spelers.',
   ].map((x) => `- ${x}`).join('\n')}
 
@@ -127,7 +127,7 @@ ${DOOS}
 
 ${TAFEL}
 
-${['start', 'beurt', 'aanstellen', 'rijen', 'bibliotheek', 'krachten', 'ronde', 'punten'].map(hoofdstuk).join('\n\n')}
+${['start', 'beurt', 'aanstellen', 'rijen', 'bibliotheek', 'krachten', 'tradities', 'ronde', 'punten'].map(hoofdstuk).join('\n\n')}
 
 ${ALLEEN}
 
