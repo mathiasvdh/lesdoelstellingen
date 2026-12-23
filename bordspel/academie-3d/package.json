@@ -6,7 +6,7 @@
   "description": "De Academie: digitale 3D-versie van het bordspel over filosofen, met simulator",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test test/",
+    "test": "node --test \"test/*.test.mjs\"",
     "sim": "node sim/vergelijk.mjs"
   },
   "dependencies": {

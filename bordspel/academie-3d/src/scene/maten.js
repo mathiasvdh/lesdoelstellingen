@@ -12,7 +12,9 @@ export const rijZ = (r) => (r - 1) * DIEP;
 // Rechts van de terrassen: de Bibliotheek met haar stenen en de open kaarten.
 export const TOREN = { x: 8.55, y: 0, z: -2.75 };
 export const BAK = { x: 8.55, y: 0, z: -0.15 };
-export const OPEN = { x: 8.55, y: 0, z: 2.62 };
+export const OPEN = { x: 8.62, y: 0, z: 2.92 };
+export const KAART = { b: 1.06, h: 1.484 }; // open kaart
+export const kaartX = (i) => OPEN.x + (i - 1.5) * 1.12; // 0 = stapel, 1 tot 3 = open kaarten
 export const KLEUR = {
   rij: ['#2f7480', '#b8563a', '#7f9a45'],
   rijDonker: ['#235863', '#93402a', '#647b34'],

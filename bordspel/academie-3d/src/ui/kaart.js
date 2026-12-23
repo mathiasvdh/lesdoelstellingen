@@ -1,0 +1,95 @@
+// Kaarten als HTML: klein in de hand, groot om te lezen, levenswerken en paradigmaverschuivingen.
+import { BOEKKOST, bonusPunten, telBonus, telDoel } from '../engine/motor.js';
+import { IDEETEKEN, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, krachtPicto, krachtTekst, platteTekst } from '../data/tekst.js';
+import { korteNaam } from '../data/namen.js';
+import { portret } from './portret.js';
+import { el, ico, leefjaren, munt, rijk } from './basis.js';
+
+const lijst = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} of ${a.at(-1)}`);
+
+export function kosten(k, { klas = '' } = {}) {
+  const uit = el(`span.kosten${klas ? `.${klas}` : ''}`);
+  if (!k.kostTot) { uit.append(el('span.gratis', {}, 'gratis')); return uit; }
+  let eerste = true;
+  k.kost.forEach((n, i) => { for (let j = 0; j < n; j++) { if (k.of && !eerste) uit.append(el('span.of', {}, 'of')); uit.append(munt(i)); eerste = false; } });
+  for (let j = 0; j < k.wild; j++) uit.append(munt('idee'));
+  return uit;
+}
+export const kostTekst = (k) => {
+  if (!k.kostTot) return 'kost niets';
+  const d = k.kost.flatMap((n, i) => (n ? [`${n} {${IDEETEKEN[i]}}`] : []));
+  if (k.wild) d.push(`${k.wild} {idee}`);
+  return `kost ${platteTekst(k.of ? lijst(d) : d.join(', '))}`;
+};
+export const punten = (n) => el('span.punten', { role: 'img', 'aria-label': `${n} ${n === 1 ? 'punt' : 'punten'}` }, ico('punt'), el('b', { 'aria-hidden': 'true' }, n));
+export const boekjes = (n, vol = 0) => el('span.boekjes', { role: 'img', 'aria-label': vol ? `${vol} van ${n} boeken` : `plaats voor ${n} ${n === 1 ? 'boek' : 'boeken'}` }, Array.from({ length: n }, (_, i) => ico('boek', i < vol ? 'vol' : '')));
+const rijtekens = (k) => el('span.rijen', { role: 'img', 'aria-label': `kan in ${lijst(k.rijen.map((r) => RIJNAAM[r]))}` }, [0, 1, 2].map((r) => el(`span.rij.r${r}${k.rijen.includes(r) ? '' : '.niet'}`, {}, ico(`r${r}`))));
+
+function picto(kr) {
+  return el('span.picto', { 'aria-hidden': 'true' }, krachtPicto(kr).map((d) => (typeof d === 'string' ? el('span', {}, d) : IDEETEKEN.includes(d.k) || d.k === 'idee' ? munt(d.k, { stil: true }) : ico(d.k))));
+}
+
+// Kaart in de hand. Volledige inhoud zit in het label, zodat een schermlezer niets mist.
+export function handkaart(R, c) {
+  const k = R.kaarten[c];
+  const kr = k.kracht;
+  return el(`button.hk.t${TRADTEKEN[k.trad]}`, {
+    type: 'button', 'data-c': c,
+    'aria-label': `${k.naam}. ${k.vp} ${k.vp === 1 ? 'punt' : 'punten'}, ${platteTekst(kostTekst(k))}, kan in ${lijst(k.rijen.map((r) => RIJNAAM[r]))}, ${TRADNAAM[k.trad]}, plaats voor ${k.cap} ${k.cap === 1 ? 'boek' : 'boeken'}. ${kr ? `${KRACHT[kr.kl].naam}: ${platteTekst(krachtTekst(kr))}` : 'Geen kracht.'}`,
+  },
+  el('span.beeld', { 'aria-hidden': 'true' }, portret(k)),
+  el('span.kop', { 'aria-hidden': 'true' }, kosten(k), punten(k.vp)),
+  el('span.naam', { 'aria-hidden': 'true' }, korteNaam(k.naam)),
+  el('span.onder', { 'aria-hidden': 'true' }, rijtekens(k), boekjes(k.cap)),
+  el(`span.kr.k${kr ? kr.kl : 'geen'}`, { 'aria-hidden': 'true' }, kr ? picto(kr) : 'geen kracht'));
+}
+
+// Grote kaart om te lezen. slot: toestand op het bord ({e,b,g}) als de denker al aangesteld is.
+export function grotekaart(R, c, { slot = null, extra = null, lees = null } = {}) {
+  const k = R.kaarten[c];
+  const kr = k.kracht;
+  const citaten = slot && slot.g.length ? slot.g.filter((x) => x >= 0).map((x) => korteNaam(R.kaarten[x].naam)) : [];
+  return el(`article.gk.t${TRADTEKEN[k.trad]}`, { 'data-c': c, 'aria-label': k.naam },
+    el('div.gk-kop', {},
+      el('div.beeld', { 'aria-hidden': 'true' }, portret(k)),
+      el('div.wie', {},
+        el('h3', {}, k.naam),
+        el('p.jaren', {}, leefjaren(k), el('br'), k.plaats),
+        el('p.trad', {}, ico(`t${TRADTEKEN[k.trad]}`), TRADNAAM[k.trad])),
+      punten(k.vp)),
+    el('div.gk-spel', {},
+      el('span', {}, el('small', {}, 'Kost'), kosten(k)),
+      el('span', {}, el('small', {}, 'Rij'), rijtekens(k)),
+      el('span', {}, el('small', {}, 'Boeken'), slot ? boekjes(k.cap, slot.e) : boekjes(k.cap))),
+    kr ? el(`div.gk-kracht.k${kr.kl}`, {}, el('b', {}, ico(kr.kl), KRACHT[kr.kl].naam), el('p', {}, rijk(krachtTekst(kr)))) : el('div.gk-kracht.kgeen', {}, el('p', {}, 'Deze denker heeft geen kracht.')),
+    el('div.gk-idee', {},
+      el('h4', {}, k.begrip),
+      el('p', {}, k.kernidee),
+      k.waarom && kr ? el('p.waarom', {}, el('b', {}, 'Waarom deze kracht? '), k.waarom) : null,
+      citaten.length ? el('p.waarom', {}, el('b', {}, 'Citeert: '), citaten.join(', ')) : null,
+      slot && slot.b ? el('p.waarom', {}, el('b', {}, 'Bewaarde ideeën: '), slot.b) : null,
+      extra),
+    lees ? el('button.knop.klein.voorlezen', { type: 'button', onclick: () => lees(leestekst(k)) }, ico('geluid'), 'Lees voor') : null);
+}
+export const leestekst = (k) => `${k.naam}. ${k.begrip}. ${k.kernidee} ${k.uitleg}`;
+
+const TREDE = (b) => (b.per ? [`${b.per} ${b.per === 1 ? 'punt' : 'punten'} per stuk`] : b.trap.map(([n, v], i, a) => `${i + 1 < a.length ? `${n}${a[i + 1][0] - 1 > n ? ` tot ${a[i + 1][0] - 1}` : ''}` : `${n} of meer`}: ${v} punten`));
+// Levenswerk met stand (z = beeld, p = speler).
+export function levenswerk(R, b, { z = null, p = 0, knop = false } = {}) {
+  const x = R.bonussen[b];
+  const nu = z && z.sp[p].rijen ? telBonus(R, z, p, x) : null;
+  return el(`${knop ? 'button' : 'div'}.lw`, { type: knop ? 'button' : undefined, 'data-b': b },
+    el('b.lw-naam', {}, ico('zegel'), x.naam),
+    el('span.lw-tekst', {}, rijk(x.tekst)),
+    el('span.lw-trap', {}, TREDE(x).map((t) => el('span', {}, t))),
+    nu === null ? null : el('span.lw-nu', {}, `${z.fase === 'einde' ? '' : 'Nu '}${nu}, goed voor ${bonusPunten(x, nu)} ${bonusPunten(x, nu) === 1 ? 'punt' : 'punten'}`));
+}
+
+// Paradigmaverschuiving van een ronde, met de stand van elke speler.
+export function doeltegel(R, z, ronde) {
+  const d = R.doelen[z.doelen[ronde]];
+  const klaar = z.uitslag[ronde];
+  const tel = klaar ? klaar.tel : z.sp.map((_, p) => telDoel(R, z, p, d));
+  return { d, tel, pt: klaar ? klaar.pt : null, prijs: R.doelpunten[ronde], naam: RONDENAAM[ronde], klaar: !!klaar };
+}
+export { BOEKKOST };

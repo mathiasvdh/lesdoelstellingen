@@ -176,10 +176,10 @@ const VROUWEN = new Set(['Hypatia', 'Mary Wollstonecraft', 'Simone de Beauvoir',
 
 // De 26 levenswerken: wat er op de kaart moet staan en de voorwaarde per denker, of een telling op het bord.
 const LEVENSWERK = {
-  'Diep Denken': [/^Contemplatieve denkers.*\{tC\}/, nestIs(0)],
-  'De Empirist': [/^Empirische denkers.*\{tE\}/, nestIs(1)],
-  'De Dialecticus': [/^Dialectische denkers.*\{tD\}/, nestIs(2)],
-  'De Moralist': [/^Normatieve denkers.*\{tN\}/, nestIs(3)],
+  'Diep Denken': [/^Denkers uit de \{tC\} traditie$/, nestIs(0)],
+  'De Empirist': [/^Denkers uit de \{tE\} traditie$/, nestIs(1)],
+  'De Dialecticus': [/^Denkers uit de \{tD\} traditie$/, nestIs(2)],
+  'De Moralist': [/^Denkers uit de \{tN\} traditie$/, nestIs(3)],
   'Meester-Lezer': [/enkel in \{r0\}/, (d) => d.rijen === 'L'],
   'Meester-Schrijver': [/enkel in \{r1\}/, (d) => d.rijen === 'S'],
   Redenaar: [/enkel in \{r2\}/, (d) => d.rijen === 'P'],

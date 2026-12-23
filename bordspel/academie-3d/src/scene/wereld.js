@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import { Klok, verloop } from './tijd.js';
 import { Bord } from './bord.js';
 import { Bieb } from './bieb.js';
+import { Pion } from './pion.js';
 import { Decor, SFEER, maakTerrassen } from './toneel.js';
-import { BAK, DIEP, HELLING, LINKS, OPEN, PLAAT, RECHTS, TOREN, plekX, rijY, rijZ } from './maten.js';
+import { BAK, DIEP, HELLING, KAART, LINKS, OPEN, PLAAT, RECHTS, TOREN, kaartX, plekX, rijY, rijZ } from './maten.js';
 
 const S = Math.sin(HELLING);
 const C = Math.cos(HELLING);
@@ -13,7 +14,8 @@ const naarV = (y, z) => y * C - z * S;
 
 // Kaders: [links, rechts, onder, boven] in het kijkvlak.
 const KADER = {
-  alles: [LINKS - 0.05, 10.95, naarV(0, rijZ(2) + DIEP / 2) - 0.28, naarV(rijY(0), rijZ(0)) + 2.55],
+  alles: [LINKS - 0.62, 11.42, naarV(0, rijZ(2) + DIEP / 2) - 0.3, naarV(rijY(0), rijZ(0)) + 2.75],
+  menu: [LINKS - 0.62, 11.42, naarV(0, rijZ(2) + DIEP / 2) - 0.9, naarV(rijY(0), rijZ(0)) + 3.6],
   bord: [LINKS - 0.1, RECHTS + 0.3, naarV(0, rijZ(2) + DIEP / 2) - 0.25, naarV(rijY(0), rijZ(0)) + 2.4],
   bieb: [BAK.x - 2.9, BAK.x + 2.9, naarV(0, BAK.z + 1.1), naarV(2.2, TOREN.z)],
   open: [OPEN.x - 3.2, OPEN.x + 3.0, naarV(0, OPEN.z + 0.7), naarV(1.9, OPEN.z - 0.9)],
@@ -71,6 +73,8 @@ export class Wereld {
     this.scene.add(this.bord.groep);
     this.bieb = new Bieb({ klok: this.klok, R, beeld });
     this.scene.add(this.bieb.groep);
+    this.pion = new Pion(this.klok);
+    this.scene.add(this.pion.groep);
 
     this.vorige = 0;
     this.lus = this.lus.bind(this);
@@ -123,6 +127,8 @@ export class Wereld {
     for (const f of this.volgers) f();
   }
 
+  zetKader(naam) { this.kader = KADER[naam].slice(); }
+
   async kijk(naam, duur = 620) {
     const van = this.kader.slice(); const naar = KADER[naam] || KADER.alles;
     if (van.every((x, i) => Math.abs(x - naar[i]) < 1e-3)) return;
@@ -154,8 +160,8 @@ export class Wereld {
   }
 
   vakOpen(i) {
-    const x = i < 3 ? OPEN.x - 0.5 + i * 1.3 : OPEN.x - 1.84;
-    return this.vak([new THREE.Vector3(x - 0.62, 0.04, OPEN.z), new THREE.Vector3(x + 0.62, 0.06 + 1.74 * Math.cos(0.52), OPEN.z - 1.74 * Math.sin(0.52))]);
+    const x = kaartX(i < 3 ? i + 1 : 0);
+    return this.vak([new THREE.Vector3(x - KAART.b / 2, 0.04, OPEN.z), new THREE.Vector3(x + KAART.b / 2, 0.06 + KAART.h * Math.cos(0.52), OPEN.z - KAART.h * Math.sin(0.52))]);
   }
 
   async sfeer(ronde, beweeg = true) {

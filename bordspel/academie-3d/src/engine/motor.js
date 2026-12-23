@@ -369,10 +369,10 @@ export class Motor {
     return s.bStapel.pop();
   }
 
-  krijg(p, t, n, van, bij) {
+  krijg(p, t, n, van, bij, z) {
     this.s.sp[p].idee[t] += n;
     if (p === this.s.aan) this.s.pakt |= 1 << t;
-    this.meld({ e: 'idee', p, t, n, van, bij });
+    this.meld({ e: 'idee', p, t, n, van, bij, z });
   }
 
   legBoek(p, r, i, n = 1, bij = null) {
@@ -467,6 +467,7 @@ export class Motor {
     q.blok--;
     this.duw({ t: 'eindeBeurt', p: d.p });
     if (o.a === 'A') {
+      this.meld({ e: 'stelAan', p: d.p, c: o.c, r: o.r });
       this.duw({ t: 'aanstellen', p: d.p, c: o.c, r: o.r, extra });
       return;
     }
@@ -656,7 +657,7 @@ export class Motor {
   neemSteen(p, z, soort, bij) {
     const s = this.s;
     s.bib.splice(s.bib.indexOf(z), 1);
-    this.krijg(p, soort, 1, 'bib', bij);
+    this.krijg(p, soort, 1, 'bib', bij, z);
     if (!s.bib.length) this.gooiAlles();
   }
 

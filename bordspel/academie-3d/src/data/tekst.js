@@ -8,6 +8,7 @@ export const IDEESYMBOOL = ['weegschaal', 'oog', 'spiegel', 'passer', 'sfeer'];
 export const IDEETEKEN = ['W', 'O', 'I', 'L', 'M'];
 export const TRADNAAM = ['contemplatief', 'empirisch', 'dialectisch', 'normatief', 'eclectisch'];
 export const TRADTEKEN = ['C', 'E', 'D', 'N', 'X'];
+export const TRADBIJ = ['contemplatieve', 'empirische', 'dialectische', 'normatieve', 'eclectische'];
 export const RIJNAAM = ['Lezen', 'Schrijven', 'Spreken'];
 export const RONDENAAM = ['De Oudheid', 'De Middeleeuwen', 'De Verlichting', 'De Moderne Tijd'];
 export const KLEUR = {
@@ -132,15 +133,16 @@ export function krachtTekst(kracht) {
 // Dezelfde tekst zonder pictogrammen, voor voorlezen en schermlezers.
 const NAAM = {
   idee: 'idee naar keuze', boek: 'boek', kaart: 'kaart', steen: 'steen',
-  tC: 'contemplatieve', tE: 'empirische', tD: 'dialectische', tN: 'normatieve', tX: 'eclectische',
+  bruin: '', wit: '', roze: '', blauw: '', geel: '',
   r0: 'Lezen', r1: 'Schrijven', r2: 'Spreken',
 };
 IDEETEKEN.forEach((c, i) => { NAAM[c] = `idee ${IDEENAAM[i]}`; });
+TRADTEKEN.forEach((c, i) => { NAAM[`t${c}`] = TRADBIJ[i]; });
 export function platteTekst(t) {
   return t.replace(/(\d+) \{(boek|kaart)\}/g, (_, n, w) => `${n} ${+n === 1 ? w : w === 'boek' ? 'boeken' : 'kaarten'}`)
     .replace(/(\d+) \{([WOILM])\}/g, (_, n, w) => `${n} ${+n === 1 ? 'idee' : 'ideeën'} ${IDEENAAM[IDEETEKEN.indexOf(w)]}`)
     .replace(/alle \{([WOILM])\}/g, (_, w) => `alle ideeën ${IDEENAAM[IDEETEKEN.indexOf(w)]}`)
-    .replace(/\{(\w+)\}/g, (_, k) => NAAM[k] || k);
+    .replace(/\{(\w+)\}/g, (_, k) => NAAM[k] ?? k).trim();
 }
 
 // Korte beeldtaal van een kracht voor op de plaquette: een rij tekens (icoonnamen) en losse tekst.

@@ -1,0 +1,239 @@
+// Vensters boven het spel: menu, nieuw spel, spelregels, Denkersgids, logboek, instellingen, eindscherm.
+import { REGELS } from '../data/regels.js';
+import { IDEENAAM, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, platteTekst } from '../data/tekst.js';
+import { korteNaam } from '../data/namen.js';
+import { MAKERS } from './iconenlijst.js';
+import { NIVEAUS } from '../spel/computer.js';
+import { eindscore, winnaars } from '../engine/motor.js';
+import { doeltegel, grotekaart, leestekst, levenswerk } from './kaart.js';
+import { heeftPortret, portret } from './portret.js';
+import { kanVoorlezen, leesVoor, zwijg } from '../audio/stem.js';
+import { $, $$, el, ico, leeg, munt, rijk, voeg } from './basis.js';
+
+// Toont een venster en geeft een belofte die afloopt met de waarde van de knop (of null bij sluiten).
+export function venster(titel, inhoud, { klas = '', knoppen = [], sluitbaar = true, breed = false, onder = null } = {}) {
+  let klaar;
+  const uit = new Promise((ja) => { klaar = ja; });
+  const d = el(`dialog.venster${breed ? '.breed' : ''}${klas ? `.${klas}` : ''}`, { 'aria-label': titel });
+  const dicht = (x = null) => { zwijg(); if (d.open) d.close(); d.remove(); klaar(x); };
+  voeg(d, [
+    el('header', {}, el('h2', {}, titel), onder ? el('p', {}, onder) : null, sluitbaar ? el('button.knop.rondje', { type: 'button', 'aria-label': 'Sluiten', onclick: () => dicht() }, ico('nee')) : null),
+    el('div.venster-in', {}, inhoud),
+    knoppen.length ? el('footer', {}, knoppen.map(([tekst, x, hoofd, icoon]) => el(`button.knop${hoofd ? '.hoofd' : ''}`, { type: 'button', onclick: () => dicht(typeof x === 'function' ? x() : x) }, icoon ? ico(icoon) : null, tekst))) : null]);
+  d.addEventListener('cancel', (e) => { e.preventDefault(); if (sluitbaar) dicht(); });
+  d.addEventListener('click', (e) => { if (e.target === d && sluitbaar) dicht(); });
+  document.getElementById('vensters').append(d);
+  d.showModal();
+  const h = $('footer .hoofd', d) || $('.venster-in button, .venster-in input', d);
+  if (h) h.focus({ preventScroll: true });
+  uit.dicht = dicht; uit.dialoog = d;
+  return uit;
+}
+
+// --- Avatars: dieren die in de filosofie een rol speelden ---
+export const AVATARS = [
+  ['uil', 'Uil', 'Hegel schreef dat de uil van Minerva pas vliegt als de avond valt.'],
+  ['vos', 'Vos', 'Isaiah Berlin verdeelde denkers in vossen, die veel dingen weten, en egels.'],
+  ['egel', 'Egel', 'Isaiah Berlin verdeelde denkers in egels, die een groot ding weten, en vossen.'],
+  ['schildpad', 'Schildpad', 'Zeno van Elea liet Achilles een wedloop houden met een schildpad.'],
+  ['vleermuis', 'Vleermuis', 'Thomas Nagel vroeg hoe het is om een vleermuis te zijn.'],
+  ['vlinder', 'Vlinder', 'Zhuangzi droomde dat hij een vlinder was.'],
+  ['kat', 'Kat', 'Montaigne vroeg zich af of hij met zijn kat speelde of zijn kat met hem.'],
+  ['eend', 'Eend', 'Wittgenstein gebruikte een tekening die een eend of een konijn kan zijn.'],
+];
+
+// --- Hoofdmenu ---
+export function hoofdmenu({ bewaard, kies }) {
+  const knop = (tekst, wat, icoon, hoofd = false, onder = null) => el(`button.knop.groot-knop${hoofd ? '.hoofd' : ''}`, { type: 'button', onclick: () => kies(wat) }, ico(icoon), el('span', {}, tekst, onder ? el('small', {}, onder) : null));
+  return el('section.start', { 'aria-label': 'Startscherm' },
+    el('h1', {}, 'De Academie'),
+    el('p.start-lijn', {}, 'Een spel over 170 denkers, hun ideeën en hun gesprekken'),
+    el('nav', { 'aria-label': 'Hoofdmenu' },
+      bewaard ? knop('Verder spelen', 'verder', 'pijlR', true, bewaard) : null,
+      knop('Nieuw spel', 'nieuw', 'tempel', !bewaard),
+      knop('Samen online spelen', 'online', 'net'),
+      knop('Rondleiding', 'rondleiding', 'vraag'),
+      knop('Denkersgids', 'gids', 'mens'),
+      knop('Spelregels', 'regels', 'r0'),
+      knop('Instellingen', 'instellingen', 'tandwiel')),
+    el('button.link', { type: 'button', onclick: () => kies('over') }, 'Over dit spel'));
+}
+
+// --- Nieuw spel ---
+export function nieuwspel(vorige) {
+  const rijen = (vorige && vorige.length >= 2 ? vorige : [{ naam: 'Speler 1', soort: 'mens', avatar: 'uil' }, { naam: 'Vos', soort: 'computer', niveau: 'docent', avatar: 'vos' }]).map((x) => ({ ...x }));
+  const lijst = el('div.spelerlijst');
+  const vrijAvatar = () => AVATARS.find(([k]) => !rijen.some((r) => r.avatar === k)) || AVATARS[0];
+  const teken = () => {
+    leeg(lijst);
+    rijen.forEach((r, i) => {
+      const a = AVATARS.find(([k]) => k === r.avatar);
+      const uitleg = el('p.speler-uitleg', {}, r.soort === 'computer' ? NIVEAUS.find((x) => x.k === r.niveau).uitleg : a[2]);
+      lijst.append(el('div.spelerrij', { stijl: { '--kl': `var(--sp${i})` } },
+        el('button.avatar', { type: 'button', title: 'Ander dier', 'aria-label': `Dier van speler ${i + 1}: ${a[1]}. Klik voor een ander dier`, onclick: () => { const j = AVATARS.findIndex(([k]) => k === r.avatar); for (let q = 1; q <= AVATARS.length; q++) { const n = AVATARS[(j + q) % AVATARS.length]; if (!rijen.some((x) => x.avatar === n[0])) { if (r.naam === a[1]) r.naam = n[1]; r.avatar = n[0]; break; } } teken(); } }, ico(r.avatar)),
+        el('input', { type: 'text', value: r.naam, maxLength: 14, 'aria-label': `Naam van speler ${i + 1}`, oninput: (e) => { r.naam = e.target.value; } }),
+        el('select', { 'aria-label': `Wie speelt speler ${i + 1}?`, onchange: (e) => { const v = e.target.value; if (v === 'mens') { r.soort = 'mens'; delete r.niveau; } else { r.soort = 'computer'; r.niveau = v; } teken(); } },
+          el('option', { value: 'mens', selected: r.soort === 'mens' }, 'Speelt aan dit scherm'),
+          NIVEAUS.map((x) => el('option', { value: x.k, selected: r.soort === 'computer' && r.niveau === x.k }, `Computer: ${x.naam}`))),
+        el('button.knop.rondje.stil', { type: 'button', 'aria-label': `Speler ${i + 1} weghalen`, disabled: rijen.length <= 2, onclick: () => { rijen.splice(i, 1); teken(); } }, ico('nee')),
+        uitleg));
+    });
+    lijst.append(el('button.knop', { type: 'button', disabled: rijen.length >= 5, onclick: () => { const [k, naam] = vrijAvatar(); rijen.push({ naam, soort: 'computer', niveau: 'docent', avatar: k }); teken(); } }, ico('mens'), 'Speler toevoegen'));
+  };
+  teken();
+  const klaar = () => rijen.map((r, i) => ({ ...r, naam: r.naam.trim() || `Speler ${i + 1}`, kleur: i }));
+  return venster('Nieuw spel', [el('p', {}, 'Met 2 tot 5 spelers. Meerdere mensen aan dit scherm geven het scherm aan elkaar door.'), lijst], { klas: 'nieuw', knoppen: [['Start', klaar, true, 'pijlR']] });
+}
+
+// --- Spelregels ---
+const blok = (b) => {
+  if (typeof b === 'string') return el('p', {}, rijk(b, { woorden: true }));
+  if (b.lijst) return el('ul', {}, b.lijst.map((x) => el('li', {}, rijk(x, { woorden: true }))));
+  if (b.stappen) return el('ol', {}, b.stappen.map((x) => el('li', {}, rijk(x, { woorden: true }))));
+  return el('table', {}, el('thead', {}, el('tr', {}, b.tabel.kop.map((x) => el('th', { scope: 'col' }, rijk(String(x)))))), el('tbody', {}, b.tabel.rijen.map((r) => el('tr', {}, r.map((x, i) => el(i ? 'td' : 'th', i ? {} : { scope: 'row' }, rijk(String(x))))))));
+};
+const symbool = (teken, naam, uitleg) => el('li', {}, teken, el('span', {}, el('b', {}, naam), uitleg ? ` ${uitleg}` : ''));
+function symbolen() {
+  return el('section', { id: 'regel-symbolen' }, el('h3', {}, 'Symbolen'),
+    el('div.symbolen', {},
+      el('div', {}, el('h4', {}, 'Ideeën'), el('ul', {}, IDEENAAM.map((x, i) => symbool(munt(i, { stil: true }), x)), symbool(munt('idee', { stil: true }), 'Naar keuze', 'of het Wilde Idee'))),
+      el('div', {}, el('h4', {}, 'Tradities'), el('ul', {}, TRADNAAM.map((x, i) => symbool(el(`span.vlak.t${TRADTEKEN[i]}`, {}, ico(`t${TRADTEKEN[i]}`)), x.charAt(0).toUpperCase() + x.slice(1), i === 4 ? 'telt als elke traditie' : '')))),
+      el('div', {}, el('h4', {}, 'Rijen en stukken'), el('ul', {}, RIJNAAM.map((x, i) => symbool(el(`span.rij.r${i}`, {}, ico(`r${i}`)), x)), [['boek', 'Boek'], ['kaart', 'Kaart'], ['steen', 'Steen uit de Bibliotheek'], ['punt', 'Punten']].map(([k, x]) => symbool(el('span.vlak.kaal', {}, ico(k)), x)))),
+      el('div', {}, el('h4', {}, 'Krachten'), el('ul', {}, Object.entries(KRACHT).map(([k, x]) => symbool(el(`span.vlak.k${k}`, {}, ico(k)), x.naam))))));
+}
+export function regels(naar = null) {
+  const inhoud = el('div.regels');
+  const nav = el('nav', { 'aria-label': 'Hoofdstukken' });
+  for (const r of [...REGELS, { k: 'symbolen', kop: 'Symbolen' }]) nav.append(el('button', { type: 'button', onclick: () => $(`#regel-${r.k}`, inhoud).scrollIntoView({ block: 'start', behavior: 'smooth' }) }, r.kop));
+  inhoud.append(...REGELS.map((r) => el('section', { id: `regel-${r.k}` }, el('h3', {}, r.kop), r.blokken.map(blok))), symbolen());
+  const v = venster('Spelregels', [nav, inhoud], { klas: 'boekvenster', breed: true });
+  if (naar) $(`#regel-${naar}`, inhoud).scrollIntoView({ block: 'start' });
+  return v;
+}
+
+// --- Denkersgids ---
+const zoekvorm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export function gids(R, eerst = null) {
+  let gekozen = eerst ?? 0; let trad = -1; let vraag = '';
+  const lijst = el('div.gids-lijst', { role: 'listbox', 'aria-label': 'Denkers' });
+  const detail = el('div.gids-detail', { 'aria-live': 'polite' });
+  const index = R.kaarten.map((k) => zoekvorm([k.naam, k.begrip, k.kernidee, k.stroming, k.werk, k.plaats].join(' ')));
+  const orde = R.kaarten.map((_, i) => i).sort((a, b) => R.kaarten[a].geboren - R.kaarten[b].geboren);
+  const toon = (c) => {
+    gekozen = c;
+    const k = R.kaarten[c];
+    const meester = k.meester ? R.kaarten.findIndex((x) => x.id === k.meester) : -1;
+    const leerling = R.kaarten.map((x, i) => (x.meester === k.id ? i : -1)).filter((i) => i >= 0);
+    const naar = (i) => el('button.link', { type: 'button', onclick: () => { toon(i); $(`[data-c="${i}"]`, lijst)?.scrollIntoView({ block: 'nearest' }); } }, korteNaam(R.kaarten[i].naam));
+    leeg(detail).append(grotekaart(R, c), el('div.gids-tekst', {},
+      el('p', {}, k.uitleg),
+      el('dl', {}, el('dt', {}, 'Stroming'), el('dd', {}, k.stroming), el('dt', {}, 'Werk'), el('dd', {}, k.werk, k.werkjaar ? ` (${k.werkjaar})` : ''),
+        meester >= 0 ? [el('dt', {}, 'Leerling van'), el('dd', {}, naar(meester))] : null,
+        leerling.length ? [el('dt', {}, 'Leerlingen'), el('dd', {}, leerling.flatMap((i, j) => (j ? [', ', naar(i)] : [naar(i)])))] : null),
+      kanVoorlezen() ? el('button.knop', { type: 'button', onclick: () => leesVoor(leestekst(k)) }, ico('geluid'), 'Lees voor') : null));
+    for (const e of $$('[role=option]', lijst)) e.setAttribute('aria-selected', +e.dataset.c === c);
+  };
+  const teken = () => {
+    const q = zoekvorm(vraag.trim());
+    const over = orde.filter((i) => (trad < 0 || R.kaarten[i].trad === trad) && (!q || index[i].includes(q)));
+    leeg(lijst).append(...over.map((i) => { const k = R.kaarten[i]; return el(`button.gids-item.t${TRADTEKEN[k.trad]}`, { type: 'button', role: 'option', 'data-c': i, 'aria-selected': i === gekozen, onclick: () => toon(i) }, el('span.beeld', { 'aria-hidden': 'true' }, portret(k)), el('span', {}, el('b', {}, korteNaam(k.naam)), el('small', {}, k.begrip))); }));
+    if (!over.length) lijst.append(el('p', {}, 'Geen denker gevonden. Probeer een ander woord.'));
+    teller.textContent = `${over.length} ${over.length === 1 ? 'denker' : 'denkers'}`;
+  };
+  const teller = el('span.teller', { role: 'status' });
+  const balk = el('div.gids-balk', {},
+    el('label', {}, ico('zoek'), el('input', { type: 'search', placeholder: 'Zoek op naam, idee of plaats', 'aria-label': 'Zoek een denker', oninput: (e) => { vraag = e.target.value; teken(); } })),
+    el('div.filters', { role: 'group', 'aria-label': 'Traditie' }, [-1, 0, 1, 2, 3, 4].map((t) => el('button', { type: 'button', 'aria-pressed': t === trad, onclick: (e) => { trad = t; for (const b of $$('.filters button', balk)) b.setAttribute('aria-pressed', b === e.currentTarget); teken(); } }, t < 0 ? 'Alle' : [ico(`t${TRADTEKEN[t]}`), TRADNAAM[t]]))), teller);
+  teken(); toon(gekozen < 0 ? orde[0] : gekozen);
+  return venster('Denkersgids', [balk, el('div.gids', {}, lijst, detail)], { klas: 'gidsvenster', breed: true });
+}
+
+// --- Logboek ---
+export function logboek(log, spelers) {
+  const l = el('ol.log');
+  let ronde = -1;
+  for (const x of log) {
+    if (x.ronde !== ronde) { ronde = x.ronde; l.append(el('li.log-ronde', {}, RONDENAAM[ronde])); }
+    if (x.soort === 'ronde') continue;
+    const kop = x.soort === 'actie' || x.soort === 'stelAan';
+    l.append(el(`li${kop ? '.log-kop' : ''}`, { stijl: x.p === null ? {} : { '--kl': `var(--sp${spelers[x.p].kleur})` } }, rijk(x.tekst)));
+  }
+  if (!log.length) l.append(el('li', {}, 'Nog niets gebeurd.'));
+  const v = venster('Logboek', l, { klas: 'logvenster' });
+  l.parentElement.scrollTop = 1e9;
+  return v;
+}
+
+// --- Instellingen ---
+export function instellingen(I, wijzig, { inSpel = false } = {}) {
+  const keuze = (naam, sleutel, opties, uitleg = null) => el('fieldset', {}, el('legend', {}, naam), el('div.keuzes', {}, opties.map(([x, tekst]) => el('label', {}, el('input', { type: 'radio', name: sleutel, checked: I[sleutel] === x, onchange: () => wijzig(sleutel, x) }), el('span', {}, tekst)))), uitleg ? el('p', {}, uitleg) : null);
+  const vink = (naam, sleutel, uitleg) => el('label.vink', {}, el('input', { type: 'checkbox', checked: I[sleutel], onchange: (e) => wijzig(sleutel, e.target.checked) }), el('span', {}, el('b', {}, naam), el('small', {}, uitleg)));
+  return venster('Instellingen', [
+    keuze('Tempo', 'tempo', [['rustig', 'Rustig'], ['gewoon', 'Gewoon'], ['vlot', 'Vlot'], ['meteen', 'Zonder beweging']]),
+    el('fieldset', {}, el('legend', {}, 'Geluid'), el('input', { type: 'range', min: 0, max: 1, step: 0.05, value: I.geluid, 'aria-label': 'Geluidssterkte', oninput: (e) => wijzig('geluid', +e.target.value) })),
+    keuze('Tekst op de kaarten', 'tekst', [[1, 'Gewoon'], [1.15, 'Groter'], [1.3, 'Grootst']]),
+    keuze('Beeld', 'kwaliteit', [['laag', 'Snel'], ['midden', 'Gewoon'], ['hoog', 'Scherp']], 'Hapert het beeld? Kies Snel. De wijziging geldt bij het volgende spel.'),
+    vink('Volg de andere spelers', 'volg', 'Toon het bord van wie aan de beurt is.'),
+    vink('Bevestig je beurt', 'bevestig', 'Zolang er niets nieuws onthuld is, kan je je beurt overdoen.'),
+  ], { klas: 'instelvenster', knoppen: [inSpel ? ['Naar het startscherm', 'menu', false, 'tempel'] : null, ['Klaar', null, true]].filter(Boolean) });
+}
+
+// --- Paradigmaverschuiving ---
+export function doelvenster(R, z, ronde, spelers, wie, { uitslag = false } = {}) {
+  const t = doeltegel(R, z, ronde);
+  const orde = t.tel.map((_, p) => p).sort((a, b) => t.tel[b] - t.tel[a]);
+  const top = Math.max(1, ...t.tel);
+  return venster(uitslag ? `${t.naam} is voorbij` : `Paradigmaverschuiving: ${t.naam}`, [
+    el('div.doelkop', {}, el('b', {}, t.d.naam), el('p', {}, rijk(t.d.tekst, { woorden: true }))),
+    el('ol.stand', {}, orde.map((p) => el('li', { stijl: { '--kl': `var(--sp${spelers[p].kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, ico(spelers[p].avatar)), el('span.stand-naam', {}, wie(p)), el('span.balk', { 'aria-hidden': 'true' }, el('i', { stijl: { width: `${(100 * t.tel[p]) / top}%` } })), el('b', {}, t.tel[p]), t.klaar ? el('span.stand-pt', {}, `${t.pt[p]} ${t.pt[p] === 1 ? 'punt' : 'punten'}`) : null))),
+    t.klaar ? null : el('p.klein', {}, `Eerste ${t.prijs[0]}, tweede ${t.prijs[1]}, derde ${t.prijs[2]} punten. Wie er geen heeft, krijgt niets.`),
+  ], { klas: 'doelvenster', knoppen: [['Verder', null, true]] });
+}
+
+// --- Doorgeven ---
+export const doorgeven = (speler) => venster('Geef het scherm door', el('div.doorgeef', { stijl: { '--kl': `var(--sp${speler.kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, ico(speler.avatar)), el('p', {}, el('b', {}, speler.naam), ' is aan de beurt. De anderen kijken even weg.')), { klas: 'klein', sluitbaar: false, knoppen: [[`Ik ben ${speler.naam}`, 1, true]] });
+
+// --- Einde ---
+const POSTEN = [['kaarten', 'Denkers', 'mens'], ['eieren', 'Boeken', 'boek'], ['geciteerd', 'Geciteerde kaarten', 'kaart'], ['opgeslagen', 'Bewaarde ideeën', 'idee'], ['doelen', 'Paradigmaverschuivingen', 'vlag'], ['bonus', 'Levenswerk', 'zegel'], ['overig', 'Gele krachten', 'geel']];
+export function einde(R, z, spelers, kijker) {
+  const e = z.eind; const w = winnaars(e);
+  const naam = (p) => z.sp[p].naam;
+  const best = (k) => Math.max(...e.map((x) => x[k]));
+  const orde = e.map((_, p) => p).sort((a, b) => e[b].totaal - e[a].totaal || e[b].rest - e[a].rest);
+  const kop = w.length > 1 ? `${w.map(naam).join(' en ')} winnen samen` : `${naam(w[0])} wint met ${e[w[0]].totaal} punten`;
+  const tabel = el('table.eindtabel', {},
+    el('thead', {}, el('tr', {}, el('th', {}, el('span.sr', {}, 'Bron van punten')), orde.map((p) => el('th', { scope: 'col', stijl: { '--kl': `var(--sp${spelers[p].kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, ico(spelers[p].avatar)), naam(p))))),
+    el('tbody', {}, POSTEN.map(([k, tekst, icoon]) => el('tr', {}, el('th', { scope: 'row' }, el('span.post', {}, ico(icoon), tekst)), orde.map((p) => el('td', {}, el(`span${e[p][k] && e[p][k] === best(k) ? '.best' : ''}`, {}, e[p][k]))))),
+      el('tr.totaal', {}, el('th', { scope: 'row' }, 'Totaal'), orde.map((p) => el('td', {}, e[p].totaal)))));
+  const werken = el('div.eindwerken', {}, orde.map((p) => el('div', {}, el('h4', {}, naam(p)), z.sp[p].bonus.map((b) => levenswerk(R, b, { z, p })))));
+  return venster(kop, [tabel, el('div.eind-onder', {}, werken, napraten(R, z, kijker))], { klas: 'eindvenster', breed: true, knoppen: [['Borden bekijken', 'kijk', false, 'oog'], ['Naar het startscherm', 'menu', false, 'tempel'], ['Nog een spel', 'nieuw', true, 'terug']] });
+}
+
+// Vragen om over na te praten, met denkers die echt op het bord liggen.
+export function napraten(R, z, p) {
+  const op = z.sp[p].rijen.flat().map((x) => R.kaarten[x.c]);
+  const vragen = [];
+  const paar = kiesPaar(op);
+  if (paar) vragen.push(`${paar[0].naam} en ${paar[1].naam} zitten in dezelfde academie. Waarover zouden ze het oneens zijn?`);
+  const citaat = z.sp[p].rijen.flat().find((x) => x.g.length);
+  if (citaat) vragen.push(`${R.kaarten[citaat.c].naam} citeert ${R.kaarten[citaat.g[0]].naam}. Wat zou de ene van de andere kunnen leren?`);
+  if (op.length) { const k = op.reduce((a, b) => (b.uitleg.length > a.uitleg.length ? b : a)); vragen.push(`“${k.begrip}” hoort bij ${k.naam}. Leg het uit met een voorbeeld uit je eigen leven.`); }
+  vragen.push('Welke denker op je bord zou je vandaag om raad vragen, en waarover?');
+  return el('div.napraten', {}, el('h4', {}, 'Om over na te praten'), el('ol', {}, vragen.map((x) => el('li', {}, x))));
+}
+function kiesPaar(op) {
+  let best = null; let ver = -1;
+  for (const a of op) for (const b of op) if (a.trad < b.trad && a.trad < 4 && b.trad < 4) { const d = Math.abs(a.geboren - b.geboren); if (d > ver) { ver = d; best = [a, b]; } }
+  return best;
+}
+
+export function over(R) {
+  const metPortret = R.kaarten.filter(heeftPortret).length;
+  return venster('Over dit spel', [
+    el('p', {}, 'De Academie is een spel over filosofen. De opbouw van het spel volgt Wingspan van Elizabeth Hargrave (Stonemaier Games). De Academie is een eigen bewerking en geen officiële uitgave.'),
+    el('p', {}, `Het spel telt ${R.kaarten.length} denkers. ${metPortret ? `${metPortret} daarvan hebben een getekend portret. ` : ''}De feiten zijn nagekeken in december 2026.`),
+    el('p', {}, `Iconen: game-icons.net, licentie CC BY 3.0, makers ${MAKERS.join(', ')}. Letters: Vollkorn en Atkinson Hyperlegible Next, licentie SIL OFL. 3D: three.js, licentie MIT. Samen spelen: PeerJS, licentie MIT.`),
+    el('p', {}, 'Het spel bewaart enkel op dit toestel wat je instelt en waar je zit. Er gaan geen gegevens naar een server. Speel je samen online, dan zoekt een openbare dienst (PeerJS) de verbinding tussen de toestellen.'),
+  ], { klas: 'klein-venster', knoppen: [['Sluiten', null, true]] });
+}
+export { eindscore, platteTekst };

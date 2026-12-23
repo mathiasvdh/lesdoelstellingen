@@ -28,7 +28,7 @@ export const SPELWAARDEN = `
 16|C|L|M?|5|3|wit alle M|Alles stroomt voort uit het Ene.
 17|E|P|OLM|7|1|onderzoek L|Ze gaf les in wiskunde en sterrenkunde.
 18|C|S|IMW|5|4|navolging|Middeleeuwse denkers bouwden eeuwenlang op hem voort.
-19|D|LS|LW|3|3|citeer>boek|Boethius gaf de logica van Aristoteles door aan de middeleeuwen.
+19|D|LS|LW|3|3|citeer>boek|Boëthius gaf de logica van Aristoteles door aan de middeleeuwen.
 20|C|L|LM?|6|2|wit levenswerk|Zijn hele bewijs steunt op één begrip.
 21|D|P|LM|3|3|citeer>trek|Sic et non zet uitspraken die elkaar tegenspreken naast elkaar.
 22|E|LS|LM|3|4|citeer>L/M|Hij legde Aristoteles uit. In christelijk Europa noemde men hem daarom de Commentator.

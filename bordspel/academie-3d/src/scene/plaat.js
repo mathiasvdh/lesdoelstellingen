@@ -169,7 +169,7 @@ export function tekenZijde(c, b, t) {
 export function tekenKaart(c, b, h, k, beeld) {
   c.fillStyle = '#fffdf6'; rond(c, 0, 0, b, h, 18); c.fill();
   const kl = KLEUR.trad[k.trad];
-  const r = 12; const bh = h * 0.56;
+  const r = 12; const bh = h * 0.52;
   c.fillStyle = kl; c.fillRect(r, r, b - 2 * r, bh);
   patroon(c, k.trad, r, r, b - 2 * r, bh, 'rgba(255,255,255,.17)');
   c.save(); c.beginPath(); c.rect(r, r, b - 2 * r, bh); c.clip();
@@ -184,7 +184,7 @@ export function tekenKaart(c, b, h, k, beeld) {
   c.fillStyle = KLEUR.inkt; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   const naam = korteNaam(k.naam);
   const g = pasTekst(c, naam, b - 2 * r - 12, 48, 26, 700, LET);
-  c.fillText(naam, b / 2, r + bh + 24 + g * 0.72);
+  c.fillText(naam, b / 2, r + bh + 14 + g * 0.72);
   const rg = b * 0.17;
   k.rijen.forEach((q, i) => {
     const x = b / 2 + (i - (k.rijen.length - 1) / 2) * (rg + 14);

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { Knipsel, boogVorm, papierMateriaal, rondVorm } from './papier.js';
-import { BAK, KLEUR, OPEN, TOREN } from './maten.js';
+import { BAK, KAART, KLEUR, OPEN, TOREN, kaartX } from './maten.js';
 import { tekenKaart, tekenRug, tekenZijde, textuur } from './plaat.js';
 import { verloop } from './tijd.js';
 
@@ -24,23 +24,23 @@ export class Bieb {
       this.groep.add(m);
       return { m, in: true, t: 0 };
     });
-    this.kaartGeo = new THREE.PlaneGeometry(1.24, 1.74);
+    this.kaartGeo = new THREE.PlaneGeometry(KAART.b, KAART.h);
     this.rug = textuur(256, 359, tekenRug);
     this.kaartMat = new Map();
     this.open = [0, 1, 2].map((i) => {
       const g = new THREE.Group();
-      g.position.set(OPEN.x - 0.5 + i * 1.3, 0.06, OPEN.z);
+      g.position.set(kaartX(i + 1), 0.06, OPEN.z);
       g.rotation.x = -0.52;
       const m = new THREE.Mesh(this.kaartGeo, new THREE.MeshStandardMaterial({ map: this.rug, transparent: true, alphaTest: 0.5, roughness: 0.9, side: THREE.DoubleSide }));
-      m.position.y = 0.87; m.castShadow = true;
+      m.position.y = KAART.h / 2; m.castShadow = true;
       g.add(m); this.groep.add(g);
       return { g, m, c: -2 };
     });
     // Stapel
     const st = new THREE.Group();
-    st.position.set(OPEN.x - 1.84, 0.06, OPEN.z); st.rotation.x = -0.52;
+    st.position.set(kaartX(0), 0.06, OPEN.z); st.rotation.x = -0.52;
     const rugMat = new THREE.MeshStandardMaterial({ map: this.rug, transparent: true, alphaTest: 0.5, roughness: 0.9 });
-    for (let j = 0; j < 4; j++) { const m = new THREE.Mesh(this.kaartGeo, rugMat); m.position.set(j * 0.015, 0.87 + j * 0.02, j * 0.035 - 0.08); m.castShadow = true; st.add(m); }
+    for (let j = 0; j < 4; j++) { const m = new THREE.Mesh(this.kaartGeo, rugMat); m.position.set(j * 0.015, KAART.h / 2 + j * 0.02, j * 0.035 - 0.08); m.castShadow = true; st.add(m); }
     this.stapel = st;
     this.groep.add(st);
   }

@@ -49,10 +49,10 @@ const alle = (q) => q.rijen[0].concat(q.rijen[1], q.rijen[2]);
 
 // trap: [aantal, punten]. per: punten per denker die meetelt.
 export const LEVENSWERKEN = [
-  { naam: 'Diep Denken', tekst: 'Contemplatieve denkers ({tC})', kaart: traditie(0), trap: [[4, 4], [6, 7]], beeld: 'tC' },
-  { naam: 'De Empirist', tekst: 'Empirische denkers ({tE})', kaart: traditie(1), trap: [[4, 4], [6, 7]], beeld: 'tE' },
-  { naam: 'De Dialecticus', tekst: 'Dialectische denkers ({tD})', kaart: traditie(2), trap: [[4, 4], [6, 7]], beeld: 'tD' },
-  { naam: 'De Moralist', tekst: 'Normatieve denkers ({tN})', kaart: traditie(3), trap: [[4, 4], [6, 7]], beeld: 'tN' },
+  { naam: 'Diep Denken', tekst: 'Denkers uit de {tC} traditie', kaart: traditie(0), trap: [[4, 4], [6, 7]], beeld: 'tC' },
+  { naam: 'De Empirist', tekst: 'Denkers uit de {tE} traditie', kaart: traditie(1), trap: [[4, 4], [6, 7]], beeld: 'tE' },
+  { naam: 'De Dialecticus', tekst: 'Denkers uit de {tD} traditie', kaart: traditie(2), trap: [[4, 4], [6, 7]], beeld: 'tD' },
+  { naam: 'De Moralist', tekst: 'Denkers uit de {tN} traditie', kaart: traditie(3), trap: [[4, 4], [6, 7]], beeld: 'tN' },
   { naam: 'Meester-Lezer', tekst: 'Denkers die enkel in {r0} kunnen staan', kaart: enkel(0), trap: [[3, 4], [5, 8]], beeld: 'r0' },
   { naam: 'Meester-Schrijver', tekst: 'Denkers die enkel in {r1} kunnen staan', kaart: enkel(1), trap: [[3, 4], [5, 8]], beeld: 'r1' },
   { naam: 'Redenaar', tekst: 'Denkers die enkel in {r2} kunnen staan', kaart: enkel(2), trap: [[3, 3], [5, 7]], beeld: 'r2' },
@@ -70,8 +70,8 @@ export const LEVENSWERKEN = [
   { naam: 'De Verzamelaar', tekst: 'Kaarten in je hand op het einde', tel: (q) => q.hand.length, trap: [[5, 4], [8, 7]], hand: 1, beeld: 'kaart' },
   { naam: 'De Stad der Vrouwen', tekst: 'Vrouwen in je academie', kaart: heeft('v'), per: 2, beeld: 'v' },
   { naam: 'Wereldburger', tekst: 'Denkers geboren buiten Europa, de VS en Canada', kaart: heeft('u'), trap: [[2, 3], [4, 8]], beeld: 'u' },
-  { naam: 'Dichters en Denkers', tekst: 'Denkers die ook literair werk schreven', kaart: heeft('l'), per: 2, beeld: 'l' },
-  { naam: 'Verboden Boeken', tekst: 'Denkers die vervolgd, verbannen of gevangengezet werden', kaart: heeft('b'), trap: [[3, 3], [5, 6]], beeld: 'b' },
+  { naam: 'Dichters en Denkers', tekst: 'Denkers die ook literair werk schreven', kaart: heeft('l'), trap: [[2, 3], [4, 7]], beeld: 'l' },
+  { naam: 'Verboden Boeken', tekst: 'Denkers die vervolgd, verbannen of gevangengezet werden', kaart: heeft('b'), trap: [[4, 3], [6, 6]], beeld: 'b' },
   { naam: 'De Natuurfilosoof', tekst: 'Denkers die ook wiskundige, natuurwetenschapper of arts waren', kaart: heeft('w'), trap: [[2, 3], [4, 7]], beeld: 'w' },
   { naam: 'De Klassieken', tekst: 'Denkers geboren voor 1600', kaart: (k) => k.maat < 1600, trap: [[4, 3], [6, 6]], beeld: 'oud' },
   { naam: 'Tijdgenoten', tekst: 'Denkers geboren in 1900 of later', kaart: (k) => k.maat >= 1900, trap: [[4, 3], [6, 6]], beeld: 'nieuw' },
