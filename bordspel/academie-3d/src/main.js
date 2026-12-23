@@ -295,7 +295,7 @@ class App {
   }
 
   async openLijn(net) {
-    const bezig = venster('Samen online spelen', el('p', {}, 'De verbinding wordt gemaakt.'), { klas: 'klein', sluitbaar: false });
+    const bezig = venster('Samen online spelen', el('p', {}, 'De verbinding wordt gemaakt. Dat duurt hoogstens een halve minuut.'), { klas: 'klein', sluitbaar: false });
     try { await net.open(); return true; } catch (e) { net.sluit(); this.online('', foutzin(e)); return false; } finally { bezig.dicht(); }
   }
 
@@ -389,7 +389,7 @@ class App {
     if (!sleutel) { sleutel = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, '0')).join(''); bewaard.zet('sleutel', sleutel); }
     const net = new Gast({ code: ik.code, naam: ik.naam, avatar: ik.avatar, sleutel, merk: MERK, bij: (soort, reden) => this.gastnieuws(net, soort, reden) });
     const bezig = venster('Samen online spelen', el('p', {}, 'De verbinding wordt gemaakt.'), { klas: 'klein', sluitbaar: false });
-    try { await net.verbind(); } catch (e) { bezig.dicht(); net.sluit(); this.online(ik.code, e.type === 'nee' ? e.reden : foutzin(e)); return; }
+    try { await net.begin(); } catch (e) { bezig.dicht(); net.sluit(); this.online(ik.code, e.type === 'nee' ? e.reden : foutzin(e)); return; }
     bezig.dicht();
     this.gast = net;
     const lobby = this.lobby = wachtenOp();

@@ -129,13 +129,21 @@ export class Gast {
     addEventListener('pagehide', this.uit = () => this.sluit());
   }
 
-  verbind() {
+  // Meedoen: op een druk netwerk mislukt de eerste verbinding soms, dan volgt vanzelf een tweede poging.
+  async begin() {
+    try { await this.verbind(9000); } catch (e) {
+      if (this.dicht || ['nee', 'peer-unavailable', 'browser-incompatible'].includes(e.type)) throw e;
+      await wacht(400); await this.verbind();
+    }
+  }
+
+  verbind(tijd = 15000) {
     return new Promise((ja, nee) => {
       const peer = new Peer({ debug: 0, ...dienst() });
       this.peer = peer;
       let klaar = false;
       const mis = (e) => { if (klaar) return; klaar = true; clearTimeout(klok); peer.destroy(); nee(e); };
-      const klok = setTimeout(() => mis({ type: 'timeout' }), 15000);
+      const klok = setTimeout(() => mis({ type: 'timeout' }), tijd);
       peer.on('error', mis);
       peer.on('open', () => {
         const c = peer.connect(VOOR + this.code, { reliable: true });
