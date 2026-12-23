@@ -190,7 +190,7 @@ ${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen
 <tr><th scope="row">${teken('zegel')}Levenswerk</th><td>Punten als je je persoonlijke doel haalt</td></tr>
 <tr><th scope="row">${teken('geel')}Gele krachten</th><td>Extra punten op het einde van het spel</td></tr>
 </tbody></table>
-<p>Bij je naam zie je hoeveel punten er al op je bord liggen. Je levenswerk en de gele krachten komen er op het einde bij.</p>
+<p>Bij je naam zie je je punten. Je levenswerk en de gele krachten komen er op het einde bij.</p>
 </section>
 
 <section><h2>9. Snelle tips</h2>
@@ -204,12 +204,12 @@ ${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen
 </ul></section>
 
 <section><h2>10. Na het spel</h2>
-<div class="naast gelijk">
+<div class="naast na">
 <ul class="tips">
 <li>Op het eindscherm staan vragen <b>om over na te praten</b>, over denkers die op het bord liggen.</li>
 <li>In de <b>Denkersgids</b> op het startscherm zoek je elke denker op. Je kan de tekst laten voorlezen.</li>
 <li>Is de tijd om? Je spel blijft bewaard in deze browser. Klik later op ${knop('Verder spelen')}.</li>
-<li>Speel je online? Dan staat het spel enkel bij wie het maakte. Schrijf de <b>code</b> op: de anderen vullen later dezelfde code in.</li>
+<li>Speel je online? Het spel staat enkel bij wie het maakte. De <b>code</b> vind je terug in het menu.</li>
 </ul>
 <p class="slot">Veel plezier met De Academie! Vergeet niet na het spelen het <b>feedbackformulier</b> in te vullen.</p>
 </div></section>

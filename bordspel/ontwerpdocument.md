@@ -101,6 +101,7 @@ De volledige vergelijking staat in `analyse-wingspan-mapping.md`.
 - de kracht, met een kleur en een zin
 - het kernidee in eigen woorden (geen citaat)
 - waarom deze denker deze kracht heeft
+- de kenmerken die meetellen voor een levenswerk, bijvoorbeeld "vrouw" of "schreef ook literair werk"
 
 De eerste versie had citaten. Veel daarvan waren verdacht of niet te controleren. Ze zijn vervangen door een samenvatting in eigen woorden.
 
@@ -135,7 +136,7 @@ Een speler doet per beurt een van vier acties: een denker aanstellen, Lezen, Sch
 |---|---|---|
 | Denkers | waarde op de kaart | 43,8% |
 | Boeken | 1 per boek | 24,9% |
-| Paradigmaverschuivingen | volgens je plaats | 10,2% |
+| Paradigmaverschuivingen | volgens je plaats | 10,3% |
 | Citeren | 1 per kaart | 10,7% |
 | Levenswerk | volgens de kaart | 6,7% |
 | Bewaarde ideeën | 1 per idee | 3,0% |
@@ -150,19 +151,19 @@ Er zijn 8 tegels met twee kanten. Per spel gebruik je er 4.
 | Doel | Wat telt |
 |---|---|
 | De Leeskring | Denkers in Lezen |
-| De Leeszaal | boeken in Lezen |
+| De Leeszaal | Boeken in Lezen |
 | De Schrijftafel | Denkers in Schrijven |
-| Het Oeuvre | boeken in Schrijven |
+| Het Oeuvre | Boeken in Schrijven |
 | Het Grote Debat | Denkers in Spreken |
-| Het Gedrukte Woord | boeken in Spreken |
-| Diepe Gedachten | boeken op contemplatieve denkers |
-| De Contemplatieve Traditie | contemplatieve denkers met minstens 1 boek |
-| Het Laboratorium | boeken op empirische denkers |
-| De Analytische School | empirische denkers met minstens 1 boek |
-| Het Twistgesprek | boeken op dialectische denkers |
-| Kritische Massa | dialectische denkers met minstens 1 boek |
-| Het Wetboek | boeken op normatieve denkers |
-| De Ethische School | normatieve denkers met minstens 1 boek |
+| Het Gedrukte Woord | Boeken in Spreken |
+| Diepe Gedachten | Boeken op contemplatieve denkers |
+| De Contemplatieve Traditie | Contemplatieve denkers met minstens 1 boek |
+| Het Laboratorium | Boeken op empirische denkers |
+| De Analytische School | Empirische denkers met minstens 1 boek |
+| Het Twistgesprek | Boeken op dialectische denkers |
+| Kritische Massa | Dialectische denkers met minstens 1 boek |
+| Het Wetboek | Boeken op normatieve denkers |
+| De Ethische School | Normatieve denkers met minstens 1 boek |
 | De Brede Academie | Reeksen van 1 boek in Lezen, Schrijven en Spreken |
 | De Polymath | Denkers in heel je academie |
 
@@ -194,7 +195,7 @@ Er zijn 8 tegels met twee kanten. Per spel gebruik je er 4.
 | De Stad der Vrouwen | Vrouwen in je academie |
 | Wereldburger | Denkers geboren buiten Europa, de VS en Canada |
 | Dichters en Denkers | Denkers die ook literair werk schreven |
-| Verboden Boeken | Denkers die vervolgd, verbannen of gevangengezet werden |
+| Verboden Denkers | Denkers die vervolgd werden om politiek, geloof of afkomst |
 | De Natuurfilosoof | Denkers die ook wiskundige, natuurwetenschapper of arts waren |
 | De Klassieken | Denkers geboren voor 1600 |
 | Tijdgenoten | Denkers geboren in 1900 of later |
@@ -215,7 +216,7 @@ Er zijn 8 tegels met twee kanten. Per spel gebruik je er 4.
 - Draait in de browser, als een bestand, ook zonder internet.
 - Drie terrassen in 3D: achteraan Lezen, in het midden Schrijven, vooraan Spreken. Naast het bord staan de Bibliotheek en de open kaarten.
 - Het decor en het licht veranderen per ronde.
-- Alleen tegen 1, 2 of 3 computerspelers op drie niveaus, samen op een toestel, of online met een code.
+- In je eentje tegen 1, 2 of 3 computerspelers op drie niveaus, samen op een toestel, of online met een code.
 - De computer en het spel aan tafel volgen dezelfde regels en kaarten. Enkel alleen spelen verschilt: aan tafel is er de Automaat, op de computer zijn er computerspelers.
 
 ---

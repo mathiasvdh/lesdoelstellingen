@@ -313,7 +313,7 @@ ${lijst([
 `;
 
 // ------------------------------------------------------------------ ontwerpdocument.md
-const D = (t) => platteTekst(t.replace(/^\{boek\}/, 'boeken'));
+const D = (t) => { const x = platteTekst(t.replace(/^\{boek\}/, 'boeken')); return x.charAt(0).toUpperCase() + x.slice(1); };
 const ontwerp = `# De Academie - Ontwerpdocument
 
 ## Bordspel met de mechanieken van Wingspan, vertaald naar de wereld van de filosofie
@@ -367,7 +367,7 @@ ${[
 
 ### Wat er op een kaart staat
 
-${lijst(['de ideeën die de denker kost', 'de punten', 'het portret, als linosnede', 'de naam en de jaartallen', 'de rijen waar de denker past', 'de traditie', 'hoeveel boeken erop passen', 'de kracht, met een kleur en een zin', 'het kernidee in eigen woorden (geen citaat)', 'waarom deze denker deze kracht heeft'])}
+${lijst(['de ideeën die de denker kost', 'de punten', 'het portret, als linosnede', 'de naam en de jaartallen', 'de rijen waar de denker past', 'de traditie', 'hoeveel boeken erop passen', 'de kracht, met een kleur en een zin', 'het kernidee in eigen woorden (geen citaat)', 'waarom deze denker deze kracht heeft', 'de kenmerken die meetellen voor een levenswerk, bijvoorbeeld "vrouw" of "schreef ook literair werk"'])}
 
 De eerste versie had citaten. Veel daarvan waren verdacht of niet te controleren. Ze zijn vervangen door een samenvatting in eigen woorden.
 

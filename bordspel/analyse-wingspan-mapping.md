@@ -2,7 +2,7 @@
 
 > Dit document komt uit het spel zelf (`node gereedschap/documenten.mjs` in de map `academie-3d`). De beweringen over de oude app zijn nagekeken in de code van `app/klassiek`.
 
-Van de 29 mechanieken hieronder werkten er in de oude app 6 zoals in Wingspan, 11 deels en 12 niet. In de nieuwe versie zitten ze er allemaal in. Waar "eigen invulling" staat, wijkt De Academie met opzet af.
+Van de 29 mechanieken hieronder werkten er in de oude app 5 zoals in Wingspan, 11 deels en 13 niet. In de nieuwe versie zitten ze er allemaal in. Waar "eigen invulling" staat, wijkt De Academie met opzet af.
 
 ---
 
@@ -34,17 +34,17 @@ Van de 29 mechanieken hieronder werkten er in de oude app 6 zoals in Wingspan, 1
 | Mechaniek | Wingspan | Oude app | Stand oude app | Nieuwe versie |
 |---|---|---|---|---|
 | Krachten doen wat er staat | ja | 64 van de 170 deden precies wat er stond, 26 deden nooit iets | ontbrak of week af | alle krachten: tekst en werking komen uit dezelfde gegevens |
-| Bruin: bij elke rij-actie | van rechts naar links, je mag weigeren | van rechts naar links | zoals Wingspan | hetzelfde als Wingspan |
+| Bruin: bij elke rij-actie | van rechts naar links, je mag weigeren | van rechts naar links | zoals Wingspan | van rechts naar links; weigeren mag bij een kracht die iets kost of ook een ander helpt |
 | Wit: bij het spelen | een keer | 6 van de 32 klopten volledig | deels | hetzelfde als Wingspan |
 | Roze: tijdens de beurt van een ander | een keer tussen twee beurten | 1 van de 9 deed iets | ontbrak of week af | hetzelfde als Wingspan, met de naam Tijdgeest |
-| Einde van de ronde en van het spel | enkel in de uitbreidingen | 14 groenblauwe en 9 gele krachten | zoals Wingspan | 8 groenblauwe en 8 gele krachten (eigen invulling) |
+| Einde van de ronde en van het spel | enkel in de uitbreidingen | 14 groenblauwe en 9 gele krachten | ontbrak of week af | 8 groenblauwe en 8 gele krachten (eigen invulling) |
 | Voedsel bewaren op een kaart | 1 punt per stuk | de app kon het, maar geen enkele kaart gebruikte het | ontbrak of week af | ideeën bewaren, 1 punt per stuk |
 | Kaarten onder een vogel | uit de hand of van de stapel | altijd de bovenste van de stapel | deels | citeren, uit de hand of van de stapel |
 | Jagen op vleugelwijdte | bovenste kaart omdraaien: kleiner dan de grens? | bestond niet | ontbrak of week af | Navolging en Kritiek: later of vroeger geboren dan de grens? (eigen invulling) |
 | Jagen met dobbelstenen | gooi de stenen buiten het voederhuisje | bestond niet | ontbrak of week af | Onderzoek: gooi de stenen buiten de Bibliotheek |
 | Kracht herhalen | op 3 vogels | bestond niet | ontbrak of week af | op 4 denkers |
 | Tweede kaart spelen | op 10 vogels | bestond niet | ontbrak of week af | op 11 denkers |
-| Krachten voor alle spelers | op 18 vogels | stond op 3 kaarten, de app voerde het anders uit | ontbrak of week af | op 16 denkers |
+| Krachten voor alle spelers | op 18 vogels | stond op 3 kaarten, de app deed er niets mee | ontbrak of week af | op 16 denkers |
 
 ### Doelen en punten
 

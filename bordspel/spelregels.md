@@ -190,7 +190,7 @@ Op het einde krijgt de Automaat de punten op zijn denkers, 1 punt per boek, 1 pu
 | Professor | 20 punten meer |
 | Decaan | 30 punten meer |
 
-Ter vergelijking: op niveau Docent haalt de Automaat gemiddeld ongeveer 63 punten. In de computerversie speel je in je eentje tegen 1, 2 of 3 computerspelers.
+Ter vergelijking: op niveau Docent haalt de Automaat gemiddeld ongeveer 62 punten. In de computerversie speel je in je eentje tegen 1, 2 of 3 computerspelers.
 
 ## De paradigmaverschuivingen
 

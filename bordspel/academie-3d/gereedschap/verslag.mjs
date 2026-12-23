@@ -21,7 +21,7 @@ const acties = [['aanstellen', 'Een kaart spelen'], ['lezen', 'Voedsel of ideeë
 const stijlen = [['breed', 'Breed bord'], ['lezen', 'Vooral voedsel of Lezen'], ['schrijven', 'Vooral eieren of Schrijven'], ['spreken', 'Vooral kaarten of Spreken'], ['twee rijen', 'Twee even lange rijen']];
 const feiten = [['Gemiddelde eindscore', 'score.gemiddeld', 1, ''], ['Standaardafwijking', 'score.sd', 1, ''], ['Score van de winnaar', 'winnaar', 1, ''], ['Voorsprong op de tweede', 'marge.gemiddeld', 1, ''], ['Kaarten op het bord', 'kaartenGespeeld.gemiddeld', 1, ''], ['Keer dat de leiding wisselt', 'leiderswissels', 1, ''], ['Startspeler wint', 'perStoel.0.winst', 1, '%'], ['Roze krachten per spel', 'rozePerPartij', 1, ''], ['Bruine krachten per speler', 'bruinPerSpeler', 1, '']];
 const oudRij = (naam, f, eenheid = '', d = 0) => ({ eenheid, d, naam, rijen: [['w', 'Wingspan', ZOEKER?.w], ['o', 'Oude app', OUD.zoeker], ['a', 'Nieuw', ZOEKER?.a]].filter((x) => x[2]).map(([k, t, u]) => ({ k, naam: t, v: f(u) })) });
-const oud = [['g-oud-score', oudRij('Gemiddelde score', (u) => u.score.gemiddeld)], ['g-oud-lezen', oudRij('Beurten voor voedsel of Lezen', (u) => u.acties.lezen, '%')], ['g-oud-start', oudRij('Startspeler wint', (u) => u.perStoel[0].winst, '%')], ['g-oud-leider', oudRij('Leider na ronde 1 wint', (u) => u.leiderWint[0], '%')]];
+const oud = [['g-oud-score', oudRij('Gemiddelde score', (u) => u.score.gemiddeld)], ['g-oud-lezen', oudRij('Beurten voor voedsel of Lezen', (u) => u.acties.lezen, '%')], ['g-oud-marge', oudRij('Voorsprong op de tweede', (u) => u.marge.gemiddeld)], ['g-oud-leider', oudRij('Leider na ronde 1 wint', (u) => u.leiderWint[0], '%')]];
 const kort = (u) => ({ score: u.score, winnaar: u.winnaar, marge: u.marge, kaartenGespeeld: u.kaartenGespeeld, leiderswissels: u.leiderswissels, perStoel: u.perStoel, rozePerPartij: u.rozePerPartij, bruinPerSpeler: u.bruinPerSpeler, aandeel: u.aandeel, actiesPerRonde: u.actiesPerRonde, leiderWint: u.leiderWint, stijl: u.stijl, verdeling: u.verdeling });
 const DATA = { meting: Object.fromEntries(N.map((n) => [n, { w: kort(METING[n].w), a: kort(METING[n].a) }])), vakken, vakTop: Math.ceil(vakTop / 5) * 5, kaarten: K, zwermHoog, bronnen, acties, stijlen, feiten, oud };
 
@@ -114,7 +114,7 @@ ${alsTabel(KOP, [...[0, 1, 2].map((r) => perN(`Leider na ronde ${r + 1} wint`, (
 </section>
 
 ${ZOEKER ? `<section class="breed"><h2>De oude app speelde anders</h2>
-<p>Een ander soort computerspeler, die mogelijke zetten uitprobeert, speelde de drie versies met 2 spelers. In de oude app liepen de scores hoger op en was Lezen bijna nooit de moeite. Een doel gaf het aantal zelf als punten: De Encyclopedie leverde gemiddeld ${nl(OUD.zoeker.extra.doelen['De Encyclopedie'].gemiddeld)} punten op. Speler 1 begon elke ronde en won vaker.</p>
+<p>Een ander soort computerspeler, die mogelijke zetten uitprobeert, speelde de drie versies met 2 spelers. In de oude app liepen de scores hoger op, lag de winnaar verder voor en was Lezen zelden de moeite. Een doel gaf het aantal zelf als punten: De Encyclopedie leverde gemiddeld ${nl(OUD.zoeker.extra.doelen['De Encyclopedie'].gemiddeld)} punten op.</p>
 <div class="vier">${oud.map(([id, r]) => `<div class="paneel"><h3>${r.naam}</h3>${graf(id, r.naam)}</div>`).join('')}</div>
 <p>Ook de krachten klopten vaak niet. Van de 170 kaarten deden er 64 precies wat erop stond en 26 nooit iets.</p></section>` : ''}
 

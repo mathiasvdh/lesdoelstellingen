@@ -33,7 +33,7 @@ section > h2 { border-bottom: .18rem solid var(--inkt); padding-bottom: .35rem; 
 .naast > * { min-width: 0; }
 .naast > .beeld:last-child { margin-top: 1.5rem; }
 .naast.gelijk { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.naast.breedbeeld { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); } .naast.tabelrechts { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+.naast.breedbeeld, .naast.na { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); } .naast.tabelrechts { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
 .stappen { counter-reset: s; }
 .stappen li, .legende li { counter-increment: s; position: relative; padding-left: 2.5rem; margin-top: .55rem; max-width: 62ch; }
 .legende { counter-reset: s; }
@@ -76,7 +76,7 @@ dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.2rem; margin: .8rem
 main { padding-bottom: 4rem; }
 
 @media screen and (max-width: 860px) {
-  .naast, .naast.gelijk, .naast.breedbeeld, .naast.tabelrechts, .start, dl { grid-template-columns: minmax(0, 1fr); }
+  .naast, .naast.gelijk, .naast.breedbeeld, .naast.na, .naast.tabelrechts, .start, dl { grid-template-columns: minmax(0, 1fr); }
   .legende.kolommen { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; }
   .kop .breed { grid-template-columns: 1fr; gap: .4rem; padding-top: 1.3rem; }
 }
@@ -96,12 +96,12 @@ main { padding-bottom: 4rem; }
   .breed { width: 100%; } main { padding: 0; }
   .kop { border-radius: .6rem; } .kop .breed { padding-left: 1.6rem; }
   .start > * { padding: .7rem 1rem .8rem; }
-  section { margin-top: 1.7rem; } section.blad { break-before: page; margin-top: 0; }
+  section { margin-top: 1.4rem; } section.blad { break-before: page; margin-top: 0; }
   h2, h3 { break-after: avoid; } h3 { margin-top: 1rem; }
   .beeld, .stappen li, .legende li, tr, .tip, dl div, .samen, .tips li { break-inside: avoid; }
   .b-scherm { width: 73%; margin-inline: auto; } .nr { width: 1.55rem; height: 1.55rem; font-size: .92rem; } .b-alleen { width: 88%; margin-inline: auto; }
   .tip { margin-top: .8rem; } .stappen li { margin-top: .4rem; } .legende.kolommen { gap: .32rem 1.6rem; margin-top: .8rem; }
   table { margin-top: .5rem; } th, td { padding-block: .33rem; } .samen > p { max-width: none; }
-  dl { margin-top: .3rem; column-gap: 1.6rem; } dl div { padding: .26rem 0; grid-template-columns: 12.3rem 1fr; gap: .5rem; line-height: 1.32; } .tips li { margin-top: .4rem; }
+  dl { margin-top: .3rem; column-gap: 1.6rem; } dl div { display: block; padding: .26rem 0; line-height: 1.32; } dt, dd { display: inline; } dt::after { content: ': '; } .tips li { margin-top: .4rem; }
   a { color: var(--inkt); text-decoration: none; }
 }
