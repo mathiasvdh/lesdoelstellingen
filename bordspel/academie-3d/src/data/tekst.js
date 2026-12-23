@@ -1,0 +1,193 @@
+// Maakt de Nederlandse tekst van een kracht uit haar bouwstenen. Tekst en uitvoering komen zo altijd
+// uit dezelfde bron. Tekens tussen accolades worden in het spel een pictogram met een leesbare naam:
+//   {W} {O} {I} {L} {M} ideeën, {idee} idee naar keuze, {boek}, {kaart}, {steen}
+//   {tC} {tE} {tD} {tN} tradities, {r0} {r1} {r2} rijen
+
+export const IDEENAAM = ['Ethiek', 'Waarneming', 'Identiteit', 'Logica', 'Metafysica'];
+export const IDEESYMBOOL = ['weegschaal', 'oog', 'spiegel', 'passer', 'sfeer'];
+export const IDEETEKEN = ['W', 'O', 'I', 'L', 'M'];
+export const TRADNAAM = ['contemplatief', 'empirisch', 'dialectisch', 'normatief', 'eclectisch'];
+export const TRADTEKEN = ['C', 'E', 'D', 'N', 'X'];
+export const RIJNAAM = ['Lezen', 'Schrijven', 'Spreken'];
+export const RONDENAAM = ['De Oudheid', 'De Middeleeuwen', 'De Verlichting', 'De Moderne Tijd'];
+export const KLEUR = {
+  bruin: { naam: 'Tijdens de beurt', uitleg: 'Werkt telkens als je de actie van deze rij kiest, van rechts naar links.' },
+  wit: { naam: 'Bij aanstelling', uitleg: 'Werkt een keer, op het moment dat je deze denker aanstelt.' },
+  roze: { naam: 'Tijdgeest', uitleg: 'Werkt tijdens de beurt van een ander, hoogstens een keer tussen twee van jouw beurten.' },
+  blauw: { naam: 'Einde van de ronde', uitleg: 'Werkt na de laatste beurt van elke ronde, voor de paradigmaverschuiving geteld wordt.' },
+  geel: { naam: 'Einde van het spel', uitleg: 'Levert op het einde van het spel extra punten op.' },
+};
+
+const idee = (t) => (t === '*' ? '{idee}' : Array.isArray(t) ? t.map((x) => `{${IDEETEKEN[x]}}`).join(' of ') : `{${IDEETEKEN[t]}}`);
+const tr = (t) => `{t${TRADTEKEN[t]}}`;
+export const jaartal = (j) => (j < 0 ? `${-j} v.Chr.` : `${j}`);
+const klein = (z) => z.charAt(0).toLowerCase() + z.slice(1);
+
+// Eén stap als zin in de gebiedende wijs, zonder punt.
+function zin(op) {
+  switch (op.o) {
+    case 'idee':
+      if (op.alle) return `Pak alle ${idee(op.t)} uit de Bibliotheek`;
+      if (op.uit === 'bib') {
+        if (op.t === '*') return 'Pak 1 idee uit de Bibliotheek';
+        return `Pak 1 ${idee(op.t)} uit de Bibliotheek, als die er ligt`;
+      }
+      if (op.t === '*') return op.n > 1 ? `Pak ${op.n} ideeën naar keuze uit de voorraad` : 'Pak 1 idee naar keuze uit de voorraad';
+      return `Pak ${op.n || 1} ${idee(op.t)} uit de voorraad`;
+    case 'bewaar': return `Neem 1 ${idee(op.t)} uit de voorraad en bewaar die op deze denker`;
+    case 'boek': {
+      const n = op.n || 1;
+      if (op.op === 'hier') return `Leg ${n} {boek} op deze denker`;
+      if (op.trad !== undefined) return `Leg ${n} {boek} op een ${tr(op.trad)} denker`;
+      return n > 1 ? `Leg ${n} {boek} op denkers naar keuze` : 'Leg 1 {boek} op een denker naar keuze';
+    }
+    case 'boekElk':
+      return op.rij !== undefined ? `Leg 1 {boek} op elke denker in {r${op.rij}}` : `Leg 1 {boek} op elke ${tr(op.trad)} denker`;
+    case 'trek': return `Trek ${op.n || 1} {kaart}${op.stapel ? ' van de stapel' : ''}`;
+    case 'citeerStapel': return `Citeer ${op.n || 1} {kaart} van de stapel: schuif ze onder deze denker`;
+    case 'hergooi': return 'Gooi alle stenen opnieuw in de Bibliotheek';
+    case 'ververs': return 'Vervang de 3 open kaarten';
+    default: throw new Error(`Geen zin voor ${op.o}`);
+  }
+}
+
+function reeks(ops) {
+  const z = ops.map(zin);
+  return z.map((t, i) => (i ? klein(t) : t)).join(' en ');
+}
+
+function volzin(op) {
+  switch (op.o) {
+    case 'idee': return `${zin(op)}.${op.bewaar ? ' Je mag dat idee op deze denker bewaren.' : ''}`;
+    case 'trek': return `${zin(op)}.${op.weg ? ' Leg op het einde van je beurt 1 {kaart} uit je hand af.' : ''}`;
+    case 'citeerHand': return `Citeer: schuif 1 {kaart} uit je hand onder deze denker. Doe je dat, dan volgt: ${klein(reeks(op.dan))}.`;
+    case 'jaag':
+      if (op.na !== undefined) return `Navolging: draai de bovenste {kaart} van de stapel om. Is die denker na ${jaartal(op.na)} geboren? Schuif de kaart onder deze denker. Anders leg je ze af.`;
+      return `Kritiek: draai de bovenste {kaart} van de stapel om. Is die denker voor ${jaartal(op.voor)} geboren? Schuif de kaart onder deze denker. Anders leg je ze af.`;
+    case 'gooi': return `Onderzoek: gooi alle stenen die niet in de Bibliotheek liggen. Valt er minstens 1 ${idee(op.t)}? Bewaar 1 ${idee(op.t)} uit de voorraad op deze denker.`;
+    case 'ruilBoek': return `Je mag 1 {boek} weghalen${op.ander ? ' bij een andere denker' : ''}. Doe je dat, dan volgt: ${klein(reeks(op.dan))}.`;
+    case 'ruilIdee':
+      if (op.t === '*' && op.dan[0].o === 'idee') return 'Je mag 1 idee ruilen voor een ander idee uit de voorraad.';
+      return `Je mag 1 ${idee(op.t)} afgeven. Doe je dat, dan volgt: ${klein(reeks(op.dan))}.`;
+    case 'verplaats': return 'Ligt deze denker achteraan in de rij? Dan mag je de kaart naar een andere rij verplaatsen.';
+    case 'allen': {
+      const d = op.doe[0];
+      if (d.o === 'trek') return 'Elke speler trekt 1 {kaart} van de stapel.';
+      if (d.o === 'idee') return `Elke speler pakt 1 ${idee(d.t)} uit de voorraad.`;
+      return `Elke speler legt 1 {boek} op een ${tr(d.trad)} denker. Jij legt er nog 1 op een andere ${tr(d.trad)} denker.`;
+    }
+    case 'minste': {
+      const d = op.doe[0];
+      const wat = d.o === 'trek' ? 'trekt 1 {kaart}' : d.o === 'idee' ? 'pakt 1 idee uit de Bibliotheek' : 'legt 1 {boek} op een denker naar keuze';
+      return `Wie de minste denkers in {r${op.rij}} heeft, ${wat}. Bij een gelijke stand geldt dat voor elk van hen.`;
+    }
+    case 'elkBib': return 'Elke speler pakt 1 idee uit de Bibliotheek. Jij kiest wie begint.';
+    case 'herhaal': return 'Herhaal een bruine kracht van een andere denker in deze rij.';
+    case 'speel': return `Je mag meteen nog een denker aanstellen${op.rij.length === 1 ? ` in {r${op.rij[0]}}` : ''}. Je betaalt de gewone kosten.`;
+    case 'bonus': return 'Trek 2 levenswerken en hou er 1.';
+    case 'verdeel': return 'Trek 1 {kaart} per speler en nog 1 extra. Elke speler kiest er 1, jij eerst. De kaart die overblijft, is voor jou.';
+    case 'punt': return punt(op);
+    default: return `${zin(op)}.`;
+  }
+}
+
+function punt(op) {
+  const n = op.n || 1;
+  const p = `${n} ${n === 1 ? 'punt' : 'punten'}`;
+  const max = op.max ? ` (hoogstens ${op.max})` : '';
+  switch (op.wat) {
+    case 'rij': return `${p} per denker in {r${op.x}}${max}.`;
+    case 'trad': return `${p} per ${tr(op.x)} denker${max}.`;
+    case 'hand': return `${p} per {kaart} in je hand${max}.`;
+    case 'idee': return `${p} per idee dat je over hebt${max}.`;
+    case 'kortste': return `${p} per denker in je kortste rij${max}.`;
+    case 'citaten': return `${p} per ${op.per} geciteerde kaarten in je academie${max}.`;
+    case 'boekenHier': return `${p} extra per {boek} op deze denker${max}.`;
+    case 'boeken': return `${p} per ${op.per} {boek} in je academie${max}.`;
+    case 'tradities': return `${p} per traditie in je academie (hoogstens 4).`;
+    case 'maat': return `${p} per denker geboren tussen ${jaartal(op.van)} en ${jaartal(op.tot)}${max}.`;
+    default: throw new Error(`Geen tekst voor ${op.wat}`);
+  }
+}
+
+export function aanleiding(bij) {
+  if (bij === 'S') return 'Als een andere speler {r1} kiest';
+  if (bij === 'P') return 'Als een andere speler {r2} kiest';
+  if (bij === 'jaag') return 'Als een onderzoek, kritiek of navolging van een andere speler lukt';
+  if (bij[0] === 'A') return `Als een andere speler een denker aanstelt in {r${bij[1]}}`;
+  if (bij[0] === 'L') return `Als een andere speler {r0} kiest en minstens 1 {${IDEETEKEN[+bij[1]]}} pakt`;
+  throw new Error(`Onbekende aanleiding ${bij}`);
+}
+
+// Volledige tekst van een kracht.
+export function krachtTekst(kracht) {
+  if (!kracht) return '';
+  const ops = kracht.op;
+  const eenvoudig = ['hergooi', 'ververs'].includes(ops[0].o);
+  const t = eenvoudig ? `${zin(ops[0])}. ${volzin(ops[1])}` : ops.map(volzin).join(' ');
+  if (kracht.kl === 'roze') return `${aanleiding(kracht.bij)}: ${klein(t)}`;
+  return t;
+}
+
+// Dezelfde tekst zonder pictogrammen, voor voorlezen en schermlezers.
+const NAAM = {
+  idee: 'idee naar keuze', boek: 'boek', kaart: 'kaart', steen: 'steen',
+  tC: 'contemplatieve', tE: 'empirische', tD: 'dialectische', tN: 'normatieve', tX: 'eclectische',
+  r0: 'Lezen', r1: 'Schrijven', r2: 'Spreken',
+};
+IDEETEKEN.forEach((c, i) => { NAAM[c] = `idee ${IDEENAAM[i]}`; });
+export function platteTekst(t) {
+  return t.replace(/(\d+) \{(boek|kaart)\}/g, (_, n, w) => `${n} ${+n === 1 ? w : w === 'boek' ? 'boeken' : 'kaarten'}`)
+    .replace(/(\d+) \{([WOILM])\}/g, (_, n, w) => `${n} ${+n === 1 ? 'idee' : 'ideeën'} ${IDEENAAM[IDEETEKEN.indexOf(w)]}`)
+    .replace(/alle \{([WOILM])\}/g, (_, w) => `alle ideeën ${IDEENAAM[IDEETEKEN.indexOf(w)]}`)
+    .replace(/\{(\w+)\}/g, (_, k) => NAAM[k] || k);
+}
+
+// Korte beeldtaal van een kracht voor op de plaquette: een rij tekens (icoonnamen) en losse tekst.
+// Icoonnamen staan als {k: 'naam'}, tekst als gewone string.
+const k = (naam) => ({ k: naam });
+const ideeen = (t) => (t === '*' ? [k('idee')] : Array.isArray(t) ? t.flatMap((x, i) => (i ? ['/', k(IDEETEKEN[x])] : [k(IDEETEKEN[x])])) : [k(IDEETEKEN[t])]);
+const herhaald = (x, n) => Array.from({ length: n }, () => x);
+
+export function krachtPicto(kracht) {
+  if (!kracht) return [];
+  const uit = kracht.op.flatMap((op) => picto(op));
+  if (kracht.kl === 'roze') {
+    const b = kracht.bij;
+    const kop = b === 'S' ? [k('r1')] : b === 'P' ? [k('r2')] : b === 'jaag' ? [k('kaart'), '?'] : b[0] === 'A' ? ['+', k(`r${b[1]}`)] : [k('r0'), k(IDEETEKEN[+b[1]])];
+    return [...kop, ':', ...uit];
+  }
+  return uit;
+}
+function picto(op) {
+  switch (op.o) {
+    case 'idee':
+      if (op.alle) return [k('steen'), 'alle', ...ideeen(op.t)];
+      return [op.uit === 'bib' ? k('steen') : '+', ...(op.n === 3 ? herhaald(ideeen(op.t)[0], 3) : op.n === 2 ? herhaald(ideeen(op.t)[0], 2) : ideeen(op.t))];
+    case 'bewaar': return ['+', ...ideeen(op.t), '\u2193'];
+    case 'boek': return ['+', ...herhaald(k('boek'), op.n || 1), ...(op.op === 'hier' ? ['\u2193'] : op.trad !== undefined ? [k(`t${TRADTEKEN[op.trad]}`)] : [])];
+    case 'boekElk': return [k('boek'), 'elke', k(op.rij !== undefined ? `r${op.rij}` : `t${TRADTEKEN[op.trad]}`)];
+    case 'trek': return ['+', ...herhaald(k('kaart'), op.n || 1), ...(op.weg ? ['\u2212', k('kaart')] : [])];
+    case 'citeerHand': return [k('kaart'), '\u2193', ...op.dan.flatMap(picto)];
+    case 'citeerStapel': return [...herhaald(k('kaart'), op.n || 1), '\u2193'];
+    case 'jaag': return [k('kaart'), op.na !== undefined ? `na ${jaartal(op.na)}` : `voor ${jaartal(op.voor)}`];
+    case 'gooi': return [k('steen'), '?', ...ideeen(op.t), '\u2193'];
+    case 'ruilBoek': return ['\u2212', k('boek'), ...op.dan.flatMap(picto)];
+    case 'ruilIdee': return ['\u2212', ...ideeen(op.t), ...op.dan.flatMap(picto)];
+    case 'verplaats': return [k('r0'), k('r1'), k('r2'), '\u2194'];
+    case 'allen': return [k('mens'), 'elk', ...picto(op.doe[0])];
+    case 'minste': return [k(`r${op.rij}`), 'minst', ...picto(op.doe[0])];
+    case 'elkBib': return [k('mens'), 'elk', k('steen')];
+    case 'herhaal': return [k('bruin'), 'herhaal'];
+    case 'speel': return ['+', k('mens'), ...(op.rij.length === 1 ? [k(`r${op.rij[0]}`)] : [])];
+    case 'bonus': return ['+', k('zegel')];
+    case 'verdeel': return [k('mens'), 'elk', k('kaart')];
+    case 'ververs': return [k('kaart'), '\u21bb'];
+    case 'hergooi': return [k('steen'), '\u21bb'];
+    case 'punt': {
+      const w = { rij: k(`r${op.x}`), hand: k('kaart'), idee: k('idee'), kortste: 'kortste rij', citaten: `${op.per} citaten`, boekenHier: k('boek'), boeken: `${op.per} boeken`, tradities: 'traditie' }[op.wat];
+      return [k('punt'), `${op.n || 1} /`, w];
+    }
+    default: return [];
+  }
+}

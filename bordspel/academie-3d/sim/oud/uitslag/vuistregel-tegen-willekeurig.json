@@ -1,0 +1,87 @@
+{
+  "spel": "De Academie, bestaande versie (app/klassiek)",
+  "meting": "vuistregel-tegen-willekeurig",
+  "bot": "vuistregel tegen willekeurig",
+  "instellingen": {
+    "vuistregel": {
+      "epsilon": 0
+    }
+  },
+  "startwaarden": [
+    50000001,
+    50001000
+  ],
+  "engine": {
+    "cards.js": "f94e36c9152e",
+    "game.js": "e517718e5594"
+  },
+  "tijd": {
+    "seconden": 2.3,
+    "werkers": 3,
+    "partijenPerSeconde": 861.8
+  },
+  "spelers": 2,
+  "partijen": 2000,
+  "winstProcent": {
+    "gemiddeld": 99.93,
+    "foutmarge": 0.11
+  },
+  "marge": {
+    "gemiddeld": 59.75,
+    "foutmarge": 0.94,
+    "sd": 20.93,
+    "p10": 33,
+    "mediaan": 59,
+    "p90": 87
+  },
+  "perStoel": [
+    {
+      "winstProcent": 99.9,
+      "marge": 59.66
+    },
+    {
+      "winstProcent": 100,
+      "marge": 59.83
+    }
+  ],
+  "perBot": [
+    {
+      "bot": "vuistregel",
+      "score": 102.48,
+      "categorie": {
+        "kaarten": 41.64,
+        "bonus": 4.32,
+        "doelen": 14.62,
+        "eieren": 26.66,
+        "opgeslagen": 0,
+        "geciteerd": 11.66,
+        "overig": 3.58
+      },
+      "acties": {
+        "aanstellen": 40.7,
+        "lezen": 5.5,
+        "schrijven": 41.2,
+        "spreken": 12.6
+      }
+    },
+    {
+      "bot": "willekeurig",
+      "score": 42.73,
+      "categorie": {
+        "kaarten": 27.11,
+        "bonus": 1.32,
+        "doelen": 5.76,
+        "eieren": 6.24,
+        "opgeslagen": 0,
+        "geciteerd": 1.48,
+        "overig": 0.81
+      },
+      "acties": {
+        "aanstellen": 31.2,
+        "lezen": 22.9,
+        "schrijven": 22.9,
+        "spreken": 23.1
+      }
+    }
+  ]
+}
