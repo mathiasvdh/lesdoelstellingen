@@ -1,0 +1,12 @@
+{"wat":"zelf","spelers":2,"partijen":300,"niveau":"student","gemiddeld":48.263333333333335,"sd":10.74603751260074,"p10":34,"p90":62,"winnaar":54.31333333333333}
+{"wat":"zelf","spelers":2,"partijen":300,"niveau":"docent","gemiddeld":66.53666666666666,"sd":10.788511894088497,"p10":53,"p90":80,"winnaar":72.36666666666666}
+{"wat":"zelf","spelers":2,"partijen":300,"niveau":"professor","gemiddeld":82.02,"sd":10.436934415813873,"p10":70,"p90":96,"winnaar":87.68666666666667}
+{"wat":"duel","spelers":2,"partijen":200,"a":"docent","b":"student","wint":90.5,"fout":4.063751714856605,"puntenA":66.89,"puntenB":46.995}
+{"wat":"duel","spelers":2,"partijen":200,"a":"professor","b":"docent","wint":90,"fout":4.157787873376899,"puntenA":82.91,"puntenB":65.565}
+{"wat":"duel","spelers":2,"partijen":100,"a":"professor","b":"student","wint":100,"fout":0,"puntenA":83.25,"puntenB":45.89}
+{"wat":"zelf","spelers":3,"partijen":160,"niveau":"student","gemiddeld":47.80416666666667,"sd":10.63245735028153,"p10":34,"p90":62,"winnaar":56.8125}
+{"wat":"zelf","spelers":3,"partijen":160,"niveau":"docent","gemiddeld":66.25833333333334,"sd":11.54176895261535,"p10":51,"p90":81,"winnaar":74.96875}
+{"wat":"zelf","spelers":3,"partijen":160,"niveau":"professor","gemiddeld":83.48958333333333,"sd":12.114208936605083,"p10":69,"p90":99,"winnaar":92.53125}
+{"wat":"zelf","spelers":4,"partijen":120,"niveau":"student","gemiddeld":46.625,"sd":10.878351973836233,"p10":33,"p90":60,"winnaar":57.675}
+{"wat":"zelf","spelers":4,"partijen":120,"niveau":"docent","gemiddeld":66.59791666666666,"sd":12.084718131855167,"p10":51,"p90":82,"winnaar":77.78333333333333}
+{"wat":"zelf","spelers":4,"partijen":120,"niveau":"professor","gemiddeld":84.42916666666666,"sd":12.482787454686909,"p10":68,"p90":100,"winnaar":95.05}
