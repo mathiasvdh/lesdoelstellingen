@@ -93,7 +93,7 @@ main { padding-bottom: 4rem; }
 @media print {
   html { font-size: 12.9px; }
   body { line-height: 1.42; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .breed { width: 100%; } main { padding: 0; }
+  .breed { width: 100%; } main { padding: 0 .3rem; }
   .kop { border-radius: .6rem; } .kop .breed { padding-left: 1.6rem; }
   .start > * { padding: .7rem 1rem .8rem; }
   section { margin-top: 1.4rem; } section.blad { break-before: page; margin-top: 0; }

@@ -54,6 +54,7 @@ table { border-collapse: collapse; width: 100%; font-size: 1rem; }
 th, td { text-align: left; vertical-align: top; padding: .55rem .8rem .55rem 0; border-bottom: 1px solid var(--raster); }
 thead th { border-bottom: 2px solid var(--inkt); font-weight: 700; vertical-align: bottom; } tbody th { font-weight: 600; }
 .getal td, .getal thead th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; padding-right: 0; padding-left: 1rem; white-space: nowrap; }
+@media (max-width: 560px) { .getal { font-size: .95rem; } .getal td, .getal thead th:not(:first-child) { padding-left: .6rem; } .getal thead th:not(:first-child) { white-space: normal; } }
 .kopje td, .kopje th { font: 700 1.2rem/1.2 Vollkorn, serif; padding-top: 1.6rem; border-bottom: 1px solid var(--as); }
 .stand { display: inline-flex; align-items: center; gap: .35rem; padding: .08rem .55rem .1rem .4rem; border-radius: .4rem; font-weight: 650; font-size: .93rem; white-space: nowrap; } .stand svg { width: .95rem; height: .95rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .stand.ja { background: var(--goed-vlak); color: var(--goed); } .stand.deels { background: var(--half-vlak); color: var(--half); } .stand.nee { background: var(--slecht-vlak); color: var(--slecht); }

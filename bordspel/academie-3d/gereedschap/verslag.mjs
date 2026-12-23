@@ -19,7 +19,7 @@ const zwermHoog = Math.max(...['w', 'a'].map((s) => { const h = {}; for (const x
 const bronnen = [['kaarten', 'Punten op de kaarten'], ['eieren', 'Eieren of boeken'], ['doelen', 'Doelen per ronde'], ['geciteerd', 'Kaarten onder een kaart'], ['bonus', 'Bonuskaart of levenswerk'], ['opgeslagen', 'Voedsel of ideeën op kaarten'], ['overig', 'Gele krachten']];
 const acties = [['aanstellen', 'Een kaart spelen'], ['lezen', 'Voedsel of ideeën nemen'], ['schrijven', 'Eieren of boeken leggen'], ['spreken', 'Kaarten trekken']];
 const stijlen = [['breed', 'Breed bord'], ['lezen', 'Vooral voedsel of Lezen'], ['schrijven', 'Vooral eieren of Schrijven'], ['spreken', 'Vooral kaarten of Spreken'], ['twee rijen', 'Twee even lange rijen']];
-const feiten = [['Gemiddelde eindscore', 'score.gemiddeld', 1, ''], ['Standaardafwijking', 'score.sd', 1, ''], ['Score van de winnaar', 'winnaar', 1, ''], ['Voorsprong op de tweede', 'marge.gemiddeld', 1, ''], ['Kaarten op het bord', 'kaartenGespeeld.gemiddeld', 1, ''], ['Keer dat de leiding wisselt', 'leiderswissels', 1, ''], ['Startspeler wint', 'perStoel.0.winst', 1, '%'], ['Roze krachten per spel', 'rozePerPartij', 1, ''], ['Bruine krachten per speler', 'bruinPerSpeler', 1, '']];
+const feiten = [['Gemiddelde eindscore', 'score.gemiddeld', 1, ''], ['Standaard\u00adafwijking', 'score.sd', 1, ''], ['Score van de winnaar', 'winnaar', 1, ''], ['Voorsprong op de tweede', 'marge.gemiddeld', 1, ''], ['Kaarten op het bord', 'kaartenGespeeld.gemiddeld', 1, ''], ['Keer dat de leiding wisselt', 'leiderswissels', 1, ''], ['Startspeler wint', 'perStoel.0.winst', 1, '%'], ['Roze krachten per spel', 'rozePerPartij', 1, ''], ['Bruine krachten per speler', 'bruinPerSpeler', 1, '']];
 const oudRij = (naam, f, eenheid = '', d = 0) => ({ eenheid, d, naam, rijen: [['w', 'Wingspan', ZOEKER?.w], ['o', 'Oude app', OUD.zoeker], ['a', 'Nieuw', ZOEKER?.a]].filter((x) => x[2]).map(([k, t, u]) => ({ k, naam: t, v: f(u) })) });
 const oud = [['g-oud-score', oudRij('Gemiddelde score', (u) => u.score.gemiddeld)], ['g-oud-lezen', oudRij('Beurten voor voedsel of Lezen', (u) => u.acties.lezen, '%')], ['g-oud-marge', oudRij('Voorsprong op de tweede', (u) => u.marge.gemiddeld)], ['g-oud-leider', oudRij('Leider na ronde 1 wint', (u) => u.leiderWint[0], '%')]];
 const kort = (u) => ({ score: u.score, winnaar: u.winnaar, marge: u.marge, kaartenGespeeld: u.kaartenGespeeld, leiderswissels: u.leiderswissels, perStoel: u.perStoel, rozePerPartij: u.rozePerPartij, bruinPerSpeler: u.bruinPerSpeler, aandeel: u.aandeel, actiesPerRonde: u.actiesPerRonde, leiderWint: u.leiderWint, stijl: u.stijl, verdeling: u.verdeling });
@@ -78,6 +78,7 @@ ${readFileSync(hier('./verslag/pagina.css'), 'utf8')}</style>
 <main>
 <section class="breed" style="padding-bottom:0"><h2>Wat er vergeleken is</h2>
 <p>Computerspelers speelden Wingspan en De Academie duizenden keren, met dezelfde spelmotor. Ze leerden elk spel door tegen zichzelf te spelen. Het gaat om ${N.map((n) => `${nl(METING[n].a.partijen, 0)} partijen met ${n}`).join(', ').replace(/, ([^,]*)$/, ' en $1')} spelers, telkens per spel. Kies hieronder een spelersaantal: de grafieken passen zich aan.</p></section>
+<div class="gestuurd">
 <div class="keuze"><div class="breed"><fieldset><legend>Aantal spelers</legend>${N.map((n) => `<label><input type="radio" name="spelers" value="${n}"${n === 2 ? ' checked' : ''} aria-label="${n} spelers"><span aria-hidden="true">${n}</span></label>`).join('')}</fieldset><div class="legende"><span><i class="stip w"></i>Wingspan</span><span><i class="stip a"></i>De Academie</span></div></div></div>
 
 <section class="breed" style="padding-top:2rem"><h2>Eindscores</h2>
@@ -105,6 +106,7 @@ ${alsTabel(KOP, acties.flatMap(([k, t]) => [0, 1, 2, 3].map((r) => perN(`${t}, r
 <div class="paneel"><h3>Hoe vaak wint elke bouwstijl?</h3><p>Breed: de rijen verschillen hoogstens 1 kaart</p>${graf('g-stijl', 'Winstkans per bouwstijl')}</div></div>
 ${alsTabel(KOP, [...[0, 1, 2].map((r) => perN(`Leider na ronde ${r + 1} wint`, (u) => u.leiderWint[r], 1, '%')), perN('Keer dat de leiding wisselt', (u) => u.leiderswissels), ...stijlen.flatMap(([k, t]) => [perN(`${t}: aandeel borden`, (u) => u.stijl[k].deel, 1, '%'), perN(`${t}: wint`, (u) => u.stijl[k].wint, 1, '%')]), perN('Roze krachten per spel', (u) => u.rozePerPartij)])}
 </section>
+</div>
 
 <section class="breed"><h2>Sterke en zwakke kaarten</h2>
 <p>Elk punt is een kaart die minstens 60 keer gespeeld is. Rechts van de streep staan kaarten waarmee spelers vaker winnen dan gemiddeld, links kaarten waarmee ze minder vaak winnen. Dit zijn partijen met 2 spelers. Een verschil van 5 procentpunt kan bij weinig gespeelde kaarten toeval zijn.</p>

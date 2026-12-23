@@ -44,7 +44,7 @@ const BIEB = [76, 20, 90, 60];
   await p.locator('.gids-lijst button').first().click(); await p.waitForTimeout(300);
   await p.addStyleTag({ content: '.gids-detail .gk { box-shadow: none !important; }' });
   const gk = '.gids-detail .gk';
-  merken.kaart = { naam: await p.locator(`${gk} h3`).innerText(), vak: { portret: await vak(`${gk} .beeld`, gk), naam: await vak(`${gk} .wie h3`, gk), jaren: await vak(`${gk} .jaren`, gk), traditie: await vak(`${gk} .trad`, gk), punten: await vak(`${gk} .gk-kop > :last-child`, gk), kost: await vak(`${gk} .gk-spel > :nth-child(1)`, gk), rij: await vak(`${gk} .gk-spel > :nth-child(2)`, gk), boeken: await vak(`${gk} .gk-spel > :nth-child(3)`, gk), kracht: await vak(`${gk} .gk-kracht`, gk), idee: await vak(`${gk} .gk-idee h4`, gk), kernidee: await vak(`${gk} .gk-idee`, gk) } };
+  merken.kaart = { naam: await p.locator(`${gk} h3`).innerText(), vak: { portret: await vak(`${gk} .beeld`, gk), naam: await vak(`${gk} .wie h3`, gk), jaren: await vak(`${gk} .jaren`, gk), traditie: await vak(`${gk} .trad`, gk), punten: await vak(`${gk} .gk-kop > :last-child`, gk), kost: await vak(`${gk} .gk-spel > :nth-child(1)`, gk), rij: await vak(`${gk} .gk-spel > :nth-child(2)`, gk), boeken: await vak(`${gk} .gk-spel > :nth-child(3)`, gk), kracht: await vak(`${gk} .gk-kracht`, gk), idee: await vak(`${gk} .gk-idee h4`, gk), kernidee: await vak(`${gk} .gk-idee`, gk), kenmerken: await vak(`${gk} .kenmerken`, gk) } };
   await bewaar('kaart', 900, await klem(gk));
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
 

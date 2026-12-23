@@ -101,7 +101,7 @@ ${stappen([
 <section class="blad"><h2>2. Je startpakket kiezen</h2>
 <p>Je krijgt <b>5 denkers</b>, <b>5 ideeën</b> (1 van elke soort) en <b>2 levenswerken</b>.</p>
 <div class="naast breedbeeld">
-${beeld('opzet', 'Startscherm van een spel: bovenaan de vier doelen van het spel, daaronder vijf denkers, vijf ideeën en twee levenswerken.', [[1, 'kaarten', 'lb', 0.2, 0], [2, 'idee', 'lb', 6.4, -1.6], [3, 'werk', 'lb', 13.6, -1.6], [4, 'begin', 'l', -2.6, 0]])}
+${beeld('opzet', 'Startscherm van een spel: bovenaan de vier doelen van het spel, daaronder vijf denkers, vijf ideeën en twee levenswerken.', [[1, 'kaarten', 'lb', 2.4, 6.4], [2, 'idee', 'lb', 6.4, -1.6], [3, 'werk', 'lb', 13.6, -1.6], [4, 'begin', 'l', -2.6, 0]])}
 ${legende([
     ['Denkers.', 'Klik op de kaarten die je wil houden.'],
     ['Ideeën.', 'Hiermee betaal je denkers. Hou <b>samen 5</b> kaarten en ideeën. Hou je 2 kaarten, dan hou je dus 3 ideeën.'],
@@ -162,7 +162,7 @@ ${tip('2 voor 1', 'Heb je niet het juiste idee? Dan tellen 2 andere ideeën same
 
 <section class="blad"><h2>6. De kaart van een denker</h2>
 <div class="naast">
-${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen.`, [[1, 'punten', 'l', -3, 0], [2, 'kost', 'lb', 11, 1.7], [3, 'rij', 'lb', 7.8, 1.7], [4, 'boeken', 'lb', -4.2, 1.7], [5, 'traditie', 'l', 24.5, 0], [6, 'kracht', 'rb', -4.4, 5], [7, 'kernidee', 'rb', -4.4, 5]])}
+${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen.`, [[1, 'punten', 'l', -3, 0], [2, 'kost', 'lb', 11, 1.7], [3, 'rij', 'lb', 7.8, 1.7], [4, 'boeken', 'lb', -4.2, 1.7], [5, 'traditie', 'l', 24.5, 0], [6, 'kracht', 'rb', -4.4, 5], [7, 'kernidee', 'rb', -4.4, 5], [8, 'kenmerken', 'r', -4.4, 0]])}
 <div>${legende([
     ['Punten.', 'Die krijg je op het einde van het spel.'],
     ['Kost.', 'De ideeën die je moet betalen.'],
@@ -171,6 +171,7 @@ ${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen
     ['Traditie.', 'De manier van denken. Belangrijk voor doelen en krachten.'],
     ['Kracht.', 'De kleur zegt wanneer ze werkt. Zie deel 7.'],
     ['Kernidee.', 'Waar deze denker voor staat, en waarom die net deze kracht heeft.'],
+    ['Kenmerken.', 'Sommige levenswerken tellen ze mee.'],
   ])}
 <h3>De 5 soorten ideeën</h3>
 <ul class="ideeen">${IDEENAAM.map((n, i) => `<li>${munt(i)}<b>${n}</b> <span>${IDEESYMBOOL[i]}</span></li>`).join('')}<li><span class="munt midee">${teken('idee')}</span><b>Wilde Idee</b> <span>telt als elk idee</span></li></ul></div>
