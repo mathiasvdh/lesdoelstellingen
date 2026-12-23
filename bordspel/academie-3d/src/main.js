@@ -253,7 +253,7 @@ class App {
         if (!Number.isInteger(a.i) || a.i < 0 || a.i >= d.opt.length) { this.stuurStand(this.net.zetel(p)); continue; }
         stap = T.doe(a.i, null, this.regie.log.length);
       } else {
-        if (this.regie.kijker !== p) { await doorgeven(sp); if (sein !== this.sein) return; this.toonStand(p); } else if (this.regie.bord !== p) await this.regie.toonBord(p);
+        if (this.regie.kijker !== p) { await doorgeven(sp); if (sein !== this.sein) return; this.scherm.meldWeg(); this.toonStand(p); } else if (this.regie.bord !== p) await this.regie.toonBord(p);
         const a = await this.scherm.vraag(d, { terug: T.kanTerug(p) });
         if (sein !== this.sein) return;
         this.geluid.speel('klik');
@@ -408,7 +408,8 @@ class App {
 
   gastnieuws(net, soort, reden) {
     if (this.gast !== net) return;
-    if (soort === 'weg') this.scherm.meld('De verbinding is weg. We proberen opnieuw.');
+    // Stop de lopende lus en haal de open vraag weg: een antwoord kan nu nergens heen. Na het herstel komt de vraag terug.
+    if (soort === 'weg') { this.sein++; this.scherm.wis(); this.scherm.meld('De verbinding is weg. We proberen opnieuw.'); }
     if (soort === 'terug') {
       // Zat je nog in de wachtkamer, dan blijft die staan.
       const lobby = this.inMenu ? this.lobby : null;
@@ -454,7 +455,7 @@ class App {
         if (sein !== this.sein) return;
         net.stuur({ t: 'klaar', n: m.nu, ja });
       } else if (m.dec) {
-        if (this.regie.bord !== this.regie.kijker) await this.regie.toonBord(this.regie.kijker);
+        if (this.regie.bord !== this.regie.kijker) { await this.regie.toonBord(this.regie.kijker); if (sein !== this.sein) return; }
         const a = await this.scherm.vraag(m.dec, { terug: m.terug });
         if (sein !== this.sein) return;
         this.geluid.speel('klik');
@@ -474,7 +475,13 @@ class App {
     const x = await einde(R, this.regie.z, this.T.spelers, this.regie.kijker, alleen ? this.eindzin : null);
     if (x === 'nieuw' && (samen || alleen)) { this.menu(); this.kies(samen ? 'online' : 'alleen'); } else if (x === 'nieuw') this.nieuw(this.T.spelers);
     else if (x === 'menu') this.menu();
-    else this.scherm.bevestig('Het spel is afgelopen', 'Klik bovenaan op een speler om die academie te bekijken.', [['Uitslag', 1, 'punt'], ['Startscherm', 0, 'tempel']]).then((y) => (y ? this.slot() : this.menu()));
+    else { this.nakijken = this.sein; this.naspel(); }
+  }
+
+  // Na de uitslag blijven de borden staan. De balk zegt wiens academie je ziet.
+  naspel() {
+    const p = this.regie.bord; const eigen = p === this.regie.kijker && this.mensen.length === 1;
+    this.scherm.bevestig(eigen ? 'Dit is jouw academie' : `Dit is de academie van ${this.T.spelers[p].naam}`, 'Het spel is afgelopen. Klik bovenaan op een speler om een andere academie te bekijken.', [['Uitslag', 1, 'punt'], ['Startscherm', 0, 'tempel']]).then((y) => (y ? this.slot() : this.menu()));
   }
 
   // Houdt de uitslag van een spel alleen bij en geeft een zin voor onder de titel.
@@ -488,6 +495,7 @@ class App {
   async bekijk(p) {
     if (this.regie.bord !== p) await this.regie.toonBord(p);
     if (this.scherm.kies) this.scherm.toonVraag();
+    else if (this.nakijken === this.sein) this.naspel();
   }
 }
 

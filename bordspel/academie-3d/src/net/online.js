@@ -159,7 +159,8 @@ export class Gast {
           this.laatst = Date.now();
           if (m.t === 'tik') { c.send(pak({ t: 'tok' })); return; }
           if (m.t === 'nee') { mis({ type: 'nee', reden: m.reden }); return; }
-          if (!klaar) { klaar = binnen = true; clearTimeout(klok); this.wacht(c); ja(); }
+          // Begin met een lege bus: wie nog op een bericht van voor de onderbreking wachtte, mag dit niet krijgen.
+          if (!klaar) { klaar = binnen = true; clearTimeout(klok); this.post = []; this.wachter = null; this.wacht(c); ja(); }
           this.binnen(m);
         });
         // Enkel wie binnen was, probeert terug te komen. Een poging die mislukt, mag niet in stilte doorgaan.

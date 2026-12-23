@@ -65,7 +65,7 @@ export function beschrijf(R, z, d) {
   switch (d.k) {
     case 'hoofd':
       V.kop = 'Kies je actie';
-      V.uitleg = d.opt.some((o) => o.a === 'A') ? 'Stel een denker aan uit je hand, of kies Lezen, Schrijven of Spreken.' : 'Je kan nu geen denker aanstellen. Kies Lezen, Schrijven of Spreken.';
+      V.uitleg = d.opt.some((o) => o.a === 'A') ? 'Stel een denker aan uit je hand, of kies {r0}, {r1} of {r2}.' : 'Je kan nu geen denker aanstellen. Kies {r0}, {r1} of {r2}.';
       d.opt.forEach((o, i) => {
         if (o.a === 'R') doel('rij', i, { r: o.r, letop: o.r === 1 && !plaatsVoorBoek(R, q) ? 'Er is nergens plaats voor een {boek}' : null }, `${RIJNAAM[o.r]}: ${rijTekst(q.rijen[o.r].length, o.r)}`);
         else aanstellen(o, i);
@@ -140,8 +140,8 @@ export function beschrijf(R, z, d) {
       ideeen((t) => `Neem 1 {${IDEETEKEN[t]}} ${IDEENAAM[t]}`);
       break;
     case 'citeer':
-      V.kop = `Wie citeert ${op(d.r, d.i)}?`;
-      V.uitleg = 'Schuif een kaart uit je hand onder deze denker. Een geciteerde kaart is 1 punt waard.';
+      V.kop = 'Kies een kaart om te citeren';
+      V.uitleg = `Schuif een kaart uit je hand onder ${op(d.r, d.i)}. Een geciteerde kaart is 1 punt waard.`;
       uitHand((c) => `Citeer ${kaart(c)}`);
       niet('Niet citeren');
       break;
@@ -163,12 +163,15 @@ export function beschrijf(R, z, d) {
       d.opt.forEach((r, i) => { if (r !== -1) doel('vrij', i, { r, p: q.rijen[r].length }, `Verhuis naar ${RIJNAAM[r]}`); });
       niet('Laten staan');
       break;
-    case 'herhaal':
+    case 'herhaal': {
+      // Wie enkel achteraan in de rij mag verhuizen, levert hier niets op. Zeg dat vooraf.
+      const vast = d.opt.filter((o) => o !== -1 && o !== q.rijen[d.r].length - 1 && R.kaarten[q.rijen[d.r][o].c].kracht.op[0].o === 'verplaats').map((o) => op(d.r, o));
       V.kop = 'Welke kracht herhaal je?';
-      V.uitleg = 'Kies een denker met een bruine kracht in deze rij.';
+      V.uitleg = `Kies een denker met een bruine kracht in deze rij.${vast.length ? ` ${lijst(vast)} ${vast.length > 1 ? 'liggen niet achteraan en kunnen' : 'ligt niet achteraan en kan'} nu niet verhuizen.` : ''}`;
       d.opt.forEach((o, i) => { if (o !== -1) doel('plek', i, { r: d.r, p: o }, `Herhaal de kracht van ${op(d.r, o)}`); });
       niet('Niets herhalen');
       break;
+    }
     case 'blauw':
       V.kop = 'Welke kracht werkt eerst?';
       V.uitleg = 'De ronde is voorbij. Kies de volgorde van je groenblauwe krachten.';

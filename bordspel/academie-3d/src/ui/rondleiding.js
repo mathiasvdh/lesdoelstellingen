@@ -11,7 +11,7 @@ const STAPPEN = [
   { bij: ['.plekken .open'], kop: 'Open kaarten en stapel', tekst: 'Met {r2} neem je een open kaart of de bovenste van de stapel.' },
   { bij: ['.doelen'], kop: 'Paradigmaverschuivingen', tekst: 'Er is er een per ronde. Die met de donkere rand telt op het einde van deze ronde. Wie er dan het meest van heeft, krijgt de meeste punten. Het getal toont hoeveel jij er nu hebt.' },
   { bij: ['.werken'], kop: 'Je levenswerk', tekst: 'Dit doel ken jij alleen. Het telt op het einde van het spel. Staat er een zegel op een kaart, dan telt die denker ervoor mee.' },
-  { bij: ['.spelers'], kop: 'De spelers', tekst: 'Je ziet de punten op tafel, de ideeën en het aantal kaarten van elke speler. Klik op een speler om die academie te bekijken.' },
+  { bij: ['.spelers'], kop: 'De spelers', tekst: () => ($('.spelers.veel') ? 'Je ziet hoeveel punten elke speler op tafel heeft. Klik op een speler om die academie te bekijken. Dan lees je ook hoeveel ideeën en kaarten die heeft.' : 'Je ziet de punten op tafel, de ideeën en het aantal kaarten van elke speler. Klik op een speler om die academie te bekijken.') },
   { bij: ['.ronde'], kop: 'Beurten', tekst: 'Elk vol blokje is een beurt die je in deze ronde nog hebt. Na vier rondes is het spel gedaan.' },
   { bij: ['.vraag'], kop: 'Jouw keuze', tekst: 'Hier staat altijd wat je kan doen. Wat geel omrand is, kan je aanklikken. Begin met een denker aan te stellen, of kies {r0} als je nog ideeën mist.' },
 ];
@@ -57,12 +57,13 @@ export async function rondleiding(laag, { lees = null } = {}) {
   let i = 0;
   while (i >= 0 && i < stappen.length) {
     const s = stappen[i]; const laatste = i === stappen.length - 1;
+    const uitleg = typeof s.tekst === 'function' ? s.tekst() : s.tekst; // met veel spelers toont de balk minder
     const stap = await new Promise((ja) => {
       dek.kies = ja;
-      leeg(tekst).append(el('p.stapteller', {}, `${i + 1} van ${stappen.length}`), el('h3', {}, s.kop), el('p', {}, rijk(s.tekst)),
+      leeg(tekst).append(el('p.stapteller', {}, `${i + 1} van ${stappen.length}`), el('h3', {}, s.kop), el('p', {}, rijk(uitleg)),
         el('div.knoppen', {}, i ? el('button.knop', { type: 'button', onclick: () => ja(-1) }, 'Vorige') : null,
           laatste ? null : el('button.knop', { type: 'button', onclick: () => ja(99) }, 'Overslaan'),
-          lees ? el('button.knop', { type: 'button', 'aria-label': 'Lees voor', onclick: () => lees(`${s.kop}. ${platteTekst(s.tekst)}`) }, ico('geluid')) : null,
+          lees ? el('button.knop', { type: 'button', 'aria-label': 'Lees voor', onclick: () => lees(`${s.kop}. ${platteTekst(uitleg)}`) }, ico('geluid')) : null,
           el('button.knop.hoofd', { type: 'button', onclick: () => ja(1) }, laatste ? 'Aan de slag' : 'Volgende')));
       const zet = () => {
         const v = s.bij ? vakVan(s) : null;

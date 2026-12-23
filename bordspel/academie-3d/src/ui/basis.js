@@ -11,6 +11,7 @@ export function el(wat, eig = {}, ...kids) {
   const e = document.createElement(tag || 'div');
   for (const x of rest.match(/[.#][^.#]+/g) || []) x[0] === '.' ? e.classList.add(x.slice(1)) : (e.id = x.slice(1));
   for (const [k, v] of Object.entries(eig || {})) {
+    if (k.startsWith('aria-') && typeof v === 'boolean') { e.setAttribute(k, String(v)); continue; }
     if (v === undefined || v === null || v === false) continue;
     if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
     else if (k === 'html') e.innerHTML = v;

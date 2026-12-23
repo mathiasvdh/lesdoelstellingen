@@ -76,7 +76,7 @@ export function grotekaart(R, c, { slot = null, extra = null, lees = null, werke
       el('div.beeld', { 'aria-hidden': 'true' }, portret(k)),
       el('div.wie', {},
         el('h3', {}, k.naam),
-        el('p.jaren', {}, leefjaren(k), el('br'), k.plaats),
+        el('p.jaren', {}, el('span', {}, leefjaren(k)), el('br'), k.plaats),
         el('p.trad', {}, ico(`t${TRADTEKEN[k.trad]}`), TRADNAAM[k.trad])),
       punten(k.vp)),
     el('div.gk-spel', {},

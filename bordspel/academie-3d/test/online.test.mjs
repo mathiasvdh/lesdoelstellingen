@@ -118,6 +118,15 @@ test('valt de lijn weg tijdens het spel, dan komt de gast terug op de eigen plaa
   assert.deepEqual(g.nieuws, [['weg'], ['terug']]); assert.deepEqual(h.nieuws, [['binnen', 'Bram'], ['weg', 'Bram'], ['binnen', 'Bram']]);
 });
 
+test('wie tijdens de onderbreking al op een bericht wachtte, neemt het eerste na het herstel niet weg', async () => {
+  const h = await gastheer(); const g = gast(h, 'Bram'); await loop(200); await g.volgende();
+  g.lijn.close(); await loop(100); assert.deepEqual(g.nieuws, [['weg']]);
+  let oud = null; g.volgende().then((m) => { oud = m; });
+  await loop(4000);
+  assert.deepEqual(g.nieuws, [['weg'], ['terug']]); assert.equal(oud, null);
+  assert.deepEqual(await Promise.race([g.volgende(), Promise.resolve(null)]), { t: 'lobby', spelers: ['Bram'] });
+});
+
 test('is de gastheer even weg, dan blijft de gast proberen tot die er weer is', async () => {
   const h = await gastheer(); const g = gast(h, 'Bram'); await loop(200); h.zetels[0].p = 1; h.bezig = true;
   const x = h.bewaar(); clearInterval(h.klok); h.peer.destroy(); await loop(20000);

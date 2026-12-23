@@ -276,7 +276,8 @@ export class Scherm {
 
     const eigen = this.bord === this.kijker;
     if (!eigen && !v.doelen.some((x) => ['open', 'stapel', 'steen'].includes(x.w))) {
-      this.kopTekst(`Dit is de academie van ${this.z.sp[this.bord].naam}`, 'Ga terug naar je eigen bord om te kiezen.', null);
+      const q = this.z.sp[this.bord]; const n = q.idee.reduce((a, b) => a + b);
+      this.kopTekst(`Dit is de academie van ${q.naam}`, `${q.naam} heeft ${n} ${n === 1 ? 'idee' : 'ideeën'} en ${q.hand.length} ${q.hand.length === 1 ? 'kaart' : 'kaarten'} in de hand. Ga terug naar je eigen bord om te kiezen.`, null);
       this.knop('Naar mijn bord', () => this.doe.bekijk(this.kijker), 'terug');
       return;
     }

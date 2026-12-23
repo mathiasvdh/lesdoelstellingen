@@ -10,7 +10,7 @@ Nodig: [Node.js](https://nodejs.org) (gemaakt en getest met versie 22).
 |---|---|
 | `npm install` | haalt de hulpmiddelen op, een keer nodig |
 | `npm run build` | maakt `../app/index.html` |
-| `npm test` | controleert of de regels, krachten en beurten nog kloppen |
+| `npm test` | controleert of de regels, de krachten, de beurten en het online spelen nog kloppen |
 | `npm run documenten` | maakt de spelregels, de denkerslijst, de analyses, het verslag en de leerlingenhandleiding opnieuw |
 | `npm run sim -- 4 1000 denker wingspan academie` | speelt 1000 partijen met 4 computerspelers in elk spel en toont de cijfers naast elkaar op het scherm |
 | `npm run meten` | speelt alle partijen voor de documenten opnieuw en bewaart de cijfers in `sim/uitslagen/`; dat duurt een half uur of langer |
