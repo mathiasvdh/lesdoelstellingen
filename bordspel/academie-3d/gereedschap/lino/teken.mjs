@@ -11,7 +11,7 @@ const HIER = fileURLToPath(new URL('.', import.meta.url));
 export async function alleDenkers() {
   const uit = [];
   for (const f of readdirSync(`${HIER}denkers`).filter((n) => /^g\d+\.mjs$/.test(n)).sort()) {
-    const m = (await import(`./denkers/${f}`)).default;
+    let m; try { m = (await import(`./denkers/${f}`)).default; } catch (e) { if (isMainThread) console.log(`FOUT in ${f}, deze groep wordt overgeslagen: ${e.message}`); continue; }
     for (const [id, d] of Object.entries(m)) uit.push({ id: +id, groep: f.slice(0, 3), ...d });
   }
   return uit;

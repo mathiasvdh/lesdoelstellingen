@@ -239,6 +239,11 @@ export const KRAAG = {
     if (los) d.push(stof(L, { omtrek: [[kant * .16, HK + .02], [kant * .56, HK + .0], [kant * .66, HK - los], [kant * .24, HK - los - .04]], dik: .20, hals: null, zacht: .05, plooi: { h: (X, Y) => .018 * vouw(17 * (X - kant * .4) + .8 * Y), amp: .018, veld: () => [kant * .1, -1, 0] }, tint }));
     return d;
   },
+  /** Kap van een pij: een zachte rol stof rond de hals, met de kap zelf in de nek. Geef de pij dan kap: null */
+  kap: (L, { tint = 'donker', r = .13, R = .20, y0 = .06, helling = .62 } = {}) => [
+    { f: (x, y, z) => { if (y > -.55 || y < -2.7) return .4; const [X, Y, Z] = L.op(x, y, z); const d = (Y - HK - y0 + helling * (Z + .05)) * .62; const q = r * (1 + .5 * Math.min(1, Math.max(0, (.1 - Z) / .6))); let e = hypot(hypot(X * .94, Z + .27) - R - L.P.halsR, d) - q; if (e < .15) e += .016 * vouw(9 * d / q * .6 + 2.4 * abs(atan2(X, Z + .27))); return e * .8; }, veld: L.veld((X, Y, Z) => [Z + .27, 0, -X]), soort: 'stof', tint, lang: [24, 80] },
+    { f: (x, y, z) => { if (y > -.2 || y < -2.6) return .4; const [X, Y, Z] = L.op(x, y, z); return hypot(X / .74, (Y - HK - .42) / .40, (Z + .80) / .26) * .26 - .26; }, veld: L.veld((X) => [X, -1.2 * abs(X), 0]), soort: 'stof', tint },
+  ],
   /** Halssnoer: kralen worden als bolletjes getekend waar geen haar voor hangt */
   parels: (L, { n = 17, r = .050, laag = 0, breed = .50 } = {}) => ({ kralen: Array.from({ length: n }, (_, i) => { const t = i / (n - 1) * 2 - 1; return [t * breed, HK + .16 - laag - (.40) * (1 - t * t) ** .8 + .10, r * (1 - .18 * abs(t))]; }) }),
 };

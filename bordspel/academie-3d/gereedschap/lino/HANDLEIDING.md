@@ -36,9 +36,14 @@ Overal geldt: `'naam'` of `['naam', { afwijkingen }]`. `kraag`, `hoed`, `bril` e
 
 **inkt** terracotta oker rood staal zee kastanje olijf pruim leem lavendel mos roze
 
-**kop** `gier` draait het hoofd (-30 tot 30 graden, negatief kijkt naar rechts in beeld), `knik` (positief: kin omlaag), `rol`. Types:
+**kop** `gier` draait het hoofd (-30 tot 30 graden, negatief kijkt naar links in beeld), `knik` (positief: kin omlaag), `rol`. Types:
 smal breed rond hoekig mager vol lang kort voorhoofd vrouw jong oud neusgroot neushaak neusbreed neusklein neusrecht neuswip neusplat lipvol lipdun mondbreed mondklein kinspits kinbreed kinterug kinvooruit kuiltje brauwzwaar ooggroot oogsmal oogdiep oostazie afrika.
 Losse maten (standaard in `STD` van `kit.mjs`, 1 = halve hoofdhoogte): `schedelB/H/Z` breedte, hoogte, diepte van de schedel; `voorhoofd` bolling; `slaap` ingevallen slaap; `brauw`, `brauwY`, `brauwZ` wenkbrauwboog; `kas` diepte oogkas; `oogX` halve afstand tussen de ogen; `fisB/fisH` oogspleet; `schuin` stand van de ogen; `wal` wallen; `plooi`; `neusY`, `neusZ`, `bult`, `wip`, `punt`, `vleugel`, `vleugelX`, `brugB`, `brugZ` neus; `wang`, `wangX`, `wangY`, `holte` wang; `juk`, `jukX`, `jukY` jukbeen; `mondY`, `mondB`, `lipBoven`, `lipOnder`, `lipZ`; `kaak`, `kaakX`, `kaakY`, `masseter`; `kinB`, `kinH`, `kinZ`, `kuil`; `halsR`, `adams`; `oorX`.
+
+**licht** regelt waar het zwart en de steunkleur op de huid beginnen: `licht: { T1, TH, eiland }`.
+- `T1` (standaard .15): lager geeft minder zwart. Lijkt de schaduw onder de neus op een snorretje, neem dan .03 tot .10.
+- `TH` (standaard .36, bij een midden of donkere huid hoger): lager geeft een lichter, zachter gezicht.
+- `eiland` (standaard [150, 230, 260]): hoe groot een los vlekje moet zijn om te blijven staan. Blijft er een lichte vlek op de wang in de schaduw, neem dan [150, 900, 900].
 
 **ogen** `zwaar` (0-1 zware leden), `groot` niet, gebruik `kop: ['ooggroot']`, `blik: [x, y]` (max ± .02), `wal`, `plooi`.
 **wenkbrauw** gewoon recht boog fijn zwaar frons zorg borstel, opties `dik hoger schuin haren licht`.
@@ -48,9 +53,9 @@ Losse maten (standaard in `STD` van `kit.mjs`, 1 = halve hoofdhoogte): `schedelB
 **bril** rond ovaal rechthoek hoorn kat piloot half smal, opties `b h dik y glas:'glans'|'donker'|null`.
 **hoed** tulband{hoog,breed,n,kruis,punt,staart,rand} sluier wimpel kanten muts baret{kant} hoed{hoog,wijd,rond} band{y,helling,tint} bontmuts geleerde{vleugels,linten} hoorntjes kalot knot krans.
 **kleed** pak{jas,hemd,vest,das:'stropdas|strik|open|geen',daskleur,revers:'smal|breed|sjaal',strepen} coltrui{trui,jas} trui{trui,kraagje,vhals} hemd{hemd,open,diep} jurk{stof,hals,wijd,hoog,naad,kraag:'bubi|kant',vierkant} jas19{jas,vest,das:'plastron|strik|zwart',daskleur} rok18{jas,vest,jabot} toga{mantel,tuniek,over:1|-1,bloot} mantel{mantel,tuniek} kruisgewaad{gewaad,rand,onder} kaftan{mantel,kleed,sjerp} pij{pij,mantel,scapulier} tabberd{tabberd,bont,onder}. Stofkleuren: donker kleur licht grijs zwart.
-**kraag** molensteen plat bef sjaal{tint,los,kant} parels{laag,breed}.
+**kraag** molensteen plat bef sjaal{tint,los,kant} parels{laag,breed} kap{tint} (kap van een pij; geef de pij dan `kap: null`).
 **grond** schuin schuinop lucht regen golf kring stralen leeg.
-**motief** zie `motief.mjs`. Grote motieven staan achter het hoofd, kleine krijgen `{ x, y, r }`. Goede plekken voor kleine motieven: x rond 66-76 en 324-334, y 80-230, r 40-58. Het hoofd beslaat ongeveer x 110-290, de schouders beginnen rond y 300.
+**motief** zie `motief.mjs`. Grote motieven staan achter het hoofd, kleine krijgen `{ x, y, r }`. Goede plekken voor kleine motieven: x rond 84-92 en 308-316, y 55-110, r 36-45. Grote motieven rond het hoofd: r hoogstens 150. Het hoofd beslaat ongeveer x 110-290, de schouders beginnen rond y 300.
 
 ## Waar je op let
 
@@ -58,4 +63,6 @@ Losse maten (standaard in `STD` van `kit.mjs`, 1 = halve hoofdhoogte): `schedelB
 2. Waardig. Geen karikatuur. Trek geen kenmerk zo ver door dat het spot wordt, en al zeker geen kenmerk dat met afkomst te maken heeft.
 3. Leesbaar. Eén duidelijk motief bij het kernbegrip, niets belangrijks achter het hoofd.
 4. Verschillend. Buren in dezelfde groep mogen niet op elkaar lijken: wissel haar, kleding, houding (`gier` links of rechts) en inkt af.
-5. Net gesneden. Geen losse vlekjes op de huid, geen naden, geen stof die door haar steekt, geen witte ogen.
+5. Zonder stereotypen. Gebruik `neushaak` enkel als het portret van die persoon daar duidelijk om vraagt, en niet bij joodse of Arabische denkers.
+6. Wit haar mag geen muts lijken: `licht` rond .62 en `afstand` 4.6 geven genoeg strengen. In een witte baard leest glans op de lip als tanden: zet `glans` op 0.
+7. Net gesneden. Geen losse vlekjes op de huid, geen naden, geen stof die door haar steekt, geen witte ogen.
