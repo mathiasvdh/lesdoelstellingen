@@ -197,7 +197,7 @@ export function doelvenster(R, z, ronde, spelers, wie, { uitslag = false } = {})
 }
 
 // --- Doorgeven ---
-export const doorgeven = (speler) => venster('Geef het scherm door', el('div.doorgeef', { stijl: { '--kl': `var(--sp${speler.kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(speler.avatar, speler.kleur)), el('p', {}, el('b', {}, speler.naam), ' is aan de beurt. De anderen kijken even weg.')), { klas: 'klein', sluitbaar: false, knoppen: [[`Ik ben ${speler.naam}`, 1, true]] });
+export const doorgeven = (speler) => venster('Geef het scherm door', el('div.doorgeef', { stijl: { '--kl': `var(--sp${speler.kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(speler.avatar, speler.kleur)), el('p', {}, el('b', {}, speler.naam), ' is aan de beurt. De anderen kijken even weg.')), { klas: 'klein.dicht', sluitbaar: false, knoppen: [[`Ik ben ${speler.naam}`, 1, true]] });
 
 // --- Einde ---
 const POSTEN = [['kaarten', 'Denkers', 'mens'], ['eieren', 'Boeken', 'boek'], ['geciteerd', 'Geciteerde kaarten', 'kaart'], ['opgeslagen', 'Bewaarde ideeën', 'idee'], ['doelen', 'Paradigmaverschuivingen', 'vlag'], ['bonus', 'Levenswerk', 'zegel'], ['overig', 'Gele krachten', 'geel']];

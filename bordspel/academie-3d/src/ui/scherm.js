@@ -22,6 +22,8 @@ export class Scherm {
     this.bouw();
     this.w.volgers.add(() => this.plaats());
     this.stop = new AbortController();
+    this.laagScherm = matchMedia('(max-height: 480px)');
+    this.laagScherm.addEventListener('change', () => { if (this.z) this.toonWerken(); }, { signal: this.stop.signal });
     addEventListener('keydown', (e) => this.toets(e), { signal: this.stop.signal });
     addEventListener('pointerdown', (e) => { this.metToetsen = false; this.vinger = e.pointerType === 'touch'; }, { capture: true, signal: this.stop.signal });
   }
@@ -145,10 +147,12 @@ export class Scherm {
     const { z, R } = this;
     const eigen = z.sp[this.kijker].bonus.filter((b) => b >= 0);
     leeg(this.werkVak);
-    // Meer dan een levenswerk: korte tegels, zodat de open kaarten vrij blijven. De volledige tegel komt bij aanwijzen.
+    // Meer dan een levenswerk, of een gsm: korte tegels, zodat de open kaarten en de hand vrij blijven.
+    // De volledige tegel komt dan bij aanwijzen of met een tik.
+    const heel = eigen.length === 1 && !this.laagScherm.matches;
     this.werkVak.classList.toggle('vol', eigen.length > 3);
     for (const b of eigen) {
-      if (eigen.length === 1) { this.werkVak.append(levenswerk(R, b, { z, p: this.kijker })); continue; }
+      if (heel) { this.werkVak.append(levenswerk(R, b, { z, p: this.kijker })); continue; }
       const e = this.aanwijs(levenswerk(R, b, { z, p: this.kijker, kort: true }), () => ({ lw: b }));
       e.addEventListener('click', () => this.toonGroot(e, { lw: b }, { vast: this.vinger }));
       this.werkVak.append(e);
@@ -400,7 +404,7 @@ export class Scherm {
   toets(e) {
     if (e.key === 'Tab' || e.key.startsWith('Arrow')) this.metToetsen = true;
     if (e.target.closest && e.target.closest('dialog, input, select, textarea')) return;
-    if (document.querySelector('dialog[open]')) return;
+    if (document.querySelector('dialog[open], .rondleiding')) return;
     if (e.key === 'Escape') { if (this.kies && this.kies.kaart !== null) { this.kies.kaart = null; this.toonVraag(); } else this.doe.menu(); return; }
     if ((e.key === 'z' || e.key === 'Z') && this.kies && this.kies.terug) { this.kies.antwoord({ terug: 1 }); return; }
     if ('123'.includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { this.klikRij(+e.key - 1); return; }

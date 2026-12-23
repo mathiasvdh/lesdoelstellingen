@@ -128,7 +128,7 @@ class App {
       case 'online': this.online(); break;
       case 'alleen': { const x = await alleenvenster(); if (x === 'rondleiding') this.kies(x); else if (x) this.nieuw(x); break; }
       case 'nieuw': { const x = await nieuwspel(bewaard.lees('spelers')); if (x) { bewaard.zet('spelers', x); this.nieuw(x); } break; }
-      case 'rondleiding': this.nieuw([{ naam: 'Speler 1', soort: 'mens', avatar: 'uil', kleur: 0 }, { naam: 'Vos', soort: 'computer', niveau: 'student', avatar: 'vos', kleur: 1 }], { rond: true }); break;
+      case 'rondleiding': this.nieuw([{ naam: 'Speler', soort: 'mens', avatar: 'uil', kleur: 0 }, { naam: 'Vos', soort: 'computer', niveau: 'student', avatar: 'vos', kleur: 1 }], { rond: true }); break;
       case 'gids': gids(R); break;
       case 'regels': regels(); break;
       case 'instellingen': this.instellen(); break;
@@ -165,8 +165,14 @@ class App {
     if (net) for (const z of net.zetels) this.stuurStand(z);
     if (T.s.fase === 'opzet') await this.opzet(sein);
     if (sein !== this.sein) return;
-    if (rond) await rondleiding(this.lagen, { lees: leesVoor });
+    if (rond) this.rondStraks(sein);
     await this.lus(sein);
+  }
+
+  // De rondleiding begint zodra de eerste vraag er staat. Zo komt ook de vraagbalk aan bod.
+  async rondStraks(sein) {
+    while (sein === this.sein && !this.scherm.kies) await new Promise((ja) => { setTimeout(ja, 120); });
+    if (sein === this.sein) await rondleiding(this.lagen, { lees: leesVoor });
   }
 
   toonStand(kijker = this.regie.kijker, bord = kijker) {
