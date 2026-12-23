@@ -139,6 +139,9 @@ h1, h2, h3, h4, p { margin: 0; }
 .hk > span { position: absolute; left: 50%; width: 6.6rem; margin-left: -3.3rem; }
 .hk .beeld { top: .25rem; height: 5.15rem; border-radius: .32rem .32rem 0 0; overflow: hidden; background: var(--tk); display: grid; }
 .beeld img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; display: block; }
+/* Klein beeld: iets inzoomen op het gezicht. */
+.hk .beeld img { transform: scale(1.18); transform-origin: 50% 42%; }
+.gids-item .beeld img { transform: scale(1.32); transform-origin: 50% 36%; }
 .beeld .embleem { display: grid; place-items: center; font-size: 3.4rem; color: rgba(255, 255, 255, .3); }
 .tC { --tk: var(--tC); } .tE { --tk: var(--tE); } .tD { --tk: var(--tD); } .tN { --tk: var(--tN); } .tX { --tk: var(--tX); }
 .hk .kop { top: .42rem; height: 4.8rem; display: flex; justify-content: space-between; align-items: flex-start; padding: 0 .2rem; }
@@ -158,6 +161,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .rij.niet { background: none; color: transparent; box-shadow: inset 0 0 0 .07rem #cfc8b5; }
 .boekjes { display: inline-flex; gap: .06rem; font-size: .84rem; color: #8a7f68; }
 .boekjes .vol { color: var(--r1); }
+.hk .boektal { display: flex; align-items: center; gap: .16rem; font-weight: 700; font-size: .95rem; }
 .hk .kr { bottom: .3rem; height: 1.32rem; border-radius: 0 0 .32rem .32rem; display: flex; align-items: center; justify-content: center; font-size: .78rem; color: #fff; overflow: hidden; }
 .picto { display: inline-flex; align-items: center; gap: .14rem; font-weight: 700; white-space: nowrap; }
 .picto .munt { font-size: .72rem; }

@@ -25,12 +25,16 @@ export function laadPortretten(kaarten) {
     i.src = portretUrl(k);
   })));
 }
-// Vult het vak (x, y, b, h) met het portret, met het gezicht in beeld.
+// Vult het vak (x, y, b, h) met het gezicht. Een portret is 400 x 480, met de ogen rond hoogte 195.
+// Op een bord is weinig plaats: daar is drie kwart van de breedte te zien, zodat het gezicht groot blijft.
+const BREED = 304;
 export function tekenPortret(c, k, x, y, b, h) {
   const i = beelden.get(k.id);
   if (!i) return false;
-  const s = Math.max(b / i.width, h / i.height);
-  const bb = i.width * s; const hh = i.height * s;
-  c.drawImage(i, x + (b - bb) / 2, y + (h - hh) * 0.12, bb, hh);
+  const f = i.width / 400;
+  const s = Math.max(b / BREED, h / 470);
+  const sb = b / s; const sh = h / s;
+  const sy = Math.min(480 - sh, Math.max(0, 200 - sh / 2));
+  c.drawImage(i, (200 - sb / 2) * f, sy * f, sb * f, sh * f, x, y, b, h);
   return true;
 }

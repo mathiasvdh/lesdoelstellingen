@@ -40,7 +40,7 @@ export function handkaart(R, c) {
   el('span.beeld', { 'aria-hidden': 'true' }, portret(k)),
   el('span.kop', { 'aria-hidden': 'true' }, kosten(k), punten(k.vp)),
   el('span.naam', { 'aria-hidden': 'true' }, korteNaam(k.naam)),
-  el('span.onder', { 'aria-hidden': 'true' }, rijtekens(k), boekjes(k.cap)),
+  el('span.onder', { 'aria-hidden': 'true' }, rijtekens(k), el('span.boektal', {}, k.cap, ico('boek'))),
   el(`span.kr.k${kr ? kr.kl : 'geen'}`, { 'aria-hidden': 'true' }, kr ? picto(kr) : 'geen kracht'));
 }
 
