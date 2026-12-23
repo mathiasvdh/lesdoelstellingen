@@ -85,9 +85,17 @@ class App {
   }
 
   async instellen() {
-    const x = await instellingen(this.I, (k, v) => { this.I[k] = v; bewaard.zet('instellingen', this.I); this.pasIn(); if (k === 'geluid') { this.geluid.wek(); this.geluid.speel('idee', 2); } }, { inSpel: !this.inMenu, online: this.net ? { code: this.net.code, maker: true } : this.gast ? { code: this.gast.code } : null });
+    const x = await instellingen(this.I, (k, v) => { this.I[k] = v; bewaard.zet('instellingen', this.I); this.pasIn(); if (k === 'geluid') { this.geluid.wek(); this.geluid.speel('idee', 2); } }, { inSpel: !this.inMenu, uit: this.regie.z?.fase === 'einde', online: this.net ? { code: this.net.code, maker: true } : this.gast ? { code: this.gast.code } : null });
     if (x === 'menu') this.menu();
     if (x === 'regels') regels();
+  }
+
+  // Het bewaarde spel, als het nog loopt en bij deze versie past.
+  lopend() { const T = Tafel.uitBewaard(R, bewaard.lees('spel')); return T && T.s.fase === 'spel' ? T : null; }
+
+  // Er kan maar een spel bewaard zijn. Vraag het voor een nieuw spel het oude vervangt.
+  async magWeg() {
+    return !this.lopend() || !!await venster('Een nieuw spel beginnen?', el('p', {}, 'Je hebt nog een spel lopen. Begin je een nieuw spel, dan is het oude weg.'), { klas: 'klein', knoppen: [['Terug', null], ['Nieuw spel', 1, true]] });
   }
 
   // --- startscherm ---
@@ -101,8 +109,8 @@ class App {
     document.body.classList.add('in-menu');
     if (this.beeldkwaliteit !== this.I.kwaliteit) { this.maakWereld(); this.pasIn(); }
     this.toonbord();
-    const oud = Tafel.uitBewaard(R, bewaard.lees('spel'));
-    const tekst = oud && oud.s.fase === 'spel' ? `${RONDENAAM[oud.s.ronde]}, ${oud.spelers.map((x) => x.naam).join(', ')}` : null;
+    const oud = this.lopend();
+    const tekst = oud ? `${RONDENAAM[oud.s.ronde]}, ${oud.spelers.map((x) => x.naam).join(', ')}` : null;
     $('.start')?.remove();
     document.body.append(hoofdmenu({ bewaard: tekst, kies: (w) => this.kies(w) }));
     this.maat();
@@ -127,8 +135,8 @@ class App {
   async kies(w) {
     switch (w) {
       case 'verder': {
-        const x = bewaard.lees('spel'); const T = Tafel.uitBewaard(R, x);
-        if (T && x.net) this.hervatOnline(T, x.net); else if (T) this.speel(T);
+        const T = this.lopend(); const net = bewaard.lees('spel')?.net;
+        if (T && net) this.hervatOnline(T, net); else if (T) this.speel(T);
         break;
       }
       case 'online': this.online(); break;
@@ -153,7 +161,7 @@ class App {
   }
 
   async nieuw(spelers, { seed = (Math.random() * 2 ** 32) >>> 0, rond = false } = {}) {
-    if (this.inMenu && bewaard.lees('spel') && !await venster('Een nieuw spel beginnen?', el('p', {}, 'Je hebt nog een spel lopen. Begin je een nieuw spel, dan is het oude weg.'), { klas: 'klein', knoppen: [['Terug', null], ['Nieuw spel', 1, true]] })) return;
+    if (this.inMenu && !await this.magWeg()) return;
     this.verlaatMenu();
     const T = new Tafel(R, { spelers, seed });
     await this.speel(T, { rond });
@@ -166,11 +174,13 @@ class App {
     this.T = T; this.net = net; this.stapnr = 0; this.wachtKlaar = null; this.eindzin = null;
     const mensen = T.spelers.map((x, p) => (x.soort === 'mens' ? p : -1)).filter((p) => p >= 0);
     this.mensen = mensen;
-    const kijker = mensen.length ? (T.dec && mensen.includes(T.dec.p) ? T.dec.p : mensen[0]) : 0;
+    // Wie eerst kijkt: wie aan zet is, of anders de mens die daarna aan de beurt komt.
+    const zet = T.dec ? T.dec.p : 0;
+    const kijker = T.spelers.map((_, i) => (zet + i) % T.spelers.length).find((p) => mensen.includes(p)) ?? 0;
     this.regie.log = T.log || [];
     this.wereld.sfeer(T.s.ronde, false);
     // Samen aan dit scherm: eerst doorgeven, dan pas de hand tonen.
-    if (mensen.length > 1 && T.s.fase === 'spel' && T.dec.p === kijker) { await doorgeven(T.spelers[kijker]); if (sein !== this.sein) return; }
+    if (mensen.length > 1 && T.s.fase === 'spel') { await doorgeven(T.spelers[kijker], zet !== kijker); if (sein !== this.sein) return; }
     this.toonStand(kijker);
     if (net) for (const z of net.zetels) this.stuurStand(z);
     if (T.s.fase === 'opzet') await this.opzet(sein, rond);
@@ -290,8 +300,7 @@ class App {
   async online(code = '', melding = '') {
     if (!kanOnline()) { venster('Samen online spelen', el('p', {}, 'In dit venster blokkeert de browser de verbinding met andere toestellen. Open het spel als gewone webpagina om online te spelen.'), { klas: 'klein', knoppen: [['Sluiten', null, true]] }); return; }
     const x = await onlinevenster(code, melding);
-    if (x && x.wat === 'maak') await this.maakOnline(x);
-    else if (x) await this.doeMee(x);
+    if (x && x.wat === 'maak') { if (await this.magWeg()) await this.maakOnline(x); } else if (x) await this.doeMee(x);
   }
 
   async openLijn(net) {
@@ -370,7 +379,7 @@ class App {
   }
 
   stuurStand(z) {
-    this.net.stuur(z, { t: 'stand', n: this.stapnr, nu: this.stapnr, jij: z.p, spelers: this.T.spelers.map(({ naam, avatar, soort, niveau, kleur }) => ({ naam, avatar, soort, niveau, kleur })), log: this.regie.log.slice(-200).map((x) => ({ p: x.p, tekst: x.open ?? x.tekst, soort: x.soort, ronde: x.ronde })), ...this.standVoor(z) });
+    this.net.stuur(z, { t: 'stand', n: this.stapnr, nu: this.stapnr, jij: z.p, spelers: this.T.spelers.map(({ naam, avatar, soort, niveau, kleur }) => ({ naam, avatar, soort, niveau, kleur })), log: this.regie.log.filter((x) => x.open).slice(-200).map((x) => ({ p: x.p, tekst: x.open, soort: x.soort, ronde: x.ronde })), ...this.standVoor(z) });
   }
 
   // Stuurt gebeurtenissen naar iedereen. `bevestig`: speler die de beurt nog moet afsluiten, of -1 als dat hier gebeurt.
@@ -406,7 +415,7 @@ class App {
       this.scherm.meldWeg(); this.scherm.wis(); if (!lobby) this.sluitVensters();
       this.gastlus(net, ++this.sein, lobby);
     }
-    if (soort === 'nee') { this.gast = null; if (net.eind) return; this.sein++; this.menu(); this.online('', reden); }
+    if (soort === 'nee') { net.sluit(); this.gast = null; if (net.eind) return; this.sein++; this.menu(); this.online('', reden); }
   }
 
   async gastlus(net, sein, lobby = null) {

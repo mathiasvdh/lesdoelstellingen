@@ -172,7 +172,7 @@ export function logboek(log, spelers) {
 
 // --- Instellingen ---
 // `online`: { code, maker } tijdens een online spel. Valt iemand weg, dan heb je de code weer nodig.
-export function instellingen(I, wijzig, { inSpel = false, online = null } = {}) {
+export function instellingen(I, wijzig, { inSpel = false, uit = false, online = null } = {}) {
   // Op een gsm neemt de adresbalk plaats in. Vanaf het beginscherm opent het spel zonder die balk.
   const alsApp = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
   const tip = opSite() && !alsApp && matchMedia('(pointer: coarse)').matches;
@@ -188,7 +188,7 @@ export function instellingen(I, wijzig, { inSpel = false, online = null } = {}) 
     tip ? el('p.klein', {}, 'Speel je op een gsm of tablet? Kies in het menu van je browser "Zet op beginscherm" of "Toevoegen aan startscherm". Dan opent het spel zonder adresbalk.') : null,
     vink('Volg de andere spelers', 'volg', 'Toon het bord van wie aan de beurt is.'),
     vink('Bevestig je beurt', 'bevestig', 'Zolang er niets nieuws onthuld is, kan je je beurt overdoen.'),
-    inSpel ? el('p.klein', {}, !online ? 'Ga je naar het startscherm, dan blijft je spel bewaard.' : online.maker ? 'Ga je naar het startscherm, dan stopt het spel voor iedereen. Het blijft bewaard: later spelen jullie met dezelfde code verder.' : 'Ga je naar het startscherm, dan verlaat je het spel. Met de code kan je weer meedoen zolang het loopt.') : null,
+    inSpel && !uit ? el('p.klein', {}, !online ? 'Ga je naar het startscherm, dan blijft je spel bewaard.' : online.maker ? 'Ga je naar het startscherm, dan stopt het spel voor iedereen. Het blijft bewaard: later spelen jullie met dezelfde code verder.' : 'Ga je naar het startscherm, dan verlaat je het spel. Met de code kan je weer meedoen zolang het loopt.') : null,
   ], { klas: 'instelvenster', knoppen: [inSpel ? ['Naar het startscherm', 'menu', false, 'tempel'] : null, inSpel ? ['Spelregels', 'regels', false, 'r0'] : null, ['Klaar', null, true]].filter(Boolean) });
 }
 
@@ -206,7 +206,7 @@ export function doelvenster(R, z, ronde, spelers, wie, { uitslag = false } = {})
 }
 
 // --- Doorgeven ---
-export const doorgeven = (speler) => venster('Geef het scherm door', el('div.doorgeef', { stijl: { '--kl': `var(--sp${speler.kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(speler.avatar, speler.kleur)), el('p', {}, el('b', {}, speler.naam), ' is aan de beurt. De anderen kijken even weg.')), { klas: 'klein.dicht', sluitbaar: false, knoppen: [[`Ik ben ${speler.naam}`, 1, true]] });
+export const doorgeven = (speler, straks = false) => venster('Geef het scherm door', el('div.doorgeef', { stijl: { '--kl': `var(--sp${speler.kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(speler.avatar, speler.kleur)), el('p', {}, el('b', {}, speler.naam), ` is ${straks ? 'straks ' : ''}aan de beurt. De anderen kijken even weg.`)), { klas: 'klein.dicht', sluitbaar: false, knoppen: [[`Ik ben ${speler.naam}`, 1, true]] });
 
 // --- Einde ---
 const POSTEN = [['kaarten', 'Denkers', 'mens'], ['eieren', 'Boeken', 'boek'], ['geciteerd', 'Geciteerde kaarten', 'kaart'], ['opgeslagen', 'Bewaarde ideeën', 'idee'], ['doelen', 'Paradigmaverschuivingen', 'vlag'], ['bonus', 'Levenswerk', 'zegel'], ['overig', 'Gele krachten', 'geel']];

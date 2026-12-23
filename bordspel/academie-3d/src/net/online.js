@@ -14,6 +14,7 @@ const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // zonder I en O, die op cijfers lij
 const maakCode = () => Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');
 export const nettecode = (t) => String(t || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 const wacht = (ms) => new Promise((ja) => { setTimeout(ja, ms); });
+const echt = (...a) => new Peer(...a); // de testen geven hier een nagebootst netwerk mee
 
 // Kan dit venster online spelen? In een ingesloten pagina blokkeert de browser de verbinding.
 export function kanOnline() {
@@ -43,11 +44,11 @@ const naamVan = (t) => String(t || '').replace(/[{}]/g, '').replace(/\s+/g, ' ')
 // --- Gastheer ---
 export class Gastheer {
   // zetels: [{ sleutel, naam, avatar, p }] van een bewaard spel, of leeg voor een nieuw spel.
-  constructor({ code = null, zetels = [], bij = () => {}, dieren = [], vol = () => false, merk = 0 } = {}) {
+  constructor({ code = null, zetels = [], bij = () => {}, dieren = [], vol = () => false, merk = 0, maakPeer = echt } = {}) {
     this.vast = !!code; this.code = code || maakCode();
     this.zetels = zetels.map((z) => ({ ...z, lijn: null, post: [] }));
     this.bij = bij; // wordt geroepen bij elke wijziging: bij(soort, zetel)
-    this.dieren = dieren; this.vol = vol; this.merk = merk;
+    this.dieren = dieren; this.vol = vol; this.merk = merk; this.maakPeer = maakPeer;
     this.bezig = zetels.length > 0; // het spel loopt al: geen nieuwe spelers meer
     this.klok = setInterval(() => this.tik(), 4000);
     addEventListener('pagehide', this.uit = () => this.sluit());
@@ -64,7 +65,7 @@ export class Gastheer {
 
   probeer() {
     return new Promise((ja, nee) => {
-      const peer = new Peer(VOOR + this.code, { debug: 0, ...dienst() });
+      const peer = this.maakPeer(VOOR + this.code, { debug: 0, ...dienst() });
       let klaar = false;
       const klok = setTimeout(() => { if (!klaar) { peer.destroy(); nee({ type: 'timeout' }); } }, 15000);
       peer.on('open', () => { klaar = true; clearTimeout(klok); this.peer = peer; ja(); });
@@ -123,9 +124,9 @@ export class Gastheer {
 
 // --- Gast ---
 export class Gast {
-  constructor({ code, naam, avatar, sleutel, bij = () => {}, merk = 0 }) {
+  constructor({ code, naam, avatar, sleutel, bij = () => {}, merk = 0, maakPeer = echt }) {
     this.code = nettecode(code); this.ik = { naam: naamVan(naam), avatar, sleutel, merk };
-    this.bij = bij; this.post = []; this.wachter = null; this.dicht = false;
+    this.bij = bij; this.post = []; this.wachter = null; this.dicht = false; this.maakPeer = maakPeer;
     addEventListener('pagehide', this.uit = () => this.sluit());
   }
 
@@ -133,15 +134,18 @@ export class Gast {
   async begin() {
     try { await this.verbind(9000); } catch (e) {
       if (this.dicht || ['nee', 'peer-unavailable', 'browser-incompatible'].includes(e.type)) throw e;
-      await wacht(400); await this.verbind();
+      await wacht(400);
+      if (this.dicht) throw e;
+      await this.verbind();
     }
   }
 
   verbind(tijd = 15000) {
     return new Promise((ja, nee) => {
-      const peer = new Peer({ debug: 0, ...dienst() });
+      const peer = this.maakPeer({ debug: 0, ...dienst() });
       this.peer = peer;
-      let klaar = false;
+      // klaar: deze poging is beslist. binnen: de gastheer heeft geantwoord en we spelen mee over deze lijn.
+      let klaar = false; let binnen = false;
       const mis = (e) => { if (klaar) return; klaar = true; clearTimeout(klok); peer.destroy(); nee(e); };
       const klok = setTimeout(() => mis({ type: 'timeout' }), tijd);
       peer.on('error', mis);
@@ -151,14 +155,15 @@ export class Gast {
         c.on('open', () => { c.send(pak({ t: 'hallo', v: VERSIE, ...this.ik })); });
         c.on('data', (x) => {
           const m = lees(x);
-          if (!m) return;
+          if (!m || (klaar && !binnen)) return;
           this.laatst = Date.now();
           if (m.t === 'tik') { c.send(pak({ t: 'tok' })); return; }
           if (m.t === 'nee') { mis({ type: 'nee', reden: m.reden }); return; }
-          if (!klaar) { klaar = true; clearTimeout(klok); this.wacht(c); ja(); }
+          if (!klaar) { klaar = binnen = true; clearTimeout(klok); this.wacht(c); ja(); }
           this.binnen(m);
         });
-        c.on('close', () => { mis({ type: 'timeout' }); this.weg(c); });
+        // Enkel wie binnen was, probeert terug te komen. Een poging die mislukt, mag niet in stilte doorgaan.
+        c.on('close', () => { if (binnen) this.weg(c); else mis({ type: 'timeout' }); });
       });
     });
   }
@@ -168,6 +173,7 @@ export class Gast {
 
   async weg(c) {
     if (this.dicht || c !== this.lijn) return;
+    if (this.eind) { this.sluit(); this.bij('nee'); return; } // de uitslag is al binnen: er komt niets meer
     clearInterval(this.klok); this.lijn = null; this.post = []; this.wachter = null;
     try { this.peer.destroy(); } catch { /* al weg */ }
     this.bij('weg');
