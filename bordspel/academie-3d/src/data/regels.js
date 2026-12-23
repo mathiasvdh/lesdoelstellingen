@@ -15,7 +15,7 @@ export const REGELS = [
     { stappen: [
       'Je krijgt 5 denkers en 5 ideeën, van elke soort 1. Daarvan hou je er samen 5. Hou je 3 kaarten, dan hou je dus 2 ideeën.',
       'Je krijgt 2 levenswerken en houdt er 1. Dat is je eigen doel voor het einde van het spel. De andere spelers zien het niet.',
-      'Bovenaan staan de vier paradigmaverschuivingen, een per ronde. Ze gelden voor iedereen.',
+      'Er zijn vier paradigmaverschuivingen, een per ronde. Die doelen gelden voor iedereen en liggen van bij het begin open.',
       'Het toeval kiest wie begint. Elke ronde schuift de eerste beurt een speler op.',
     ] },
   ] },

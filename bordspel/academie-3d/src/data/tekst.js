@@ -141,6 +141,7 @@ TRADTEKEN.forEach((c, i) => { NAAM[`t${c}`] = TRADBIJ[i]; });
 export function platteTekst(t) {
   return t.replace(/(\d+) \{(boek|kaart)\}/g, (_, n, w) => `${n} ${+n === 1 ? w : w === 'boek' ? 'boeken' : 'kaarten'}`)
     .replace(/(\d+) \{([WOILM])\}/g, (_, n, w) => `${n} ${+n === 1 ? 'idee' : 'ideeën'} ${IDEENAAM[IDEETEKEN.indexOf(w)]}`)
+    .replace(/met \{([WOILM])\} in/g, (_, w) => `met ${IDEENAAM[IDEETEKEN.indexOf(w)]} in`)
     .replace(/alle \{([WOILM])\}/g, (_, w) => `alle ideeën ${IDEENAAM[IDEETEKEN.indexOf(w)]}`)
     .replace(/\{(\w+)\}/g, (_, k) => NAAM[k] ?? k).trim();
 }

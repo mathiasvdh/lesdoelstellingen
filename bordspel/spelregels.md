@@ -1,246 +1,218 @@
 # De Academie - Spelregels
 
-## Volledige Regelhandleiding
+> Dit document komt rechtstreeks uit het spel (`node gereedschap/regels.mjs` in de map `academie-3d`). Pas het niet met de hand aan.
 
----
+De Academie is een spel voor 1 tot 5 spelers vanaf 14 jaar. Een spel duurt 40 tot 70 minuten.
 
-## Overzicht
+## Waar het om draait
 
-**De Academie** is een strategisch kaartspel voor 1-5 spelers waarin je een filosofische academie opbouwt. Verzamel invloedrijke denkers, synthetiseer ideeen en publiceer een oeuvre aan boeken om de meest prestigieuze academie te stichten.
+Je bouwt aan een eigen academie. Je stelt denkers aan, verzamelt ideeën, schrijft boeken en laat denkers elkaar citeren. Wie na vier rondes de meeste punten heeft, wint.
 
-| | |
+Je bord heeft drie rijen: Lezen, Schrijven en Spreken. In elke rij is plaats voor vijf denkers. Hoe meer denkers in een rij, hoe meer die rij opbrengt.
+
+## De vijf ideeën
+
+| Idee | Symbool |
 |---|---|
-| **Spelers** | 1-5 |
-| **Leeftijd** | 14+ |
-| **Speelduur** | 40-70 minuten |
-| **Rondes** | 4 (afnemend: 8/7/6/5 beurten) |
+| Ethiek | weegschaal |
+| Waarneming | oog |
+| Identiteit | spiegel |
+| Logica | passer |
+| Metafysica | sfeer |
 
----
+## In de doos
 
-## Componenten
-
-| Component | Aantal | Beschrijving |
+| Wat | Aantal | Waarvoor |
 |---|---|---|
-| Filosofenkaarten | 170 | Unieke denkers met krachten |
-| Spelersborden | 5 | "De Academie" - 3 rijen x 5 kolommen |
-| Idee-dobbelstenen | 5 | 5 symbolen + 1 joker per dobbelsteen |
-| Boek-fiches | 75 | Miniatuurboekjes (houten of kartonnen fiches) |
-| Idee-fiches | 75 | 15 per symbooltype (Weegschaal/Oog/Spiegel/Passer/Sfeer) |
-| Paradigmaverschuiving-tegels | 8 | Dubbelzijdige ronde-doelen |
-| Levenswerk-kaarten | 26 | Persoonlijke einddoelen |
-| Actie-kubussen | 40 | 8 per speler in 5 kleuren |
-| Bibliotheek-toren | 1 | Dobbelsteen-toren (karton) |
-| Kaarthouder | 1 | Voor 3 open filosofenkaarten |
-| Scoreblad | 1 | Eindtelling |
-| Naslagkaarten | 5 | Snelle referentie per speler |
-| Startspeler-fiche | 1 | Markeert de eerste speler |
+| Denkerskaarten | 170 | elke denker komt een keer voor |
+| Spelersborden | 5 | drie rijen van vijf plaatsen |
+| Stenen | 5 | elke zijde toont een idee, de zesde zijde is het Wilde Idee |
+| Bibliotheek | 1 | toren om de stenen in te gooien, met een bak |
+| Idee-fiches | 75 | 15 van elke soort |
+| Boek-fiches | 75 | om op denkers te leggen |
+| Paradigmaverschuivingen | 8 | tegels met twee kanten, dus 16 doelen |
+| Levenswerken | 26 | eigen doelen voor het einde van het spel |
+| Blokjes | 40 | 8 per speler, om je beurten bij te houden |
+| Startspelerteken | 1 | voor wie de ronde begint |
 
----
+## Aan tafel klaarzetten
 
-## Opzet
+1. Zet de Bibliotheek in het midden en gooi de vijf stenen erin.
+2. Leg de idee-fiches per soort en de boeken klaar. Raken fiches op, gebruik dan iets anders: de voorraad is onbeperkt.
+3. Schud de denkerskaarten. Leg er 3 open naast de Bibliotheek. De rest is de stapel.
+4. Schud de tegels met paradigmaverschuivingen, draai ze willekeurig om en leg er 4 op een rij, een per ronde.
+5. Elke speler neemt een bord en 8 blokjes van een kleur.
+6. Kies willekeurig wie begint. Die krijgt het startspelerteken.
 
-### Algemene Opzet
+Met de blokjes tel je je beurten. Kies je een rij, zet dan een blokje op de eerste lege plaats van die rij en schuif het naar links langs je denkers. Het blokje blijft links van de rij staan tot de ronde voorbij is. Stel je een denker aan, zet dan een blokje boven je bord. Na elke ronde leg je een blokje op de paradigmaverschuiving, op de plaats die je haalde. Daardoor heb je elke ronde een beurt minder.
 
-1. **Bibliotheek opbouwen**: Plaats de Bibliotheek-toren in het midden. Gooi de 5 idee-dobbelstenen erin zodat ze zichtbaar liggen.
+## Zo begin je
 
-2. **Voorraad aanleggen**: Sorteer de idee-fiches per symbool naast de Bibliotheek. Dit is de algemene voorraad.
+1. Je krijgt 5 denkers en 5 ideeën, van elke soort 1. Daarvan hou je er samen 5. Hou je 3 kaarten, dan hou je dus 2 ideeën.
+2. Je krijgt 2 levenswerken en houdt er 1. Dat is je eigen doel voor het einde van het spel. De andere spelers zien het niet.
+3. Er zijn vier paradigmaverschuivingen, een per ronde. Die doelen gelden voor iedereen en liggen van bij het begin open.
+4. Het toeval kiest wie begint. Elke ronde schuift de eerste beurt een speler op.
 
-3. **Boeken klaarzetten**: Leg alle boek-fiches in een gemeenschappelijke stapel.
+## Jouw beurt
 
-4. **Kaarthouder vullen**: Schud alle 170 filosofenkaarten. Leg 3 kaarten open in de kaarthouder. De rest wordt de trekstapel.
+Je doet een van deze vier acties. Daarna is de volgende speler aan de beurt.
 
-5. **Paradigmaverschuivingen**: Schud de 8 tegels. Leg er 4 willekeurig op de daarvoor bestemde plekken (1 per ronde). Leg de rest terug in de doos.
+- Een denker aanstellen uit je hand.
+- Lezen: ideeën pakken uit de Bibliotheek.
+- Schrijven: boeken leggen op je denkers.
+- Spreken: nieuwe kaarten trekken.
 
-6. **Levenswerk verdelen**: Schud de Levenswerk-kaarten en deel er 2 aan elke speler.
+| Ronde | Beurten per speler |
+|---|---|
+| De Oudheid | 8 |
+| De Middeleeuwen | 7 |
+| De Verlichting | 6 |
+| De Moderne Tijd | 5 |
 
-### Speleropzet
+## Een denker aanstellen
 
-Elke speler:
+1. Kies een denker uit je hand en een rij waar die denker thuishoort. Dat zie je aan de tekens op de kaart.
+2. De denker komt op de eerste vrije plaats van links in die rij.
+3. Betaal de ideeën op de kaart. Mis je een idee? Dan tellen twee andere ideeën samen als het idee dat je mist.
+4. Betaal de boeken voor de plaats: plaats 1 kost 0, plaats 2 kost 1, plaats 3 kost 1, plaats 4 kost 2, plaats 5 kost 2. Je haalt die weg bij denkers naar keuze.
+5. Heeft de denker een witte kracht? Die werkt nu, een keer.
 
-1. Neemt 1 spelersbord en legt dit voor zich.
-2. Neemt 8 actie-kubussen in zijn/haar kleur.
-3. Trekt **5 filosofenkaarten** van de trekstapel.
-4. Ontvangt **5 idee-fiches** (1 van elk symbool).
-5. **Kiest**: Houd een combinatie van kaarten en ideeen die samen 5 stuks zijn.
-   - Voorbeeld: 3 kaarten + 2 ideeen, of 2 kaarten + 3 ideeen, etc.
-   - Leg overtollige kaarten onderin de trekstapel en overtollige ideeen terug in de voorraad.
-6. Kiest **1 Levenswerk-kaart** om te houden (geheim). Leg de andere terug onderin de stapel.
+## Lezen, Schrijven en Spreken
 
-### Startspeler
+Tel hoeveel denkers er al in de rij staan. Dat bepaalt wat je krijgt.
 
-Geef het startspeler-fiche aan de speler die het meest recent een filosofieboek heeft gelezen (of bepaal willekeurig).
+| Denkers in de rij | Lezen | Schrijven | Spreken | Ruilen |
+|---|---|---|---|---|
+| 0 | 1 idee | 2 boeken | 1 kaart |  |
+| 1 | 1 idee | 2 boeken | 1 kaart | ja |
+| 2 | 2 ideeën | 3 boeken | 2 kaarten |  |
+| 3 | 2 ideeën | 3 boeken | 2 kaarten | ja |
+| 4 | 3 ideeën | 4 boeken | 3 kaarten |  |
+| 5 | 3 ideeën | 4 boeken | 3 kaarten | ja |
 
----
+Bij 1, 3 en 5 denkers mag je ook een keer ruilen. Bij Lezen geef je een kaart af voor een extra idee, bij Schrijven een idee voor een extra boek en bij Spreken een boek voor een extra kaart.
 
-## Spelverloop
+Daarna werken de bruine krachten in die rij, van rechts naar links. Een kracht die iets kost of ook een ander helpt, mag je weigeren.
 
-### Rondestructuur
+## De Bibliotheek
 
-Het spel verloopt in 4 rondes. Elke ronde heeft een afnemend aantal beurten:
+In de Bibliotheek liggen vijf stenen. Elke steen toont een idee. Een zijde is het Wilde Idee: dat telt als elk idee dat je wil.
 
-| Ronde | Naam | Beurten per speler |
+- Pak je een idee, dan gaat die steen uit de Bibliotheek.
+- Is de Bibliotheek leeg, dan worden alle stenen opnieuw gegooid.
+- Tonen alle stenen die er liggen hetzelfde, of ligt er nog maar 1? Dan mag je alles opnieuw gooien voor je pakt.
+
+## Krachten
+
+De kleur zegt wanneer een kracht werkt.
+
+| Kleur | Wanneer |
+|---|---|
+| Bruin: Tijdens de beurt | Werkt telkens als je de actie van deze rij kiest, van rechts naar links. |
+| Wit: Bij aanstelling | Werkt een keer, op het moment dat je deze denker aanstelt. |
+| Roze: Tijdgeest | Werkt tijdens de beurt van een ander, hoogstens een keer tussen twee van jouw beurten. |
+| Groenblauw: Einde van de ronde | Werkt na de laatste beurt van elke ronde, voor de paradigmaverschuiving geteld wordt. |
+| Geel: Einde van het spel | Levert op het einde van het spel extra punten op. |
+
+Enkele woorden komen vaak terug:
+
+- Citeren: schuif een kaart onder een denker. Een geciteerde kaart is 1 punt waard en doet verder niets meer.
+- Bewaren: leg een idee op een denker. Een bewaard idee is 1 punt waard. Je kan er niet meer mee betalen.
+- Navolging en Kritiek: draai de bovenste kaart van de stapel om. Navolging zoekt een denker die later geboren is, Kritiek een denker die vroeger geboren is. Lukt het, dan citeert je denker die kaart.
+- Onderzoek: gooi de stenen die niet in de Bibliotheek liggen. Valt het gezochte idee, dan bewaar je er 1.
+
+## Einde van een ronde
+
+1. De groenblauwe krachten werken.
+2. De paradigmaverschuiving van deze ronde wordt geteld. Wie er het meest van heeft, krijgt de meeste punten. Wie er geen heeft, krijgt niets.
+3. De drie open kaarten worden vervangen en de volgende speler begint de nieuwe ronde.
+
+| Ronde | Eerste | Tweede | Derde |
+|---|---|---|---|
+| De Oudheid | 4 | 1 | 0 |
+| De Middeleeuwen | 5 | 2 | 1 |
+| De Verlichting | 6 | 3 | 2 |
+| De Moderne Tijd | 7 | 4 | 3 |
+
+Bij een gelijke stand tel je de punten van die plaatsen samen en deel je ze, naar beneden afgerond.
+
+## Punten tellen
+
+- De punten op je denkers.
+- 1 punt per boek, per geciteerde kaart en per bewaard idee.
+- De punten van de vier paradigmaverschuivingen.
+- De punten van je levenswerk.
+- De punten van gele krachten.
+
+Bij een gelijke stand wint wie de meeste ideeën over heeft.
+
+## De paradigmaverschuivingen
+
+Elke tegel heeft twee kanten. Er komen er vier in het spel, een per ronde.
+
+| Tegel | Voorkant | Achterkant |
 |---|---|---|
-| 1 | De Oudheid | 8 |
-| 2 | De Middeleeuwen | 7 |
-| 3 | De Verlichting | 6 |
-| 4 | De Moderne Tijd | 5 |
+| 1 | De Leeskring: Denkers in Lezen | De Leeszaal: boeken in Lezen |
+| 2 | De Schrijftafel: Denkers in Schrijven | Het Oeuvre: boeken in Schrijven |
+| 3 | Het Grote Debat: Denkers in Spreken | Het Gedrukte Woord: boeken in Spreken |
+| 4 | Diepe Gedachten: boeken op contemplatieve denkers | De Contemplatieve Traditie: contemplatieve denkers met minstens 1 boek |
+| 5 | Het Laboratorium: boeken op empirische denkers | De Analytische School: empirische denkers met minstens 1 boek |
+| 6 | Het Twistgesprek: boeken op dialectische denkers | Kritische Massa: dialectische denkers met minstens 1 boek |
+| 7 | Het Wetboek: boeken op normatieve denkers | De Ethische School: normatieve denkers met minstens 1 boek |
+| 8 | De Brede Academie: Reeksen van 1 boek in Lezen, Schrijven en Spreken | De Polymath: Denkers in heel je academie |
 
-Aan het begin van elke ronde onthul je de bijbehorende Paradigmaverschuiving-tegel.
+## De levenswerken
 
-### Beurtstructuur
-
-Op je beurt voer je **precies 1 actie** uit door een actie-kubus op de linkerpositie van een rij te plaatsen (of op de volgende vrije positie links):
-
-#### Actie 1: Een Filosoof Aanstellen
-
-1. **Kies** een filosoof uit je hand.
-2. **Controleer vaardigheden**: De filosoof moet het juiste pictogram hebben voor de rij waar je hem wilt plaatsen (L = Lezen, S = Schrijven, Sp = Spreken).
-3. **Betaal de kosten**: Lever de vereiste idee-fiches in (zoals aangegeven linksboven op de kaart) aan de algemene voorraad.
-4. **Plaats de kaart**: Leg de filosoof in de meest linkse vrije kolom van de gekozen rij.
-5. **Voer "Bij Aanstelling"-kracht uit** (wit): Als de filosoof een witte kracht heeft, voer deze nu eenmalig uit.
-
-> **Let op**: Je plaatst GEEN actie-kubus bij deze actie. In plaats daarvan **verlies** je een actie-kubus voor deze ronde (leg hem opzij). Dit is je "investering" in de filosoof.
-
-#### Actie 2: Lezen (Kennis vergaren)
-
-1. Plaats een actie-kubus in de **Lezen-rij** op de meest linkse open positie.
-2. Voer de **rij-actie** uit: Pak idee-fiches uit de Bibliotheek (het aantal hangt af van hoeveel kolommen links van je kubus liggen):
-
-| Positie | Basisactie |
-|---|---|
-| Kolom 1 (geen filosoof) | Pak 1 idee uit de Bibliotheek |
-| Na filosoof 1 | Pak 1 idee, activeer filosoof |
-| Na filosoof 2 | Pak 2 ideeen |
-| Na filosoof 3 | Pak 2 ideeen + hergooi Bibliotheek |
-| Na filosoof 4 | Pak 3 ideeen |
-| Na filosoof 5 | Pak 3 ideeen + hergooi Bibliotheek |
-
-3. **Activeer filosofen**: Loop van rechts naar links door alle filosofen in de Lezen-rij. Voer elke "Tijdens Onderzoek" (bruine) kracht uit.
-
-#### Actie 3: Schrijven (Publiceren)
-
-1. Plaats een actie-kubus in de **Schrijven-rij**.
-2. Voer de rij-actie uit: Leg boek-fiches op je filosofen.
-
-| Positie | Basisactie |
-|---|---|
-| Kolom 1 | Leg 1 boek |
-| Na filosoof 1 | Leg 1 boek, activeer filosoof |
-| Na filosoof 2 | Leg 2 boeken |
-| Na filosoof 3 | Leg 2 boeken |
-| Na filosoof 4 | Leg 3 boeken |
-| Na filosoof 5 | Leg 3 boeken |
-
-- Boeken mogen op **elke filosoof** in **elke rij** gelegd worden.
-- Elke filosoof heeft een **maximum boek-capaciteit** (aangegeven op de kaart).
-- Je mag boeken over meerdere filosofen verdelen.
-
-3. **Activeer filosofen** in de Schrijven-rij van rechts naar links.
-
-#### Actie 4: Spreken (Dialoog voeren)
-
-1. Plaats een actie-kubus in de **Spreken-rij**.
-2. Voer de rij-actie uit: Trek filosofenkaarten.
-
-| Positie | Basisactie |
-|---|---|
-| Kolom 1 | Trek 1 kaart van de stapel |
-| Na filosoof 1 | Trek 1 kaart, activeer filosoof |
-| Na filosoof 2 | Trek 1 kaart van de stapel OF de open rij |
-| Na filosoof 3 | Trek 2 kaarten |
-| Na filosoof 4 | Trek 2 kaarten, waarvan 1 van de open rij mag |
-| Na filosoof 5 | Trek 3 kaarten |
-
-- Wanneer een kaart uit de open rij wordt gepakt, vul deze onmiddellijk aan.
-
-3. **Activeer filosofen** in de Spreken-rij van rechts naar links.
-
-### Krachttypes
-
-#### Bruin - Tijdens Onderzoek
-Wordt geactiveerd elke keer dat de rij waarin deze filosoof ligt wordt geactiveerd (stap 3 van acties 2-4). Activering gaat altijd **van rechts naar links**.
-
-#### Roze - Tijdgeest
-Kan eenmaal worden geactiveerd **tussen de beurten** van andere spelers, wanneer aan de voorwaarde is voldaan. De eigenaar beslist of hij de kracht gebruikt.
-
-#### Wit - Bij Aanstelling
-Wordt eenmalig uitgevoerd op het moment dat de filosoof wordt gespeeld. Nooit daarna.
-
-### Citeren / Refereren (Tuck)
-
-Sommige krachten laten je een kaart **citeren**. Dit betekent:
-1. Neem een kaart (van je hand, de stapel, of de open rij - zoals aangegeven).
-2. Schuif deze kaart **onder** de filosoof die de citeer-kracht heeft, zodat alleen de bovenkant uitsteekt.
-3. Elke geciteerde kaart is **1 VP** waard aan het einde van het spel.
-4. De geciteerde kaart verliest alle eigen krachten en punten - ze telt alleen als referentie.
-
-### Einde van een Ronde
-
-Wanneer alle spelers al hun beurten hebben gehad:
-
-1. **Paradigmaverschuiving scoren**: Beoordeel wie het ronde-doel het best heeft vervuld.
-   - 1e plaats: Onthult op de tegel (meestal 4-5 VP)
-   - 2e plaats: Minder VP (meestal 2-3)
-   - Bij 2 spelers: Alleen 1e plaats scoort
-
-2. **Verwijder actie-kubussen**: Alle spelers nemen hun kubussen van het bord (behalve die "geinvesteerd" in filosofen). Je hebt nu 1 kubus minder voor de volgende ronde.
-
-3. **Nieuwe ronde**: De startspeler geeft het fiche door aan de volgende speler (met de klok mee).
-
----
-
-## Einde van het Spel
-
-Na ronde 4 is het spel afgelopen. Tel de punten:
-
-| Bron | Punten |
-|---|---|
-| **Filosofen** | VP-waarde op elke kaart |
-| **Boeken** | 1 VP per boek op het bord |
-| **Referenties** | 1 VP per geciteerde (ondergestoken) kaart |
-| **Paradigmaverschuivingen** | Punten uit alle 4 de ronde-doelen |
-| **Levenswerk** | Bonuspunten als aan de voorwaarde is voldaan |
-| **Opgeslagen Ideeen** | 1 VP per overgebleven idee-fiche |
-
-De speler met de meeste VP wint. Bij gelijkspel wint de speler met de meeste boeken. Nog steeds gelijk? De speler met de meeste filosofen.
-
----
+| Levenswerk | Wat telt | Punten |
+|---|---|---|
+| Diep Denken | Denkers uit de contemplatieve traditie | 4 tot 5: 4 punten, 6 of meer: 7 punten |
+| De Empirist | Denkers uit de empirische traditie | 4 tot 5: 4 punten, 6 of meer: 7 punten |
+| De Dialecticus | Denkers uit de dialectische traditie | 4 tot 5: 4 punten, 6 of meer: 7 punten |
+| De Moralist | Denkers uit de normatieve traditie | 4 tot 5: 4 punten, 6 of meer: 7 punten |
+| Meester-Lezer | Denkers die enkel in Lezen kunnen staan | 3 tot 4: 4 punten, 5 of meer: 8 punten |
+| Meester-Schrijver | Denkers die enkel in Schrijven kunnen staan | 3 tot 4: 4 punten, 5 of meer: 8 punten |
+| Redenaar | Denkers die enkel in Spreken kunnen staan | 3 tot 4: 3 punten, 5 of meer: 7 punten |
+| De Rechtvaardige | Denkers met Ethiek in hun kosten | 5 tot 7: 3 punten, 8 of meer: 7 punten |
+| De Waarnemer | Denkers met Waarneming in hun kosten | 4 tot 5: 3 punten, 6 of meer: 6 punten |
+| Ken Jezelf | Denkers met Identiteit in hun kosten | 5 tot 6: 3 punten, 7 of meer: 6 punten |
+| De Logicus | Denkers met Logica in hun kosten | 4 tot 5: 3 punten, 6 of meer: 6 punten |
+| De Metafysicus | Denkers met Metafysica in hun kosten | 4 tot 5: 3 punten, 6 of meer: 6 punten |
+| De Stem van het Volk | Denkers met minder dan 4 punten | 5 tot 6: 3 punten, 7 of meer: 6 punten |
+| Kroniekschrijver | Denkers met Citeer in hun kracht | 2 punten per stuk |
+| Vrij Onderzoek | Denkers met Onderzoek, Kritiek of Navolging als kracht | 2 punten per stuk |
+| De Boekenplank | Denkers met minstens 4 boeken | 1 punt per stuk |
+| Bibliothecaris | Denkers met minstens 1 boek | 7 tot 8: 3 punten, 9 of meer: 6 punten |
+| Universeel Genie | Denkers in je kortste rij | 2 punten per stuk |
+| De Verzamelaar | Kaarten in je hand op het einde | 5 tot 7: 4 punten, 8 of meer: 7 punten |
+| De Stad der Vrouwen | Vrouwen in je academie | 2 punten per stuk |
+| Wereldburger | Denkers geboren buiten Europa, de VS en Canada | 2 tot 3: 3 punten, 4 of meer: 8 punten |
+| Dichters en Denkers | Denkers die ook literair werk schreven | 2 tot 3: 3 punten, 4 of meer: 7 punten |
+| Verboden Boeken | Denkers die vervolgd, verbannen of gevangengezet werden | 4 tot 5: 3 punten, 6 of meer: 6 punten |
+| De Natuurfilosoof | Denkers die ook wiskundige, natuurwetenschapper of arts waren | 2 tot 3: 3 punten, 4 of meer: 7 punten |
+| De Klassieken | Denkers geboren voor 1600 | 4 tot 5: 3 punten, 6 of meer: 6 punten |
+| Tijdgenoten | Denkers geboren in 1900 of later | 4 tot 5: 3 punten, 6 of meer: 6 punten |
 
 ## Woordenlijst
 
-| Term in De Academie | Betekenis |
+| Woord | Betekenis |
 |---|---|
-| Academie | Je spelersbord met de drie vaardigheidrijen |
-| Filosoof | Een spelkaart met een historische denker |
-| Idee | Een grondstof (fiche of dobbelsteen-resultaat) |
-| Boek | Een fiche dat op filosofen wordt gelegd voor punten |
-| Bibliotheek | De dobbelsteen-toren waaruit ideeen komen |
-| Dialoog | Het trekken van nieuwe filosofenkaarten |
-| Tijdens Onderzoek | Bruine kracht: activeert bij rij-activatie |
-| Tijdgeest | Roze kracht: activeert tussen beurten |
-| Bij Aanstelling | Witte kracht: activeert eenmalig bij het spelen |
-| Citeren/Refereren | Een kaart onder een filosoof schuiven (tuck) |
-| Paradigmaverschuiving | Ronde-doel dat gescoord wordt |
-| Levenswerk | Persoonlijk einddoel |
-| Stroming | De filosofische traditie van een denker |
-| Vaardigheid | Lezen (L), Schrijven (S) of Spreken (Sp) |
+| Academie | je eigen bord met drie rijen |
+| Denker | een kaart met een filosoof of wetenschapper |
+| Idee | grondstof waarmee je denkers betaalt |
+| Wilde Idee | telt als elk idee dat je wil |
+| Bibliotheek | de toren met de vijf stenen |
+| Boek | 1 punt waard, en nodig om verder in een rij te komen |
+| Citeren | een kaart onder een denker schuiven, voor 1 punt |
+| Bewaren | een idee op een denker leggen, voor 1 punt |
+| Dialoog | nieuwe kaarten trekken met Spreken |
+| Paradigmaverschuiving | het doel van een ronde, voor alle spelers |
+| Levenswerk | je eigen doel, voor het einde van het spel |
+| Traditie | de manier van denken: contemplatief, empirisch, dialectisch, normatief. Een eclectische denker telt bij alle vier mee |
 
----
+## Over de denkers
 
-## Solo-modus (Automaat)
+De punten op een kaart zeggen niets over hoe belangrijk een denker is. Ze houden het spel in evenwicht.
 
-Voor solo-spel gebruik je een vereenvoudigde automaat:
+De zin over het kernidee is een samenvatting in eigen woorden en geen citaat. Bij elke denker staat waarom die net deze kracht heeft.
 
-1. De automaat scoort **Paradigmaverschuivingen** door willekeurig kaarten te trekken.
-2. Per ronde trekt de automaat een aantal kaarten gelijk aan het rondenummer (1/2/3/4).
-3. Tel de relevante eigenschap op de getrokken kaarten voor de score van de automaat.
-4. Je scoort je eigen punten normaal en vergelijkt met de automaat.
-
-### Moeilijkheidsgraden
-
-| Niveau | Automaat bonus-VP |
-|---|---|
-| Student | +0 |
-| Docent | +10 |
-| Professor | +20 |
-| Decaan | +30 |
+Van veel denkers uit de oudheid en de middeleeuwen bestaat geen portret dat tijdens hun leven gemaakt is. Hun beeld is dan een verbeelding.
