@@ -475,7 +475,7 @@ const opzetUit = (k) => ({ kaarten: Array.from(k.kaarten, Number), idee: Array.f
 
 async function start() {
   plaatsSprite();
-  document.body.append(el('div', { id: 'vensters' }));
+  document.body.append(el('div', { id: 'vensters' }), el('div.draai', {}, ico('draai'), el('p', {}, 'Draai je toestel een kwartslag. De Academie past het best op een breed scherm.')));
   await Promise.all([laadBeelden(), ...['700 40px Vollkorn', '700 20px "Atkinson Hyperlegible Next"', '400 20px "Atkinson Hyperlegible Next"'].map((f) => document.fonts.load(f, 'aŽë'))]);
   let app;
   try { app = new App(); } catch (e) {

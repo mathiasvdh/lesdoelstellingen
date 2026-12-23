@@ -48,6 +48,8 @@ export class Wereld {
     this.kader = KADER.alles.slice();
     this.volgers = new Set();
     this.vuil = true;
+    this.licht = 0; // 0 tot 2: hoeveel het beeld lichter gemaakt werd omdat de computer niet volgt
+    this.beeldnr = 0;
 
     this.hemel = new THREE.HemisphereLight('#dff3f7', '#cdb98a', 1.4);
     this.zon = new THREE.DirectionalLight('#fff0d2', 2.5);
@@ -95,20 +97,32 @@ export class Wereld {
   lus(nu) {
     if (!this.loopt) return;
     requestAnimationFrame(this.lus);
-    const dt = Math.min(100, nu - this.vorige); this.vorige = nu;
+    const echt = nu - this.vorige; const dt = Math.min(100, echt); this.vorige = nu;
     if (this.klok.tik(dt)) this.vuil = true;
+    const druk = this.vuil;
     if (this.vuil) this.teken();
+    this.meet(druk, echt);
+  }
+
+  // Komen de beelden te traag terwijl er iets beweegt, dan wordt het beeld stap voor stap lichter.
+  meet(druk, dt) {
+    if (!druk || dt > 1000 || document.hidden) { this.reeks = 0; this.som = 0; return; }
+    this.reeks = (this.reeks || 0) + 1; this.som = (this.som || 0) + dt;
+    if (this.reeks < 45) return;
+    const gem = this.som / this.reeks; this.reeks = 0; this.som = 0;
+    if (gem > 40 && this.licht < 2) { this.licht++; this.maat(this.b, this.h); }
   }
 
   teken() {
     this.vuil = false;
-    this.maler.shadowMap.needsUpdate = true;
+    // Op een trage computer schuiven de schaduwen niet bij elk beeld mee.
+    this.beeldnr++; this.maler.shadowMap.needsUpdate = this.licht === 0 || !this.klok.bezig || this.beeldnr % (this.licht * 4) === 0;
     this.maler.render(this.scene, this.camera);
   }
 
   maat(b, h, marge = this.marge) {
     this.b = b; this.h = h; this.marge = marge;
-    this.maler.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.q.dichtheid));
+    this.maler.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.q.dichtheid) * [1, 0.8, 0.65][this.licht]);
     this.maler.setSize(b, h, false);
     this.richt();
   }

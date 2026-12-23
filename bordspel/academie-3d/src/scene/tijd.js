@@ -21,19 +21,22 @@ export class Klok {
   }
 
   // Roept f(waarde 0..1) op tot de duur (ms) voorbij is.
-  loop(duur, f, v = verloop.inuit, wacht = 0) {
+  loop(duur, f, v = verloop.inuit, wacht = 0, stil = false) {
     if (this.snelheid === Infinity || duur + wacht <= 0) { f(1); return Promise.resolve(); }
     return new Promise((ja) => {
-      this.lopend.add({ duur, f, v, t: -wacht, ja });
+      this.lopend.add({ duur, f, v, t: -wacht, ja, stil });
       f(v(0));
     });
   }
 
-  wacht(ms) { return this.loop(ms, () => {}, verloop.recht); }
+  wacht(ms) { return this.loop(ms, () => {}, verloop.recht, 0, true); }
 
-  // Geeft true als er iets bewoog.
+  get bezig() { for (const a of this.lopend) if (!a.stil) return true; return false; }
+
+  // Geeft true als er iets bewoog (alleen wachten telt niet).
   tik(dt) {
     if (!this.lopend.size) return false;
+    const beweegt = this.bezig;
     const stap = Math.min(dt, 60) * (this.snelheid === Infinity ? 1e9 : this.snelheid);
     for (const a of [...this.lopend]) {
       a.t += stap;
@@ -41,7 +44,7 @@ export class Klok {
       a.f(a.v(x));
       if (a.t >= a.duur) { this.lopend.delete(a); a.ja(); }
     }
-    return true;
+    return beweegt;
   }
 
   klaar() {

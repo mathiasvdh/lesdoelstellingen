@@ -11,6 +11,9 @@ export function portret(k) {
   return u ? el('img', { src: u, alt: '', draggable: false, loading: 'lazy', decoding: 'async' }) : el('span.embleem', {}, ico(`t${TRADTEKEN[k.trad]}`));
 }
 
+// Zet een portret al klaar, zodat het er meteen staat als de kaart op tafel komt.
+export const warmPortret = (k) => { canvasBeeld(k.id, TRADINKT[k.trad]); };
+
 // Vult het vak (x, y, b, h) met het gezicht. Een portret is 400 x 480, met de ogen rond hoogte 195.
 // Op een bord is weinig plaats: daar is drie kwart van de breedte te zien, zodat het gezicht groot blijft.
 const BREED = 304;

@@ -177,6 +177,7 @@ export function instellingen(I, wijzig, { inSpel = false } = {}) {
     el('fieldset', {}, el('legend', {}, 'Geluid'), el('input', { type: 'range', min: 0, max: 1, step: 0.05, value: I.geluid, 'aria-label': 'Geluidssterkte', oninput: (e) => wijzig('geluid', +e.target.value) })),
     keuze('Tekst op de kaarten', 'tekst', [[1, 'Gewoon'], [1.15, 'Groter'], [1.3, 'Grootst']]),
     keuze('Beeld', 'kwaliteit', [['laag', 'Snel'], ['midden', 'Gewoon'], ['hoog', 'Scherp']], 'Hapert het beeld? Kies Snel. De wijziging geldt bij het volgende spel.'),
+    document.fullscreenEnabled ? el('button.knop', { type: 'button', stijl: { justifySelf: 'start' }, onclick: () => { const vol = document.fullscreenElement; Promise.resolve(vol ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); } }, ico('scherm'), document.fullscreenElement ? 'Volledig scherm verlaten' : 'Volledig scherm') : null,
     vink('Volg de andere spelers', 'volg', 'Toon het bord van wie aan de beurt is.'),
     vink('Bevestig je beurt', 'bevestig', 'Zolang er niets nieuws onthuld is, kan je je beurt overdoen.'),
   ], { klas: 'instelvenster', knoppen: [inSpel ? ['Naar het startscherm', 'menu', false, 'tempel'] : null, ['Klaar', null, true]].filter(Boolean) });

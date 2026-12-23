@@ -99,7 +99,7 @@ export class Scherm {
       this.doelVak.append(el(`button.doel${nu ? '.nu' : ''}${t.klaar ? '.klaar' : ''}`, {
         type: 'button', 'aria-label': `${t.naam}: ${t.d.naam}. ${platteTekst(t.d.tekst)}. ${t.klaar ? `Jij kreeg ${t.pt[this.kijker]} punten` : `Jij hebt er ${mijn}`}`,
         onclick: () => this.doe.doel(r),
-      }, z.n > 2 ? el('span.doel-kort', { 'aria-hidden': 'true' }, doelkort(t.d)) : el('span.doel-tekst', { 'aria-hidden': 'true' }, rijk(t.d.tekst)), el('b', { 'aria-hidden': 'true' }, t.klaar ? `+${t.pt[this.kijker]}` : mijn)));
+      }, z.n > 2 ? null : el('span.doel-tekst', { 'aria-hidden': 'true' }, rijk(t.d.tekst)), el('span.doel-kort', { 'aria-hidden': 'true' }, doelkort(t.d)), el('b', { 'aria-hidden': 'true' }, t.klaar ? `+${t.pt[this.kijker]}` : mijn)));
     }
     leeg(this.spelerVak);
     this.spelerVak.classList.toggle('veel', z.n > 3);

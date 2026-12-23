@@ -99,13 +99,13 @@ export function doeltegel(R, z, ronde) {
 }
 // Een doel in symbolen, voor de bovenbalk als er weinig plaats is.
 export function doelkort(d) {
-  const rij = (r) => el(`span.rij.r${r}`, {}, ico(`r${r}`)); const trad = (t) => el(`span.vlak.t${TRADTEKEN[t]}`, {}, ico(`t${TRADTEKEN[t]}`));
+  const rij = (r) => el(`span.rij.r${r}`, {}, ico(`r${r}`)); const trad = (t) => el(`span.vlak.t${TRADTEKEN[t]}`, {}, ico(`t${TRADTEKEN[t]}`)); const w = (t) => el('span.w', {}, t);
   switch (d.tel) {
-    case 'rij': return [ico('mens'), 'in', rij(d.x)];
-    case 'boekenRij': return [ico('boek'), 'in', rij(d.x)];
-    case 'boekenTrad': return [ico('boek'), 'op', trad(d.x)];
-    case 'tradBoek': return [trad(d.x), 'met', ico('boek')];
-    case 'sets': return [ico('boek'), 'in', rij(0), rij(1), rij(2)];
+    case 'rij': return [ico('mens'), w('in'), rij(d.x)];
+    case 'boekenRij': return [ico('boek'), w('in'), rij(d.x)];
+    case 'boekenTrad': return [ico('boek'), w('op'), trad(d.x)];
+    case 'tradBoek': return [trad(d.x), w('met'), ico('boek')];
+    case 'sets': return [ico('boek'), w('in'), rij(0), rij(1), rij(2)];
     default: return [ico('mens'), 'in totaal'];
   }
 }

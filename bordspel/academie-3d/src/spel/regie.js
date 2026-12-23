@@ -5,6 +5,8 @@ import { RONDENAAM, krachtTekst } from '../data/tekst.js';
 import { pasToe } from './zicht.js';
 import { vertel } from './verhaal.js';
 import { el, ico, munt } from '../ui/basis.js';
+import { portret, warmPortret } from '../ui/portret.js';
+import { prent } from '../ui/beelden.js';
 
 // Deze gebeurtenissen vertellen niets nieuws voor wie zelf speelt: de speler zag zijn eigen keuze al.
 const STIL_VOOR_MIJ = new Set(['actie', 'stelAan', 'betaal', 'idee', 'ideeWeg', 'boek', 'boekWeg', 'bewaar', 'trek', 'weg', 'bonus', 'herrol', 'citeer', 'verplaats']);
@@ -42,7 +44,10 @@ export class Regie {
     this.s.toonTafel();
   }
 
-  ververs() { this.s.toon(this.z, { kijker: this.kijker, bord: this.bord, spelers: this.spelers }); }
+  // Portretten van kaarten die zo dadelijk op het bord kunnen komen.
+  warm() { for (const c of [...this.z.open, ...this.z.sp[this.kijker].hand]) if (c >= 0) warmPortret(this.R.kaarten[c]); }
+
+  ververs() { this.warm(); this.s.toon(this.z, { kijker: this.kijker, bord: this.bord, spelers: this.spelers }); }
 
   mid(v) { return [v.l + v.b / 2, v.t + v.h / 2]; }
 
@@ -60,6 +65,7 @@ export class Regie {
     const zin = vertel(R, z, e, this.wie);
     if (zin && !['betaal'].includes(e.e)) this.log.push({ p: e.p ?? null, tekst: zin, soort: e.e, ronde: e.e === 'ronde' ? e.ronde : z.ronde });
     if (zin && e.p !== undefined && !(mij && STIL_VOOR_MIJ.has(e.e))) s.meld(zin, { p: e.p });
+    if (e.c >= 0) warmPortret(R.kaarten[e.c]);
     const pas = () => { pasToe(z, e); this.ververs(); };
     const bij = (e.bij && e.bij[0] === e.p) ? e.bij : null;
 
@@ -179,6 +185,7 @@ export class Regie {
 
   kaartje(c) {
     const k = c >= 0 ? this.R.kaarten[c] : null;
-    return el('div.mini', { stijl: k ? { '--tk': `var(--t${'CEDNX'[k.trad]})` } : {} }, k ? el('b', {}, korteNaam(k.naam)) : ico('tempel'));
+    if (!k) return el('div.mini.dicht', {}, prent('rug') || ico('tempel'));
+    return el('div.mini', { stijl: { '--tk': `var(--t${'CEDNX'[k.trad]})` } }, el('div.beeld', {}, portret(k)), el('b', {}, korteNaam(k.naam)));
   }
 }

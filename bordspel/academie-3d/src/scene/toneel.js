@@ -365,6 +365,10 @@ export class Decor {
     this.luchtSnede = new THREE.Mesh(new THREE.PlaneGeometry(90, 13), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.5, toneMapped: false, depthWrite: false }));
     this.luchtSnede.position.set(0, 5.6, -6.38);
     this.groep.add(this.luchtSnede);
+    // Boven de prent loopt de lucht effen door, voor schermen die hoger dan breed zijn.
+    this.hoog = new THREE.Mesh(new THREE.PlaneGeometry(90, 60), new THREE.MeshBasicMaterial({ toneMapped: false }));
+    this.hoog.position.set(0, 42.05, -6.42);
+    this.groep.add(this.hoog);
   }
 
   verf(a) {
@@ -373,6 +377,7 @@ export class Decor {
     g.addColorStop(0.42, a[0]); g.addColorStop(0.64, a[1]); g.addColorStop(0.82, a[2]);
     x.fillStyle = g; x.fillRect(0, 0, 4, 256);
     this.lucht.needsUpdate = true;
+    this.hoog.material.color.set(a[0]);
   }
 
   bouw(ronde) {
