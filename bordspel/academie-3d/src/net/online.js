@@ -14,6 +14,7 @@ const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // zonder I en O, die op cijfers lij
 const maakCode = () => Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');
 export const nettecode = (t) => String(t || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 const wacht = (ms) => new Promise((ja) => { setTimeout(ja, ms); });
+const KORT = 6000; // een verbinding die na zoveel ms nog niet staat, blijft meestal hangen: begin dan liever opnieuw
 const echt = (...a) => new Peer(...a); // de testen geven hier een nagebootst netwerk mee
 
 // Kan dit venster online spelen? In een ingesloten pagina blokkeert de browser de verbinding.
@@ -132,7 +133,7 @@ export class Gast {
 
   // Meedoen: op een druk netwerk mislukt de eerste verbinding soms, dan volgt vanzelf een tweede poging.
   async begin() {
-    try { await this.verbind(9000); } catch (e) {
+    try { await this.verbind(KORT); } catch (e) {
       if (this.dicht || ['nee', 'peer-unavailable', 'browser-incompatible'].includes(e.type)) throw e;
       await wacht(400);
       if (this.dicht) throw e;
@@ -179,9 +180,9 @@ export class Gast {
     try { this.peer.destroy(); } catch { /* al weg */ }
     this.bij('weg');
     for (let i = 0; i < 40 && !this.dicht; i++) {
-      await wacht(3000);
+      await wacht(i ? 3000 : 1000);
       if (this.dicht) return;
-      try { await this.verbind(); this.bij('terug'); return; } catch (e) { if (e.type === 'nee') { this.bij('nee', e.reden); return; } }
+      try { await this.verbind(i < 3 ? KORT : 15000); this.bij('terug'); return; } catch (e) { if (e.type === 'nee') { this.bij('nee', e.reden); return; } }
     }
     if (!this.dicht) this.bij('nee', 'De verbinding komt niet terug.');
   }

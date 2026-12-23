@@ -98,7 +98,7 @@ test('lukt ook de tweede poging niet, dan stopt het daar', async () => {
 
 test('sluit de gast het venster tussen twee pogingen, dan komt er geen tweede', async () => {
   const h = await gastheer(); traag = (c) => (c.kant === 'gastheer' ? 60000 : 0);
-  const g = gast(h, 'Bram'); await loop(9100); g.sluit(); await loop(30000);
+  const g = gast(h, 'Bram'); await loop(6100); g.sluit(); await loop(30000);
   assert.equal(pogingen, 1); assert.equal(g.uitslag.type, 'timeout');
 });
 
@@ -116,6 +116,13 @@ test('valt de lijn weg tijdens het spel, dan komt de gast terug op de eigen plaa
   assert.equal(h.isDaar(2), false); await loop(5000);
   assert.equal(h.isDaar(2), true); assert.equal(h.zetels.length, 1);
   assert.deepEqual(g.nieuws, [['weg'], ['terug']]); assert.deepEqual(h.nieuws, [['binnen', 'Bram'], ['weg', 'Bram'], ['binnen', 'Bram']]);
+});
+
+test('blijft een poging om terug te komen hangen, dan volgt na enkele seconden een nieuwe', async () => {
+  const h = await gastheer(); const g = gast(h, 'Bram'); await loop(200); h.zetels[0].p = 1; h.bezig = true;
+  traag = (c) => (c.nummer === 2 ? 1e9 : 0); g.lijn.close(); await loop(8000);
+  assert.equal(h.isDaar(1), false); assert.equal(pogingen, 2); await loop(3000);
+  assert.equal(h.isDaar(1), true); assert.equal(pogingen, 3); assert.deepEqual(g.nieuws, [['weg'], ['terug']]);
 });
 
 test('wie tijdens de onderbreking al op een bericht wachtte, neemt het eerste na het herstel niet weg', async () => {
