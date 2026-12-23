@@ -15,7 +15,7 @@ export async function bouw() {
     entryPoints: [path.join(hier, 'src/main.js')],
     bundle: true, write: false, format: 'iife', target: ['chrome100', 'firefox100', 'safari15.4'],
     minify: klein, legalComments: 'none', charset: 'utf8', outdir: '/', logLevel: 'warning',
-    loader: { '.woff2': 'dataurl', '.svg': 'text' },
+    loader: { '.woff2': 'dataurl', '.svg': 'text', '.bin': 'base64' },
     metafile: true,
   });
   const js = r.outputFiles.find((f) => f.path.endsWith('.js')).text.replaceAll('</script', '<\\/script');

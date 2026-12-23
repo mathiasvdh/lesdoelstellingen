@@ -1,5 +1,6 @@
 // Texturen voor plaquettes, kaarten en stenen, getekend op canvas met dezelfde tekens als de HTML-laag.
 import * as THREE from 'three';
+import { canvasBeeld } from '../ui/beelden.js';
 import { tekenIcoon } from '../ui/iconen.js';
 import { KLEUR } from './maten.js';
 import { IDEETEKEN, TRADTEKEN, krachtPicto } from '../data/tekst.js';
@@ -194,8 +195,14 @@ export function tekenKaart(c, b, h, k, beeld) {
   c.fillStyle = k.kracht ? KLEUR.kracht[k.kracht.kl] : '#d9d4c5'; c.fillRect(r, h - r - 40, b - 2 * r, 40);
 }
 
-export function tekenRug(c, b, h) {
+export function tekenRug(c, b, h, later) {
   c.fillStyle = '#fffdf6'; rond(c, 0, 0, b, h, 18); c.fill();
+  const prent = canvasBeeld('rug', null, later);
+  if (prent) {
+    c.save(); rond(c, 10, 10, b - 20, h - 20, 9); c.clip(); c.drawImage(prent, 10, 10, b - 20, h - 20); c.restore();
+    c.fillStyle = '#1e1a21'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${b * 0.112}px ${LET}`; c.fillText('De Academie', b / 2, h * 0.845);
+    return;
+  }
   c.fillStyle = '#17434d'; rond(c, 12, 12, b - 24, h - 24, 10); c.fill();
   c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 4; rond(c, 26, 26, b - 52, h - 52, 6); c.stroke();
   tekenIcoon(c, 'tempel', b / 2, h * 0.44, b * 0.52, '#f1d9a0');

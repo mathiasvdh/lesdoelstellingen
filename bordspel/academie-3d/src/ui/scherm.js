@@ -5,8 +5,9 @@ import { BOEKKOST, MAX_RIJ, OPBRENGST, RUIL, tussenstand } from '../engine/motor
 import { IDEENAAM, IDEETEKEN, RIJNAAM, RONDENAAM, jaartal, platteTekst } from '../data/tekst.js';
 import { korteNaam } from '../data/namen.js';
 import { beschrijf, rijTekst, waaromNiet } from '../spel/vragen.js';
-import { doeltegel, grotekaart, handkaart, kosten, levenswerk } from './kaart.js';
+import { doelkort, doeltegel, grotekaart, handkaart, kosten, levenswerk } from './kaart.js';
 import { portret } from './portret.js';
+import { dier, prent } from './beelden.js';
 import { $, $$, el, ico, leeg, munt, rijk, voeg } from './basis.js';
 
 export const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -98,7 +99,7 @@ export class Scherm {
       this.doelVak.append(el(`button.doel${nu ? '.nu' : ''}${t.klaar ? '.klaar' : ''}`, {
         type: 'button', 'aria-label': `${t.naam}: ${t.d.naam}. ${platteTekst(t.d.tekst)}. ${t.klaar ? `Jij kreeg ${t.pt[this.kijker]} punten` : `Jij hebt er ${mijn}`}`,
         onclick: () => this.doe.doel(r),
-      }, el('span.doel-tekst', { 'aria-hidden': 'true' }, rijk(t.d.tekst)), el('b', { 'aria-hidden': 'true' }, t.klaar ? `+${t.pt[this.kijker]}` : mijn)));
+      }, z.n > 2 ? el('span.doel-kort', { 'aria-hidden': 'true' }, doelkort(t.d)) : el('span.doel-tekst', { 'aria-hidden': 'true' }, rijk(t.d.tekst)), el('b', { 'aria-hidden': 'true' }, t.klaar ? `+${t.pt[this.kijker]}` : mijn)));
     }
     leeg(this.spelerVak);
     this.spelerVak.classList.toggle('veel', z.n > 3);
@@ -109,7 +110,7 @@ export class Scherm {
         type: 'button', stijl: { '--kl': `var(--sp${sp.kleur})` }, 'data-p': p,
         'aria-label': `${s.naam}${p === z.aan ? ', aan zet' : ''}. ${tussenstand(R, z, p)} punten op tafel, ${s.idee.reduce((a, b) => a + b)} ideeën, ${s.hand.length} kaarten in de hand. Bekijk deze academie`,
         onclick: () => this.doe.bekijk(p),
-      }, el('span.avatar', { 'aria-hidden': 'true' }, ico(sp.avatar)),
+      }, el('span.avatar', { 'aria-hidden': 'true' }, dier(sp.avatar, sp.kleur)),
       el('span.sp-naam', { 'aria-hidden': 'true' }, s.naam),
       el('span.sp-cijfers', { 'aria-hidden': 'true' }, ico('punt'), el('span', {}, tussenstand(R, z, p)), ico('idee', 'los'), el('span', {}, s.idee.reduce((a, b) => a + b)), ico('kaart', 'los'), el('span', {}, s.hand.length))));
     });
@@ -143,9 +144,14 @@ export class Scherm {
     const { z, R } = this;
     const eigen = z.sp[this.kijker].bonus.filter((b) => b >= 0);
     leeg(this.werkVak);
-    this.werkVak.classList.toggle('twee', eigen.length === 2);
-    this.werkVak.classList.toggle('veel', eigen.length > 2);
-    eigen.forEach((b) => { const e = levenswerk(R, b, { z, p: this.kijker }); if (eigen.length > 1) e.tabIndex = 0; this.werkVak.append(e); });
+    // Meer dan een levenswerk: korte tegels, zodat de open kaarten vrij blijven. De volledige tegel komt bij aanwijzen.
+    this.werkVak.classList.toggle('vol', eigen.length > 3);
+    for (const b of eigen) {
+      if (eigen.length === 1) { this.werkVak.append(levenswerk(R, b, { z, p: this.kijker })); continue; }
+      const e = this.aanwijs(levenswerk(R, b, { z, p: this.kijker, kort: true }), () => ({ lw: b }));
+      e.addEventListener('click', () => this.toonGroot(e, { lw: b }));
+      this.werkVak.append(e);
+    }
   }
 
   toonTafel() {
@@ -197,8 +203,11 @@ export class Scherm {
     return e;
   }
 
-  toonGroot(bij, { c, slot = null }) {
+  toonGroot(bij, { c, slot = null, lw = null }) {
     const v = bij.getBoundingClientRect();
+    clearTimeout(this.grootKlok);
+    this.grootVak.classList.toggle('bijwerk', lw !== null);
+    if (lw !== null) { leeg(this.grootVak).append(levenswerk(this.R, lw, { z: this.z, p: this.kijker })); this.grootVak.classList.remove('links'); this.grootVak.hidden = false; return; }
     const reden = !slot && this.kies && ['hoofd', 'extra'].includes(this.kies.d.k) && this.z.sp[this.kijker].hand.includes(c) ? waaromNiet(this.R, this.z.sp[this.kijker], c) : '';
     leeg(this.grootVak).append(grotekaart(this.R, c, { slot, extra: reden ? el('p.reden', {}, rijk(reden)) : null }));
     this.grootVak.classList.toggle('links', (v.left + v.right) / 2 > innerWidth * 0.5);
@@ -383,7 +392,7 @@ export class Scherm {
 
   // --- meldingen en vliegende stukken ---
   meld(tekst, { p = null, duur = 0 } = {}) {
-    leeg(this.meldVak).append(el('p', { stijl: p === null ? {} : { '--kl': `var(--sp${this.spelers[p].kleur})` } }, p === null ? null : el('span.avatar', { 'aria-hidden': 'true' }, ico(this.spelers[p].avatar)), el('span', {}, rijk(tekst))));
+    leeg(this.meldVak).append(el('p', { stijl: p === null ? {} : { '--kl': `var(--sp${this.spelers[p].kleur})` } }, p === null ? null : el('span.avatar', { 'aria-hidden': 'true' }, dier(this.spelers[p].avatar, this.spelers[p].kleur)), el('span', {}, rijk(tekst))));
     this.meldVak.classList.add('open');
     clearTimeout(this.meldKlok);
     if (duur) this.meldKlok = setTimeout(() => this.meldVak.classList.remove('open'), duur);
@@ -394,16 +403,16 @@ export class Scherm {
   // Een kracht die werkt: naam van de denker, kleur van de kracht en wat ze doet.
   meldKracht(k, kr, tekst, p, wie) {
     leeg(this.meldVak).append(el('p.krachtmeld', { stijl: { '--kl': `var(--sp${this.spelers[p].kleur})` } },
-      el('span.avatar', { 'aria-hidden': 'true' }, ico(this.spelers[p].avatar)),
+      el('span.avatar', { 'aria-hidden': 'true' }, dier(this.spelers[p].avatar, this.spelers[p].kleur)),
       el('span', {}, el(`span.krachtnaam.k${kr.kl}`, {}, ico(kr.kl), korteNaam(k.naam)), wie === 'Jij' ? '' : el('span.van', {}, `${wie}: `), rijk(tekst))));
     this.meldVak.classList.add('open');
     clearTimeout(this.meldKlok);
   }
 
   // Groot bericht bij het begin van een ronde.
-  toonRonde(naam, onder, snel) {
+  toonRonde(ronde, naam, onder, snel) {
     if (snel === Infinity) return;
-    const e = el('div.rondebericht', { role: 'status' }, el('b', {}, naam), el('span', {}, onder));
+    const e = el('div.rondebericht', { role: 'status' }, prent(`ronde:${ronde}`), el('b', {}, naam), el('span', {}, onder));
     this.laag.append(e);
     const a = e.animate([{ opacity: 0, transform: 'translate(-50%, 1rem)' }, { opacity: 1, transform: 'translate(-50%, 0)', offset: 0.14 }, { opacity: 1, transform: 'translate(-50%, 0)', offset: 0.82 }, { opacity: 0, transform: 'translate(-50%, -.6rem)' }], { duration: 2400 / snel, easing: 'ease-out' });
     a.finished.catch(() => {}).then(() => e.remove());

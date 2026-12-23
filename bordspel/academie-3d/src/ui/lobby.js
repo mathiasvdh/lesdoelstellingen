@@ -2,12 +2,13 @@
 import { AVATARS, venster } from './vensters.js';
 import { NIVEAUS } from '../spel/computer.js';
 import { nettecode } from '../net/online.js';
+import { dier } from './beelden.js';
 import { bewaard, el, ico, leeg } from './basis.js';
 
 // Eigen naam en dier, bewaard voor de volgende keer.
-function ikrij(ik) {
-  const knop = el('button.avatar', { type: 'button', title: 'Ander dier', onclick: () => { ik.avatar = AVATARS[(AVATARS.findIndex(([k]) => k === ik.avatar) + 1) % AVATARS.length][0]; teken(); } });
-  const teken = () => { leeg(knop).append(ico(ik.avatar)); knop.setAttribute('aria-label', `Jouw dier: ${AVATARS.find(([k]) => k === ik.avatar)[1]}. Klik voor een ander dier`); };
+export function ikrij(ik, bij = null) {
+  const knop = el('button.avatar', { type: 'button', title: 'Ander dier', onclick: () => { ik.avatar = AVATARS[(AVATARS.findIndex(([k]) => k === ik.avatar) + 1) % AVATARS.length][0]; teken(); if (bij) bij(); } });
+  const teken = () => { leeg(knop).append(dier(ik.avatar)); knop.setAttribute('aria-label', `Jouw dier: ${AVATARS.find(([k]) => k === ik.avatar)[1]}. Klik voor een ander dier`); };
   teken();
   return el('div.ikrij', { stijl: { '--kl': 'var(--sp0)' } }, knop, el('label', {}, 'Jouw naam', el('input', { type: 'text', maxLength: 14, value: ik.naam, oninput: (e) => { ik.naam = e.target.value; } })));
 }
@@ -29,7 +30,7 @@ export function onlinevenster(code = '', melding = '') {
   return v;
 }
 
-export const spelersrij = (x, i, extra = null) => el('li', { stijl: { '--kl': `var(--sp${i})` } }, el('span.avatar', { 'aria-hidden': 'true' }, ico(x.avatar)), el('b', {}, x.naam), el('small', {}, x.soort === 'computer' ? `Computer: ${NIVEAUS.find((n) => n.k === x.niveau).naam}` : x.zelf ? 'jij' : ''), extra);
+export const spelersrij = (x, i, extra = null) => el('li', { stijl: { '--kl': `var(--sp${i})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(x.avatar, i)), el('b', {}, x.naam), el('small', {}, x.soort === 'computer' ? `Computer: ${NIVEAUS.find((n) => n.k === x.niveau).naam}` : x.zelf ? 'jij' : ''), extra);
 
 // Wachtkamer van wie het spel maakt. `spelers()` geeft de huidige lijst. Resultaat: 'start' of null.
 export function wachtkamer({ code, link, spelers, erbij, weg }) {

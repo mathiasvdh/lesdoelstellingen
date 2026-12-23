@@ -25,7 +25,7 @@ export class Bieb {
       return { m, in: true, t: 0 };
     });
     this.kaartGeo = new THREE.PlaneGeometry(KAART.b, KAART.h);
-    this.rug = textuur(256, 359, tekenRug);
+    this.rug = textuur(300, 420, (c, b, h) => tekenRug(c, b, h, () => { tekenRug(c, b, h); this.rug.needsUpdate = true; }));
     this.kaartMat = new Map();
     this.open = [0, 1, 2].map((i) => {
       const g = new THREE.Group();
@@ -138,6 +138,15 @@ export class Bieb {
       this.kaartMat.set(c, new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.5, roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.3 }));
     }
     return this.kaartMat.get(c);
+  }
+
+  ververs(c) {
+    const m = this.kaartMat.get(c);
+    if (!m) return;
+    const t = m.map; const k = this.R.kaarten[c]; const d = t.image.getContext('2d');
+    d.clearRect(0, 0, t.image.width, t.image.height);
+    tekenKaart(d, t.image.width, t.image.height, k, this.beeld ? (cc, a, q, e, f) => this.beeld(cc, k, a, q, e, f) : null);
+    t.needsUpdate = true;
   }
 
   async toonOpen(open, { beweeg = true } = {}) {

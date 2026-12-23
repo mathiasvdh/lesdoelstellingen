@@ -4,6 +4,7 @@ import { Klok, verloop } from './tijd.js';
 import { Bord } from './bord.js';
 import { Bieb } from './bieb.js';
 import { Pion } from './pion.js';
+import { snedeTextuur } from './papier.js';
 import { Decor, SFEER, maakTerrassen } from './toneel.js';
 import { BAK, DIEP, HELLING, KAART, LINKS, OPEN, PLAAT, RECHTS, TOREN, kaartX, plekX, rijY, rijZ } from './maten.js';
 
@@ -30,6 +31,7 @@ export const KWALITEIT = {
 
 export class Wereld {
   constructor(doek, { R, beeld, kwaliteit = 'midden' }) {
+    this.R = R;
     this.doek = doek;
     this.klok = new Klok();
     this.q = KWALITEIT[kwaliteit];
@@ -62,6 +64,10 @@ export class Wereld {
     this.tafel = new THREE.Mesh(new THREE.PlaneGeometry(120, 60), new THREE.MeshStandardMaterial({ color: '#2c6a72', roughness: 1 }));
     this.tafel.rotation.x = -Math.PI / 2; this.tafel.position.y = -0.34; this.tafel.receiveShadow = true;
     this.scene.add(this.tafel);
+    const sn = snedeTextuur({ rijen: 7, ruimte: 230, lang: [50, 150], dik: [5, 8], zaad: 23 }); sn.repeat.set(120 / 9, 60 / 4.5);
+    this.tafelSnede = new THREE.Mesh(new THREE.PlaneGeometry(120, 60), new THREE.MeshBasicMaterial({ map: sn, transparent: true, opacity: 0.16, depthWrite: false }));
+    this.tafelSnede.rotation.x = -Math.PI / 2; this.tafelSnede.position.y = -0.33;
+    this.scene.add(this.tafelSnede);
     this.plein = new THREE.Mesh(new THREE.PlaneGeometry(4.75, DIEP * 3 + 1.5), new THREE.MeshStandardMaterial({ color: '#d9c69c', roughness: 1 }));
     this.plein.rotation.x = -Math.PI / 2; this.plein.position.set(RECHTS + 2.3, -0.005, 0.0); this.plein.receiveShadow = true;
     this.scene.add(this.plein);
@@ -80,6 +86,9 @@ export class Wereld {
     this.lus = this.lus.bind(this);
     this.sfeer(0, false);
   }
+
+  // Een portret is binnen: teken de plaquette en de open kaart van die denker opnieuw.
+  ververs(k) { const c = this.R.kaarten.indexOf(k); this.bord.ververs(c); this.bieb.ververs(c); this.vuil = true; }
 
   begin() { this.loopt = true; requestAnimationFrame(this.lus); }
 

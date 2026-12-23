@@ -68,7 +68,7 @@ export class Regie {
         pas();
         g.speel('ronde');
         s.meldWeg();
-        s.toonRonde(RONDENAAM[e.ronde], `${this.wie(e.start)} speelt eerst`, this.snel);
+        s.toonRonde(e.ronde, RONDENAAM[e.ronde], `${this.wie(e.start)} speelt eerst`, this.snel);
         await w.sfeer(e.ronde, this.snel !== Infinity);
         break;
       case 'beurt':

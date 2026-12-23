@@ -38,7 +38,8 @@ export class Denker {
   // proef: aantal keer dat elke hoofdoptie wordt uitgeprobeerd (toeval uitmiddelen)
   // temp: spreiding bij het kiezen (0 = altijd de beste), eps: kans op een willekeurige hoofdactie
   // lam: hoe zwaar het resultaat van de sterkste tegenstander meetelt
-  constructor(R, net, { proef = 2, temp = 0, eps = 0, lam = 0.5, kans = Math.random, fijn = true } = {}) {
+  // slordig: kans op een willekeurige keuze bij de kleine beslissingen
+  constructor(R, net, { proef = 2, temp = 0, eps = 0, lam = 0.5, kans = Math.random, fijn = true, slordig = 0 } = {}) {
     this.R = R;
     this.net = net;
     this.proef = proef;
@@ -48,6 +49,7 @@ export class Denker {
     this.kans = kans;
     this.fijn = fijn; // ook deelkeuzes met het net beoordelen
     this.vuist = new Vuist(R, { kans });
+    this.slordig = slordig;
     this.x = new Float32Array(AANTAL);
   }
 
@@ -96,7 +98,8 @@ export class Denker {
       this.laatste = d.opt.map((_, i) => this.probeer(s, i, this.vuist.extra(s, i), d.p, this.proef));
     } else if (this.fijn && FIJN.has(d.k)) {
       this.laatste = d.opt.map((_, i) => this.probeer(s, i, this.vuist.extra(s, i), d.p, 1));
-    } else return this.vuist.kies(s);
+    } else if (this.slordig && d.k !== 'betaal' && this.kans() < this.slordig) return Math.floor(this.kans() * n);
+    else return this.vuist.kies(s);
     return this.trek(this.laatste, d.k === 'hoofd' ? this.temp : 0);
   }
 

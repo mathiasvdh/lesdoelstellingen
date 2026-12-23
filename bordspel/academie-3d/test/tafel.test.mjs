@@ -23,9 +23,9 @@ function speelUit(T, tot = Infinity) {
   return k;
 }
 
-test('een partij met vier niveaus speelt uit zonder fout', () => {
+test('een partij met elk niveau aan tafel speelt uit zonder fout', () => {
   const T = new Tafel(R, { seed: 11, spelers: NIVEAUS.map((x) => pc(x.naam, x.k)) });
-  for (let p = 0; p < 4; p++) T.opzetComputer(p);
+  for (let p = 0; p < NIVEAUS.length; p++) T.opzetComputer(p);
   speelUit(T);
   assert.equal(T.s.fase, 'einde');
   controleer(R, T.s);

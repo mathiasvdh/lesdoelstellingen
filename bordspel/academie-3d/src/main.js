@@ -11,11 +11,15 @@ import { Wereld } from './scene/wereld.js';
 import { Geluid } from './audio/geluid.js';
 import { leesVoor } from './audio/stem.js';
 import { plaatsSprite } from './ui/iconen.js';
-import { laadPortretten, tekenPortret } from './ui/portret.js';
+import { laadBeelden } from './ui/beelden.js';
+import { tekenPortret } from './ui/portret.js';
 import { Scherm, rem } from './ui/scherm.js';
 import { opzetvenster } from './ui/opzet.js';
 import { rondleiding } from './ui/rondleiding.js';
 import { onlinevenster, wachtenOp, wachtkamer } from './ui/lobby.js';
+import { alleenvenster } from './ui/alleenvenster.js';
+import { eindzin, isAlleen, standVan, telUitslag } from './spel/alleen.js';
+import { winnaars } from './engine/motor.js';
 import { AVATARS, doelvenster, doorgeven, einde, gids, hoofdmenu, instellingen, logboek, nieuwspel, over, regels, venster } from './ui/vensters.js';
 import { $, $$, bewaard, el, ico, leeg } from './ui/basis.js';
 
@@ -43,7 +47,7 @@ class App {
     let doek = $('#wereld');
     if (this.wereld) { this.scherm.weg(); this.wereld.loopt = false; this.wereld.maler.dispose(); const n = doek.cloneNode(); doek.replaceWith(n); doek = n; }
     this.beeldkwaliteit = this.I.kwaliteit;
-    this.wereld = new Wereld(doek, { R, kwaliteit: this.I.kwaliteit, beeld: (c, k, x, y, b, h) => tekenPortret(c, k, x, y, b, h) });
+    this.wereld = new Wereld(doek, { R, kwaliteit: this.I.kwaliteit, beeld: (c, k, x, y, b, h) => tekenPortret(c, k, x, y, b, h, () => this.wereld.ververs(k)) });
     this.scherm = new Scherm(this.lagen, { R, wereld: this.wereld, doe: this.doen() });
     this.regie = new Regie({ R, wereld: this.wereld, scherm: this.scherm, geluid: this.geluid, bijDoel: (e, z) => doelvenster(R, z, e.ronde, this.T.spelers, this.regie.wie, { uitslag: true }) });
     this.wereld.begin();
@@ -89,7 +93,7 @@ class App {
     this.scherm.wis(); this.scherm.meldWeg();
     this.inMenu = true;
     document.body.classList.add('in-menu');
-    if (this.beeldkwaliteit !== this.I.kwaliteit) this.maakWereld();
+    if (this.beeldkwaliteit !== this.I.kwaliteit) { this.maakWereld(); this.pasIn(); }
     this.toonbord();
     const oud = Tafel.uitBewaard(R, bewaard.lees('spel'));
     const tekst = oud && oud.s.fase === 'spel' ? `${RONDENAAM[oud.s.ronde]}, ${oud.spelers.map((x) => x.naam).join(', ')}` : null;
@@ -122,6 +126,7 @@ class App {
         break;
       }
       case 'online': this.online(); break;
+      case 'alleen': { const x = await alleenvenster(); if (x === 'rondleiding') this.kies(x); else if (x) this.nieuw(x); break; }
       case 'nieuw': { const x = await nieuwspel(bewaard.lees('spelers')); if (x) { bewaard.zet('spelers', x); this.nieuw(x); } break; }
       case 'rondleiding': this.nieuw([{ naam: 'Speler 1', soort: 'mens', avatar: 'uil', kleur: 0 }, { naam: 'Vos', soort: 'computer', niveau: 'student', avatar: 'vos', kleur: 1 }], { rond: true }); break;
       case 'gids': gids(R); break;
@@ -150,7 +155,7 @@ class App {
   async speel(T, { rond = false, net = null } = {}) {
     if (this.inMenu) this.verlaatMenu();
     const sein = ++this.sein;
-    this.T = T; this.net = net; this.stapnr = 0; this.wachtKlaar = null;
+    this.T = T; this.net = net; this.stapnr = 0; this.wachtKlaar = null; this.eindzin = null;
     const mensen = T.spelers.map((x, p) => (x.soort === 'mens' ? p : -1)).filter((p) => p >= 0);
     this.mensen = mensen;
     const kijker = mensen.length ? (T.dec && mensen.includes(T.dec.p) ? T.dec.p : mensen[0]) : 0;
@@ -432,11 +437,20 @@ class App {
   async slot() {
     if (this.gast) await this.regie.toonBord(this.regie.kijker);
     else { bewaard.weg('spel'); this.toonStand(this.regie.kijker, this.regie.kijker); }
-    const x = await einde(R, this.regie.z, this.T.spelers, this.regie.kijker);
-    const samen = this.net || this.gast;
-    if (x === 'nieuw' && samen) { this.menu(); this.online(); } else if (x === 'nieuw') this.nieuw(this.T.spelers);
+    const samen = this.net || this.gast; const alleen = samen ? null : isAlleen(this.T.spelers);
+    if (alleen && !this.eindzin) this.eindzin = this.telAlleen(alleen);
+    const x = await einde(R, this.regie.z, this.T.spelers, this.regie.kijker, this.eindzin);
+    if (x === 'nieuw' && (samen || alleen)) { this.menu(); this.kies(samen ? 'online' : 'alleen'); } else if (x === 'nieuw') this.nieuw(this.T.spelers);
     else if (x === 'menu') this.menu();
     else this.scherm.bevestig('Het spel is afgelopen', 'Klik bovenaan op een speler om die academie te bekijken.', [['Uitslag', 1, 'punt'], ['Startscherm', 0, 'tempel']]).then((y) => (y ? this.slot() : this.menu()));
+  }
+
+  // Houdt de uitslag van een spel alleen bij en geeft een zin voor onder de titel.
+  telAlleen(keuze) {
+    const e = this.regie.z.eind; const p = this.mensen[0]; const uitslag = { gewonnen: winnaars(e).includes(p), punten: e[p].totaal };
+    const standen = bewaard.lees('alleen-stand', {}); const vorige = standVan(standen, keuze);
+    bewaard.zet('alleen-stand', telUitslag(standen, keuze, uitslag));
+    return eindzin(keuze, uitslag, vorige);
   }
 
   async bekijk(p) {
@@ -462,8 +476,7 @@ const opzetUit = (k) => ({ kaarten: Array.from(k.kaarten, Number), idee: Array.f
 async function start() {
   plaatsSprite();
   document.body.append(el('div', { id: 'vensters' }));
-  await Promise.all(['700 40px Vollkorn', '700 20px "Atkinson Hyperlegible Next"', '400 20px "Atkinson Hyperlegible Next"'].map((f) => document.fonts.load(f, 'aŽë')));
-  await laadPortretten(R.kaarten);
+  await Promise.all([laadBeelden(), ...['700 40px Vollkorn', '700 20px "Atkinson Hyperlegible Next"', '400 20px "Atkinson Hyperlegible Next"'].map((f) => document.fonts.load(f, 'aŽë'))]);
   let app;
   try { app = new App(); } catch (e) {
     leeg($('#lagen')).append(el('div.geen3d', {}, ico('stop'), el('h1', {}, 'Het 3D-beeld start niet'), el('p', {}, 'Dit spel heeft WebGL nodig. Zet hardwareversnelling aan in je browser, of probeer Chrome, Edge of Firefox.')));

@@ -2,6 +2,7 @@
 import { IDEENAAM, RONDENAAM } from '../data/tekst.js';
 import { grotekaart, levenswerk } from './kaart.js';
 import { venster } from './vensters.js';
+import { prent } from './beelden.js';
 import { el, ico, munt, rijk } from './basis.js';
 
 // opzet = { kaarten: [5], bonus: [2] }. Geeft { kaarten, idee: [0/1 x 5], bonus }.
@@ -27,7 +28,7 @@ export function opzetvenster(R, opzet, { naam, doelen, alleen }) {
     return e;
   });
   const inhoud = el('div.opzet', {},
-    el('div.opzet-doelen', {}, el('b', {}, 'De paradigmaverschuivingen van dit spel'), doelen.map((d, r) => el('span', {}, el('small', {}, RONDENAAM[r]), rijk(R.doelen[d].tekst)))),
+    el('div.opzet-doelen', {}, el('b', {}, 'De paradigmaverschuivingen van dit spel'), doelen.map((d, r) => el('span.opzet-doel', {}, prent(`pv:${R.doelen[d].naam}`), el('span', {}, el('small', {}, RONDENAAM[r]), rijk(R.doelen[d].tekst))))),
     el('div.opzet-kaarten', { role: 'group', 'aria-label': 'Denkers' }, kaartknop),
     el('div.opzet-onder', {},
       el('div', {}, el('h3', {}, 'Ideeën'), el('div.opzet-idee', { role: 'group', 'aria-label': 'Ideeën' }, ideeknop)),

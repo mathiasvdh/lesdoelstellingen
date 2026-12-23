@@ -1,6 +1,6 @@
 // Het papieren theater: drie terrassen (Lezen, Schrijven, Spreken) en een decor dat bij elke ronde wisselt.
 import * as THREE from 'three';
-import { Knipsel, boogVorm, gat, papierMateriaal, rechtVorm, spitsVorm } from './papier.js';
+import { Knipsel, boogVorm, gat, papierMateriaal, rechtVorm, snedeTextuur, spitsVorm } from './papier.js';
 import { DIEP, KLEUR, LINKS, RECHTS, STAP, TUSSEN, plekX, rijY, rijZ } from './maten.js';
 
 const lijst = (n, f) => Array.from({ length: n }, (_, i) => f(i));
@@ -164,6 +164,14 @@ function zuilen(k, x, y, b, h, n, kl, schaduw, z) {
     k.recht(q - st * 0.09, y, st * 0.7, 0.07, kl, z + 0.02);
   }
 }
+// Zon met stralen als gutssneden.
+function zon(k, x, y, r, kl, z, n = 22) {
+  k.cirkel(x, y, r, kl, z);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2; const b = r * 1.16; const e = r * (i % 2 ? 1.5 : 1.7); const d = r * 0.055; const c = Math.cos(a); const q = Math.sin(a); const m = (b + e) / 2;
+    k.veelhoek([[x + c * b, y + q * b], [x + c * m - q * d, y + q * m + c * d], [x + c * e, y + q * e], [x + c * m + q * d, y + q * m - c * d]], kl, z, 0.02);
+  }
+}
 function cipres(k, x, y, h, kl, z) {
   const s = new THREE.Shape();
   const b = h * 0.15;
@@ -186,7 +194,7 @@ const DECOR = [
   // 0 De Oudheid: tempel, cipressen, zee en ochtendzon
   (L) => {
     const [ver, midden, voor] = L;
-    ver.cirkel(-4.6, Y + 2.35, 0.62, '#ffd766', -0.2);
+    zon(ver, -4.6, Y + 2.35, 0.55, '#ffe08a', -0.2);
     ver.recht(-22, -0.4, 44, Y + 0.95, '#4ba3b8', 0);
     ver.recht(-22, Y + 0.38, 44, 0.05, '#a7dbe0', 0.06, 0.02);
     ver.heuvel([[2.2, Y + 0.3], [4.4, Y + 1.5], [6.6, Y + 0.95], [9.2, Y + 2.1], [13, Y + 1.2], [22, Y + 1.7]], -0.4, '#c7b161', 0.08);
@@ -301,7 +309,7 @@ const DECOR = [
   // 3 De Moderne Tijd: skyline met boekentoren, hangbrug en late zon
   (L) => {
     const [ver, midden, voor] = L;
-    ver.cirkel(-3.4, Y + 1.75, 0.95, '#ff8a5c', -0.2);
+    zon(ver, -3.4, Y + 1.75, 0.85, '#ff9a6c', -0.2, 26);
     const ver1 = '#8fb3c4';
     for (const [x, b, h] of [[-9, 1.2, 1.9], [-7.6, 0.8, 1.4], [-6.6, 1.0, 2.2], [-5.4, 0.7, 1.6], [-1.6, 0.9, 1.7], [-0.5, 0.7, 2.4], [0.4, 1.1, 1.5], [3.3, 0.9, 2.0], [5.5, 0.9, 1.6], [6.6, 1.1, 2.4], [8.0, 0.8, 1.9], [9.4, 1.2, 2.6], [11.2, 1, 1.8], [12.6, 1.4, 2.4]]) ver.recht(x, -0.2, b, Y + h + 0.2, ver1, 0);
     const y = Y - 0.1;
@@ -352,6 +360,11 @@ export class Decor {
     this.luchtVlak = new THREE.Mesh(new THREE.PlaneGeometry(90, 13), new THREE.MeshBasicMaterial({ map: this.lucht, toneMapped: false }));
     this.luchtVlak.position.set(0, 5.6, -6.4);
     this.groep.add(this.luchtVlak);
+    // Lange sneden in de lucht, zoals in de achtergrond van de portretten.
+    const t = snedeTextuur({ rijen: 8, ruimte: 210, lang: [60, 190], dik: [6, 10] }); t.repeat.set(90 / 13, 13 / 6.5);
+    this.luchtSnede = new THREE.Mesh(new THREE.PlaneGeometry(90, 13), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.5, toneMapped: false, depthWrite: false }));
+    this.luchtSnede.position.set(0, 5.6, -6.38);
+    this.groep.add(this.luchtSnede);
   }
 
   verf(a) {

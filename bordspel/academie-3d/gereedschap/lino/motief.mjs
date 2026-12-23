@@ -26,7 +26,7 @@ export function gronden(soort, { d = 38, lang = [14, 40], w = [2, 3.6], x = 200,
 }
 
 // ---- een doek met eigen maat: 0,0 is het midden van het motief, 1 is de straal ---------------------
-class Doek {
+export class Doek {
   constructor(S, x, y, r, draai = 0, spiegel = 1) { Object.assign(this, { S, x, y, r }); const a = draai * PI / 180; this.c = cos(a); this.s = sin(a) * spiegel; this.m = spiegel; this.uit = []; }
   t([u, v, w]) { u *= this.m; return [this.x + (u * this.c - v * this.s) * this.r, this.y + (u * this.s + v * this.c) * this.r, w]; }
   pad(kl) { const k = { i: INKT, p: PAPIER, s: this.S }[kl] || kl; const l = this.uit[this.uit.length - 1]; if (l && l[0] === k) return l[1]; const p = new Pad(); this.uit.push([k, p]); return p; }

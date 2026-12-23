@@ -7,6 +7,7 @@ import { NIVEAUS } from '../spel/computer.js';
 import { eindscore, winnaars } from '../engine/motor.js';
 import { doeltegel, grotekaart, leestekst, levenswerk } from './kaart.js';
 import { heeftPortret, portret } from './portret.js';
+import { dier, prent } from './beelden.js';
 import { kanVoorlezen, leesVoor, zwijg } from '../audio/stem.js';
 import { $, $$, el, ico, leeg, munt, rijk, voeg } from './basis.js';
 
@@ -46,22 +47,25 @@ export const AVATARS = [
 export function hoofdmenu({ bewaard, kies }) {
   const knop = (tekst, wat, icoon, hoofd = false, onder = null) => el(`button.knop.groot-knop${hoofd ? '.hoofd' : ''}`, { type: 'button', onclick: () => kies(wat) }, ico(icoon), el('span', {}, tekst, onder ? el('small', {}, onder) : null));
   return el('section.start', { 'aria-label': 'Startscherm' },
+    prent('titel', { klas: 'titelprent' }),
     el('h1', {}, 'De Academie'),
     el('p.start-lijn', {}, 'Een spel over 170 denkers, hun ideeën en hun gesprekken'),
     el('nav', { 'aria-label': 'Hoofdmenu' },
       bewaard ? knop('Verder spelen', 'verder', 'pijlR', true, bewaard) : null,
-      knop('Nieuw spel', 'nieuw', 'tempel', !bewaard),
-      knop('Samen online spelen', 'online', 'net'),
-      knop('Rondleiding', 'rondleiding', 'vraag'),
-      knop('Denkersgids', 'gids', 'mens'),
-      knop('Spelregels', 'regels', 'r0'),
-      knop('Instellingen', 'instellingen', 'tandwiel')),
+      knop('Alleen spelen', 'alleen', 'mens', !bewaard, 'Tegen 1, 2 of 3 computers'),
+      knop('Samen aan dit scherm', 'nieuw', 'mensen', false, 'Met 2 tot 5 spelers'),
+      knop('Samen online spelen', 'online', 'net', false, 'Ieder op een eigen toestel'),
+      el('div.menu-klein', {},
+        knop('Rondleiding', 'rondleiding', 'vraag'),
+        knop('Denkersgids', 'gids', 'tempel'),
+        knop('Spelregels', 'regels', 'r0'),
+        knop('Instellingen', 'instellingen', 'tandwiel'))),
     el('button.link', { type: 'button', onclick: () => kies('over') }, 'Over dit spel'));
 }
 
-// --- Nieuw spel ---
+// --- Samen aan dit scherm ---
 export function nieuwspel(vorige) {
-  const rijen = (vorige && vorige.length >= 2 ? vorige : [{ naam: 'Speler 1', soort: 'mens', avatar: 'uil' }, { naam: 'Vos', soort: 'computer', niveau: 'docent', avatar: 'vos' }]).map((x) => ({ ...x }));
+  const rijen = (vorige && vorige.length >= 2 ? vorige : [{ naam: 'Speler 1', soort: 'mens', avatar: 'uil' }, { naam: 'Speler 2', soort: 'mens', avatar: 'vos' }]).map((x) => ({ ...x }));
   const lijst = el('div.spelerlijst');
   const vrijAvatar = () => AVATARS.find(([k]) => !rijen.some((r) => r.avatar === k)) || AVATARS[0];
   const teken = () => {
@@ -70,7 +74,7 @@ export function nieuwspel(vorige) {
       const a = AVATARS.find(([k]) => k === r.avatar);
       const uitleg = el('p.speler-uitleg', {}, r.soort === 'computer' ? NIVEAUS.find((x) => x.k === r.niveau).uitleg : a[2]);
       lijst.append(el('div.spelerrij', { stijl: { '--kl': `var(--sp${i})` } },
-        el('button.avatar', { type: 'button', title: 'Ander dier', 'aria-label': `Dier van speler ${i + 1}: ${a[1]}. Klik voor een ander dier`, onclick: () => { const j = AVATARS.findIndex(([k]) => k === r.avatar); for (let q = 1; q <= AVATARS.length; q++) { const n = AVATARS[(j + q) % AVATARS.length]; if (!rijen.some((x) => x.avatar === n[0])) { if (r.naam === a[1]) r.naam = n[1]; r.avatar = n[0]; break; } } teken(); } }, ico(r.avatar)),
+        el('button.avatar', { type: 'button', title: 'Ander dier', 'aria-label': `Dier van speler ${i + 1}: ${a[1]}. Klik voor een ander dier`, onclick: () => { const j = AVATARS.findIndex(([k]) => k === r.avatar); for (let q = 1; q <= AVATARS.length; q++) { const n = AVATARS[(j + q) % AVATARS.length]; if (!rijen.some((x) => x.avatar === n[0])) { if (r.naam === a[1]) r.naam = n[1]; r.avatar = n[0]; break; } } teken(); } }, dier(r.avatar, i)),
         el('input', { type: 'text', value: r.naam, maxLength: 14, 'aria-label': `Naam van speler ${i + 1}`, oninput: (e) => { r.naam = e.target.value; } }),
         el('select', { 'aria-label': `Wie speelt speler ${i + 1}?`, onchange: (e) => { const v = e.target.value; if (v === 'mens') { r.soort = 'mens'; delete r.niveau; } else { r.soort = 'computer'; r.niveau = v; } teken(); } },
           el('option', { value: 'mens', selected: r.soort === 'mens' }, 'Speelt aan dit scherm'),
@@ -82,7 +86,7 @@ export function nieuwspel(vorige) {
   };
   teken();
   const klaar = () => rijen.map((r, i) => ({ ...r, naam: r.naam.trim() || `Speler ${i + 1}`, kleur: i }));
-  return venster('Nieuw spel', [el('p', {}, 'Met 2 tot 5 spelers. Meerdere mensen aan dit scherm geven het scherm aan elkaar door.'), lijst], { klas: 'nieuw', knoppen: [['Start', klaar, true, 'pijlR']] });
+  return venster('Samen aan dit scherm', [el('p', {}, 'Met 2 tot 5 spelers. Jullie geven het scherm aan elkaar door. Computers kunnen de tafel aanvullen.'), lijst], { klas: 'nieuw', knoppen: [['Start', klaar, true, 'pijlR']] });
 }
 
 // --- Spelregels ---
@@ -184,29 +188,30 @@ export function doelvenster(R, z, ronde, spelers, wie, { uitslag = false } = {})
   const orde = t.tel.map((_, p) => p).sort((a, b) => t.tel[b] - t.tel[a]);
   const top = Math.max(1, ...t.tel);
   return venster(uitslag ? `${t.naam} is voorbij` : `Paradigmaverschuiving: ${t.naam}`, [
-    el('div.doelkop', {}, el('b', {}, t.d.naam), el('p', {}, rijk(t.d.tekst, { woorden: true }))),
-    el('ol.stand', {}, orde.map((p) => el('li', { stijl: { '--kl': `var(--sp${spelers[p].kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, ico(spelers[p].avatar)), el('span.stand-naam', {}, wie(p)), el('span.balk', { 'aria-hidden': 'true' }, el('i', { stijl: { width: `${(100 * t.tel[p]) / top}%` } })), el('b', {}, t.tel[p]), t.klaar ? el('span.stand-pt', {}, `${t.pt[p]} ${t.pt[p] === 1 ? 'punt' : 'punten'}`) : null))),
+    prent(`ronde:${ronde}`, { klas: 'strook' }),
+    el('div.doelkop', {}, prent(`pv:${t.d.naam}`), el('div', {}, el('b', {}, t.d.naam), el('p', {}, rijk(t.d.tekst, { woorden: true })))),
+    el('ol.stand', {}, orde.map((p) => el('li', { stijl: { '--kl': `var(--sp${spelers[p].kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(spelers[p].avatar, spelers[p].kleur)), el('span.stand-naam', {}, wie(p)), el('span.balk', { 'aria-hidden': 'true' }, el('i', { stijl: { width: `${(100 * t.tel[p]) / top}%` } })), el('b', {}, t.tel[p]), t.klaar ? el('span.stand-pt', {}, `${t.pt[p]} ${t.pt[p] === 1 ? 'punt' : 'punten'}`) : null))),
     t.klaar ? null : el('p.klein', {}, `Eerste ${t.prijs[0]}, tweede ${t.prijs[1]}, derde ${t.prijs[2]} punten. Wie er geen heeft, krijgt niets.`),
   ], { klas: 'doelvenster', knoppen: [['Verder', null, true]] });
 }
 
 // --- Doorgeven ---
-export const doorgeven = (speler) => venster('Geef het scherm door', el('div.doorgeef', { stijl: { '--kl': `var(--sp${speler.kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, ico(speler.avatar)), el('p', {}, el('b', {}, speler.naam), ' is aan de beurt. De anderen kijken even weg.')), { klas: 'klein', sluitbaar: false, knoppen: [[`Ik ben ${speler.naam}`, 1, true]] });
+export const doorgeven = (speler) => venster('Geef het scherm door', el('div.doorgeef', { stijl: { '--kl': `var(--sp${speler.kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(speler.avatar, speler.kleur)), el('p', {}, el('b', {}, speler.naam), ' is aan de beurt. De anderen kijken even weg.')), { klas: 'klein', sluitbaar: false, knoppen: [[`Ik ben ${speler.naam}`, 1, true]] });
 
 // --- Einde ---
 const POSTEN = [['kaarten', 'Denkers', 'mens'], ['eieren', 'Boeken', 'boek'], ['geciteerd', 'Geciteerde kaarten', 'kaart'], ['opgeslagen', 'Bewaarde ideeën', 'idee'], ['doelen', 'Paradigmaverschuivingen', 'vlag'], ['bonus', 'Levenswerk', 'zegel'], ['overig', 'Gele krachten', 'geel']];
-export function einde(R, z, spelers, kijker) {
+export function einde(R, z, spelers, kijker, onder = null) {
   const e = z.eind; const w = winnaars(e);
   const naam = (p) => z.sp[p].naam;
   const best = (k) => Math.max(...e.map((x) => x[k]));
   const orde = e.map((_, p) => p).sort((a, b) => e[b].totaal - e[a].totaal || e[b].rest - e[a].rest);
   const kop = w.length > 1 ? `${w.map(naam).join(' en ')} winnen samen` : `${naam(w[0])} wint met ${e[w[0]].totaal} punten`;
   const tabel = el('table.eindtabel', {},
-    el('thead', {}, el('tr', {}, el('th', {}, el('span.sr', {}, 'Bron van punten')), orde.map((p) => el('th', { scope: 'col', stijl: { '--kl': `var(--sp${spelers[p].kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, ico(spelers[p].avatar)), naam(p))))),
+    el('thead', {}, el('tr', {}, el('th', {}, el('span.sr', {}, 'Bron van punten')), orde.map((p) => el('th', { scope: 'col', stijl: { '--kl': `var(--sp${spelers[p].kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(spelers[p].avatar, spelers[p].kleur)), naam(p))))),
     el('tbody', {}, POSTEN.map(([k, tekst, icoon]) => el('tr', {}, el('th', { scope: 'row' }, el('span.post', {}, ico(icoon), tekst)), orde.map((p) => el('td', {}, el(`span${e[p][k] && e[p][k] === best(k) ? '.best' : ''}`, {}, e[p][k]))))),
       el('tr.totaal', {}, el('th', { scope: 'row' }, 'Totaal'), orde.map((p) => el('td', {}, e[p].totaal)))));
   const werken = el('div.eindwerken', {}, orde.map((p) => el('div', {}, el('h4', {}, naam(p)), z.sp[p].bonus.map((b) => levenswerk(R, b, { z, p })))));
-  return venster(kop, [tabel, el('div.eind-onder', {}, werken, napraten(R, z, kijker))], { klas: 'eindvenster', breed: true, knoppen: [['Borden bekijken', 'kijk', false, 'oog'], ['Naar het startscherm', 'menu', false, 'tempel'], ['Nog een spel', 'nieuw', true, 'terug']] });
+  return venster(kop, [tabel, el('div.eind-onder', {}, werken, napraten(R, z, kijker))], { klas: 'eindvenster', breed: true, onder, knoppen: [['Borden bekijken', 'kijk', false, 'oog'], ['Naar het startscherm', 'menu', false, 'tempel'], ['Nog een spel', 'nieuw', true, 'terug']] });
 }
 
 // Vragen om over na te praten, met denkers die echt op het bord liggen.

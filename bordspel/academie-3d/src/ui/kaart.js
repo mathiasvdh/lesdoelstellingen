@@ -3,6 +3,7 @@ import { BOEKKOST, bonusPunten, telBonus, telDoel } from '../engine/motor.js';
 import { IDEETEKEN, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, krachtPicto, krachtTekst, platteTekst } from '../data/tekst.js';
 import { korteNaam } from '../data/namen.js';
 import { portret } from './portret.js';
+import { prent } from './beelden.js';
 import { el, ico, leefjaren, munt, rijk } from './basis.js';
 
 const lijst = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} of ${a.at(-1)}`);
@@ -75,14 +76,18 @@ export const leestekst = (k) => `${k.naam}. ${k.begrip}. ${k.kernidee} ${k.uitle
 
 const TREDE = (b) => (b.per ? [`${b.per} ${b.per === 1 ? 'punt' : 'punten'} per stuk`] : b.trap.map(([n, v], i, a) => `${i + 1 < a.length ? `${n}${a[i + 1][0] - 1 > n ? ` tot ${a[i + 1][0] - 1}` : ''}` : `${n} of meer`}: ${v} punten`));
 // Levenswerk met stand (z = beeld, p = speler).
-export function levenswerk(R, b, { z = null, p = 0, knop = false } = {}) {
+// kort: enkel de prent, de naam en de stand (de rest staat in de grote tegel bij aanwijzen).
+export function levenswerk(R, b, { z = null, p = 0, knop = false, kort = false } = {}) {
   const x = R.bonussen[b];
   const nu = z && z.sp[p].rijen ? telBonus(R, z, p, x) : null;
+  const punten = nu === null ? '' : `${bonusPunten(x, nu)} ${bonusPunten(x, nu) === 1 ? 'punt' : 'punten'}`;
+  if (kort) return el('button.lw.kort', { type: 'button', 'data-b': b, 'aria-label': `${x.naam}. ${platteTekst(x.tekst)}. Nu ${nu}, goed voor ${punten}` }, prent(`lw:${x.naam}`), el('b.lw-naam', {}, x.naam), el('span.lw-nu', {}, `Nu ${nu}: ${punten}`));
   return el(`${knop ? 'button' : 'div'}.lw`, { type: knop ? 'button' : undefined, 'data-b': b },
-    el('b.lw-naam', {}, ico('zegel'), x.naam),
+    prent(`lw:${x.naam}`),
+    el('b.lw-naam', {}, x.naam),
     el('span.lw-tekst', {}, rijk(x.tekst)),
     el('span.lw-trap', {}, TREDE(x).map((t) => el('span', {}, t))),
-    nu === null ? null : el('span.lw-nu', {}, `${z.fase === 'einde' ? '' : 'Nu '}${nu}, goed voor ${bonusPunten(x, nu)} ${bonusPunten(x, nu) === 1 ? 'punt' : 'punten'}`));
+    nu === null ? null : el('span.lw-nu', {}, `${z.fase === 'einde' ? '' : 'Nu '}${nu}, goed voor ${punten}`));
 }
 
 // Paradigmaverschuiving van een ronde, met de stand van elke speler.
@@ -91,5 +96,17 @@ export function doeltegel(R, z, ronde) {
   const klaar = z.uitslag[ronde];
   const tel = klaar ? klaar.tel : z.sp.map((_, p) => telDoel(R, z, p, d));
   return { d, tel, pt: klaar ? klaar.pt : null, prijs: R.doelpunten[ronde], naam: RONDENAAM[ronde], klaar: !!klaar };
+}
+// Een doel in symbolen, voor de bovenbalk als er weinig plaats is.
+export function doelkort(d) {
+  const rij = (r) => el(`span.rij.r${r}`, {}, ico(`r${r}`)); const trad = (t) => el(`span.vlak.t${TRADTEKEN[t]}`, {}, ico(`t${TRADTEKEN[t]}`));
+  switch (d.tel) {
+    case 'rij': return [ico('mens'), 'in', rij(d.x)];
+    case 'boekenRij': return [ico('boek'), 'in', rij(d.x)];
+    case 'boekenTrad': return [ico('boek'), 'op', trad(d.x)];
+    case 'tradBoek': return [trad(d.x), 'met', ico('boek')];
+    case 'sets': return [ico('boek'), 'in', rij(0), rij(1), rij(2)];
+    default: return [ico('mens'), 'in totaal'];
+  }
 }
 export { BOEKKOST };
