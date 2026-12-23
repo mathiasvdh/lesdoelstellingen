@@ -290,6 +290,9 @@ h1, h2, h3, h4, p { margin: 0; }
 .groot-knop .i { font-size: 1.5rem; }
 .groot-knop span { display: grid; line-height: 1.2; }
 .groot-knop small { font-weight: 400; font-size: .86rem; }
+.venster a { color: #17507f; font-weight: 600; text-underline-offset: .16em; }
+.licenties summary { cursor: pointer; font-weight: 600; color: #17507f; }
+.licenties pre { margin: .6rem 0 0; padding: .7rem .9rem; max-height: 14rem; overflow: auto; white-space: pre-wrap; background: var(--papier2); border-radius: .4rem; font: .82rem/1.4 ui-monospace, monospace; }
 .link { border: 0; background: none; padding: 0; color: #17507f; text-decoration: underline; text-underline-offset: .16em; font-weight: 600; }
 .start > .link { margin-top: auto; padding-top: 1.4rem; align-self: flex-start; }
 .geen3d { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: .6rem; background: var(--papier); padding: 2rem; text-align: center; font-size: 1.1rem; }

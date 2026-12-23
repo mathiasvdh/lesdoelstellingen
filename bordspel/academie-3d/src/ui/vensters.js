@@ -6,7 +6,7 @@ import { MAKERS } from './iconenlijst.js';
 import { NIVEAUS } from '../spel/computer.js';
 import { eindscore, winnaars } from '../engine/motor.js';
 import { doeltegel, grotekaart, leestekst, levenswerk } from './kaart.js';
-import { heeftPortret, portret } from './portret.js';
+import { portret } from './portret.js';
 import { dier, prent } from './beelden.js';
 import { kanVoorlezen, leesVoor, zwijg } from '../audio/stem.js';
 import { $, $$, el, ico, leeg, munt, rijk, voeg } from './basis.js';
@@ -234,12 +234,15 @@ function kiesPaar(op) {
 }
 
 export function over(R) {
-  const metPortret = R.kaarten.filter(heeftPortret).length;
+  // De eerste versie van de app staat enkel op de website naast deze, niet in een los bestand of een ingebed venster.
+  const opSite = location.protocol.startsWith('http') && self === top;
   return venster('Over dit spel', [
     el('p', {}, 'De Academie is een spel over filosofen. De opbouw van het spel volgt Wingspan van Elizabeth Hargrave (Stonemaier Games). De Academie is een eigen bewerking en geen officiële uitgave.'),
-    el('p', {}, `Het spel telt ${R.kaarten.length} denkers. ${metPortret && metPortret < R.kaarten.length ? `Daarvan hebben er ${metPortret} een getekend portret. ` : ''}De feiten zijn nagekeken in december 2026.`),
-    el('p', {}, `Iconen: game-icons.net, licentie CC BY 3.0, makers ${MAKERS.join(', ')}. Letters: Vollkorn en Atkinson Hyperlegible Next, licentie SIL OFL. 3D: three.js, licentie MIT. Samen spelen: PeerJS, licentie MIT.`),
+    el('p', {}, `Het spel telt ${R.kaarten.length} denkers. De feiten zijn nagekeken in december 2026. De portretten zijn vrije tekeningen in de stijl van een linosnede. Van veel oude denkers bestaat geen portret uit hun eigen tijd.`),
+    el('p', {}, 'Iconen: ', el('a', { href: 'https://game-icons.net/', target: '_blank', rel: 'noopener' }, 'game-icons.net'), `, makers ${MAKERS.join(', ')}, licentie `, el('a', { href: 'https://creativecommons.org/licenses/by/3.0/', target: '_blank', rel: 'noopener' }, 'CC BY 3.0'), '. De kleuren zijn aangepast. Letters: Vollkorn en Atkinson Hyperlegible Next, licentie SIL OFL. 3D: three.js, licentie MIT. Samen spelen: PeerJS, licentie MIT.'),
     el('p', {}, 'Het spel bewaart enkel op dit toestel wat je instelt en waar je zit. Er gaan geen gegevens naar een server. Speel je samen online, dan zoekt een openbare dienst (PeerJS) de verbinding tussen de toestellen.'),
+    opSite ? el('p', {}, el('a', { href: 'klassiek/' }, 'Naar de eerste versie van de app')) : null,
+    el('details.licenties', {}, el('summary', {}, 'Volledige licentieteksten'), el('pre', { tabIndex: 0 }, (document.getElementById('licenties')?.textContent || '').replaceAll('<\\/', '</'))),
   ], { klas: 'klein-venster', knoppen: [['Sluiten', null, true]] });
 }
 export { eindscore, platteTekst };

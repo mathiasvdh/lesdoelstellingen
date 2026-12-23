@@ -1,165 +1,188 @@
-# Wingspan → De Academie: Volledige Mechaniekenanalyse
+# Wingspan → De Academie: volledige mechaniekenanalyse
 
-## 1. Mapping Wingspan → De Academie
+> Dit document komt uit het spel zelf (`node gereedschap/documenten.mjs` in de map `academie-3d`). De beweringen over de oude app zijn nagekeken in de code van `app/klassiek`.
 
-| Wingspan | De Academie | Status |
-|---|---|---|
-| Food (5 types: invertebrates, seeds, fish, fruit, rodents) | Ideeen (5 types: Weegschaal, Oog, Spiegel, Passer, Sfeer) | CORRECT |
-| Eggs | Boeken | CORRECT |
-| Bird cards | Filosofenkaarten | CORRECT |
-| Forest / Gain Food | Lezen / Kennis vergaren | CORRECT |
-| Grassland / Lay Eggs | Schrijven / Publiceren | CORRECT |
-| Wetland / Draw Cards | Spreken / Dialoog voeren | CORRECT |
-| Birdfeeder (dice tower) | Bibliotheek | CORRECT |
-| Card tray (3 open cards) | Open kaarten | ONVOLLEDIG - geen reset per ronde |
-| Nest types (bowl/cavity/ground/platform/star) | ONTBREEKT | ONTBREEKT |
-| Egg cost per column (0/1/1/2/2) | ONTBREEKT | ONTBREEKT |
-| Bonus conversions (card→food, food→egg, egg→card) | ONTBREEKT | ONTBREEKT |
-| Caching mechanic (food on birds) | ONTBREEKT | ONTBREEKT |
-| Predator mechanic | ONTBREEKT | ONTBREEKT |
-| Teal powers (end of round) | ONTBREEKT | ONTBREEKT |
-| End-of-round goals (competitive) | Paradigmaverschuivingen (niet geimplementeerd) | ONTBREEKT |
-| Bonus cards (personal objectives) | Levenswerk (niet geimplementeerd) | ONTBREEKT |
-| Wingspan value (numeric) | Geen equivalent | ONTBREEKT |
-| Brown powers (when activated) | "Tijdens Onderzoek" - FOUT | TERMINOLOGIE |
-| Pink powers (between turns) | Tijdgeest | CORRECT |
-| White powers (when played) | Bij Aanstelling | CORRECT |
+Van de 29 mechanieken hieronder werkten er in de oude app 6 zoals in Wingspan, 11 deels en 12 niet. In de nieuwe versie zitten ze er allemaal in. Waar "eigen invulling" staat, wijkt De Academie met opzet af.
 
 ---
 
-## 2. Rij-progressie: Wingspan vs Huidige versie
+## 1. Alle mechanieken naast elkaar
 
-### LEZEN (Forest / Gain Food)
+### Verloop
 
-| Filosofen | Wingspan | Huidig (FOUT) | Nieuw |
-|---|---|---|---|
-| 0 | 1 food | 1 idee | 1 idee |
-| 1 | 1 food + card→food | 1 idee | 1 idee + kaart→idee |
-| 2 | 2 food | 2 ideeen | 2 ideeen |
-| 3 | 2 food + card→food | 2 ideeen + hergooi | 2 ideeen + kaart→idee |
-| 4 | 3 food | 3 ideeen | 3 ideeen |
-| 5 | 3 food + card→food | 3 ideeen + hergooi | 3 ideeen + kaart→idee |
+| Mechaniek | Wingspan | Oude app | Stand oude app | Nieuwe versie |
+|---|---|---|---|---|
+| Rondes en beurten | 4 rondes met 8, 7, 6 en 5 beurten | hetzelfde | zoals Wingspan | hetzelfde |
+| Startspeler | schuift elke ronde door | speler 1 begon elke ronde | ontbrak of week af | het toeval kiest de eerste, daarna schuift het door |
+| Begin | 5 vogels en 5 voedsel, samen 5 houden; 1 van 2 bonuskaarten | hetzelfde | zoals Wingspan | hetzelfde, met denkers, ideeën en levenswerken |
+| Kaart spelen | voedsel betalen; 2 andere tellen als 1 ontbrekend | hetzelfde, maar de app koos welke ideeën en boeken weggingen | deels | hetzelfde, de speler kiest |
+| Eieren per plaats | 0, 1, 1, 2 en 2 | hetzelfde, met boeken | zoals Wingspan | hetzelfde, met boeken |
 
-### SCHRIJVEN (Grassland / Lay Eggs)
+### Rijen en bronnen
 
-| Filosofen | Wingspan | Huidig (FOUT) | Nieuw |
-|---|---|---|---|
-| 0 | 2 eggs | 1 boek (FOUT) | 2 boeken |
-| 1 | 2 eggs + food→egg | 1 boek | 2 boeken + idee→boek |
-| 2 | 3 eggs | 2 boeken | 3 boeken |
-| 3 | 3 eggs + food→egg | 2 boeken | 3 boeken + idee→boek |
-| 4 | 4 eggs | 3 boeken | 4 boeken |
-| 5 | 4 eggs + food→egg | 3 boeken | 4 boeken + idee→boek |
+| Mechaniek | Wingspan | Oude app | Stand oude app | Nieuwe versie |
+|---|---|---|---|---|
+| Opbrengst van de rijen | voedsel 1 1 2 2 3 3, eieren 2 2 3 3 4 4, kaarten 1 1 2 2 3 3 | de app volgde Wingspan, de spelregels zeiden iets anders | deels | hetzelfde, in het spel en in de spelregels |
+| Ruilen in een rij | bij 1, 3 en 5 vogels | enkel in het solospel, bij 3 en 5 | deels | bij 1, 3 en 5 denkers |
+| Voederhuisje | een genomen dobbelsteen blijft weg tot het leeg is | een gepakte steen werd meteen opnieuw gegooid | ontbrak of week af | hetzelfde als Wingspan |
+| Zesde zijde van de steen | twee soorten voedsel, kies er een | joker, maar in het solospel telde je keuze niet | deels | Wilde Idee: telt als elk idee (eigen invulling) |
+| Opnieuw gooien | mag als alle stenen gelijk zijn | kon niet, er lagen altijd vijf stenen | ontbrak of week af | hetzelfde als Wingspan |
+| Open kaarten | 3, aangevuld na je beurt, vervangen na elke ronde | meteen aangevuld, vervangen na elke ronde | deels | hetzelfde als Wingspan |
 
-### SPREKEN (Wetland / Draw Cards)
+### Krachten
 
-| Filosofen | Wingspan | Huidig (FOUT) | Nieuw |
-|---|---|---|---|
-| 0 | 1 card | 1 kaart (alleen stapel) | 1 kaart (open OF stapel) |
-| 1 | 1 card + egg→card | 1 kaart | 1 kaart + boek→kaart |
-| 2 | 2 cards | 1 kaart + open | 2 kaarten |
-| 3 | 2 cards + egg→card | 2 kaarten | 2 kaarten + boek→kaart |
-| 4 | 3 cards | 2 kaarten + open | 3 kaarten |
-| 5 | 3 cards + egg→card | 3 kaarten | 3 kaarten + boek→kaart |
+| Mechaniek | Wingspan | Oude app | Stand oude app | Nieuwe versie |
+|---|---|---|---|---|
+| Krachten doen wat er staat | ja | 64 van de 170 deden precies wat er stond, 26 deden nooit iets | ontbrak of week af | alle krachten: tekst en werking komen uit dezelfde gegevens |
+| Bruin: bij elke rij-actie | van rechts naar links, je mag weigeren | van rechts naar links | zoals Wingspan | hetzelfde als Wingspan |
+| Wit: bij het spelen | een keer | 6 van de 32 klopten volledig | deels | hetzelfde als Wingspan |
+| Roze: tijdens de beurt van een ander | een keer tussen twee beurten | 1 van de 9 deed iets | ontbrak of week af | hetzelfde als Wingspan, met de naam Tijdgeest |
+| Einde van de ronde en van het spel | enkel in de uitbreidingen | 14 groenblauwe en 9 gele krachten | zoals Wingspan | 8 groenblauwe en 8 gele krachten (eigen invulling) |
+| Voedsel bewaren op een kaart | 1 punt per stuk | de app kon het, maar geen enkele kaart gebruikte het | ontbrak of week af | ideeën bewaren, 1 punt per stuk |
+| Kaarten onder een vogel | uit de hand of van de stapel | altijd de bovenste van de stapel | deels | citeren, uit de hand of van de stapel |
+| Jagen op vleugelwijdte | bovenste kaart omdraaien: kleiner dan de grens? | bestond niet | ontbrak of week af | Navolging en Kritiek: later of vroeger geboren dan de grens? (eigen invulling) |
+| Jagen met dobbelstenen | gooi de stenen buiten het voederhuisje | bestond niet | ontbrak of week af | Onderzoek: gooi de stenen buiten de Bibliotheek |
+| Kracht herhalen | op 3 vogels | bestond niet | ontbrak of week af | op 4 denkers |
+| Tweede kaart spelen | op 10 vogels | bestond niet | ontbrak of week af | op 11 denkers |
+| Krachten voor alle spelers | op 18 vogels | stond op 3 kaarten, de app voerde het anders uit | ontbrak of week af | op 16 denkers |
 
-**BELANGRIJK**: In Wingspan kan je ALTIJD kiezen uit open tray OF stapel. Dat geldt voor elke kaart die je trekt.
+### Doelen en punten
+
+| Mechaniek | Wingspan | Oude app | Stand oude app | Nieuwe versie |
+|---|---|---|---|---|
+| Nestsoorten | kom, holte, grond, platform en ster | tradities, met eclectisch als ster | zoals Wingspan | hetzelfde: vier tradities, eclectisch telt overal mee |
+| Doel per ronde | vergelijken met de anderen, van 4 punten in ronde 1 tot 7 in ronde 4 | het aantal zelf waren de punten, zonder vergelijken | ontbrak of week af | paradigmaverschuivingen, geteld zoals in Wingspan |
+| Bonuskaarten | 26, elk een keer, met trappen of punten per stuk | 14, met een vaste bonus; twee spelers konden dezelfde hebben | deels | 26 levenswerken, elk een keer, met trappen of punten per stuk |
+| Overgebleven voedsel | enkel bij gelijke stand | 1 punt volgens de documenten, 0 in de app | deels | enkel bij gelijke stand |
+| Alleen spelen | Automa met eigen kaarten | Automaat in de spelregels, in de app geen tegenstander | deels | Automaat aan tafel; op de computer 1, 2 of 3 computerspelers op drie niveaus (eigen invulling) |
+| Kaarten | 170 verschillende vogels | 170 kaarten, Quine twee keer | deels | 170 verschillende denkers |
 
 ---
 
-## 3. Boekkosten per kolom (Egg Cost - ONTBREEKT)
+## 2. Rij-progressie
+
+De opbrengst hangt af van het aantal denkers dat er al staat.
+
+| Denkers in de rij | Lezen: ideeën | Schrijven: boeken | Spreken: kaarten | Ruilen |
+|---|---|---|---|---|
+| 0 | 1 | 2 | 1 |  |
+| 1 | 1 | 2 | 1 | kaart → idee, idee → boek, boek → kaart |
+| 2 | 2 | 3 | 2 |  |
+| 3 | 2 | 3 | 2 | kaart → idee, idee → boek, boek → kaart |
+| 4 | 3 | 4 | 3 |  |
+| 5 | 3 | 4 | 3 | kaart → idee, idee → boek, boek → kaart |
+
+Bij Spreken kies je voor elke kaart opnieuw: een open kaart of de stapel.
+
+---
+
+## 3. Boekkosten per kolom
 
 | Kolom | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
 | Boekkosten | 0 | 1 | 1 | 2 | 2 |
 
-De speler moet boeken opofferen (van willekeurige filosofen) om een filosoof te plaatsen in kolom 2+.
+De speler haalt die boeken weg bij denkers naar keuze.
 
 ---
 
-## 4. Nesttypes → Traditie (NIEUW SYSTEEM)
+## 4. Nestsoorten → traditie
 
-### Ontwerp: "Traditie" (4 types + 1 wild)
-
-| Type | Icoon | Beschrijving | Voorbeelden |
+| Traditie | Betekenis | Aantal denkers | Voorbeelden |
 |---|---|---|---|
-| Contemplatief | De Denker | Innerlijke reflectie, metafysica | Plato, Descartes, Husserl, Heidegger |
-| Empirisch | Het Experiment | Observatie, wetenschap, ervaring | Aristoteles, Bacon, Locke, Hume, Popper |
-| Dialectisch | Het Debat | Dialoog, synthese, tegenstelling | Socrates, Hegel, Marx, Habermas |
-| Normatief | De Wet | Ethiek, politiek, hoe het moet zijn | Kant, Mill, Rawls, Arendt, De Beauvoir |
-| Eclectisch (wild) | De Ster | Grensoverschrijdend, universeel | Aristoteles, Leibniz, Eco |
+| contemplatief | innerlijke reflectie en metafysica | 38 | Anaximander, René Descartes, Martin Heidegger, Avicenna (Ibn Sina), Henri Bergson |
+| empirisch | observatie, wetenschap en ervaring | 38 | Thales van Milete, Adam Smith, Willard Van Orman Quine, Ibn Khaldun, Thomas Kuhn |
+| dialectisch | dialoog, synthese en tegenstelling | 37 | Heraclitus, Friedrich Engels, Richard Rorty, Empedocles, Julia Kristeva |
+| normatief | ethiek en politiek, hoe het moet zijn | 39 | Diogenes van Sinope, Thomas More, Hannah Arendt, Confucius, Amartya Sen |
+| eclectisch | over de grenzen heen | 18 | Aristoteles, Denis Diderot, Simone Weil, Hilary Putnam, Susanne K. Langer |
 
-### Functie
-- Elke filosoof heeft precies 1 traditie
-- Gebruikt voor: Ronde-doelen, Levenswerk-kaarten, sommige krachten
-- "Eclectisch" telt als elke traditie (zoals Star nest in Wingspan)
+Een eclectische denker telt bij elke traditie mee, zoals een sternest in Wingspan. Tradities tellen voor paradigmaverschuivingen, levenswerken en sommige krachten.
 
 ---
 
-## 5. Invloed (equivalent van Wingspan-waarde)
+## 5. Vleugelwijdte → geboortejaar
 
-Elke filosoof krijgt een "Invloed"-getal (1-9) dat de historische reikwijdte vertegenwoordigt.
-- Gebruikt voor ronde-doelen ("meeste filosofen met invloed > 5")
-- Gebruikt voor sommige krachten ("als invloed van filosoof < 4, citeer een kaart")
+In een eerdere versie had elke filosoof een invloed van 1 tot 9. Dat getal is weg. Het rangschikte denkers op belang en daar bestaat geen eerlijke meetlat voor. Het geboortejaar is een feit, is op te zoeken en geeft de jacht een betekenis:
 
----
-
-## 6. Krachttypes (uitgebreid)
-
-| Kleur | Wingspan | De Academie | Timing |
-|---|---|---|---|
-| Bruin | When Activated | Tijdens de beurt | Bij rijactivatie, rechts→links |
-| Roze | Once Between Turns | Tussen beurten | Bij medespelers actie |
-| Wit | When Played | Bij Aanstelling | Eenmalig bij spelen |
-| Groenblauw | End of Round | Einde van de ronde | Na laatste beurt van de ronde |
-| Geel | Game End | Einde van het spel | Bij eindtelling |
+- **Navolging**: draai de bovenste kaart om. Is die denker later geboren dan het jaartal op de kaart? Dan schuif je de kaart eronder. Zo wordt Plato gelezen door wie na hem kwam.
+- **Kritiek**: hetzelfde, maar dan voor wie vroeger geboren is. Een denker geeft kritiek op voorgangers.
 
 ---
 
-## 7. Terminologie-herwerking
+## 6. Krachttypes
 
-| OUD (fout) | NIEUW (correct) |
+| Kleur | Wingspan | De Academie | Wanneer | Aantal in Wingspan | Aantal in De Academie |
+|---|---|---|---|---|---|
+| bruin | When activated | Tijdens de beurt | Werkt telkens als je de actie van deze rij kiest, van rechts naar links. | 116 | 110 |
+| wit | When played | Bij aanstelling | Werkt een keer, op het moment dat je deze denker aanstelt. | 36 | 34 |
+| roze | Once between turns | Tijdgeest | Werkt tijdens de beurt van een ander, hoogstens een keer tussen twee van jouw beurten. | 12 | 10 |
+| groenblauw | End of round (uitbreiding) | Einde van de ronde | Werkt na de laatste beurt van elke ronde, voor de paradigmaverschuiving geteld wordt. | 0 | 8 |
+| geel | Game end (uitbreiding) | Einde van het spel | Levert op het einde van het spel extra punten op. | 0 | 8 |
+
+Wingspan heeft ook 6 vogels zonder kracht. In De Academie heeft elke denker een kracht, met een zin die uitlegt wat die met het werk van de denker te maken heeft.
+
+---
+
+## 7. Terminologie
+
+| Eerdere versie | Nu |
 |---|---|
 | Tijdens Onderzoek | Tijdens de beurt |
-| N.v.t. | Tussen beurten |
-| Bij Aanstelling | Bij Aanstelling |
-| N.v.t. | Einde van de ronde |
-| N.v.t. | Einde van het spel |
+| Tussen beurten | Tijdgeest |
+| Bij Aanstelling | Bij aanstelling |
+| n.v.t. | Einde van de ronde |
+| n.v.t. | Einde van het spel |
+| Referentie | geciteerde kaart |
+| Opgeslagen idee | bewaard idee |
+| Invloed | geboortejaar |
 
 ---
 
-## 8. Ontbrekende Mechanieken (prioriteit)
+## 8. Mechanieken die er nu bij zijn
 
-### 8a. Caching (Idee-opslag op filosoof)
-Sommige filosofen laten je ideeen OP de kaart opslaan. Die ideeen kun je niet meer uitgeven, maar ze zijn elk 1 VP waard.
-Filosofisch: "Intellectueel kapitaal" - de denker slaat kennis op.
-
-### 8b. Roofdier/Predator-mechaniek
-Filosoof kijkt naar de bovenste kaart van de stapel. Als de invloed binnen een bepaald bereik valt, wordt de kaart geciteerd (tucked). Anders gebeurt er niets.
-Filosofisch: "Kritische analyse" - de filosoof probeert een ander werk te incorporeren.
-
-### 8c. Bonus-conversies
-- Lezen: optioneel 1 kaart inleveren → 1 extra idee
-- Schrijven: optioneel 1 idee betalen → 1 extra boek
-- Spreken: optioneel 1 boek inleveren → 1 extra kaart
+- **Bewaren** (Wingspan: cache). Een idee op een denker is 1 punt waard, maar je kan er niet meer mee betalen.
+- **Navolging, Kritiek en Onderzoek** (Wingspan: roofvogels). Je hebt geluk nodig: de bovenste kaart of de stenen beslissen.
+- **Ruilen** bij 1, 3 en 5 denkers in een rij.
+- **Herhalen**: een denker gebruikt de bruine kracht van een andere denker.
+- **Een extra denker aanstellen** met een witte kracht.
+- **Krachten voor iedereen**: op 16 denkers (Wingspan: 18). Peter Singer geeft alle spelers een idee Ethiek.
+- **Roze krachten die werken**: ze letten op wat een ander doet, bijvoorbeeld een denker aanstellen in Lezen.
 
 ---
 
-## 9. Open Kaartenrij
+## 9. Open kaarten
 
-- Altijd 3 kaarten open zichtbaar
-- Bij Spreken: elke kaart mag uit open rij OF stapel komen
-- Aan het EINDE van elke ronde: alle 3 open kaarten worden weggegooid en vervangen
+- Er liggen altijd 3 kaarten open.
+- Neem je er een, dan wordt de plaats op het einde van je beurt aangevuld.
+- Aan het einde van elke ronde worden alle 3 de kaarten vervangen.
 
 ---
 
-## 10. Eindscore (volledig)
+## 10. Eindscore
 
 | Bron | Punten |
 |---|---|
-| Filosoof-VP | Waarde op kaart |
-| Boeken | 1 per boek op bord |
-| Referenties (tucked) | 1 per geciteerde kaart |
-| Opgeslagen ideeen (cached) | 1 per idee op filosoof |
-| Ronde-doelen | Punten uit Paradigmaverschuivingen |
-| Levenswerk | Bonuspunten uit persoonlijk doel |
-| Overgebleven ideeen | 1 per ongebruikt idee (tiebreaker) |
+| Denkers | waarde op de kaart |
+| Boeken | 1 per boek |
+| Geciteerde kaarten | 1 per kaart |
+| Bewaarde ideeën | 1 per idee op een denker |
+| Paradigmaverschuivingen | volgens je plaats, per ronde |
+| Levenswerk | volgens de trap op de kaart |
+| Gele krachten | volgens de kaart |
+| Overgebleven ideeën | enkel bij een gelijke stand |
+
+---
+
+## 11. De kaartensets naast elkaar
+
+|  | Wingspan | De Academie |
+|---|---|---|
+| Kaarten | 170 | 170 |
+| Punten per kaart, gemiddeld | 4,02 | 4,15 |
+| Plaats voor eieren of boeken, gemiddeld | 2,85 | 2,79 |
+| Kost 0 | 3 kaarten, 1,3 punten | 2 kaarten, 1,0 punten |
+| Kost 1 | 50 kaarten, 2,4 punten | 44 kaarten, 2,7 punten |
+| Kost 2 | 67 kaarten, 3,9 punten | 73 kaarten, 4,0 punten |
+| Kost 3 | 50 kaarten, 5,9 punten | 51 kaarten, 5,8 punten |
+| Bonuskaarten | 26 | 26 |
+| Doelen per ronde | 16 | 16 |
