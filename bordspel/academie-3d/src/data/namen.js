@@ -1,0 +1,20 @@
+// Korte naam voor kleine plaatsen (plaquette, logboek). Standaard: het laatste woord van de naam.
+const KORT = {
+  'Thales van Milete': 'Thales', 'Diogenes van Sinope': 'Diogenes', 'Marcus Aurelius': 'Marcus Aurelius', 'Averroes (Ibn Rushd)': 'Averroes', 'Avicenna (Ibn Sina)': 'Avicenna',
+  'Anselmus van Canterbury': 'Anselmus', 'Thomas van Aquino': 'Thomas van Aquino', 'Willem van Ockham': 'Ockham', 'Thomas More': 'Thomas More', 'Simone de Beauvoir': 'De Beauvoir',
+  'Willard Van Orman Quine': 'Quine', 'Hildegard van Bingen': 'Hildegard', 'Christine de Pizan': 'Christine de Pizan', 'Nicolaas van Cusa': 'Cusanus', 'Wang Yangming': 'Wang Yangming',
+  'Zhu Xi': 'Zhu Xi', 'Ibn Khaldun': 'Ibn Khaldun', 'bell hooks': 'bell hooks', 'Pico della Mirandola': 'Pico', 'Giovanni Pico della Mirandola': 'Pico', 'Giordano Bruno': 'Bruno',
+  'Mary Wollstonecraft': 'Wollstonecraft', 'Olympe de Gouges': 'De Gouges', 'Harriet Taylor Mill': 'Taylor Mill', 'John Stuart Mill': 'J.S. Mill', 'Edith Stein': 'Edith Stein', 'Simone Weil': 'Simone Weil',
+  'Ferdinand de Saussure': 'De Saussure', 'Al-Kindi': 'Al-Kindi', 'Al-Farabi': 'Al-Farabi', 'Al-Ghazali': 'Al-Ghazali', 'Zeno van Citium': 'Zeno', 'Petrus Abaelardus': 'Abaelardus', 'Michel de Montaigne': 'Montaigne',
+  'Nicolas de Condorcet': 'Condorcet', 'Francis Bacon': 'Francis Bacon', 'Roger Bacon': 'Roger Bacon', 'Adam Smith': 'Adam Smith', 'William James': 'William James', 'Charles Taylor': 'Charles Taylor',
+  'Johannes Duns Scotus': 'Duns Scotus', 'Byung-Chul Han': 'Byung-Chul Han', 'Amartya Sen': 'Amartya Sen', 'Cornel West': 'Cornel West',
+};
+export function korteNaam(naam) {
+  if (KORT[naam]) return KORT[naam];
+  const zonder = naam.replace(/\s*\(.*\)/, '');
+  const w = zonder.split(' ');
+  if (w.length === 1) return zonder;
+  const i = w.findIndex((x, j) => j > 0 && /^(van|von|de|der|den|du|di|da|la|le|al|ibn)$/i.test(x));
+  if (i > 0) return w.slice(i).join(' ').replace(/^./, (x) => x.toUpperCase());
+  return w[w.length - 1];
+}

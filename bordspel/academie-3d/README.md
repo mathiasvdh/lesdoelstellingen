@@ -1,0 +1,52 @@
+# De Academie 3D: broncode
+
+Hier staat alles waaruit de app gemaakt wordt. De app zelf is een enkel bestand: `../app/index.html`. GitHub Pages zet dat bestand online. De oude app staat in `../app/klassiek/`. Met `../app/manifest.webmanifest` en de pictogrammen ernaast kan je het spel op het beginscherm van een gsm zetten; de pictogrammen komen van `gereedschap/icoon.cjs`.
+
+## Aan de slag
+
+Nodig: [Node.js](https://nodejs.org) (gemaakt en getest met versie 22).
+
+| Opdracht | Wat die doet |
+|---|---|
+| `npm install` | haalt de hulpmiddelen op, een keer nodig |
+| `npm run build` | maakt `../app/index.html` |
+| `npm test` | controleert of de regels, de krachten, de beurten en het online spelen nog kloppen |
+| `npm run documenten` | maakt de spelregels, de denkerslijst, de analyses, het verslag en de leerlingenhandleiding opnieuw |
+| `npm run sim -- 4 1000 denker wingspan academie` | speelt 1000 partijen met 4 computerspelers in elk spel en toont de cijfers naast elkaar op het scherm |
+| `npm run meten` | speelt alle partijen voor de documenten opnieuw en bewaart de cijfers in `sim/uitslagen/`; dat duurt een half uur of langer |
+
+## Iets aanpassen
+
+| Wat | Waar |
+|---|---|
+| Jaren, herkomst, kernwerk en kernidee van een denker | `src/data/denkers.js` |
+| Traditie, rij, kost, punten, boeken en kracht van een denker | `src/data/spelwaarden.js` |
+| Paradigmaverschuivingen en levenswerken | `src/data/set.js` |
+| Spelregels | `src/data/regels.js` |
+| Hoe sterk de computers spelen | `src/spel/computer.js` |
+| Rondleiding | `src/ui/rondleiding.js` |
+| Portretten | `gereedschap/lino/denkers/`, zie `gereedschap/lino/HANDLEIDING.md` |
+
+Draai daarna `npm test`, `npm run build` en `npm run documenten`. Pas de documenten niet met de hand aan: `spelregels.md`, `denkers.md`, `ontwerpdocument.md`, `analyse-wingspan-mapping.md`, `balans-analyse.md`, `vergelijking-wingspan.html` en `playtest/handleiding-leerlingen.html` worden telkens overschreven.
+
+Verander je spelwaarden, dan kloppen de metingen in `sim/uitslagen/` niet meer. Draai dan `npm run meten` en daarna `npm run documenten`. Verander je de spelmotor, meet dan ook Wingspan opnieuw: `npm run meten -- wingspan`.
+
+De schermbeelden in de handleiding maak je met `node gereedschap/handleiding/beelden.cjs`. Daarvoor is [Playwright](https://playwright.dev) met Chromium nodig.
+
+## Mappen
+
+| Map | Inhoud |
+|---|---|
+| `src/engine` | de spelmotor, voor De Academie en voor Wingspan |
+| `src/data` | denkers, krachten, doelen en spelregels |
+| `src/bots` | de computerspelers |
+| `src/spel` | een partij: beurten, wat een speler mag zien, alleen spelen |
+| `src/scene` | de 3D-tafel |
+| `src/ui` | kaarten, knoppen en vensters |
+| `src/net` | samen online spelen |
+| `src/audio` | geluid en voorlezen |
+| `sim` | simulaties, met Wingspan en de oude app als vergelijking |
+| `gereedschap` | maakt documenten, iconen en portretten |
+| `test` | testen |
+
+Naast deze map staan nog bestanden van de oude versie: `../kaarten.json`, `../rebalance.js`, `../rebalance.py`, `../analyze_cards.py` en `../app/rebalance.py`. Het spel gebruikt ze niet meer.

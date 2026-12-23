@@ -1,0 +1,287 @@
+{
+  "spel": "De Academie, bestaande versie (app/klassiek)",
+  "meting": "vuistregel-2",
+  "bot": "vuistregel",
+  "instellingen": {
+    "vuistregel": {
+      "epsilon": 0
+    }
+  },
+  "startwaarden": [
+    50000001,
+    50002000
+  ],
+  "engine": {
+    "cards.js": "f94e36c9152e",
+    "game.js": "e517718e5594"
+  },
+  "tijd": {
+    "seconden": 2.7,
+    "werkers": 3,
+    "partijenPerSeconde": 744.2
+  },
+  "spelers": 2,
+  "partijen": 2000,
+  "score": {
+    "gemiddeld": 100.57,
+    "sd": 18.59,
+    "p10": 78,
+    "mediaan": 100,
+    "p90": 124,
+    "foutmarge": 0.58
+  },
+  "winnaar": 109.89,
+  "marge": {
+    "gemiddeld": 18.64,
+    "mediaan": 15
+  },
+  "eersteLaatste": 18.64,
+  "categorie": {
+    "kaarten": 41.1,
+    "bonus": 4.34,
+    "doelen": 14.29,
+    "eieren": 25.95,
+    "opgeslagen": 0,
+    "geciteerd": 11.46,
+    "overig": 3.43
+  },
+  "aandeel": {
+    "kaarten": 40.9,
+    "bonus": 4.3,
+    "doelen": 14.2,
+    "eieren": 25.8,
+    "opgeslagen": 0,
+    "geciteerd": 11.4,
+    "overig": 3.4
+  },
+  "acties": {
+    "aanstellen": 40.1,
+    "lezen": 5.4,
+    "schrijven": 40.5,
+    "spreken": 13.9
+  },
+  "actiesPerRonde": [
+    {
+      "aanstellen": 37.3,
+      "lezen": 13,
+      "schrijven": 28.2,
+      "spreken": 21.5
+    },
+    {
+      "aanstellen": 39.6,
+      "lezen": 4.8,
+      "schrijven": 36.2,
+      "spreken": 19.4
+    },
+    {
+      "aanstellen": 45.8,
+      "lezen": 0.6,
+      "schrijven": 45.3,
+      "spreken": 8.3
+    },
+    {
+      "aanstellen": 38.4,
+      "lezen": 0.1,
+      "schrijven": 60.6,
+      "spreken": 0.9
+    }
+  ],
+  "rijen": [
+    2.64,
+    4.25,
+    3.54
+  ],
+  "kaartenGespeeld": {
+    "gemiddeld": 10.43,
+    "sd": 1.96
+  },
+  "perStoel": [
+    {
+      "winst": 52.2,
+      "score": 101.12
+    },
+    {
+      "winst": 47.8,
+      "score": 100.02
+    }
+  ],
+  "leiderswissels": 1.98,
+  "leiderWint": [
+    66.5,
+    78.1,
+    85.2
+  ],
+  "tussenstand": [
+    16.79,
+    37.9,
+    65.42,
+    92.8
+  ],
+  "samenhang": {
+    "kaarten": 0.42,
+    "bonus": 0.23,
+    "doelen": 0.48,
+    "eieren": 0.54,
+    "opgeslagen": 0,
+    "geciteerd": 0.32,
+    "overig": 0.2
+  },
+  "samenhangActie": {
+    "aanstellen": 0.36,
+    "lezen": -0.31,
+    "schrijven": 0.28,
+    "spreken": -0.38
+  },
+  "scoreSamen": 0.19,
+  "rozePerPartij": 0.76,
+  "bruinPerSpeler": 35.09,
+  "extra": {
+    "gelijkeStandProcent": 1.7,
+    "krachten": {
+      "bruin": {
+        "opgeroepenPerPartij": 71.13,
+        "gewerktPerPartij": 70.18
+      },
+      "roze": {
+        "opgeroepenPerPartij": 1.62,
+        "gewerktPerPartij": 0.76
+      },
+      "wit": {
+        "opgeroepenPerPartij": 3.27,
+        "gewerktPerPartij": 2.58
+      },
+      "groenblauw": {
+        "opgeroepenPerPartij": 4.79,
+        "gewerktPerPartij": 4.67
+      }
+    },
+    "doelen": {
+      "Het Grote Debat": {
+        "keer": 638,
+        "gemiddeld": 2.63
+      },
+      "De Encyclopedie": {
+        "keer": 656,
+        "gemiddeld": 15.37
+      },
+      "De Analytische School": {
+        "keer": 674,
+        "gemiddeld": 2.28
+      },
+      "De Contemplatieve Traditie": {
+        "keer": 678,
+        "gemiddeld": 2.31
+      },
+      "De Dialoog der Tradities": {
+        "keer": 648,
+        "gemiddeld": 1.48
+      },
+      "Het Oeuvre": {
+        "keer": 651,
+        "gemiddeld": 5.66
+      },
+      "De Polymath": {
+        "keer": 700,
+        "gemiddeld": 3.41
+      },
+      "Intellectueel Kapitaal": {
+        "keer": 648,
+        "gemiddeld": 0
+      },
+      "Kritische Massa": {
+        "keer": 660,
+        "gemiddeld": 2.04
+      },
+      "De Ethische School": {
+        "keer": 693,
+        "gemiddeld": 1.59
+      },
+      "De Brede Academie": {
+        "keer": 660,
+        "gemiddeld": 1.12
+      },
+      "De Invloedrijken": {
+        "keer": 694,
+        "gemiddeld": 5.04
+      }
+    },
+    "levenswerken": {
+      "Stichter van een School": {
+        "gekozen": 155,
+        "gehaaldProcent": 69
+      },
+      "Meester-Lezer": {
+        "gekozen": 82,
+        "gehaaldProcent": 56.1
+      },
+      "De Synthese": {
+        "gekozen": 521,
+        "gehaaldProcent": 73.3
+      },
+      "Bibliothecaris": {
+        "gekozen": 482,
+        "gehaaldProcent": 99.2
+      },
+      "Kroniekschrijver": {
+        "gekozen": 312,
+        "gehaaldProcent": 79.8
+      },
+      "Universeel Genie": {
+        "gekozen": 232,
+        "gehaaldProcent": 53
+      },
+      "De Verzamelaar": {
+        "gekozen": 19,
+        "gehaaldProcent": 0
+      },
+      "Diep Denken": {
+        "gekozen": 533,
+        "gehaaldProcent": 68.9
+      },
+      "Meester-Schrijver": {
+        "gekozen": 493,
+        "gehaaldProcent": 90.3
+      },
+      "Redenaar": {
+        "gekozen": 320,
+        "gehaaldProcent": 82.8
+      },
+      "De Empirist": {
+        "gekozen": 290,
+        "gehaaldProcent": 72.4
+      },
+      "De Dialecticus": {
+        "gekozen": 152,
+        "gehaaldProcent": 59.9
+      },
+      "Intellectueel Kapitalist": {
+        "gekozen": 22,
+        "gehaaldProcent": 0
+      },
+      "De Boekenplank": {
+        "gekozen": 387,
+        "gehaaldProcent": 87.6
+      }
+    },
+    "overAanHetEinde": {
+      "stapel": 78.33,
+      "stapelLeegProcent": 0,
+      "ideeenPerSpeler": 11.58,
+      "handPerSpeler": 12.71
+    },
+    "metSchermstand": {
+      "tussenstand": [
+        17.05,
+        40.07,
+        70.6,
+        100.57
+      ],
+      "leiderswissels": 2.2,
+      "leiderWint": [
+        66.3,
+        76.9,
+        86.8
+      ]
+    }
+  }
+}
