@@ -8,7 +8,11 @@ export function speelPartij(R, bots, seed, { waarnemer = null } = {}) {
   const start = s.start;
   const ev = [];
   const M = new Motor(R, s, ev);
-  for (let p = 0; p < n; p++) M.doeOpzet(p, bots[p].opzet(s, p));
+  const goedkoop = s.sp.map((q) => q.opzet.kaarten.filter((c) => R.kaarten[c].kostTot <= 1).length);
+  const houdt = Array(n).fill(0);
+  for (let p = 0; p < n; p++) { const o = bots[p].opzet(s, p); houdt[p] = o.kaarten.length; M.doeOpzet(p, o); }
+  const eerste = Array(n).fill(0); // in de hoeveelste beurt stelt een speler zijn eerste denker aan
+  const bruinRonde = Array.from({ length: n }, () => [0, 0, 0, 0]);
   const acties = Array.from({ length: n }, () => Array.from({ length: 4 }, () => [0, 0, 0, 0]));
   const verloop = [];
   const beurten = [];
@@ -29,15 +33,17 @@ export function speelPartij(R, bots, seed, { waarnemer = null } = {}) {
       if (s.ronde !== ronde) { verloop.push(s.sp.map((_, p) => tussenstand(R, s, p))); ronde = s.ronde; }
     }
     const i = bots[d.p].kies(s);
+    const nu = s.ronde;
     if (d.k === 'hoofd') {
       const o = d.opt[i];
       acties[d.p][s.ronde][o.a === 'A' ? 0 : o.r + 1]++;
+      if (o.a === 'A' && !eerste[d.p]) eerste[d.p] = acties[d.p].flat().reduce((a, b) => a + b, 0);
       if (waarnemer && waarnemer.keuze) waarnemer.keuze(s, d, i);
     }
     M.doe(i, bots[d.p].extra ? bots[d.p].extra(s, i) : null);
     for (const e of ev) {
       if (e.e === 'kracht') {
-        if (e.kl === 'roze') roze++; else if (e.kl === 'bruin') bruin++; else if (e.kl === 'wit') wit++;
+        if (e.kl === 'roze') roze++; else if (e.kl === 'bruin') { bruin++; bruinRonde[e.p][nu]++; } else if (e.kl === 'wit') wit++;
         if (waarnemer && waarnemer.kracht) waarnemer.kracht(e);
       } else if (e.e === 'plaats') krachtTel[e.c] = (krachtTel[e.c] || 0) + 1;
       if (waarnemer && waarnemer.gebeurtenis) waarnemer.gebeurtenis(e, s);
@@ -53,6 +59,7 @@ export function speelPartij(R, bots, seed, { waarnemer = null } = {}) {
     verloop: verloop.map(pak), beurten: beurten.map(pak), roze, bruin, wit, bots: pak(bots.map((b) => b.naam || '?')),
     gespeeld: orde.map((p) => s.sp[p].rijen.flat().map((x) => x.c)), hand: orde.map((p) => s.sp[p].hand.length),
     bonus: orde.map((p) => s.sp[p].bonus),
+    goedkoop: pak(goedkoop), houdt: pak(houdt), eerste: pak(eerste), bruinRonde: pak(bruinRonde),
     orde,
   };
 }

@@ -27,7 +27,7 @@ const DOOS = tabel(['Wat', 'Aantal', 'Waarvoor'], [
   ['Stenen', 5, 'elke zijde toont een idee, de zesde zijde is het Wilde Idee'],
   ['Bibliotheek', 1, 'toren om de stenen in te gooien, met een bak'],
   ['Idee-fiches', 75, '15 van elke soort'],
-  ['Boek-fiches', 75, 'om op denkers te leggen'],
+  ['Boek-fiches', 120, 'om op denkers te leggen'],
   ['Paradigmaverschuivingen', TEGELS.length, 'tegels met twee kanten, dus 16 doelen'],
   ['Levenswerken', R.bonussen.length, 'eigen doelen voor het einde van het spel'],
   ['Blokjes', 40, '8 per speler, om je beurten bij te houden'],
@@ -46,6 +46,34 @@ ${[
   ].map((x, i) => `${i + 1}. ${x}`).join('\n')}
 
 Met de blokjes tel je je beurten. Kies je een rij, zet dan een blokje op de eerste lege plaats van die rij en schuif het naar links langs je denkers. Het blokje blijft links van de rij staan tot de ronde voorbij is. Stel je een denker aan, zet dan een blokje boven je bord. Na elke ronde leg je een blokje op de paradigmaverschuiving, op de plaats die je haalde. Daardoor heb je elke ronde een beurt minder.`;
+
+// Alleen spelen aan tafel. De punten per niveau komen uit sim/automaat.mjs.
+const ALLEEN = `## Alleen spelen aan tafel
+
+Je speelt tegen de Automaat. Hij heeft een eigen bord en 8 blokjes, maar geen kaarten in de hand, geen ideeën en geen levenswerk. Jij speelt met de gewone regels. Kies vooraf een niveau.
+
+Is de Automaat aan de beurt, leg dan een van zijn blokjes weg en draai de bovenste kaart van de stapel om. De traditie van die denker zegt wat hij doet.
+
+${tabel(['Traditie', 'De Automaat', 'Wat je doet'], [
+    ['contemplatief of eclectisch', 'stelt aan', 'Leg de kaart op zijn bord, in een rij die op de kaart staat. Kies de rij met de minste denkers. Is het gelijk, neem dan de bovenste. Hij betaalt niets.'],
+    ['empirisch', 'leest', 'Neem uit de Bibliotheek een steen weg met een idee uit de kost van de kaart. Ligt dat er niet, neem dan met je ogen dicht een steen weg.'],
+    ['normatief', 'schrijft', 'Leg 2 boeken op zijn denkers. Elk boek komt op de denker waar nog het meeste plaats is.'],
+    ['dialectisch', 'spreekt', 'Leg de open kaart met de meeste punten gedekt naast zijn bord.'],
+  ])}
+
+${[
+    'Stelt hij niet aan, of is er geen plaats meer in de rijen van de denker? Leg de omgedraaide kaart dan op de aflegstapel.',
+    'De krachten van zijn denkers werken niet.',
+    'Jouw roze krachten werken tijdens zijn beurt zoals bij een gewone speler.',
+    'Geeft een van jouw krachten iets aan alle spelers, dan krijgt hij niets.',
+    'De paradigmaverschuivingen tel je zoals bij twee spelers.',
+  ].map((x) => `- ${x}`).join('\n')}
+
+Op het einde krijgt de Automaat de punten op zijn denkers, 1 punt per boek, 1 punt per gedekte kaart en zijn punten voor de paradigmaverschuivingen. Dan volgt het niveau.
+
+${tabel(['Niveau', 'De Automaat krijgt'], [['Student', '20 punten minder'], ['Docent', 'wat hij heeft'], ['Professor', '20 punten meer'], ['Decaan', '30 punten meer']])}
+
+Ter vergelijking: op niveau Docent haalt de Automaat gemiddeld ongeveer 64 punten. In de computerversie speel je alleen tegen 1, 2 of 3 computerspelers.`;
 
 const trap = (b) => (b.per ? `${b.per} ${b.per === 1 ? 'punt' : 'punten'} per stuk` : b.trap.map(([n, v], i, a) => `${i + 1 < a.length ? (a[i + 1][0] - 1 > n ? `${n} tot ${a[i + 1][0] - 1}` : n) : `${n} of meer`}: ${v} punten`).join(', '));
 for (const b of R.bonussen) if (!b.per) for (const [n, v] of b.trap) if (bonusPunten(b, n) !== v) throw new Error(`Trap klopt niet: ${b.naam}`);
@@ -84,6 +112,8 @@ ${DOOS}
 ${TAFEL}
 
 ${['start', 'beurt', 'aanstellen', 'rijen', 'bibliotheek', 'krachten', 'ronde', 'punten'].map(hoofdstuk).join('\n\n')}
+
+${ALLEEN}
 
 ## De paradigmaverschuivingen
 

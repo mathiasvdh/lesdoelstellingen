@@ -38,4 +38,8 @@ for (const c of CATEGORIEEN) rij(`samenhang winst ${c}`, (u) => u.samenhang[c]);
 for (const a of ACTIES) rij(`samenhang actie ${a}`, (u) => u.samenhangActie[a]);
 rij('roze per partij', (u) => u.rozePerPartij);
 rij('bruin per speler', (u) => u.bruinPerSpeler);
+[0, 1, 2, 3].forEach((r) => rij(`bruin per beurt, ronde ${r + 1}`, (u) => u.bruinPerBeurt[r]));
+for (const [k, t] of [['goedkoop', 'kost 0-1 bij de eerste 5'], ['minstensEen', '% met minstens 1 daarvan'], ['houdt', 'kaarten gehouden'], ['eersteBeurt', 'eerste denker in beurt'], ['binnenDrie', '% binnen 3 beurten']]) rij(t, (u) => u.begin[k]);
+[0, 1, 2, 3].forEach((r) => rij(`aangesteld in ronde ${r + 1}`, (u) => u.begin.inRonde[r]));
+for (const k of ['breed', 'lezen', 'schrijven', 'spreken', 'twee rijen']) { rij(`stijl ${k}: % borden`, (u) => u.stijl[k].deel); rij(`stijl ${k}: wint %`, (u) => u.stijl[k].wint); }
 if (process.env.JSON_UIT) (await import('node:fs')).writeFileSync(process.env.JSON_UIT, JSON.stringify(uit, null, 1));

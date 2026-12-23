@@ -29,7 +29,7 @@ Je bord heeft drie rijen: Lezen, Schrijven en Spreken. In elke rij is plaats voo
 | Stenen | 5 | elke zijde toont een idee, de zesde zijde is het Wilde Idee |
 | Bibliotheek | 1 | toren om de stenen in te gooien, met een bak |
 | Idee-fiches | 75 | 15 van elke soort |
-| Boek-fiches | 75 | om op denkers te leggen |
+| Boek-fiches | 120 | om op denkers te leggen |
 | Paradigmaverschuivingen | 8 | tegels met twee kanten, dus 16 doelen |
 | Levenswerken | 26 | eigen doelen voor het einde van het spel |
 | Blokjes | 40 | 8 per speler, om je beurten bij te houden |
@@ -145,6 +145,36 @@ Bij een gelijke stand tel je de punten van die plaatsen samen en deel je ze, naa
 - De punten van gele krachten.
 
 Bij een gelijke stand wint wie de meeste ideeën over heeft.
+
+## Alleen spelen aan tafel
+
+Je speelt tegen de Automaat. Hij heeft een eigen bord en 8 blokjes, maar geen kaarten in de hand, geen ideeën en geen levenswerk. Jij speelt met de gewone regels. Kies vooraf een niveau.
+
+Is de Automaat aan de beurt, leg dan een van zijn blokjes weg en draai de bovenste kaart van de stapel om. De traditie van die denker zegt wat hij doet.
+
+| Traditie | De Automaat | Wat je doet |
+|---|---|---|
+| contemplatief of eclectisch | stelt aan | Leg de kaart op zijn bord, in een rij die op de kaart staat. Kies de rij met de minste denkers. Is het gelijk, neem dan de bovenste. Hij betaalt niets. |
+| empirisch | leest | Neem uit de Bibliotheek een steen weg met een idee uit de kost van de kaart. Ligt dat er niet, neem dan met je ogen dicht een steen weg. |
+| normatief | schrijft | Leg 2 boeken op zijn denkers. Elk boek komt op de denker waar nog het meeste plaats is. |
+| dialectisch | spreekt | Leg de open kaart met de meeste punten gedekt naast zijn bord. |
+
+- Stelt hij niet aan, of is er geen plaats meer in de rijen van de denker? Leg de omgedraaide kaart dan op de aflegstapel.
+- De krachten van zijn denkers werken niet.
+- Jouw roze krachten werken tijdens zijn beurt zoals bij een gewone speler.
+- Geeft een van jouw krachten iets aan alle spelers, dan krijgt hij niets.
+- De paradigmaverschuivingen tel je zoals bij twee spelers.
+
+Op het einde krijgt de Automaat de punten op zijn denkers, 1 punt per boek, 1 punt per gedekte kaart en zijn punten voor de paradigmaverschuivingen. Dan volgt het niveau.
+
+| Niveau | De Automaat krijgt |
+|---|---|
+| Student | 20 punten minder |
+| Docent | wat hij heeft |
+| Professor | 20 punten meer |
+| Decaan | 30 punten meer |
+
+Ter vergelijking: op niveau Docent haalt de Automaat gemiddeld ongeveer 64 punten. In de computerversie speel je alleen tegen 1, 2 of 3 computerspelers.
 
 ## De paradigmaverschuivingen
 

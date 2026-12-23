@@ -48,7 +48,7 @@ ca. 515 v.Chr. tot 450 v.Chr., Elea (Italië). Kernwerk: Over de natuur (leerdic
 
 ca. 469 v.Chr. tot 399 v.Chr., Athene (Griekenland). Kernwerk: schreef zelf niets.
 - **Doorvragen**: Wie blijft doorvragen, ontdekt wat hij of zij eigenlijk niet weet.
-- Traditie: dialectisch. Rij: Spreken. Kost: Ethiek, Logica, 1 naar keuze. Punten: 4. Boeken: 0.
+- Traditie: dialectisch. Rij: Spreken. Kost: Ethiek, Logica, 1 naar keuze. Punten: 6. Boeken: 0.
 - Tijdens de beurt: Je mag 1 boek weghalen bij een andere denker. Doe je dat, dan volgt: pak 2 ideeën naar keuze uit de voorraad.
 - Waarom deze kracht: In Plato's Phaedrus noemt Socrates het levende gesprek beter dan een geschreven tekst.
 
@@ -232,7 +232,7 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 
 1533 tot 1592, kasteel van Montaigne (Frankrijk). Kernwerk: Essays (1580).
 - **Zelfonderzoek**: Wie zichzelf aandachtig bekijkt, leert de mens kennen en leert twijfelen.
-- Traditie: eclectisch. Rij: Lezen, Schrijven. Kost: Waarneming, Identiteit. Punten: 3. Boeken: 4.
+- Traditie: eclectisch. Rij: Lezen, Schrijven. Kost: Waarneming, Identiteit. Punten: 2. Boeken: 4.
 - Tijdens de beurt: Citeer: schuif 1 kaart uit je hand onder deze denker. Doe je dat, dan volgt: pak 1 idee Waarneming of idee Identiteit uit de voorraad.
 - Waarom deze kracht: Zijn essays zitten vol citaten van andere schrijvers.
 
@@ -288,7 +288,7 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 
 1632 tot 1704, Wrington (Engeland). Kernwerk: An Essay Concerning Human Understanding (1689).
 - **Onbeschreven blad**: De geest is bij de geboorte een onbeschreven blad: ervaring vult het.
-- Traditie: empirisch. Rij: Lezen. Kost: Ethiek, Waarneming, Identiteit. Punten: 5. Boeken: 3.
+- Traditie: empirisch. Rij: Lezen. Kost: Ethiek, Waarneming, Identiteit. Punten: 7. Boeken: 3.
 - Einde van de ronde: Pak 1 idee Waarneming uit de voorraad.
 - Waarom deze kracht: Ervaring vult het onbeschreven blad, ronde na ronde.
 
@@ -296,7 +296,7 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 
 1685 tot 1753, bij Kilkenny (Ierland). Kernwerk: De beginselen van de menselijke kennis (1710).
 - **Zijn is waargenomen worden**: Dingen bestaan enkel voor zover ze worden waargenomen.
-- Traditie: empirisch. Rij: Lezen, Schrijven, Spreken. Kost: Waarneming of Metafysica. Punten: 2. Boeken: 2.
+- Traditie: empirisch. Rij: Lezen, Schrijven, Spreken. Kost: Waarneming of Metafysica. Punten: 4. Boeken: 2.
 - Einde van het spel: 1 punt per idee dat je over hebt (hoogstens 4).
 - Waarom deze kracht: Voor Berkeley bestaan de dingen om ons heen uit ideeën.
 
@@ -360,7 +360,7 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 
 1759 tot 1797, Londen (Engeland). Kernwerk: Pleidooi voor de rechten van de vrouw (1792).
 - **Gelijk onderwijs**: Vrouwen lijken enkel minder redelijk omdat ze minder onderwijs krijgen.
-- Traditie: normatief. Rij: Schrijven. Kost: Ethiek, Identiteit. Punten: 3. Boeken: 3.
+- Traditie: normatief. Rij: Schrijven. Kost: Ethiek, Identiteit. Punten: 4. Boeken: 3.
 - Tijdens de beurt: Elke speler legt 1 boek op een normatieve denker. Jij legt er nog 1 op een andere normatieve denker.
 - Waarom deze kracht: Ze pleitte voor scholen waar meisjes en jongens, arm en rijk, samen leren.
 
@@ -368,7 +368,7 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 
 1762 tot 1814, Rammenau (Duitsland). Kernwerk: Grundlage der gesamten Wissenschaftslehre (1794-1795).
 - **Het Ik**: Het Ik maakt zichzelf door te handelen en botst op een wereld die weerstand biedt.
-- Traditie: contemplatief. Rij: Lezen, Spreken. Kost: Identiteit. Punten: 2. Boeken: 3.
+- Traditie: contemplatief. Rij: Lezen, Spreken. Kost: Identiteit. Punten: 1. Boeken: 2.
 - Tijdens de beurt: Pak 1 idee Identiteit uit de voorraad.
 - Waarom deze kracht: Voor Fichte begint alle kennis bij het Ik.
 
@@ -496,7 +496,7 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 
 1913 tot 1960, Mondovi (nu Dréan, Algerije). Kernwerk: De mythe van Sisyphus (1942).
 - **Het absurde**: De wereld zwijgt als we naar zin vragen, en toch kunnen we voluit leven.
-- Traditie: contemplatief. Rij: Lezen, Schrijven, Spreken. Kost: Identiteit, Metafysica. Punten: 5. Boeken: 3.
+- Traditie: contemplatief. Rij: Lezen, Schrijven, Spreken. Kost: Identiteit, Metafysica. Punten: 3. Boeken: 3.
 - Tijdens de beurt: Gooi alle stenen opnieuw in de Bibliotheek. Pak 1 idee uit de Bibliotheek.
 - Waarom deze kracht: Sisyphus rolt de steen telkens opnieuw naar boven.
 
@@ -512,7 +512,7 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 
 1889 tot 1951, Wenen (Oostenrijk). Kernwerk: Filosofische onderzoekingen (1953).
 - **Taalspel**: Wat een woord betekent, leer je uit hoe mensen het gebruiken.
-- Traditie: eclectisch. Rij: Schrijven, Spreken. Kost: Identiteit, Logica. Punten: 3. Boeken: 2.
+- Traditie: eclectisch. Rij: Schrijven, Spreken. Kost: Identiteit, Logica. Punten: 1. Boeken: 2.
 - Tijdens de beurt: Je mag 1 boek weghalen. Doe je dat, dan volgt: trek 2 kaarten.
 - Waarom deze kracht: Later verwierp Wittgenstein een groot deel van zijn eerste boek.
 
@@ -656,7 +656,7 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 
 1906 tot 1995, Kaunas (Litouwen). Kernwerk: Totaliteit en oneindigheid (1961).
 - **Het gelaat**: Het gezicht van de ander doet een beroep op mij, nog voor ik kies.
-- Traditie: normatief. Rij: Spreken. Kost: Ethiek, Identiteit. Punten: 4. Boeken: 2.
+- Traditie: normatief. Rij: Spreken. Kost: Ethiek, Identiteit. Punten: 6. Boeken: 2.
 - Tijdgeest: Als een andere speler een denker aanstelt in Spreken: pak 1 idee Ethiek uit de voorraad.
 - Waarom deze kracht: Een nieuw gezicht doet een beroep op jou.
 
@@ -664,7 +664,7 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 
 1913 tot 2005, Valence (Frankrijk). Kernwerk: Temps et récit (1983-1985).
 - **Narratieve identiteit**: We begrijpen onszelf door ons leven als een verhaal te vertellen.
-- Traditie: dialectisch. Rij: Schrijven. Kost: Identiteit, Metafysica. Punten: 3. Boeken: 3.
+- Traditie: dialectisch. Rij: Schrijven. Kost: Identiteit, Metafysica. Punten: 4. Boeken: 3.
 - Tijdens de beurt: Citeer: schuif 1 kaart uit je hand onder deze denker. Doe je dat, dan volgt: leg 1 boek op deze denker.
 - Waarom deze kracht: We begrijpen ons leven door er een verhaal van te maken.
 
@@ -712,7 +712,7 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 
 1946, Melbourne (Australië). Kernwerk: Dierenbevrijding (1975).
 - **Gelijke afweging van belangen**: Lijden telt even zwaar, van wie het ook is, dus ook van dieren.
-- Traditie: normatief. Rij: Lezen. Kost: Ethiek, Waarneming. Punten: 6. Boeken: 2.
+- Traditie: normatief. Rij: Lezen. Kost: Ethiek, Waarneming. Punten: 7. Boeken: 2.
 - Tijdens de beurt: Elke speler pakt 1 idee Ethiek uit de voorraad.
 - Waarom deze kracht: Gelijke belangen tellen even zwaar, ook die van een vreemde.
 
@@ -752,7 +752,7 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 
 1925 tot 1961, Fort-de-France (Martinique). Kernwerk: De verworpenen der aarde (1961).
 - **Dekolonisatie**: Kolonialisme nestelt zich ook in het zelfbeeld van wie gekoloniseerd is.
-- Traditie: dialectisch. Rij: Lezen, Spreken. Kost: Ethiek, Identiteit. Punten: 5. Boeken: 2.
+- Traditie: dialectisch. Rij: Lezen, Spreken. Kost: Ethiek, Identiteit. Punten: 4. Boeken: 2.
 - Tijdens de beurt: Pak 1 idee Ethiek of idee Identiteit uit de Bibliotheek, als die er ligt.
 - Waarom deze kracht: Fanon koos als arts en als schrijver partij voor wie onderdrukt werd.
 
@@ -760,7 +760,7 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 
 1891 tot 1937, Ales, Sardinië (Italië). Kernwerk: Notities uit de gevangenis (1929-1935).
 - **Hegemonie**: Een heersende groep regeert ook door haar ideeën vanzelfsprekend te laten lijken.
-- Traditie: dialectisch. Rij: Schrijven. Kost: Ethiek, 1 naar keuze. Punten: 2. Boeken: 5.
+- Traditie: dialectisch. Rij: Schrijven. Kost: Ethiek, 1 naar keuze. Punten: 3. Boeken: 5.
 - Tijdens de beurt: Leg 1 boek op deze denker.
 - Waarom deze kracht: In de gevangenis vulde hij ongeveer dertig schriften.
 
@@ -800,7 +800,7 @@ ca. 369 v.Chr. tot 286 v.Chr., staat Song (China). Kernwerk: Zhuangzi (4e-3e eeu
 
 ca. 150 tot 250, Zuid-India. Kernwerk: Basisverzen van het middenpad (2e-3e eeuw).
 - **Leegte**: Niets bestaat op zichzelf: alles hangt af van iets anders.
-- Traditie: dialectisch. Rij: Spreken. Kost: Logica, Metafysica. Punten: 4. Boeken: 2.
+- Traditie: dialectisch. Rij: Spreken. Kost: Logica, Metafysica. Punten: 6. Boeken: 2.
 - Tijdens de beurt: Je mag 1 idee Logica afgeven. Doe je dat, dan volgt: citeer 2 kaarten van de stapel: schuif ze onder deze denker.
 - Waarom deze kracht: Laat een vast idee los en er komt ruimte vrij.
 
@@ -832,7 +832,7 @@ ca. 980 tot 1037, Afshana, bij Boechara (nu Oezbekistan). Kernwerk: Boek van de 
 
 ca. 1058 tot 1111, Tus (Iran). Kernwerk: De incoherentie van de filosofen (1095).
 - **Twijfel en ervaring**: Zintuigen en rede kunnen zich vergissen: zekerheid vraagt ook innerlijke ervaring.
-- Traditie: contemplatief. Rij: Spreken. Kost: Waarneming, Metafysica. Punten: 4. Boeken: 3.
+- Traditie: contemplatief. Rij: Spreken. Kost: Waarneming, Metafysica. Punten: 5. Boeken: 3.
 - Tijdens de beurt: Je mag 1 idee Waarneming afgeven. Doe je dat, dan volgt: citeer 2 kaarten van de stapel: schuif ze onder deze denker.
 - Waarom deze kracht: Een tijdlang vertrouwde hij zijn zintuigen niet meer.
 
@@ -840,7 +840,7 @@ ca. 1058 tot 1111, Tus (Iran). Kernwerk: De incoherentie van de filosofen (1095)
 
 1548 tot 1600, Nola (Italië). Kernwerk: Over het oneindige, het universum en de werelden (1584).
 - **Oneindig heelal**: Het heelal is oneindig en telt ontelbaar veel werelden.
-- Traditie: contemplatief. Rij: Lezen, Schrijven, Spreken. Kost: Waarneming, Metafysica. Punten: 4. Boeken: 3.
+- Traditie: contemplatief. Rij: Lezen, Schrijven, Spreken. Kost: Waarneming, Metafysica. Punten: 5. Boeken: 3.
 - Tijdens de beurt: Ligt deze denker achteraan in de rij? Dan mag je de kaart naar een andere rij verplaatsen.
 - Waarom deze kracht: Bruno zwierf van stad naar stad door heel Europa.
 
@@ -920,7 +920,7 @@ ca. 494 v.Chr. tot 434 v.Chr., Akragas (nu Agrigento, Italië). Kernwerk: Over d
 
 ca. 570 v.Chr. tot 475 v.Chr., Colophon (nu Turkije). Kernwerk: gedichten (fragmenten).
 - **Kritiek op godenbeelden**: Mensen maken goden naar hun eigen beeld, en paarden zouden paardengoden tekenen.
-- Traditie: empirisch. Rij: Lezen, Schrijven, Spreken. Kost: Metafysica. Punten: 3. Boeken: 1.
+- Traditie: empirisch. Rij: Lezen, Schrijven, Spreken. Kost: Metafysica. Punten: 4. Boeken: 1.
 - Tijdens de beurt: Ligt deze denker achteraan in de rij? Dan mag je de kaart naar een andere rij verplaatsen.
 - Waarom deze kracht: Xenophanes trok als dichter rond in de Griekse wereld.
 
@@ -952,7 +952,7 @@ ca. 483 v.Chr. tot 375 v.Chr., Leontini (nu Lentini, Italië). Kernwerk: Lof van
 
 ca. 1364 tot 1430, Venetië (Italië). Kernwerk: Het boek van de stad der vrouwen (1405).
 - **Stad der vrouwen**: Geef meisjes hetzelfde onderwijs en ze leren even goed.
-- Traditie: normatief. Rij: Schrijven. Kost: Ethiek, Identiteit. Punten: 3. Boeken: 4.
+- Traditie: normatief. Rij: Schrijven. Kost: Ethiek, Identiteit. Punten: 4. Boeken: 4.
 - Tijdens de beurt: Citeer: schuif 1 kaart uit je hand onder deze denker. Doe je dat, dan volgt: leg 1 boek op deze denker.
 - Waarom deze kracht: Elke vrouw die ze noemt, is een steen in haar stad.
 
@@ -984,7 +984,7 @@ ca. 1364 tot 1430, Venetië (Italië). Kernwerk: Het boek van de stad der vrouwe
 
 1638 tot 1715, Parijs (Frankrijk). Kernwerk: De la recherche de la vérité (1674-1675).
 - **Occasionalisme**: Enkel God is echt oorzaak: wat wij doen, is telkens de aanleiding.
-- Traditie: contemplatief. Rij: Lezen. Kost: Metafysica. Punten: 3. Boeken: 2.
+- Traditie: contemplatief. Rij: Lezen. Kost: Metafysica. Punten: 4. Boeken: 2.
 - Tijdgeest: Als een andere speler een denker aanstelt in Lezen: pak 1 idee Metafysica uit de voorraad.
 - Waarom deze kracht: Wat anderen doen, is telkens enkel de aanleiding.
 
@@ -1080,7 +1080,7 @@ ca. 1364 tot 1430, Venetië (Italië). Kernwerk: Het boek van de stad der vrouwe
 
 1926 tot 2016, Chicago, Illinois (VS). Kernwerk: Reason, Truth and History (1981).
 - **Tweelingaarde**: Wat een woord betekent, hangt ook af van de wereld buiten je hoofd.
-- Traditie: eclectisch. Rij: Lezen, Spreken. Kost: Logica. Punten: 3. Boeken: 2.
+- Traditie: eclectisch. Rij: Spreken. Kost: Logica. Punten: 3. Boeken: 2.
 - Tijdens de beurt: Je mag 1 boek weghalen. Doe je dat, dan volgt: trek 2 kaarten.
 - Waarom deze kracht: Hij durfde zijn eigen standpunten te herzien.
 
@@ -1096,7 +1096,7 @@ ca. 1364 tot 1430, Venetië (Italië). Kernwerk: Het boek van de stad der vrouwe
 
 1922 tot 1996, Cincinnati, Ohio (VS). Kernwerk: De structuur van wetenschappelijke revoluties (1962).
 - **Paradigma**: Wetenschap verandert soms met een schok, als een heel denkkader vervangen wordt.
-- Traditie: empirisch. Rij: Schrijven, Spreken. Kost: Waarneming. Punten: 2. Boeken: 3.
+- Traditie: empirisch. Rij: Schrijven, Spreken. Kost: Waarneming, 1 naar keuze. Punten: 2. Boeken: 3.
 - Tijdens de beurt: Vervang de 3 open kaarten. Trek 1 kaart.
 - Waarom deze kracht: Paradigmaverschuiving: het hele kader wordt vervangen.
 
@@ -1104,7 +1104,7 @@ ca. 1364 tot 1430, Venetië (Italië). Kernwerk: Het boek van de stad der vrouwe
 
 1942 tot 2024, Boston, Massachusetts (VS). Kernwerk: Het bewustzijn verklaard (1991).
 - **Geest zonder toeschouwer**: Bewustzijn is het werk van vele processen, zonder toeschouwer vanbinnen.
-- Traditie: empirisch. Rij: Lezen, Spreken. Kost: Waarneming of Identiteit. Punten: 3. Boeken: 3.
+- Traditie: empirisch. Rij: Spreken. Kost: Waarneming of Identiteit. Punten: 3. Boeken: 3.
 - Tijdens de beurt: Trek 2 kaarten. Leg op het einde van je beurt 1 kaart uit je hand af.
 - Waarom deze kracht: Onze hersenen maken tegelijk verschillende versies van wat er gebeurt.
 
@@ -1360,6 +1360,6 @@ ca. 1214 tot 1292, Ilchester (Engeland). Kernwerk: Opus maius (1267).
 
 1932 tot 2016, Alessandria (Italië). Kernwerk: Opera aperta (1962).
 - **Open werk**: Een kunstwerk krijgt pas betekenis als lezers en kijkers meedenken.
-- Traditie: eclectisch. Rij: Schrijven, Spreken. Kost: Identiteit, Logica. Punten: 3. Boeken: 5.
+- Traditie: eclectisch. Rij: Schrijven, Spreken. Kost: Identiteit, Logica. Punten: 1. Boeken: 4.
 - Tijdens de beurt: Citeer: schuif 1 kaart uit je hand onder deze denker. Doe je dat, dan volgt: trek 1 kaart.
 - Waarom deze kracht: Elk boek praat met andere boeken.

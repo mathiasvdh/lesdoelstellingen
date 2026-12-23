@@ -8,7 +8,7 @@ import gewichten from './net.json' with { type: 'json' };
 export const NIVEAUS = [
   { k: 'student', naam: 'Student', graad: 'makkelijk', punten: 48, uitleg: 'Leert het spel nog en laat kansen liggen.' },
   { k: 'docent', naam: 'Docent', graad: 'gemiddeld', punten: 67, uitleg: 'Kent het spel goed en vergist zich af en toe.' },
-  { k: 'professor', naam: 'Professor', graad: 'moeilijk', punten: 84, uitleg: 'Weegt elke keuze af en plant vooruit.' },
+  { k: 'professor', naam: 'Professor', graad: 'moeilijk', punten: 83, uitleg: 'Weegt elke keuze af en plant vooruit.' },
 ];
 
 // Zelfde toevalsgenerator als de motor, zodat een partij herhaalbaar blijft.

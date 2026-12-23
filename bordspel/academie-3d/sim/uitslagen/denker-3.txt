@@ -1,0 +1,76 @@
+spel                               wingspan     academie 
+gemiddeld                             80.98        83.82      2.84
+sd                                    12.09        11.75     -0.34
+p10                                      66           69      3.00
+p90                                      97           99      2.00
+winnaar                               89.56        92.08      2.52
+marge 1e-2e                            8.78          8.5     -0.28
+eerste-laatste                        16.97        16.28     -0.69
+punten kaarten                        34.03        35.32      1.29
+punten bonus                           5.94         5.36     -0.58
+punten doelen                         11.43        11.39     -0.04
+punten eieren                         19.15        19.97      0.82
+punten opgeslagen                       2.5         2.55      0.05
+punten geciteerd                       7.91         8.72      0.81
+punten overig                             0          0.5      0.50
+aandeel % kaarten                        42         42.1      0.10
+aandeel % bonus                         7.3          6.4     -0.90
+aandeel % doelen                       14.1         13.6     -0.50
+aandeel % eieren                       23.7         23.8      0.10
+aandeel % opgeslagen                    3.1            3     -0.10
+aandeel % geciteerd                     9.8         10.4      0.60
+aandeel % overig                          0          0.6      0.60
+actie % aanstellen                     31.4         31.4      0.00
+actie % lezen                          20.4         19.5     -0.90
+actie % schrijven                      32.2         30.9     -1.30
+actie % spreken                        15.9         18.2      2.30
+denkers gespeeld                       8.39         8.42      0.03
+rij lezen                              2.62         2.43     -0.19
+rij schrijven                           3.1         3.22      0.12
+rij spreken                            2.68         2.76      0.08
+winst stoel 1 %                        33.5         33.8      0.30
+winst laatste stoel %                  32.4           33      0.60
+leiderswissels                         3.66         3.99      0.33
+leider na ronde 1 wint %               45.8         42.4     -3.40
+leider na ronde 2 wint %               56.5         54.3     -2.20
+leider na ronde 3 wint %               70.6         68.5     -2.10
+stand na ronde 1                      12.46         12.7      0.24
+stand na ronde 2                      29.48        29.36     -0.12
+stand na ronde 3                      51.76        52.21      0.45
+stand na ronde 4                      75.03        77.96      2.93
+samenhang winst kaarten                0.21         0.22      0.01
+samenhang winst bonus                  0.29         0.32      0.03
+samenhang winst doelen                 0.45         0.45      0.00
+samenhang winst eieren                 0.31         0.33      0.02
+samenhang winst opgeslagen                0         0.02      0.02
+samenhang winst geciteerd              0.26         0.25     -0.01
+samenhang winst overig                    0         0.05      0.05
+samenhang actie aanstellen             0.38         0.35     -0.03
+samenhang actie lezen                 -0.16        -0.24     -0.08
+samenhang actie schrijven              0.27         0.19     -0.08
+samenhang actie spreken               -0.34        -0.08      0.26
+roze per partij                        6.73         8.91      2.18
+bruin per speler                      24.29        24.47      0.18
+bruin per beurt, ronde 1               0.37         0.35     -0.02
+bruin per beurt, ronde 2               0.86         0.81     -0.05
+bruin per beurt, ronde 3               1.25         1.22     -0.03
+bruin per beurt, ronde 4               1.56         1.73      0.17
+kost 0-1 bij de eerste 5               1.57         1.35     -0.22
+% met minstens 1 daarvan                 85         79.9     -5.10
+kaarten gehouden                       3.51         3.02     -0.49
+eerste denker in beurt                  1.4         1.32     -0.08
+% binnen 3 beurten                     95.4           97      1.60
+aangesteld in ronde 1                  2.54         2.46     -0.08
+aangesteld in ronde 2                  2.21         2.19     -0.02
+aangesteld in ronde 3                  1.99         2.07      0.08
+aangesteld in ronde 4                  1.44         1.45      0.01
+stijl breed: % borden                  36.2         36.7      0.50
+stijl breed: wint %                      30         30.5      0.50
+stijl lezen: % borden                  13.3          9.3     -4.00
+stijl lezen: wint %                    30.1         28.1     -2.00
+stijl schrijven: % borden              26.9         29.8      2.90
+stijl schrijven: wint %                41.7         40.3     -1.40
+stijl spreken: % borden                14.4         14.9      0.50
+stijl spreken: wint %                  29.6         31.5      1.90
+stijl twee rijen: % borden              9.2          9.3      0.10
+stijl twee rijen: wint %               32.7         30.5     -2.20

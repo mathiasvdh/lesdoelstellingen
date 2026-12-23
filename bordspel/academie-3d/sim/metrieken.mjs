@@ -156,6 +156,42 @@ export function vatSamen(partijen, info = {}) {
     });
     samenhangActie[act] = rond(corr(a, b));
   });
+  // Verdeling van de eindscores in vakken van 5 punten: { '80': aandeel in % } betekent 80 tot en met 84.
+  const verdeling = {};
+  for (const t of totalen) { const b = 5 * Math.floor(t / 5); verdeling[b] = (verdeling[b] || 0) + 1; }
+  for (const b in verdeling) verdeling[b] = rond((100 * verdeling[b]) / totalen.length, 2);
+
+  // Het begin van de partij, de bruine krachten per beurt en de bouwstijl. Enkel als het verslag die gegevens bevat.
+  const extra = {};
+  if (partijen[0].eerste) {
+    const eerste = partijen.flatMap((p) => p.eerste).map((x) => x || 99);
+    const goedkoop = partijen.flatMap((p) => p.goedkoop);
+    extra.begin = {
+      goedkoop: rond(gem(goedkoop)), minstensEen: rond(100 * gem(goedkoop.map((x) => (x > 0 ? 1 : 0))), 1),
+      houdt: rond(gem(partijen.flatMap((p) => p.houdt))), eersteBeurt: rond(gem(eerste.filter((x) => x < 99))),
+      binnenDrie: rond(100 * gem(eerste.map((x) => (x <= 3 ? 1 : 0))), 1),
+      inRonde: [0, 1, 2, 3].map((r) => rond(gem(partijen.flatMap((p) => p.acties.map((a) => a[r][0]))))),
+    };
+    extra.bruinPerBeurt = [0, 1, 2, 3].map((r) => {
+      let b = 0; let t = 0;
+      for (const p of partijen) p.bruinRonde.forEach((x, i) => { b += x[r]; t += p.acties[i][r].reduce((y, z) => y + z, 0); });
+      return rond(b / t);
+    });
+    // Stijl: verschillen de rijen hoogstens 1 denker, dan is het bord breed. Anders telt de langste rij.
+    const stijl = { breed: [0, 0], lezen: [0, 0], schrijven: [0, 0], spreken: [0, 0], 'twee rijen': [0, 0] };
+    partijen.forEach((p, i) => p.rijen.forEach((x, j) => {
+      const m = Math.max(...x);
+      const k = m - Math.min(...x) <= 1 ? 'breed' : x.filter((y) => y === m).length > 1 ? 'twee rijen' : ['lezen', 'schrijven', 'spreken'][x.indexOf(m)];
+      stijl[k][0]++; stijl[k][1] += winst[i][j];
+    }));
+    extra.stijl = Object.fromEntries(Object.entries(stijl).map(([k, [a, w]]) => [k, { deel: rond((100 * a) / stoelen.length, 1), wint: a ? rond((100 * w) / a, 1) : null, keer: a }]));
+  }
+  // Per kaart: hoe vaak gespeeld, en hoeveel procentpunt vaker (of minder vaak) wint wie ze speelt.
+  if (partijen[0].gespeeld) {
+    const per = new Map();
+    partijen.forEach((p, i) => p.gespeeld.forEach((cs, j) => cs.forEach((c) => { const x = per.get(c) || [0, 0]; x[0]++; x[1] += winst[i][j]; per.set(c, x); })));
+    extra.kaarten = [...per].sort((a, b) => a[0] - b[0]).map(([c, [g, w]]) => ({ c, g, d: rond(100 * (w / g - 1 / n), 1) }));
+  }
   const scoreSamen = n === 2 ? rond(corr(partijen.map((p) => p.eind[0].totaal), partijen.map((p) => p.eind[1].totaal))) : null;
 
   return {
@@ -175,6 +211,7 @@ export function vatSamen(partijen, info = {}) {
     samenhang, samenhangActie, scoreSamen,
     rozePerPartij: rond(gem(partijen.map((p) => p.roze || 0))),
     bruinPerSpeler: rond(gem(partijen.map((p) => (p.bruin || 0) / n))),
+    verdeling, ...extra,
   };
 }
 
