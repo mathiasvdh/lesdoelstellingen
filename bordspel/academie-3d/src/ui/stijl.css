@@ -125,6 +125,10 @@ h1, h2, h3, h4, p { margin: 0; }
 .werken { flex: none; width: 13.6rem; display: flex; flex-direction: column; gap: .4rem; justify-content: flex-end; }
 .lw { display: grid; gap: .1rem; padding: .5rem .7rem .55rem; border: 0; border-radius: .5rem; background: #2b2140; color: #fff; box-shadow: var(--schaduw); font-size: .86rem; line-height: 1.22; text-align: left; }
 .lw .rijw, .lw .tradw { color: inherit; }
+/* Meer dan een levenswerk: korter tonen, volledig bij aanwijzen, zodat de open kaarten vrij blijven. */
+.werken.twee, .werken.veel { gap: .3rem; }
+.werken.twee .lw, .werken.veel .lw { padding: .35rem .7rem .4rem; }
+.werken.twee .lw:not(:hover, :focus) .lw-trap, .werken.veel .lw:not(:hover, :focus) :is(.lw-trap, .lw-tekst) { display: none; }
 .lw-naam { display: flex; align-items: center; gap: .4rem; font: 700 1.05rem/1.1 Vollkorn, serif; color: #ffdc7a; }
 .lw-trap { display: flex; flex-wrap: wrap; gap: 0 .7rem; opacity: .92; }
 .lw-nu { font-weight: 700; margin-top: .1rem; }
@@ -262,6 +266,26 @@ input[type=text], input[type=search], select { min-height: 2.6rem; border: .13re
 .spelerrij .avatar:hover { filter: brightness(1.12); }
 .speler-uitleg { grid-column: 2 / 5; font-size: .92rem; color: var(--zacht); line-height: 1.3; min-height: 1.3em; }
 .stil { box-shadow: none; border-color: transparent; background: none; }
+
+/* Samen online */
+.onlinevenster { width: min(46rem, 94vw); }
+.ikrij { display: flex; align-items: flex-end; gap: .9rem; }
+.ikrij .avatar { width: 3.4rem; height: 3.4rem; font-size: 2.2rem; border: 0; }
+.ikrij label { display: grid; gap: .2rem; font-weight: 650; }
+.online-keuze { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2rem; }
+.online-keuze section { display: grid; gap: .6rem; align-content: start; justify-items: start; }
+.online-keuze section > :last-child { margin-top: .3rem; }
+.coderij { display: flex; gap: .6rem; }
+.codeveld { width: 7.4rem; min-height: 2.9rem; font: 700 1.5rem/1 'Atkinson Hyperlegible Next', sans-serif; letter-spacing: .14em; text-align: center; text-transform: uppercase; }
+.waarschuwing { padding: .7rem 1rem; border-radius: .45rem; background: #fbe3dc; border-left: .35rem solid #b3363c; }
+.codekaart { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.2rem; padding: .8rem 1.2rem; border-radius: .6rem; background: var(--inkt); color: #fff; }
+.codekaart b { font: 800 2.6rem/1 'Atkinson Hyperlegible Next', sans-serif; letter-spacing: .16em; color: var(--kan); }
+.codekaart .knop { margin-left: auto; color: var(--inkt); }
+.wachtlijst { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.wachtlijst li { display: flex; align-items: center; gap: .8rem; min-height: 2.7rem; }
+.wachtlijst small { color: var(--zacht); }
+.wachtlijst .knop { margin-left: auto; }
+.erbij { display: flex; gap: .6rem; }
 
 /* Startkeuze */
 .opzetvenster.breed { width: min(84rem, 98vw); max-height: 97vh; }

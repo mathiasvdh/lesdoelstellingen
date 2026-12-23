@@ -231,7 +231,7 @@ export function over(R) {
   const metPortret = R.kaarten.filter(heeftPortret).length;
   return venster('Over dit spel', [
     el('p', {}, 'De Academie is een spel over filosofen. De opbouw van het spel volgt Wingspan van Elizabeth Hargrave (Stonemaier Games). De Academie is een eigen bewerking en geen officiële uitgave.'),
-    el('p', {}, `Het spel telt ${R.kaarten.length} denkers. ${metPortret ? `${metPortret} daarvan hebben een getekend portret. ` : ''}De feiten zijn nagekeken in december 2026.`),
+    el('p', {}, `Het spel telt ${R.kaarten.length} denkers. ${metPortret && metPortret < R.kaarten.length ? `Daarvan hebben er ${metPortret} een getekend portret. ` : ''}De feiten zijn nagekeken in december 2026.`),
     el('p', {}, `Iconen: game-icons.net, licentie CC BY 3.0, makers ${MAKERS.join(', ')}. Letters: Vollkorn en Atkinson Hyperlegible Next, licentie SIL OFL. 3D: three.js, licentie MIT. Samen spelen: PeerJS, licentie MIT.`),
     el('p', {}, 'Het spel bewaart enkel op dit toestel wat je instelt en waar je zit. Er gaan geen gegevens naar een server. Speel je samen online, dan zoekt een openbare dienst (PeerJS) de verbinding tussen de toestellen.'),
   ], { klas: 'klein-venster', knoppen: [['Sluiten', null, true]] });

@@ -141,8 +141,11 @@ export class Scherm {
 
   toonWerken() {
     const { z, R } = this;
+    const eigen = z.sp[this.kijker].bonus.filter((b) => b >= 0);
     leeg(this.werkVak);
-    z.sp[this.kijker].bonus.filter((b) => b >= 0).forEach((b) => this.werkVak.append(levenswerk(R, b, { z, p: this.kijker })));
+    this.werkVak.classList.toggle('twee', eigen.length === 2);
+    this.werkVak.classList.toggle('veel', eigen.length > 2);
+    eigen.forEach((b) => { const e = levenswerk(R, b, { z, p: this.kijker }); if (eigen.length > 1) e.tabIndex = 0; this.werkVak.append(e); });
   }
 
   toonTafel() {

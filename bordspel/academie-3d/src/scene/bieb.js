@@ -93,7 +93,7 @@ export class Bieb {
     return [a[z], a[rest[0]], a[t], a[rest[4]], a[v], a[rest[2]]];
   }
 
-  // bib: lijst zijden in de Bibliotheek. Toont stenen op volgorde; de rest ligt aan de kant.
+  // bib: lijst zijden in de Bibliotheek. Toont stenen op volgorde; de rest staat op de trap.
   toonStenen(bib) {
     this.stenen.forEach((s, i) => {
       const er = i < bib.length;
@@ -105,8 +105,10 @@ export class Bieb {
         s.m.position.set(BAK.x + (i - (bib.length - 1) / 2) * 0.76, STEEN / 2 + 0.05, BAK.z);
         s.m.rotation.set(0, 0, 0); s.m.scale.setScalar(1);
       } else {
-        s.m.position.set(BAK.x + 1.72 - (4 - i) * 0.34, 0.16, BAK.z + 1.02);
-        s.m.scale.setScalar(0.42); s.m.rotation.set(0, 0.3 * i, 0);
+        // Gebruikte stenen staan op de trap van de toren, links en rechts van de glijbaan.
+        const hoek = (Math.PI / 180) * [30, -30, 47, -47, 64][i - bib.length];
+        s.m.position.set(TOREN.x + 1.48 * Math.sin(hoek), 0.16 + STEEN * 0.21, TOREN.z + 1.48 * Math.cos(hoek));
+        s.m.scale.setScalar(0.42); s.m.rotation.set(0, hoek, 0);
       }
     });
   }
