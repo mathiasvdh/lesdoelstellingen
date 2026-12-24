@@ -64,7 +64,9 @@ def maak(uit, d):
         oer.write(0, o, f'{naam}|nr', f_oerkop)
         for j, i in enumerate(tekst):
             oer.write_string(0, o + 1 + j, f"{naam}|{kolommen[i]['k']}", f_oerkop)
-        oer.write(0, o + 1 + len(tekst), 'veranderd', f_oerkop)
+        p, t = kolom(o + 1 + len(tekst)), kolom(o + 2 + len(tekst))
+        oer.write(0, o + 1 + len(tekst), 'rij', f_oerkop)
+        oer.write(0, o + 2 + len(tekst), 'veranderd', f_oerkop)
         oer.set_column(o, o, 8)
         oer.set_column(o + 1, o + len(tekst), 30)
         a, z = kolom(tekst[0]), kolom(tekst[-1])
@@ -74,13 +76,15 @@ def maak(uit, d):
             for j, i in enumerate(tekst):
                 if rij[i]:
                     oer.write_string(r + 1, o + 1 + j, rij[i], f_oer)
-            oer.write_formula(r + 1, o + 1 + len(tekst), f'=IFERROR(SUMPRODUCT(1-EXACT(INDEX({naam}!${a}$2:${z}${n + 1},MATCH({kolom(o)}{r + 2},{naam}!$A$2:$A${n + 1},0),0),{oa}{r + 2}:{oz}{r + 2})),0)', None, 0)
-        t = kolom(o + 1 + len(tekst))
+            # Per kolom, zodat de teller blijft kloppen als iemand er een kolom tussen zet.
+            verschil = '+'.join(f'(1-EXACT(INDEX({naam}!${kolom(i)}$2:${kolom(i)}${n + 1},{p}{r + 2}),{kolom(o + 1 + j)}{r + 2}))' for j, i in enumerate(tekst))
+            oer.write_formula(r + 1, o + 1 + len(tekst), f'=IFERROR(MATCH({kolom(o)}{r + 2},{naam}!$A$2:$A${n + 1},0),0)', None, r + 1)
+            oer.write_formula(r + 1, o + 2 + len(tekst), f'=IF({p}{r + 2}=0,0,IFERROR({verschil},1))', None, 0)
         anders.append(f'SUM(Origineel!{t}2:{t}{n + 1})')
         # Een vaste naam voor dit stuk: zo werkt de kleurregel in elke versie van Excel.
         wb.define_name(f'oud_{naam}', f'=Origineel!${oa}$2:${oz}${n + 1}')
         wb.define_name(f'nrs_{naam}', f'=Origineel!${kolom(o)}$2:${kolom(o)}${n + 1}')
-        o += len(tekst) + 3
+        o += len(tekst) + 4
 
         # Bovenaan uitgelijnd, zodat de filterknop de tekst niet bedekt.
         ws.set_row(0, 66)
@@ -188,13 +192,17 @@ def uitleg(wb, ws, d, f, anders, lang, leeg):
         q = rij()
         ws.merge_range(q, 1, q, 2, naam, v)
         ws.write_formula(q, 3, '=' + '+'.join(som), f(**{**vak, 'text_wrap': False}, bold=True, align='left', num_format='0'), 0)
+    q = rij()
+    ws.merge_range(q, 1, q, 2, d['keuze']['vraag'], v)
+    ws.write(q, 3, d['keuze']['opties'][0], vv)
+    ws.data_validation(q, 3, q, 3, {'validate': 'list', 'source': d['keuze']['opties'], 'error_title': d['keuze']['vraag'], 'error_message': 'Kies een van de twee in de lijst.'})
     kop('Opladen')
     q = rij(2)
     ws.merge_range(q, 1, q, 2, 'Via Claude', vv)
     ws.write(q, 3, 'Voeg het bestand toe aan het gesprek over het spel en schrijf erbij: verwerk mijn kaartteksten.', v)
-    q = rij(3)
+    q = rij(4)
     ws.merge_range(q, 1, q + 1, 2, 'Via GitHub', vv)
-    ws.write(q, 3, 'Open de map hieronder. Klik op Add file en Upload files, sleep het bestand in het vak en klik op Commit changes. Na enkele minuten staan je teksten in het spel.', v)
+    ws.write(q, 3, 'Open de map hieronder. Klik op Add file en Upload files, sleep het bestand in het vak en klik op Commit changes. Op het tabblad Actions zie je na een minuut of het gelukt is: dan staat er een groen vinkje.', v)
     ws.write_url(rij(), 3, GITHUB, f(**vak, font_color='#1F5FA8', underline=1), 'Open de map kaartteksten op GitHub')
     kop('Tekens in een tekst')
     q = rij(3, 4)
@@ -203,17 +211,26 @@ def uitleg(wb, ws, d, f, anders, lang, leeg):
         q = rij()
         ws.merge_range(q, 1, q, 2, teken, vv)
         ws.write(q, 3, z[0].upper() + z[1:], v)
-    kop('Goed om te weten')
-    for z, regels in [
-        ('Enkel wat je verandert, komt in het spel. Rijen sorteren en filteren mag.', 1),
-        ('Verander je de tekst van een kracht, dan doet de kracht nog altijd hetzelfde.', 1),
-        ('Leefjaren, traditie en kenmerken liggen vast, want het spel telt ermee.', 1),
-        ('Laat je een korte naam leeg, dan maakt het spel er zelf een uit de naam.', 1),
-        ('Wil je een oude tekst terug? Klik met de rechtermuisknop op een blad, kies Zichtbaar maken en open Origineel.', 2),
+    for titel, zinnen in [
+        ('Bij het aanpassen', [
+            ('Rijen sorteren en filteren mag. Een kolom apart sorteren of een cel verwijderen mag niet.', 1),
+            ('Plak je tekst uit Word? Dubbelklik eerst in de cel en plak dan pas. Anders komt elke alinea in een andere rij.', 2),
+            ('Een kracht blijft hetzelfde doen, ook met een andere tekst. Laat de woorden Citeer, Onderzoek, Kritiek en Navolging staan: twee levenswerken verwijzen ernaar.', 2),
+            ('Leefjaren, traditie en kenmerken liggen vast, want het spel telt ermee. Ook wie leerling van wie was, kan je hier niet aanpassen.', 2),
+            ('Laat je een korte naam leeg, dan maakt het spel er zelf een uit de naam.', 1),
+            ('Eigen notities zet je in een kolom rechts van de laatste. Ze komen niet in het spel en staan niet in het nieuwe bestand. Op GitHub kan iedereen dit bestand openen: zet er geen namen van leerlingen in.', 3),
+        ]),
+        ('Later verder werken', [
+            ('Na het verwerken krijg je een nieuw bestand met je teksten erin. De gele cellen zijn dan weer wit. Werk daarin verder.', 2),
+            ('Wil je een oude tekst terug? Klik onderaan met de rechtermuisknop op de naam van een blad, kies Zichtbaar maken en open Origineel. Daar staan de teksten van toen dit bestand gemaakt werd.', 3),
+            (f'Wil je een ouder bestand helemaal terugzetten? Open het, kies hierboven bij "{d["keuze"]["vraag"]}" voor "{d["keuze"]["opties"][1]}" en laad het op.', 2),
+        ]),
     ]:
-        q = rij(regels, 4)
-        ws.write(q, 1, '\u2022', f(align='center', valign='vcenter'))
-        ws.merge_range(q, 2, q, 3, z, t)
+        kop(titel)
+        for z, regels in zinnen:
+            q = rij(regels, 4)
+            ws.write(q, 1, '\u2022', f(align='center'))
+            ws.merge_range(q, 2, q, 3, z, f(text_wrap=True))
     beeld = os.path.join(HIER, 'kaartteksten', 'kaart.png')
     ws.write(1, 5, 'Waar staat welke tekst?', h)
     ws.insert_image(2, 5, beeld, {'x_scale': 0.5, 'y_scale': 0.5, 'object_position': 3, 'description': 'Een grote kaart uit het spel, een kaart in de hand, een levenswerk en een paradigmaverschuiving. Lijnen tonen waar elke kolom van dit bestand op de kaart staat.'})
@@ -235,14 +252,16 @@ def lees(pad):
         raise Fout('Dit bestand is beveiligd met een wachtwoord of heeft het oude formaat .xls. Bewaar het als Excel-werkmap (.xlsx) zonder wachtwoord.')
     if not zipfile.is_zipfile(pad):
         raise Fout('Dit is geen Excel-bestand. Bewaar het als Excel-werkmap (.xlsx).')
-    with zipfile.ZipFile(pad) as z:
-        if 'xl/workbook.xml' not in z.namelist():
-            raise Fout('Dit is geen Excel-werkmap. Kies in Excel Opslaan als, en dan Excel-werkmap (.xlsx).')
-        if sum(i.file_size for i in z.infolist()) > 200_000_000:
-            raise Fout('Dit bestand is te groot om de kaartteksten te zijn.')
     import openpyxl
     try:
+        with zipfile.ZipFile(pad) as z:
+            if 'xl/workbook.xml' not in z.namelist():
+                raise Fout('Dit is geen Excel-werkmap. Kies in Excel Opslaan als, en dan Excel-werkmap (.xlsx).')
+            if sum(i.file_size for i in z.infolist()) > 200_000_000:
+                raise Fout('Dit bestand is te groot om de kaartteksten te zijn.')
         wb = openpyxl.load_workbook(pad, data_only=False)
+    except Fout:
+        raise
     except Exception as e:
         raise Fout(f'Ik kan dit bestand niet openen ({type(e).__name__}). Open het in Excel en bewaar het opnieuw als .xlsx.') from None
     bladen = []

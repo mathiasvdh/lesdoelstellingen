@@ -9,19 +9,21 @@ In `kaartteksten.xlsx` staan alle teksten op de kaarten van De Academie: 170 den
 3. Kom terug naar deze map. Klik op **Add file**, dan op **Upload files**, en sleep het bestand in het vak.
 4. Klik op **Commit changes**.
 
-Bovenaan de pagina vind je het tabblad **Actions**. Bij *Kaartteksten verwerken* zie je hoe ver het staat:
+Bovenaan de pagina vind je het tabblad **Actions**. Bij *Kaartteksten verwerken* zie je hoe ver het staat. Klik op die regel voor het verslag:
 
-- **groen vinkje**: je teksten staan in het spel en gaan online;
-- **rood kruisje**: er is niets veranderd. Klik op de regel en lees het verslag. Daarin staat welke cel je moet nakijken. Verbeter ze en laad het bestand opnieuw op.
+- **groen vinkje**: het bestand is verwerkt. Het verslag toont welke teksten veranderd zijn. Kort daarna staan ze online.
+- **rood kruisje**: er is niets veranderd. Het verslag zegt welke cel je moet nakijken. Verbeter ze en laad het bestand opnieuw op, met dezelfde naam.
 
 Je kan het bestand ook aan Claude geven, in het gesprek over het spel, met de vraag om je kaartteksten te verwerken.
 
 ## Goed om te weten
 
-- Na het verwerken staat hier een nieuw `kaartteksten.xlsx` met je teksten erin. De gele cellen zijn dan weer wit.
+- Na het verwerken staat hier een nieuw `kaartteksten.xlsx` met je teksten erin. De gele cellen zijn dan weer wit. Werk daarin verder.
 - Het bestand mag een andere naam hebben. Na het verwerken blijft enkel `kaartteksten.xlsx` over.
-- Werk je verder in een ouder bestand, dan komt enkel wat je daarin veranderde in het spel.
-- Een oude versie terughalen kan via **History**.
+- Laad je een ouder bestand op, dan tellen de gele cellen. Waar een cel wit is, blijft de tekst die nu in het spel staat.
+- Een oude tekst terug? Klik op `kaartteksten.xlsx` en dan op **History**, en haal een vroegere versie op. Kopieer de tekst naar het bestand van nu. Wil je alles uit die versie terug, kies er dan op het blad *Zo werkt het* bij "Dit komt in het spel" voor "Alle cellen van dit bestand", en laad ze op.
+- Iedereen kan deze map bekijken. Zet dus geen namen van leerlingen in het bestand.
+- De voorbeeldkaart op het blad *Zo werkt het* en de schermbeelden in de leerlingenhandleiding tonen de oorspronkelijke teksten.
 
 ## Voor wie met de broncode werkt
 

@@ -1,4 +1,5 @@
 name: Kaartteksten verwerken
+run-name: Kaartteksten verwerken
 
 # Start als er een Excel verandert in de map bordspel/kaartteksten, bijvoorbeeld via Add file > Upload files op GitHub.
 # Zet de teksten in het spel, maakt de app en de documenten opnieuw en zet de app online.
@@ -20,6 +21,9 @@ jobs:
   verwerk:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Dezelfde takken als in deploy-pages.yml.
+      LIVE: ${{ contains(fromJSON('["main", "claude/philosophy-board-game-design-J4sBt"]'), github.ref_name) }}
     defaults:
       run:
         shell: bash
@@ -48,6 +52,7 @@ jobs:
           pip install --quiet XlsxWriter==3.2.9 openpyxl==3.1.5
 
       - name: Teksten in het spel zetten
+        id: teksten
         run: npm run teksten -- ../kaartteksten --verslag "$GITHUB_STEP_SUMMARY"
 
       - name: Spel testen
@@ -62,12 +67,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A bordspel
           git commit --quiet -m "Kaartteksten bijgewerkt vanuit de Excel"
-          git push
+          # Is er intussen nog een bestand opgeladen, dan blijft dat staan. De volgende uitvoering verwerkt het.
+          git push || { git pull --quiet --rebase -X ours origin "$GITHUB_REF_NAME" && git push; }
           echo "klaar=ja" >> "$GITHUB_OUTPUT"
 
-      # Dezelfde takken als in deploy-pages.yml. Een push door deze workflow start die niet vanzelf.
+      # Een push door deze workflow start deploy-pages.yml niet vanzelf. Klik je op Re-run jobs, dan gaat de app altijd opnieuw online.
       - name: Online zetten
-        if: steps.bewaren.outputs.klaar == 'ja' && contains(fromJSON('["main", "claude/philosophy-board-game-design-J4sBt"]'), github.ref_name)
+        if: env.LIVE == 'true' && (steps.bewaren.outputs.klaar == 'ja' || github.run_attempt > 1)
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
@@ -75,6 +81,16 @@ jobs:
           if gh workflow run deploy-pages.yml --ref "$GITHUB_REF_NAME"; then
             echo "Over een minuut of twee staan de teksten online." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "De teksten zitten in het spel, maar de website is nog niet vernieuwd. Open het tabblad Actions, kies Deploy De Academie to GitHub Pages en klik op Run workflow." >> "$GITHUB_STEP_SUMMARY"
+            echo "De teksten zitten in het spel, maar de website is nog niet vernieuwd. Klik rechtsboven op Re-run jobs." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
+
+      - name: Nog niet online
+        if: env.LIVE != 'true' && steps.bewaren.outputs.klaar == 'ja'
+        working-directory: .
+        run: echo "Deze teksten staan op de tak $GITHUB_REF_NAME en nog niet online. Dat gebeurt als je de pull request samenvoegt (Merge pull request)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Uitleg als het misging
+        if: failure() && steps.teksten.outcome != 'failure' && steps.bewaren.outcome != 'success'
+        working-directory: .
+        run: echo "**Er is niets bewaard.** Er ging iets mis bij de stap met het rode kruisje. Klik rechtsboven op Re-run jobs om het opnieuw te proberen. Blijft het mislukken, geef je bestand dan aan Claude." >> "$GITHUB_STEP_SUMMARY"

@@ -30,7 +30,8 @@ export const TEKENS = [
   ...TRADTEKEN.map((c, i) => [`t${c}`, TRADBIJ[i], `de traditie, met het woord ${TRADBIJ[i]} erbij`]),
 ];
 const vorm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f\s]/g, '').toLowerCase();
-const VAN_WOORD = new Map(TEKENS.map(([c, w]) => [vorm(w), c]));
+// Ook de naam van de tekening zelf mag: {weegschaal} is {Ethiek}.
+const VAN_WOORD = new Map([...IDEETEKEN.map((c, i) => [vorm(IDEESYMBOOL[i]), c]), ['ster', 'idee'], ...TEKENS.map(([c, w]) => [vorm(w), c])]);
 const NAAR_WOORD = new Map(TEKENS.map(([c, w]) => [c, w]));
 
 export const naarExcel = (t) => t.replace(/\{(\w+)\}/g, (_, c) => `{${NAAR_WOORD.get(c)}}`);
@@ -96,6 +97,8 @@ export const BLADEN = [
     { k: 'tekst', kop: 'Wat telt', waar: KAART, max: 60, moet: true, tekens: true, breed: 60 },
   ] },
 ];
+// Een keuze op het blad Zo werkt het. Standaard telt enkel wat in het bestand zelf veranderd is.
+export const KEUZE = { vraag: 'Dit komt in het spel', opties: ['Enkel de gele cellen', 'Alle cellen van dit bestand'] };
 const KRACHTKLEUR = { bruin: ['#8A5A33', '#FFFFFF'], wit: ['#E9E4D4', '#17303A'], roze: ['#E8799D', '#2C1020'], blauw: ['#1A7C84', '#FFFFFF'], geel: ['#EFC235', '#17303A'] };
 const NRS = { denkers: BASIS.kaarten.map((k) => k.id), levenswerken: BASIS.bonussen.map((b) => b.sleutel), doelen: BASIS.doelen.map((d) => d.sleutel) };
 const velden = (soort) => BLADEN.filter((b) => b.soort === soort).flatMap((b) => b.kolommen.filter((x) => x.k));
@@ -132,6 +135,7 @@ export function inhoud(eigen) {
   const nu = huidig(eigen);
   return {
     tekens: TEKENS.map(([, w, uitleg]) => [`{${w}}`, uitleg]),
+    keuze: KEUZE,
     bladen: BLADEN.map((b) => ({
       naam: b.naam, kleur: b.kleur,
       kolommen: [{ kop: 'Nr', soort: 'nr', breed: 7 }, ...b.kolommen.map((x) => (x.k
@@ -160,9 +164,13 @@ export const leesEigen = (p = EIGEN) => JSON.parse(readFileSync(p, 'utf8'));
 // Inlezen
 
 const letters = (c) => { let s = ''; for (let n = c + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s; return s; };
-// Harde spaties, regeleinden en dubbele spaties worden een gewone spatie.
-const schoon = (t) => String(t).normalize('NFC').replace(/_x000D_/g, '').replace(/[\u0000-\u001f\u007f\u00a0\u2028\u2029\u202f\ufeff]+/g, ' ').replace(/ {2,}/g, ' ').trim();
-const kopVorm = (c) => (c ? vorm(schoon(String(c[1]).split(/\r?\n/)[0])) : '');
+// Onzichtbare tekens gaan weg. Harde spaties, regeleinden en dubbele spaties worden een gewone spatie.
+// Een teken dat niet in een Excel-bestand mag, staat er als _x000B_ in.
+const schoon = (t) => String(t).normalize('NFC').replace(/_x00(0[0-9a-f]|1[0-9a-f]|7f)_/gi, ' ').replace(/[\u00ad\u200b\u2060\ufeff]/g, '')
+  .replace(/[\u0000-\u001f\u007f\u00a0\u2028\u2029\u202f]+/g, ' ').replace(/ {2,}/g, ' ').trim();
+const kort40 = (t) => (t.length > 40 ? `${t.slice(0, 38)}...` : t);
+const opsom = (xs, n = 5) => (xs.length < 2 ? xs.join('') : xs.length > n ? `${xs.slice(0, n).join(', ')} en nog ${xs.length - n}` : `${xs.slice(0, -1).join(', ')} en ${xs.at(-1)}`);
+const tekstkolommen = (b) => b.kolommen.filter((x) => x.k);
 
 // Een cel uit de Excel als tekst. Geeft [tekst, fout].
 function celtekst(c) {
@@ -172,105 +180,165 @@ function celtekst(c) {
   return ['', { d: 'hier staat een datum. Maak de cel op als Tekst en typ de tekst opnieuw.', f: 'hier staat een formule. Typ de tekst zelf.', e: `hier staat een foutmelding van Excel (${v}). Typ de tekst opnieuw.`, b: 'hier staat WAAR of ONWAAR als waarde. Maak de cel op als Tekst en typ de tekst opnieuw.' }[soort]];
 }
 
-// Zoekt op een blad de rij met de koppen: { rij, kolom: Map(kop -> plaats), onbekend }.
-function koppen(cellen, blad) {
-  const rij = cellen.findIndex((r, i) => i < 15 && r.some((c) => kopVorm(c) === 'nr'));
-  if (rij < 0) return null;
-  const kent = new Set(['nr', ...blad.kolommen.map((x) => vorm(x.kop))]);
-  const kolom = new Map(); const onbekend = [];
-  cellen[rij].forEach((c, i) => { const v = kopVorm(c); if (!v) return; if (!kent.has(v)) onbekend.push(schoon(String(c[1]).split(/\r?\n/)[0])); else if (!kolom.has(v)) kolom.set(v, i); });
-  return { rij, kolom, onbekend };
+// De rij met de koppen is de rij waarin Nr staat. Van een kop telt enkel de eerste regel.
+const kopTekst = (c) => (c ? schoon(String(c[1]).split(/\r?\n/)[0]) : '');
+const kopRij = (cellen) => cellen.findIndex((r, i) => i < 15 && r.some((c) => vorm(kopTekst(c)) === 'nr'));
+const koppenVan = (b) => ['nr', ...b.kolommen.map((x) => vorm(x.kop))];
+// Op welk blad lijkt een blad met een andere naam? Op dat met de meeste koppen, als ze er allemaal op staan.
+function lijktOp(cellen) {
+  const er = new Set((cellen[kopRij(cellen)] ?? []).map((c) => vorm(kopTekst(c))));
+  return [...BLADEN].sort((a, b) => b.kolommen.length - a.kolommen.length).find((b) => koppenVan(b).every((k) => er.has(k)));
+}
+
+// Zoekt op een blad welke kaart op welke rij staat: { kolom: Map(kop -> plaats), rijen: [[sleutel, nummer, rij, cellen]], fouten, letop }.
+function leesBlad({ naam, cellen }, b, nu) {
+  const fouten = []; const letop = []; const kolom = new Map(); const rijen = [];
+  const boven = kopRij(cellen);
+  if (boven < 0) return { kolom, rijen, letop, fouten: [`${naam}: ik vind de rij met de koppen niet. Zet boven de nummers opnieuw de kop Nr.`] };
+  const eigen = []; const dubbel = new Map();
+  cellen[boven].forEach((c, i) => {
+    const v = vorm(kopTekst(c)); if (!v) return;
+    if (!koppenVan(b).includes(v)) eigen.push(`"${kopTekst(c)}"`); else if (!kolom.has(v)) kolom.set(v, i); else dubbel.set(v, i);
+  });
+  for (const x of tekstkolommen(b)) {
+    const v = vorm(x.kop);
+    if (dubbel.has(v)) fouten.push(`${naam}: de kolom ${x.kop} staat er twee keer, in ${letters(kolom.get(v))} en ${letters(dubbel.get(v))}. Hou er een over.`);
+    if (kolom.has(v)) continue;
+    if (eigen.length) fouten.push(`${naam}: ik vind de kolom ${x.kop} niet, wel ${opsom(eigen)}. Zet de oude kop terug.`); else letop.push(`${naam}: de kolom ${x.kop} is weg. Die teksten blijven zoals ze zijn.`);
+  }
+  if (eigen.length && !fouten.length) letop.push(`${naam}: ${eigen.length === 1 ? 'de kolom' : 'de kolommen'} ${opsom(eigen)} lees ik niet. In het nieuwe bestand ${eigen.length === 1 ? 'staat die' : 'staan die'} er niet meer bij.`);
+
+  const gezien = new Map(); const zonder = [];
+  cellen.forEach((r, i) => {
+    if (i <= boven) return;
+    const inhoudVan = tekstkolommen(b).map((x) => r[kolom.get(vorm(x.kop))]).find(Boolean);
+    const [nrT] = celtekst(r[kolom.get('nr')]); const nr = /^\d+([.,]0+)?$/.test(nrT) ? parseInt(nrT, 10) : null;
+    if (nr === null) { if (inhoudVan) zonder.push([i + 1, kort40(celtekst(inhoudVan)[0])]); return; }
+    const s = sleutelVan(b.soort, nr);
+    if (s === undefined) { if (inhoudVan) fouten.push(`${naam}, rij ${i + 1}: nummer ${nr} bestaat niet. Een kaart toevoegen kan niet met dit bestand.`); return; }
+    if (gezien.has(nr)) { fouten.push(`${naam}: nummer ${nr} staat er twee keer, op rij ${gezien.get(nr)} en rij ${i + 1}.`); return; }
+    gezien.set(nr, i + 1);
+    rijen.push([s, nr, i, r]);
+  });
+  const weg = NRS[b.soort].filter((s) => !gezien.has(nummer(b.soort, s))).map((s) => `${nummer(b.soort, s)} (${nu[b.soort][s].naam})`);
+  // Staan alle nummers er nog, dan is een rij zonder nummer geen kaart maar een eigen notitie.
+  for (const [i, t] of zonder) (weg.length ? fouten : letop).push(`${naam}, rij ${i}: ${weg.length ? 'er staat geen geldig nummer in de kolom Nr.' : `hier staat ${t ? `"${t}"` : 'iets'} zonder nummer. Die rij telt niet mee.`}`);
+  if (weg.length) letop.push(`${naam}: ${weg.length === 1 ? `nummer ${weg[0]} staat er niet meer in. Die kaart blijft zoals ze is.` : `${weg.length} nummers staan er niet meer in: ${opsom(weg)}. Die kaarten blijven zoals ze zijn.`}`);
+  return { kolom, rijen, fouten, letop };
+}
+
+// Het blad Origineel: de teksten van toen de Excel gemaakt werd, als Map('Denkers|7|kernidee' -> tekst). Rij 1 heeft
+// koppen als 'Denkers|nr' en 'Denkers|kernidee', daaronder een kaart per rij.
+function leesOrigineel(blad) {
+  const oud = new Map(); const boven = (blad?.cellen[0] ?? []).map((c) => (c ? String(c[1]) : ''));
+  boven.forEach((h, i) => {
+    const [bladnaam, veld] = h.split('|'); const n = boven.indexOf(`${bladnaam}|nr`);
+    if (!veld || veld === 'nr' || n < 0) return;
+    for (const r of blad.cellen.slice(1)) if (r[n]) oud.set(`${bladnaam}|${Number(r[n][1])}|${veld}`, celtekst(r[i])[0]);
+  });
+  return oud;
+}
+// Koos de gebruiker op het blad Zo werkt het dat alle cellen tellen?
+const allesTelt = (blad) => (blad?.cellen ?? []).some((r) => {
+  const i = r.findIndex((c) => c && vorm(schoon(c[1])) === vorm(KEUZE.vraag));
+  return i >= 0 && vorm(schoon(r.slice(i + 1).find(Boolean)?.[1] ?? '')).startsWith('alle');
+});
+
+// Hoeveel teksten van een kolom staan nu bij een andere kaart? Zo valt op dat een kolom apart gesorteerd is, of dat de
+// rest opschoof toen iemand een cel verwijderde. Enkel teksten die eerst bij een enkele kaart stonden, tellen mee.
+function verhuisd(cellen) {
+  const keer = new Map(); for (const y of cellen) keer.set(y.oer, (keer.get(y.oer) || 0) + 1);
+  const anders = cellen.filter((y) => y.rauw !== y.oer); const los = new Set(anders.filter((y) => keer.get(y.oer) === 1).map((y) => y.oer));
+  return new Set(anders.filter((y) => y.rauw && los.has(y.rauw)).map((y) => y.rauw)).size;
 }
 
 // Vergelijkt een ingelezen Excel met de teksten van nu. boek: { bladen: [{ naam, cellen }] }, zie kaartteksten.py.
-// Het blad Origineel zegt wat er in de Excel stond toen ze gemaakt werd. Enkel wat daarvan verschilt, is door jou veranderd.
-export function vergelijk(boek, eigen) {
-  const nu = huidig(eigen); const nieuw = { denkers: {}, levenswerken: {}, doelen: {} };
+// Het blad Origineel zegt wat er in de Excel stond toen ze gemaakt werd. Enkel wat daarvan verschilt, is door jou
+// veranderd, tenzij je op het blad Zo werkt het kiest dat alle cellen tellen.
+// start: de teksten voor er een bestand gelezen werd, als er meer bestanden na elkaar komen.
+export function vergelijk(boek, eigen, start = eigen) {
+  const nu = huidig(eigen); const begin = start === eigen ? nu : huidig(start); const nieuw = { denkers: {}, levenswerken: {}, doelen: {} };
   for (const s of Object.keys(nieuw)) for (const [k, v] of Object.entries(eigen[s] || {})) nieuw[s][k] = { ...v };
-  const fouten = []; const letop = []; const wijzigingen = []; let stondErAl = 0;
+  const fouten = []; const letop = []; const wijzigingen = []; const ouder = []; let stondErAl = 0;
   const vind = (naam) => boek.bladen.find((b) => vorm(b.naam) === vorm(naam));
-  const oer = vind('Origineel'); const oud = new Map(); let heeftOud = false;
-  if (oer && oer.cellen.length) {
-    // Rij 1 heeft koppen als 'Denkers|nr' en 'Denkers|kernidee', daaronder een kaart per rij.
-    const kop = oer.cellen[0].map((c) => (c ? String(c[1]) : ''));
-    kop.forEach((h, i) => {
-      const [bladnaam, veld] = h.split('|'); if (!veld || veld === 'nr') return;
-      const n = kop.indexOf(`${bladnaam}|nr`); if (n < 0) return;
-      for (const r of oer.cellen.slice(1)) if (r[n]) { oud.set(`${bladnaam}|${Number(r[n][1])}|${veld}`, celtekst(r[i])[0]); heeftOud = true; }
-    });
+  const oud = leesOrigineel(vind('Origineel')); const alles = allesTelt(vind('Zo werkt het'));
+
+  // Een blad met een andere naam geldt als het echte er niet meer is. Anders is het een kopie.
+  const bladen = new Map(BLADEN.map((b) => [b, vind(b.naam)])); const kopieen = [];
+  for (const x of boek.bladen) {
+    const b = [...bladen.values()].includes(x) ? null : lijktOp(x.cellen);
+    if (!b) continue;
+    if (bladen.get(b)) kopieen.push([x, b]); else { bladen.set(b, x); letop.push(`Het blad "${x.naam}" lees ik als ${b.naam}.`); }
   }
-  if (!BLADEN.some((b) => vind(b.naam))) return { fouten: ['Dit lijkt niet het bestand met de kaartteksten: de bladen Denkers, Krachten, Levenswerken en Paradigmaverschuivingen staan er niet in.'], letop, wijzigingen, eigen };
+  if (![...bladen.values()].some(Boolean)) return { fouten: ['Dit lijkt niet het bestand met de kaartteksten: de bladen Denkers, Krachten, Levenswerken en Paradigmaverschuivingen staan er niet in.'], letop, wijzigingen, stondErAl, eigen };
+  if (alles) letop.push('Alle cellen van dit bestand tellen mee, ook de witte. Zo is het gekozen op het blad Zo werkt het.');
 
+  const oorspronkelijk = (b, s, nr, k) => schoon(oud.get(`${b.naam}|${nr}|${k}`) ?? naarExcel(nu[b.soort][s][k] ?? ''));
+  const wit = new Set(); // cellen waar nog de oorspronkelijke tekst staat
   for (const b of BLADEN) {
-    const blad = vind(b.naam);
+    const blad = bladen.get(b);
     if (!blad) { letop.push(`Het blad ${b.naam} staat niet in het bestand. Die teksten blijven zoals ze zijn.`); continue; }
-    const K = koppen(blad.cellen, b);
-    if (!K) { fouten.push(`${b.naam}: ik vind de rij met de koppen niet. Zet boven de nummers opnieuw de kop Nr.`); continue; }
-    const tekstkolommen = b.kolommen.filter((x) => x.k);
-    const mist = tekstkolommen.filter((x) => !K.kolom.has(vorm(x.kop)));
-    for (const x of mist) (K.onbekend.length ? fouten : letop).push(K.onbekend.length ? `${b.naam}: ik vind de kolom ${x.kop} niet, wel ${K.onbekend.map((o) => `"${o}"`).join(' en ')}. Zet de oude kop terug.` : `${b.naam}: de kolom ${x.kop} is weg. Die teksten blijven zoals ze zijn.`);
-    const nk = K.kolom.get('nr'); const gezien = new Map(); const gelezen = [];
-    blad.cellen.forEach((r, i) => {
-      if (i <= K.rij) return;
-      const gevuld = tekstkolommen.some((x) => r[K.kolom.get(vorm(x.kop))]);
-      const [nrT] = celtekst(r[nk]); const nr = /^\d+([.,]0+)?$/.test(nrT) ? parseInt(nrT, 10) : null;
-      if (nr === null) { if (gevuld) fouten.push(`${b.naam}, rij ${i + 1}: er staat geen geldig nummer in de kolom Nr.`); return; }
-      const s = sleutelVan(b.soort, nr);
-      if (s === undefined) { if (gevuld) fouten.push(`${b.naam}, rij ${i + 1}: nummer ${nr} bestaat niet. Een kaart toevoegen kan niet met dit bestand.`); return; }
-      if (gezien.has(nr)) { fouten.push(`${b.naam}: nummer ${nr} staat er twee keer, op rij ${gezien.get(nr)} en rij ${i + 1}.`); return; }
-      gezien.set(nr, i + 1);
-      gelezen.push([s, nr, i, r]);
-    });
-    const weg = NRS[b.soort].map((s) => nummer(b.soort, s)).filter((n) => !gezien.has(n));
-    if (weg.length) letop.push(`${b.naam}: ${weg.length === 1 ? `nummer ${weg[0]} staat er niet meer in. Die kaart blijft` : `${weg.length} nummers staan er niet meer in (${weg.slice(0, 8).join(', ')}${weg.length > 8 ? ' ...' : ''}). Die kaarten blijven`} zoals ze ${weg.length === 1 ? 'is' : 'zijn'}.`);
-
-    for (const x of tekstkolommen.filter((y) => K.kolom.has(vorm(y.kop)))) {
-      const c = K.kolom.get(vorm(x.kop)); const rijen = [];
-      for (const [s, nr, i, r] of gelezen) {
-        const huidigT = nu[b.soort][s][x.k] ?? '';
-        const vroeger = oud.get(`${b.naam}|${nr}|${x.k}`) ?? naarExcel(huidigT);
-        const [rauw, celfout] = celtekst(r[c]);
-        if (!celfout && rauw === schoon(vroeger)) continue;
-        const wie = b.soort === 'denkers' ? nu.denkers[s].naam : nu[b.soort][s].naam;
-        rijen.push({ s, nr, cel: `${letters(c)}${i + 1}`, wie, rauw, celfout, vroeger: schoon(vroeger), huidigT });
-      }
-      // Is een kolom apart gesorteerd, dan staan veel teksten bij de verkeerde kaart.
-      if (['naam', 'kort', 'kernidee', 'uitleg', 'waarom'].includes(x.k)) {
-        const elders = new Set(rijen.map((y) => y.vroeger).filter(Boolean));
-        const wissel = rijen.filter((y) => y.rauw && elders.has(y.rauw));
-        if (wissel.length >= 5) { fouten.push(`${b.naam}, kolom ${x.kop}: ${wissel.length} teksten staan bij een andere kaart dan eerst. Is deze kolom apart gesorteerd? Sorteer altijd het hele blad, of begin opnieuw van het vorige bestand.`); continue; }
-      }
-      for (const y of rijen) {
-        const plek = `${b.naam}, cel ${y.cel} (${y.wie}, ${x.kop})`;
+    const L = leesBlad(blad, b, nu); fouten.push(...L.fouten); letop.push(...L.letop);
+    for (const x of tekstkolommen(b).filter((y) => L.kolom.has(vorm(y.kop)))) {
+      const c = L.kolom.get(vorm(x.kop));
+      const cellen = L.rijen.map(([s, nr, i, r]) => {
+        const [rauw, celfout] = celtekst(r[c]); const huidigT = nu[b.soort][s][x.k] ?? '';
+        return { s, nr, rauw, celfout, huidigT, oer: oorspronkelijk(b, s, nr, x.k), cel: `${letters(c)}${i + 1}`, wie: nu[b.soort][s].naam };
+      });
+      const weg = verhuisd(cellen);
+      if (weg >= 5) { fouten.push(`${blad.naam}, kolom ${x.kop}: ${weg} teksten staan bij een andere kaart dan eerst. Is deze kolom apart gesorteerd, of is er een cel verwijderd waardoor de rest opschoof? Maak dat ongedaan of begin opnieuw van het vorige bestand. Het hele blad sorteren mag wel.`); continue; }
+      for (const y of cellen) {
+        const plek = `${blad.naam}, cel ${y.cel} (${y.wie}, ${x.kop})`;
+        const isWit = !y.celfout && y.rauw === y.oer; if (isWit) wit.add(`${b.naam}|${y.nr}|${x.k}`);
+        if (isWit && !alles) { const t = naarExcel(begin[b.soort][y.s][x.k] ?? ''); if (schoon(t) !== y.oer) ouder.push([plek, t]); continue; }
         if (y.celfout) { fouten.push(`${plek}: ${y.celfout}`); continue; }
+        if (alles && y.rauw === schoon(naarExcel(y.huidigT))) continue;
         let [t, fout] = uitExcel(y.rauw, !!x.tekens);
         if (fout) { fouten.push(`${plek}: ${fout}`); continue; }
-        if (!t && x.k === 'kort') t = null; // leeg: de korte naam volgt straks uit de naam
-        else if (!t && x.moet) { fouten.push(`${plek}: deze cel is leeg. Typ een tekst of zet de oude terug: "${y.vroeger}".`); continue; }
-        if (t) {
-          const n = naarExcel(t).length;
-          if (n > x.max * 1.5) { fouten.push(`${plek}: deze tekst telt ${n} tekens. Er passen er ${x.max}, maak hem korter.`); continue; }
-          if (n > x.max) letop.push(`${plek}: ${n} tekens, meer dan de ${x.max} die vlot passen. Het spel toont de tekst, met kleinere letters of afgekort op smalle plaatsen.`);
-        }
+        if (!t && x.k === 'kort') {
+          // Een lege korte naam volgt uit de naam, ook als die in ditzelfde bestand verandert.
+          t = kortUit(wijzigingen.find((w) => w.soort === 'denkers' && w.s === y.s && w.k === 'naam')?.wordt ?? nu.denkers[y.s].naam);
+          if (t.length > x.max * 1.5) { fouten.push(`${plek}: deze cel is leeg, en uit de naam kan ik geen korte naam halen ("${t}" is te lang). Typ er zelf een van hoogstens ${x.max} tekens.`); continue; }
+        } else if (!t && x.moet) { fouten.push(`${plek}: deze cel is leeg. Typ een tekst of zet de oude terug: "${y.oer}".`); continue; }
+        if (t === y.huidigT) { stondErAl++; continue; }
+        const n = naarExcel(t).length;
+        if (n > x.max * 1.5) { fouten.push(`${plek}: deze tekst telt ${n} tekens. Er passen er ${x.max}, maak hem korter.`); continue; }
+        if (n > x.max) letop.push(`${plek}: ${n} tekens, meer dan de ${x.max} die vlot passen. Het spel toont de tekst, met kleinere letters of afgekort op smalle plaatsen.`);
         wijzigingen.push({ soort: b.soort, blad: b.naam, s: y.s, k: x.k, kop: x.kop, cel: y.cel, wie: y.wie, was: y.huidigT, wordt: t });
       }
     }
   }
-  if (!heeftOud) letop.push('Het verborgen blad Origineel ontbreekt. Ik heb alles vergeleken met de teksten die nu in het spel staan.');
+  // Enkel het echte blad telt. Staat er op een kopie werk dat daar niet op staat, dan zou dat verloren gaan.
+  for (const [x, b] of kopieen) {
+    const L = leesBlad(x, b, nu); const hier = [];
+    for (const y of tekstkolommen(b)) {
+      const c = L.kolom.get(vorm(y.kop));
+      for (const [s, nr, i, r] of L.rijen) { const [t] = celtekst(r[c]); if (t && t !== oorspronkelijk(b, s, nr, y.k) && wit.has(`${b.naam}|${nr}|${y.k}`)) hier.push(`${letters(c)}${i + 1}`); }
+    }
+    if (hier.length) fouten.push(`Het blad "${x.naam}" is een kopie met aangepaste teksten die niet op het blad ${bladen.get(b).naam} staan: ${hier.length === 1 ? 'cel' : 'cellen'} ${opsom(hier)}. Zet ze daar over of verwijder de kopie.`);
+  }
+  if (!oud.size) letop.push('Het verborgen blad Origineel ontbreekt. Ik heb alles vergeleken met de teksten die nu in het spel staan.');
 
-  // Een lege korte naam volgt uit de naam zelf.
-  for (const w of wijzigingen) if (w.wordt === null) { const n = wijzigingen.find((y) => y.soort === 'denkers' && y.s === w.s && y.k === 'naam'); w.wordt = kortUit(n ? n.wordt : nu.denkers[w.s].naam); }
-  const echt = wijzigingen.filter((w) => { if (w.wordt === w.was) { stondErAl++; return false; } return true; });
-  for (const w of echt) {
+  for (const w of wijzigingen) {
     const e = (nieuw[w.soort][w.s] ||= {});
     if (w.wordt === (OER[w.soort][w.s][w.k] ?? '')) delete e[w.k]; else e[w.k] = w.wordt;
   }
-  const straks = huidig(nieuw);
-  for (const w of echt) if (w.k === 'naam' && w.soort === 'denkers' && !echt.some((y) => y.s === w.s && y.k === 'kort')) letop.push(`${w.wordt}: de naam is veranderd, de korte naam op het bord blijft "${straks.denkers[w.s].kort}". Pas ook de kolom Korte naam aan als dat anders moet, of maak die cel leeg.`);
+  const straks = huidig(nieuw); const nieuweKorte = (id) => wijzigingen.some((y) => y.soort === 'denkers' && y.k === 'kort' && String(y.s) === String(id));
+  for (const w of wijzigingen) if (w.k === 'naam' && w.soort === 'denkers' && !nieuweKorte(w.s)) letop.push(`${w.wordt}: de naam is veranderd, de korte naam op het bord blijft "${straks.denkers[w.s].kort}". Pas ook de kolom Korte naam aan als dat anders moet, of maak die cel leeg.`);
   const kort = new Map(); for (const [id, d] of Object.entries(straks.denkers)) kort.set(d.kort, [...(kort.get(d.kort) || []), id]);
-  for (const [n, ids] of kort) if (ids.length > 1) letop.push(`De korte naam "${n}" hoort nu bij ${ids.length} denkers (nummers ${ids.join(', ')}). In het logboek zie je dan het verschil niet.`);
+  for (const [n, ids] of kort) if (ids.length > 1 && ids.some(nieuweKorte)) letop.push(`De korte naam "${n}" hoort nu bij ${ids.length} denkers (nummers ${opsom(ids)}). In het logboek zie je dan het verschil niet.`);
+
+  // Witte cellen waar het spel intussen iets anders heeft: het bestand is ouder, of je zette er een tekst terug.
+  let verouderd = false;
+  if (ouder.length) {
+    const wat = ouder.length === 1 ? `${ouder[0][0]}: deze cel is wit, maar in het spel staat intussen ${ouder[0][1] ? `"${ouder[0][1]}"` : 'niets'}. Dat blijft zo.`
+      : `${ouder.length} cellen zijn wit, maar in het spel staat er intussen een andere tekst. Dat blijft zo. Het gaat om ${opsom(ouder.map(([p]) => p.replace(', cel ', ' ')))}.`;
+    const terug = `Wil je toch de tekst van dit bestand, kies dan op het blad Zo werkt het bij "${KEUZE.vraag}" voor "${KEUZE.opties[1]}".`;
+    verouderd = !fouten.length && !wijzigingen.length;
+    (verouderd ? fouten : letop).push(`${verouderd ? 'Ik vind niets nieuws in dit bestand. ' : ''}${wat} ${terug}`);
+  }
   if (spelwaarden(metTeksten(BASIS, nieuw)) !== spelwaarden(BASIS)) throw new Error('Er zou meer veranderen dan tekst. Dat mag niet gebeuren.');
-  return { fouten, letop, wijzigingen: echt, stondErAl, eigen: fouten.length ? eigen : netjes(nieuw) };
+  return { fouten, letop, wijzigingen, stondErAl, verouderd, eigen: fouten.length ? eigen : netjes(nieuw) };
 }
 
 // Vaste volgorde en geen lege vakken, zodat een wijziging in git goed te lezen is.
@@ -287,19 +355,19 @@ export function netjes(eigen) {
 }
 
 // Leest een bestand. Geeft hetzelfde als vergelijk, of een fout als het geen Excel is.
-export function leesExcel(bestand, eigen = leesEigen()) {
+export function leesExcel(bestand, eigen = leesEigen(), start = eigen) {
   let boek;
-  try { boek = JSON.parse(python(['lees', bestand])); } catch (e) { if (e.code !== 3) throw e; return { fouten: [e.message], letop: [], wijzigingen: [], eigen }; }
-  return vergelijk(boek, eigen);
+  try { boek = JSON.parse(python(['lees', bestand])); } catch (e) { if (e.code !== 3) throw e; return { fouten: [e.message], letop: [], wijzigingen: [], stondErAl: 0, eigen }; }
+  return vergelijk(boek, eigen, start);
 }
 
 // ---------------------------------------------------------------------------
 // Verslag
 
 const veel = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
-export function kop({ fouten, wijzigingen }) {
+export function kop({ fouten, wijzigingen, stondErAl }) {
   if (fouten.length) return `Niet verwerkt: ${veel(fouten.length, 'ding', 'dingen')} om na te kijken. Er is niets veranderd.`;
-  if (!wijzigingen.length) return 'Er zijn geen teksten veranderd.';
+  if (!wijzigingen.length) return `Er zijn geen teksten veranderd.${stondErAl ? ` ${stondErAl === 1 ? 'De aanpassing' : `De ${stondErAl} aanpassingen`} in dit bestand ${stondErAl === 1 ? 'stond' : 'stonden'} al in het spel.` : ''}`;
   return `${veel(wijzigingen.length, 'tekst', 'teksten')} aangepast op ${veel(new Set(wijzigingen.map((w) => `${w.soort}|${w.s}`)).size, 'kaart', 'kaarten')}. Kosten, punten en werking van de kaarten zijn gelijk gebleven.`;
 }
 export function verslag(r) {
@@ -317,25 +385,47 @@ export function verslag(r) {
 // Leest een bestand, of alle Excel-bestanden in een map, het ene na het andere.
 export function leesAlles(pad, eigen = leesEigen()) {
   const map = statSync(pad).isDirectory();
-  const bestanden = map ? readdirSync(pad).filter((n) => /\.xls[xm]?$/i.test(n) && !/^[~.]/.test(n)).sort((a, b) => (b === path.basename(EXCEL)) - (a === path.basename(EXCEL)) || a.localeCompare(b)).map((n) => path.join(pad, n)) : [pad];
-  const uit = { fouten: [], letop: [], wijzigingen: [], eigen, bestanden };
+  const bestanden = map ? readdirSync(pad).filter((n) => /\.xls[a-z]?$/i.test(n) && !/^[~.]/.test(n)).sort((a, b) => (b === path.basename(EXCEL)) - (a === path.basename(EXCEL)) || a.localeCompare(b)).map((n) => path.join(pad, n)) : [pad];
+  const uit = { fouten: [], letop: [], wijzigingen: [], stondErAl: 0, eigen, bestanden }; const oud = []; const mis = []; const vorige = new Map();
   for (const b of bestanden) {
-    const r = leesExcel(b, uit.eigen); const bij = bestanden.length > 1 ? `${path.basename(b)}: ` : '';
-    uit.fouten.push(...r.fouten.map((x) => bij + x)); uit.letop.push(...r.letop.map((x) => bij + x)); uit.wijzigingen.push(...r.wijzigingen); uit.eigen = r.eigen;
+    const naam = path.basename(b); const bij = bestanden.length > 1 ? `${naam}: ` : '';
+    const r = leesExcel(b, uit.eigen, eigen);
+    (r.verouderd ? oud : uit.fouten).push(...r.fouten.map((x) => bij + x)); uit.letop.push(...r.letop.map((x) => bij + x));
+    if (r.fouten.length && !r.verouderd) mis.push(naam);
+    else for (const w of r.wijzigingen) {
+      const cel = `${w.soort}|${w.s}|${w.k}`; const v = vorige.get(cel); vorige.set(cel, naam);
+      if (v) uit.letop.push(`${w.wie}, ${w.kop}: ${v} en ${naam} hebben elk een andere tekst. Die uit ${naam} geldt.`);
+    }
+    uit.wijzigingen.push(...r.wijzigingen); uit.stondErAl += r.stondErAl; uit.eigen = r.eigen;
   }
+  // Een bestand zonder iets nieuws houdt de andere bestanden niet tegen.
+  (uit.wijzigingen.length ? uit.letop : uit.fouten).push(...oud);
+  if (mis.length && bestanden.length > 1) uit.letop.push(`Laad je verbeterde bestand op met dezelfde naam: ${opsom(mis)}. Staat het er al met een andere naam, verwijder dan ${opsom(mis)} uit de map.`);
   return uit;
+}
+
+// Staan er in de Excel van de map teksten die nog niet in het spel zitten?
+function nietVerwerkt() {
+  if (!existsSync(EXCEL)) return false;
+  const r = leesExcel(EXCEL); return r.wijzigingen.length > 0 || (r.fouten.length > 0 && !r.verouderd);
 }
 
 function verwerk(r, pad) {
   const stap = (wat, args) => { const u = spawnSync(wat, args, { cwd: hier('..'), encoding: 'utf8', shell: process.platform === 'win32' }); if (u.status !== 0) throw new Error(`${args.join(' ')} is mislukt:\n${u.stderr || u.stdout}`); };
+  const erbij = r.bestanden.some((b) => path.resolve(b) === EXCEL);
   if (r.wijzigingen.length) {
+    if (!erbij && nietVerwerkt()) r.letop.push('In de map kaartteksten stond nog een ander bestand met teksten die niet in het spel zitten. Dat is nu vervangen. Op GitHub vind je het terug bij History.');
     const vorig = readFileSync(EIGEN, 'utf8');
     writeFileSync(EIGEN, `${JSON.stringify(r.eigen, null, 2)}\n`);
-    try { stap('node', ['build.mjs']); stap('npm', ['run', 'documenten']); } catch (e) { writeFileSync(EIGEN, vorig); throw e; }
+    // De app komt laatst: mislukt er iets, dan blijft die zoals ze was.
+    try { stap('npm', ['run', 'documenten']); stap('node', ['build.mjs']); } catch (e) {
+      writeFileSync(EIGEN, vorig); try { stap('npm', ['run', 'documenten']); } catch { /* dan staat in de fout hieronder genoeg */ }
+      throw e;
+    }
   }
   // De map houdt een enkel bestand over, met de teksten van nu. Wat in de andere stond, zit nu in het spel.
   const over = path.dirname(EXCEL) === path.resolve(pad) ? r.bestanden.filter((b) => path.resolve(b) !== EXCEL) : [];
-  if (r.wijzigingen.length || over.length || !existsSync(EXCEL)) maakExcel();
+  if (r.wijzigingen.length || erbij || over.length || !existsSync(EXCEL)) maakExcel();
   for (const b of over) rmSync(b);
 }
 
@@ -343,8 +433,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [wat, ...rest] = process.argv.slice(2);
   const van = (p) => path.resolve(process.env.INIT_CWD || process.cwd(), p); // npm start in de map van het pakket, niet waar jij staat
   const v = rest.indexOf('--verslag'); const bestandVerslag = v < 0 ? null : van(rest.splice(v, 2)[1]);
+  const schrijf = (t) => { if (bestandVerslag) appendFileSync(bestandVerslag, t); };
   try {
     if (wat === 'maak') {
+      if (!rest[0] && nietVerwerkt()) throw new Error('In de Excel in de map kaartteksten staan teksten die nog niet in het spel zitten. Voer eerst uit: npm run teksten -- ../kaartteksten\nIs er niets in te verwerken, haal het bestand dan weg en probeer opnieuw.');
       const uit = maakExcel(rest[0] ? van(rest[0]) : EXCEL);
       console.log(`${path.relative(process.cwd(), uit)}: ${BLADEN.map((b) => `${NRS[b.soort].length} ${b.naam.toLowerCase()}`).join(', ')}`);
     } else if ((wat === 'lees' || wat === 'verwerk') && rest[0]) {
@@ -352,8 +444,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const r = leesAlles(van(rest[0]));
       if (wat === 'verwerk' && !r.fouten.length) verwerk(r, van(rest[0]));
       console.log(verslag(r));
-      if (bestandVerslag) appendFileSync(bestandVerslag, verslag(r));
+      schrijf(verslag(r));
       if (r.fouten.length) process.exitCode = 1;
     } else throw new Error('Kies maak, lees <bestand> of verwerk <bestand>. Bovenaan gereedschap/kaartteksten.mjs staat meer uitleg.');
-  } catch (e) { console.error(e.message); process.exitCode = 1; }
+  } catch (e) { console.error(e.message); schrijf(`# Kaartteksten\n\nHet verwerken is mislukt. Er is niets veranderd.\n\n\`\`\`\n${e.message}\n\`\`\`\n`); process.exitCode = 1; }
 }

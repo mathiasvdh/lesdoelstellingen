@@ -123,7 +123,7 @@ export function gids(R, eerst = null) {
   let gekozen = eerst ?? 0; let trad = -1; let vraag = '';
   const lijst = el('div.gids-lijst', { role: 'listbox', 'aria-label': 'Denkers' });
   const detail = el('div.gids-detail', { 'aria-live': 'polite' });
-  const index = R.kaarten.map((k) => zoekvorm([k.naam, k.begrip, k.kernidee, k.stroming, k.werk, k.plaats].join(' ')));
+  const index = R.kaarten.map((k) => zoekvorm([k.naam, korteNaam(k), k.begrip, k.kernidee, k.stroming, k.werk, k.plaats].join(' ')));
   const orde = R.kaarten.map((_, i) => i).sort((a, b) => R.kaarten[a].geboren - R.kaarten[b].geboren);
   const toon = (c) => {
     gekozen = c;
@@ -248,7 +248,7 @@ function kiesPaar(op) {
 export function over(R) {
   return venster('Over dit spel', [
     el('p', {}, 'De Academie is een spel over filosofen. De opbouw van het spel volgt Wingspan van Elizabeth Hargrave (Stonemaier Games). De Academie is een eigen bewerking en geen officiële uitgave.'),
-    el('p', {}, `Het spel telt ${R.kaarten.length} denkers. De feiten zijn nagekeken in december 2026. De portretten zijn vrije tekeningen in de stijl van een linosnede. Van veel oude denkers bestaat geen portret uit hun eigen tijd.`),
+    el('p', {}, `Het spel telt ${R.kaarten.length} denkers. De feiten in de oorspronkelijke teksten zijn nagekeken in december 2026. De portretten zijn vrije tekeningen in de stijl van een linosnede. Van veel oude denkers bestaat geen portret uit hun eigen tijd.`),
     el('p', {}, 'Iconen: ', el('a', { href: 'https://game-icons.net/', target: '_blank', rel: 'noopener' }, 'game-icons.net'), `, makers ${MAKERS.join(', ')}, licentie `, el('a', { href: 'https://creativecommons.org/licenses/by/3.0/', target: '_blank', rel: 'noopener' }, 'CC BY 3.0'), '. De kleuren zijn aangepast. Letters: Vollkorn en Atkinson Hyperlegible Next, licentie SIL OFL. 3D: three.js, licentie MIT. Samen spelen: PeerJS, licentie MIT.'),
     el('p', {}, 'Het spel bewaart enkel op dit toestel wat je instelt en waar je zit. Er gaan geen gegevens naar een server. Speel je samen online, dan zoekt een openbare dienst (PeerJS) de verbinding tussen de toestellen.'),
     opSite() ? el('p', {}, el('a', { href: 'klassiek/' }, 'Naar de eerste versie van de app')) : null,
