@@ -48,7 +48,7 @@ export function handkaart(R, c, { werken = [] } = {}) {
   const k = R.kaarten[c];
   const teltVoor = werken.filter((b) => telt(R, b, c)).map((b) => R.bonussen[b].naam);
   const kr = k.kracht;
-  const naam = korteNaam(k.naam);
+  const naam = korteNaam(k);
   return el(`button.hk.t${TRADTEKEN[k.trad]}`, {
     type: 'button', 'data-c': c,
     'aria-label': `${k.naam}. ${k.vp} ${k.vp === 1 ? 'punt' : 'punten'}, ${platteTekst(kostTekst(k))}, kan in ${lijst(k.rijen.map((r) => RIJNAAM[r]))}, ${TRADNAAM[k.trad]}, plaats voor ${k.cap} ${k.cap === 1 ? 'boek' : 'boeken'}. ${kr ? `${KRACHT[kr.kl].naam}: ${platteTekst(krachtTekst(kr))}` : 'Geen kracht.'}${teltVoor.length ? ` Telt mee voor ${teltVoor.join(' en ')}.` : ''}`,
@@ -70,13 +70,13 @@ export function grotekaart(R, c, { slot = null, extra = null, lees = null, werke
   const k = R.kaarten[c];
   const kr = k.kracht;
   const teltVoor = werken.filter((b) => telt(R, b, c)).map((b) => R.bonussen[b].naam);
-  const citaten = slot && slot.g.length ? slot.g.filter((x) => x >= 0).map((x) => korteNaam(R.kaarten[x].naam)) : [];
+  const citaten = slot && slot.g.length ? slot.g.filter((x) => x >= 0).map((x) => korteNaam(R.kaarten[x])) : [];
   return el(`article.gk.t${TRADTEKEN[k.trad]}`, { 'data-c': c, 'aria-label': k.naam },
     el('div.gk-kop', {},
       el('div.beeld', { 'aria-hidden': 'true' }, portret(k)),
       el('div.wie', {},
         el('h3', {}, k.naam),
-        el('p.jaren', {}, el('span', {}, leefjaren(k)), el('br'), k.plaats),
+        el('p.jaren', {}, el('span', {}, leefjaren(k)), k.plaats ? [el('br'), k.plaats] : null),
         el('p.trad', {}, ico(`t${TRADTEKEN[k.trad]}`), TRADNAAM[k.trad])),
       punten(k.vp)),
     el('div.gk-spel', {},
@@ -106,9 +106,9 @@ export function levenswerk(R, b, { z = null, p = 0, knop = false, kort = false }
   const x = R.bonussen[b];
   const nu = z && z.sp[p].rijen ? telBonus(R, z, p, x) : null;
   const punten = nu === null ? '' : `${bonusPunten(x, nu)} ${bonusPunten(x, nu) === 1 ? 'punt' : 'punten'}`;
-  if (kort) return el('button.lw.kort', { type: 'button', 'data-b': b, 'aria-label': `${x.naam}. ${platteTekst(x.tekst)}. Nu ${nu}, goed voor ${punten}` }, prent(`lw:${x.naam}`), el('b.lw-naam', {}, x.naam), el('span.lw-nu', {}, `Nu ${nu}: ${punten}`));
+  if (kort) return el('button.lw.kort', { type: 'button', 'data-b': b, 'aria-label': `${x.naam}. ${platteTekst(x.tekst)}. Nu ${nu}, goed voor ${punten}` }, prent(`lw:${x.sleutel}`), el('b.lw-naam', {}, x.naam), el('span.lw-nu', {}, `Nu ${nu}: ${punten}`));
   return el(`${knop ? 'button' : 'div'}.lw`, { type: knop ? 'button' : undefined, 'data-b': b },
-    prent(`lw:${x.naam}`),
+    prent(`lw:${x.sleutel}`),
     el('b.lw-naam', {}, x.naam),
     el('span.lw-tekst', {}, rijk(breekbaar(x.tekst))),
     el('span.lw-trap', {}, TREDE(x).map((t) => el('span', {}, t))),

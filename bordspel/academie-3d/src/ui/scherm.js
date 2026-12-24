@@ -230,6 +230,10 @@ export class Scherm {
     this.grootVak.classList.toggle('links', !rechts && (v.left + v.right) / 2 > innerWidth * 0.5);
     this.grootVak.hidden = false;
     this.grootVak.scrollTop = 0;
+    // Past een lange tekst niet op het scherm, dan worden de letters op de kaart iets kleiner. Op een gsm schuif je ze.
+    const s = this.grootVak.style; s.fontSize = '';
+    if (getComputedStyle(this.grootVak).overflowY === 'auto') return;
+    for (let m = 0.96; m > 0.7 && this.grootVak.getBoundingClientRect().bottom > innerHeight - 6; m -= 0.04) s.fontSize = `calc(${m.toFixed(2)}rem * var(--tekst))`;
   }
 
   verbergGroot() { clearTimeout(this.grootKlok); this.grootKlok = setTimeout(() => { this.grootVak.hidden = true; }, 60); }
@@ -261,7 +265,7 @@ export class Scherm {
   kopTekst(kop, uitleg, bron) {
     leeg(this.vraagTekst);
     const van = bron ? this.R.kaarten[this.z.sp[bron[0]].rijen[bron[1]][bron[2]].c] : null;
-    this.vraagTekst.append(el('p.vraag-kop', {}, van ? el('span.vraag-bron', {}, korteNaam(van.naam)) : null, rijk(kop)), uitleg ? el('p.vraag-uitleg', {}, rijk(uitleg)) : '');
+    this.vraagTekst.append(el('p.vraag-kop', {}, van ? el('span.vraag-bron', {}, korteNaam(van)) : null, rijk(kop)), uitleg ? el('p.vraag-uitleg', {}, rijk(uitleg)) : '');
     this.vraagVak.classList.add('open');
   }
 
@@ -300,7 +304,7 @@ export class Scherm {
     }
     if (kaart !== null) {
       const plaatsen = vrij.filter((x) => x.c === kaart);
-      this.kopTekst(plaatsen.length ? `Waar stel je ${korteNaam(this.R.kaarten[kaart].naam)} aan?` : `${korteNaam(this.R.kaarten[kaart].naam)} kan nu niet`, plaatsen.length ? 'Kies een gemarkeerde plaats op je bord.' : waaromNiet(this.R, this.z.sp[this.kijker], kaart), null);
+      this.kopTekst(plaatsen.length ? `Waar stel je ${korteNaam(this.R.kaarten[kaart])} aan?` : `${korteNaam(this.R.kaarten[kaart])} kan nu niet`, plaatsen.length ? 'Kies een gemarkeerde plaats op je bord.' : waaromNiet(this.R, this.z.sp[this.kijker], kaart), null);
       this.knop('Andere kaart', () => { this.kies.kaart = null; this.verbergGroot(); this.toonVraag(); }, 'terug');
     }
     for (const x of v.doelen) {
@@ -466,7 +470,7 @@ export class Scherm {
   meldKracht(k, kr, tekst, p, wie) {
     leeg(this.meldVak).append(el('p.krachtmeld', { stijl: { '--kl': `var(--sp${this.spelers[p].kleur})` } },
       el('span.avatar', { 'aria-hidden': 'true' }, dier(this.spelers[p].avatar, this.spelers[p].kleur)),
-      el('span', {}, el(`span.krachtnaam.k${kr.kl}`, {}, ico(kr.kl), korteNaam(k.naam)), wie === 'Jij' ? '' : el('span.van', {}, `${wie}: `), rijk(tekst))));
+      el('span', {}, el(`span.krachtnaam.k${kr.kl}`, {}, ico(kr.kl), korteNaam(k)), wie === 'Jij' ? '' : el('span.van', {}, `${wie}: `), rijk(tekst))));
     this.meldVak.classList.add('open');
     clearTimeout(this.meldKlok);
   }
@@ -483,7 +487,7 @@ export class Scherm {
   // De omgedraaide kaart bij Navolging of Kritiek.
   async toonToets(k, lukt, zin, klok) {
     if (klok.snelheid === Infinity) return;
-    leeg(this.blad).append(el(`div.toets${lukt ? '.lukt' : '.mis'}`, {}, el(`div.toets-kaart.t${'CEDNX'[k.trad]}`, {}, el('div.beeld', { 'aria-hidden': 'true' }, portret(k)), el('b', {}, korteNaam(k.naam)), el('span', {}, jaartal(k.maat))), el('span.toets-uit', {}, ico(lukt ? 'ja' : 'nee'), lukt ? 'Gelukt' : 'Niet gelukt')));
+    leeg(this.blad).append(el(`div.toets${lukt ? '.lukt' : '.mis'}`, {}, el(`div.toets-kaart.t${'CEDNX'[k.trad]}`, {}, el('div.beeld', { 'aria-hidden': 'true' }, portret(k)), el('b', {}, korteNaam(k)), el('span', {}, jaartal(k.maat))), el('span.toets-uit', {}, ico(lukt ? 'ja' : 'nee'), lukt ? 'Gelukt' : 'Niet gelukt')));
     this.blad.hidden = false;
     this.meld(zin, {});
     await klok.wacht(1500);

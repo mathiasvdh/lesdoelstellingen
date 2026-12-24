@@ -8,7 +8,7 @@ const t = (i) => (i === 5 ? '{idee}' : `{${IDEETEKEN[i]}}`);
 
 // wie(p) geeft het onderwerp ("Jij" of een naam). In het Nederlands past het werkwoord bij allebei.
 export function vertel(R, z, e, wie = (p) => z.sp[p].naam) {
-  const kaart = (c) => (c >= 0 ? korteNaam(R.kaarten[c].naam) : 'een kaart');
+  const kaart = (c) => (c >= 0 ? korteNaam(R.kaarten[c]) : 'een kaart');
   const op = (p, r, i) => { const x = z.sp[p].rijen[r][i]; return x ? kaart(x.c) : ''; };
   const N = e.p === undefined ? '' : wie(e.p);
   switch (e.e) {

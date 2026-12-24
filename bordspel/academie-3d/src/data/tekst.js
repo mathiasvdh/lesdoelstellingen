@@ -131,9 +131,10 @@ export function aanleiding(bij) {
   throw new Error(`Onbekende aanleiding ${bij}`);
 }
 
-// Volledige tekst van een kracht.
+// Volledige tekst van een kracht. Staat er een eigen tekst op de kaart (zie teksten.js), dan geldt die.
 export function krachtTekst(kracht) {
   if (!kracht) return '';
+  if (kracht.tekst) return kracht.tekst;
   const ops = kracht.op;
   const eenvoudig = ['hergooi', 'ververs'].includes(ops[0].o);
   const t = eenvoudig ? `${zin(ops[0])}. ${volzin(ops[1])}` : ops.map(volzin).join(' ');

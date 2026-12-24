@@ -1,4 +1,4 @@
-// Korte naam voor kleine plaatsen (plaquette, logboek). Standaard: het laatste woord van de naam.
+// Korte naam voor kleine plaatsen (plaquette, hand, logboek). Standaard: het laatste woord van de naam.
 const KORT = {
   'Thales van Milete': 'Thales', 'Diogenes van Sinope': 'Diogenes', 'Marcus Aurelius': 'Marcus Aurelius', 'Averroes (Ibn Rushd)': 'Averroes', 'Avicenna (Ibn Sina)': 'Avicenna',
   'Anselmus van Canterbury': 'Anselmus', 'Thomas van Aquino': 'Thomas van Aquino', 'Willem van Ockham': 'Ockham', 'Thomas More': 'Thomas More', 'Simone de Beauvoir': 'De Beauvoir',
@@ -9,7 +9,7 @@ const KORT = {
   'Nicolas de Condorcet': 'Condorcet', 'Francis Bacon': 'Francis Bacon', 'Roger Bacon': 'Roger Bacon', 'Adam Smith': 'Adam Smith', 'William James': 'William James', 'Charles Taylor': 'Charles Taylor',
   'Johannes Duns Scotus': 'Duns Scotus', 'Byung-Chul Han': 'Byung-Chul Han', 'Amartya Sen': 'Amartya Sen', 'Cornel West': 'Cornel West',
 };
-export function korteNaam(naam) {
+export function kortUit(naam) {
   if (KORT[naam]) return KORT[naam];
   const zonder = naam.replace(/\s*\(.*\)/, '');
   const w = zonder.split(' ');
@@ -18,3 +18,5 @@ export function korteNaam(naam) {
   if (i > 0) return w.slice(i).join(' ').replace(/^./, (x) => x.toUpperCase());
   return w[w.length - 1];
 }
+// Heeft de kaart een eigen korte naam (zie teksten.js), dan geldt die.
+export const korteNaam = (k) => k.kort || kortUit(k.naam);

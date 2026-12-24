@@ -75,7 +75,7 @@ Een eclectische denker telt bij elke traditie mee, zoals een sternest in Wingspa
 In een eerdere versie had elke filosoof een invloed van 1 tot 9. Dat getal is weg. Het rangschikte denkers op belang en daar bestaat geen eerlijke meetlat voor. Het geboortejaar is een feit, is op te zoeken en geeft de jacht een betekenis:
 
 ${lijst([
-    '**Navolging**: draai de bovenste kaart om. Is die denker later geboren dan het jaartal op de kaart? Dan schuif je de kaart eronder. Zo wordt Plato gelezen door wie na hem kwam.',
+    `**Navolging**: draai de bovenste kaart om. Is die denker later geboren dan het jaartal op de kaart? Dan schuif je de kaart eronder. Zo wordt ${naam(7)} gelezen door wie na hem kwam.`,
     '**Kritiek**: hetzelfde, maar dan voor wie vroeger geboren is. Een denker geeft kritiek op voorgangers.',
   ])}
 
@@ -105,7 +105,7 @@ ${lijst([
     '**Ruilen** bij 1, 3 en 5 denkers in een rij.',
     '**Herhalen**: een denker gebruikt de bruine kracht van een andere denker.',
     '**Een extra denker aanstellen** met een witte kracht.',
-    `**Krachten voor iedereen**: op ${ALLEN.a} denkers (Wingspan: ${ALLEN.w}). Peter Singer geeft alle spelers een idee Ethiek.`,
+    `**Krachten voor iedereen**: op ${ALLEN.a} denkers (Wingspan: ${ALLEN.w}). ${naam(89)} geeft alle spelers een idee Ethiek.`,
     '**Roze krachten die werken**: ze letten op wat een ander doet, bijvoorbeeld een denker aanstellen in Lezen.',
   ])}
 
@@ -251,7 +251,7 @@ ${lijst([
 
 ${marge()}
 
-Bij een eerste meting sprongen enkele denkers eruit. De waarden van 23 denkers zijn daarna bijgesteld. Daniel Dennett bijvoorbeeld paste in twee rijen en won te vaak: hij hoort nu enkel nog in Spreken.
+Bij een eerste meting sprongen enkele denkers eruit. De waarden van 23 denkers zijn daarna bijgesteld. ${naam(138)} bijvoorbeeld paste in twee rijen en won te vaak: hij hoort nu enkel nog in Spreken.
 
 Voor Wingspan bestaat een [analyse van 4500 partijen op Board Game Arena](https://boardgamegeek.com/thread/3447665/more-stats-from-analysing-4500-wingspan-games-on-b). Die noemt ${en(VIER)} de sterkste vogels. In deze meting staan ze op plaats ${en(plaats)} van de ${vogels.length} vogels die minstens 60 keer gespeeld zijn.
 

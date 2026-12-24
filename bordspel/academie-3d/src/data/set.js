@@ -48,6 +48,7 @@ const onderzoekt = (k) => ['jaag', 'gooi'].includes(eerste(k).o);
 const alle = (q) => q.rijen[0].concat(q.rijen[1], q.rijen[2]);
 
 // trap: [aantal, punten]. per: punten per denker die meetelt.
+// Verander de volgorde en de namen hier niet zomaar: de Excel met kaartteksten telt op de volgorde, de prenten hangen aan de naam.
 export const LEVENSWERKEN = [
   { naam: 'Diep Denken', tekst: 'Denkers uit de {tC} traditie', kaart: traditie(0), trap: [[4, 4], [6, 7]], beeld: 'tC' },
   { naam: 'De Empirist', tekst: 'Denkers uit de {tE} traditie', kaart: traditie(1), trap: [[4, 4], [6, 7]], beeld: 'tE' },
@@ -98,12 +99,16 @@ export const DOELEN = [
 ];
 export const TEGELS = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [2 * i, 2 * i + 1]);
 
+// De prent van een levenswerk of een doel hangt aan de sleutel. Zo mag de naam op de kaart veranderen.
+const metSleutel = (x) => ({ ...x, sleutel: x.naam });
+
+// De set met de basisteksten. Voor de teksten die spelers zien: metTeksten(maakAcademie()), zie teksten.js.
 export function maakAcademie(opties = {}) {
   return maakSet({
     naam: 'academie',
     kaarten: leesDenkers(),
-    bonussen: LEVENSWERKEN,
-    doelen: DOELEN,
+    bonussen: LEVENSWERKEN.map(metSleutel),
+    doelen: DOELEN.map(metSleutel),
     tegels: TEGELS,
     // Vijf ideeën en een joker (de Wilde Idee).
     zijden: [[0], [1], [2], [3], [4], [0, 1, 2, 3, 4]],

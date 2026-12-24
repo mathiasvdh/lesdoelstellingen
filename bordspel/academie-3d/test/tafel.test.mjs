@@ -106,7 +106,7 @@ test('het logboek verraadt geen kaart die iemand dicht trekt of aflegt, en noemt
       for (const e of T.doe(i, keuze).ev) {
         const zin = vertel(R, z, schermAf(e, 0));
         if (zin) zinnen.push(zin);
-        const naam = e.c >= 0 ? korteNaam(R.kaarten[e.c].naam) : null;
+        const naam = e.c >= 0 ? korteNaam(R.kaarten[e.c]) : null;
         if (e.p && ((e.e === 'trek' && e.van === 3) || e.e === 'weg')) { dicht++; assert.ok(!zin.includes(naam), zin); }
         if (e.e === 'plaats') { geplaatst++; if (e.bis) extra++; assert.ok(zinnen.some((x) => /stelt/.test(x) && x.includes(naam)) || !e.bis, zinnen.join(' / ')); }
         pasToe(z, schermAf(e, 0));

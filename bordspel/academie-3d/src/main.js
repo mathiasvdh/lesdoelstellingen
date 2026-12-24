@@ -1,6 +1,7 @@
 // De Academie: startpunt. Verbindt de tafel (spel), de regie (beweging), het scherm en de 3D-wereld.
 import './ui/stijl.css';
 import { maakAcademie } from './data/set.js';
+import { metTeksten } from './data/teksten.js';
 import { korteNaam } from './data/namen.js';
 import { RONDENAAM } from './data/tekst.js';
 import { Tafel } from './spel/tafel.js';
@@ -23,7 +24,8 @@ import { winnaars } from './engine/motor.js';
 import { AVATARS, doelvenster, doorgeven, einde, gids, hoofdmenu, instellingen, logboek, nieuwspel, over, regels, venster } from './ui/vensters.js';
 import { $, $$, bewaard, el, ico, leeg, opSite } from './ui/basis.js';
 
-const R = maakAcademie();
+const BASIS = maakAcademie();
+const R = metTeksten(BASIS);
 const TEMPO = { rustig: 0.65, gewoon: 1, vlot: 1.9, meteen: Infinity };
 const STANDAARD = { tempo: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'meteen' : 'gewoon', geluid: 0.6, tekst: 1, kwaliteit: 'midden', volg: true, bevestig: true };
 
@@ -116,17 +118,17 @@ class App {
     this.maat();
   }
 
-  // Een academie met bekende denkers als decor van het startscherm.
+  // Een academie met bekende denkers als decor van het startscherm. De getallen zijn de nummers uit denkers.js.
   toonbord() {
-    const id = (n) => R.kaarten.findIndex((k) => k.naam === n);
+    const id = (n) => R.kaarten.findIndex((k) => k.id === n);
     const vak = (n, e = 0, b = 0, g = 0) => ({ c: id(n), e: Math.min(e, R.kaarten[id(n)]?.cap ?? 0), b, g: Array(g).fill(0), u: 0 });
     this.wereld.bord.toon([
-      [vak('Hypatia', 1), vak('Averroes (Ibn Rushd)', 2, 2), vak('Confucius', 1)],
-      [vak('Simone de Beauvoir', 3), vak('Friedrich Nietzsche', 2, 0, 2), vak('Mary Wollstonecraft', 1), vak('Frantz Fanon', 2)],
-      [vak('Socrates', 0, 0, 1), vak('Hannah Arendt', 2)],
+      [vak(17, 1), vak(22, 2, 2), vak(97, 1)], // Hypatia, Averroes, Confucius
+      [vak(61, 3), vak(54, 2, 0, 2), vak(45, 1), vak(94, 2)], // De Beauvoir, Nietzsche, Wollstonecraft, Fanon
+      [vak(6, 0, 0, 1), vak(63, 2)], // Socrates, Arendt
     ].map((r) => r.filter((x) => x.c >= 0)), { beweeg: false });
     this.wereld.bieb.toonStenen([0, 3, 1, 5, 2]);
-    this.wereld.bieb.toonOpen([id('Plato'), id('Baruch Spinoza'), id('Immanuel Kant')], { beweeg: false });
+    this.wereld.bieb.toonOpen([id(7), id(33), id(43)], { beweeg: false }); // Plato, Spinoza, Kant
     this.wereld.pion.groep.visible = false;
     this.wereld.sfeer(0, false);
     this.wereld.vuil = true;
@@ -515,7 +517,8 @@ const rij = (x) => (Array.isArray(x) && x.length <= 5 ? x.map(Number) : []);
 const opzetUit = (k) => ({ kaarten: rij(k.kaarten), idee: rij(k.idee), bonus: Number(k.bonus) });
 
 // Een getal dat verandert zodra er een kaart of doel anders is. Zo merken twee toestellen dat ze een andere versie gebruiken.
-const MERK = [...JSON.stringify([R.kaarten, R.doelen, R.bonussen])].reduce((h, c) => (Math.imul(h, 33) ^ c.codePointAt(0)) >>> 0, 5381);
+// Eigen teksten tellen niet mee: het spel werkt dan nog hetzelfde.
+const MERK = [...JSON.stringify([BASIS.kaarten, BASIS.doelen, BASIS.bonussen])].reduce((h, c) => (Math.imul(h, 33) ^ c.codePointAt(0)) >>> 0, 5381);
 
 async function start() {
   // Op de website kan je het spel op het beginscherm van een gsm of tablet zetten. Het opent dan als app.

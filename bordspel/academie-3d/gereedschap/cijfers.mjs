@@ -2,10 +2,11 @@
 // sim/uitslagen en de vergelijking van alle mechanieken. Zo staat overal hetzelfde cijfer.
 import { existsSync, readFileSync } from 'node:fs';
 import { maakAcademie } from '../src/data/set.js';
+import { metTeksten } from '../src/data/teksten.js';
 import { RIJNAAM, TRADNAAM } from '../src/data/tekst.js';
 import { maakWingspan } from '../sim/wingspan/set.mjs';
 
-export const A = maakAcademie();
+export const A = metTeksten(maakAcademie());
 export const W = maakWingspan();
 
 const UIT = process.env.UITSLAGEN ? new URL(`file://${process.env.UITSLAGEN}/`) : new URL('../sim/uitslagen/', import.meta.url);

@@ -1,5 +1,6 @@
 // Bouwt de hele app tot een enkel HTML-bestand: ../app/index.html
-// Gebruik: node build.mjs [--kijk] [--uit pad]
+// Gebruik: node build.mjs [--uit pad] [--teksten pad]
+// Met --teksten bouw je een proefversie met andere kaartteksten dan die in src/data/eigen-teksten.json.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +10,8 @@ const hier = path.dirname(fileURLToPath(import.meta.url));
 const arg = process.argv.slice(2);
 const uit = arg.includes('--uit') ? path.resolve(arg[arg.indexOf('--uit') + 1]) : path.join(hier, '../app/index.html');
 const klein = !arg.includes('--leesbaar');
+const teksten = arg.includes('--teksten') ? path.resolve(arg[arg.indexOf('--teksten') + 1]) : null;
+const andereTeksten = { name: 'teksten', setup: (b) => b.onResolve({ filter: /eigen-teksten\.json$/ }, () => ({ path: teksten })) };
 
 // De licentietekst van elk pakket dat in de bundel zit. Die moet meegaan met de app.
 function licenties(meta) {
@@ -27,7 +30,7 @@ export async function bouw() {
     bundle: true, write: false, format: 'iife', target: ['chrome100', 'firefox100', 'safari15.4'],
     minify: klein, legalComments: 'none', charset: 'utf8', outdir: '/', logLevel: 'warning',
     loader: { '.woff2': 'dataurl', '.svg': 'text', '.bin': 'base64' },
-    metafile: true,
+    metafile: true, plugins: teksten ? [andereTeksten] : [],
   });
   const js = r.outputFiles.find((f) => f.path.endsWith('.js')).text.replaceAll('</script', '<\\/script');
   const css = r.outputFiles.find((f) => f.path.endsWith('.css'))?.text ?? '';

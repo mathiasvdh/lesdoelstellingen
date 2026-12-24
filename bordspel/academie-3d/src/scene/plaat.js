@@ -103,7 +103,7 @@ export function tekenPlaat(c, b, h, k, beeld) {
   // Naam
   const nx = r + pb + 18; const nb = b - nx - r - 12;
   c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-  const naam = korteNaam(k.naam);
+  const naam = korteNaam(k);
   const woorden = naam.split(/(?<=-)|\s/);
   const langst = woorden.reduce((a, x) => (x.length > a.length ? x : a), '');
   const g = pasTekst(c, langst, nb, 58, 25, 700, LET);
@@ -183,7 +183,7 @@ export function tekenKaart(c, b, h, k, beeld) {
   kosten.forEach((t, i) => tekenIdee(c, t, r + 34, r + 36 + i * 58, 52));
   tekenPunten(c, b - r - 42, r + 44, 78, k.vp);
   c.fillStyle = KLEUR.inkt; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  const naam = korteNaam(k.naam);
+  const naam = korteNaam(k);
   const g = pasTekst(c, naam, b - 2 * r - 12, 48, 26, 700, LET);
   c.fillText(naam, b / 2, r + bh + 14 + g * 0.72);
   const rg = b * 0.17;

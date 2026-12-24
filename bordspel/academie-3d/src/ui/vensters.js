@@ -130,10 +130,10 @@ export function gids(R, eerst = null) {
     const k = R.kaarten[c];
     const meester = k.meester ? R.kaarten.findIndex((x) => x.id === k.meester) : -1;
     const leerling = R.kaarten.map((x, i) => (x.meester === k.id ? i : -1)).filter((i) => i >= 0);
-    const naar = (i) => el('button.link', { type: 'button', onclick: () => { toon(i); $(`[data-c="${i}"]`, lijst)?.scrollIntoView({ block: 'nearest' }); } }, korteNaam(R.kaarten[i].naam));
+    const naar = (i) => el('button.link', { type: 'button', onclick: () => { toon(i); $(`[data-c="${i}"]`, lijst)?.scrollIntoView({ block: 'nearest' }); } }, korteNaam(R.kaarten[i]));
     leeg(detail).append(grotekaart(R, c), el('div.gids-tekst', {},
       el('p', {}, k.uitleg),
-      el('dl', {}, el('dt', {}, 'Stroming'), el('dd', {}, k.stroming), el('dt', {}, 'Werk'), el('dd', {}, k.werk, k.werkjaar ? ` (${k.werkjaar})` : ''),
+      el('dl', {}, k.stroming ? [el('dt', {}, 'Stroming'), el('dd', {}, k.stroming)] : null, k.werk ? [el('dt', {}, 'Werk'), el('dd', {}, k.werk, k.werkjaar ? ` (${k.werkjaar})` : '')] : null,
         meester >= 0 ? [el('dt', {}, 'Leerling van'), el('dd', {}, naar(meester))] : null,
         leerling.length ? [el('dt', {}, 'Leerlingen'), el('dd', {}, leerling.flatMap((i, j) => (j ? [', ', naar(i)] : [naar(i)])))] : null),
       kanVoorlezen() ? el('button.knop', { type: 'button', onclick: () => leesVoor(leestekst(k)) }, ico('geluid'), 'Lees voor') : null));
@@ -142,7 +142,7 @@ export function gids(R, eerst = null) {
   const teken = () => {
     const q = zoekvorm(vraag.trim());
     const over = orde.filter((i) => (trad < 0 || R.kaarten[i].trad === trad) && (!q || index[i].includes(q)));
-    leeg(lijst).append(...over.map((i) => { const k = R.kaarten[i]; return el(`button.gids-item.t${TRADTEKEN[k.trad]}`, { type: 'button', role: 'option', 'data-c': i, 'aria-selected': i === gekozen, onclick: () => toon(i) }, el('span.beeld', { 'aria-hidden': 'true' }, portret(k)), el('span', {}, el('b', {}, korteNaam(k.naam)), el('small', {}, k.begrip))); }));
+    leeg(lijst).append(...over.map((i) => { const k = R.kaarten[i]; return el(`button.gids-item.t${TRADTEKEN[k.trad]}`, { type: 'button', role: 'option', 'data-c': i, 'aria-selected': i === gekozen, onclick: () => toon(i) }, el('span.beeld', { 'aria-hidden': 'true' }, portret(k)), el('span', {}, el('b', {}, korteNaam(k)), el('small', {}, k.begrip))); }));
     if (!over.length) lijst.append(el('p', {}, 'Geen denker gevonden. Probeer een ander woord.'));
     teller.textContent = `${over.length} ${over.length === 1 ? 'denker' : 'denkers'}`;
   };
@@ -199,7 +199,7 @@ export function doelvenster(R, z, ronde, spelers, wie, { uitslag = false } = {})
   const top = Math.max(1, ...t.tel);
   return venster(uitslag ? `${t.naam} is voorbij` : `Paradigmaverschuiving: ${t.naam}`, [
     prent(`ronde:${ronde}`, { klas: 'strook' }),
-    el('div.doelkop', {}, prent(`pv:${t.d.naam}`), el('div', {}, el('b', {}, t.d.naam), el('p', {}, rijk(t.d.tekst, { woorden: true })))),
+    el('div.doelkop', {}, prent(`pv:${t.d.sleutel}`), el('div', {}, el('b', {}, t.d.naam), el('p', {}, rijk(t.d.tekst, { woorden: true })))),
     el('ol.stand', {}, orde.map((p) => el('li', { stijl: { '--kl': `var(--sp${spelers[p].kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(spelers[p].avatar, spelers[p].kleur)), el('span.stand-naam', {}, wie(p)), el('span.balk', { 'aria-hidden': 'true' }, el('i', { stijl: { width: `${(100 * t.tel[p]) / top}%` } })), el('b', {}, t.tel[p]), t.klaar ? el('span.stand-pt', {}, `${t.pt[p]} ${t.pt[p] === 1 ? 'punt' : 'punten'}`) : null))),
     t.klaar ? null : el('p.klein', {}, `Eerste ${t.prijs[0]}, tweede ${t.prijs[1]}, derde ${t.prijs[2]} punten. Wie er geen heeft, krijgt niets.`),
   ], { klas: 'doelvenster', knoppen: [['Verder', null, true]] });

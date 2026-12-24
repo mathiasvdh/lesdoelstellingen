@@ -49,7 +49,7 @@ export function waaromNiet(R, q, c) {
 
 export function beschrijf(R, z, d) {
   const q = z.sp[d.p];
-  const kaart = (c) => korteNaam(R.kaarten[c].naam);
+  const kaart = (c) => korteNaam(R.kaarten[c]);
   const op = (r, i) => kaart(q.rijen[r][i].c);
   const V = { kop: '', uitleg: '', bron: null, doelen: [], knoppen: [] };
   const bron = d.bij || (d.r !== undefined && !['betaal'].includes(d.k) ? [d.p, d.r, d.i] : null);

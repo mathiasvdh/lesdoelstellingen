@@ -4,11 +4,11 @@
 import { writeFileSync } from 'node:fs';
 import { bonusPunten } from '../src/engine/motor.js';
 import { REGELS } from '../src/data/regels.js';
-import { TEGELS, maakAcademie } from '../src/data/set.js';
+import { TEGELS } from '../src/data/set.js';
 import { IDEENAAM, IDEESYMBOOL, KENMERK, KLEUR, RIJNAAM, TRADNAAM, jaartal, krachtTekst, platteTekst } from '../src/data/tekst.js';
-import { AUTOMAAT, gem } from './cijfers.mjs';
+import { korteNaam } from '../src/data/namen.js';
+import { A as R, AUTOMAAT, gem } from './cijfers.mjs';
 
-const R = maakAcademie();
 const p = (t) => platteTekst(String(t));
 const begin = (t) => { const s = p(t.replace(/^\{boek\}/, 'boeken')); return s.charAt(0).toUpperCase() + s.slice(1); };
 const cel = (t) => p(t).replace(/\|/g, '/');
@@ -70,7 +70,7 @@ ${[
     'Het Wilde Idee telt voor hem niet als een idee uit de kost. Hij gooit de stenen enkel opnieuw als de Bibliotheek leeg is.',
     'De krachten van zijn denkers werken niet.',
     'Jouw roze krachten werken tijdens zijn beurt zoals bij een gewone speler.',
-    'Geeft een van jouw krachten iets aan andere spelers, dan krijgt hij niets. Bij Montesquieu trek je 3 kaarten: jij houdt er 2 en legt er 1 af. Kijkt een kracht wie de minste denkers in een rij heeft, dan tel je hem wel mee.',
+    `Geeft een van jouw krachten iets aan andere spelers, dan krijgt hij niets. Bij ${korteNaam(R.kaarten.find((k) => k.kracht.op[0].o === 'verdeel'))} trek je 3 kaarten: jij houdt er 2 en legt er 1 af. Kijkt een kracht wie de minste denkers in een rij heeft, dan tel je hem wel mee.`,
     'De paradigmaverschuivingen tel je zoals bij twee spelers.',
   ].map((x) => `- ${x}`).join('\n')}
 
@@ -172,7 +172,7 @@ De punten op een kaart zeggen niets over hoe belangrijk een denker is. Het kerni
 ${R.kaarten.map((k) => `## ${k.naam}
 
 ${[
-    `${jaren(k)}, ${k.plaats}. Kernwerk: ${k.werk}${k.werkjaar ? ` (${k.werkjaar})` : ''}.`,
+    `${`${jaren(k)}${k.plaats ? `, ${k.plaats}` : ''}`.replace(/\.$/, '')}.${k.werk ? ` Kernwerk: ${k.werk}${k.werkjaar ? ` (${k.werkjaar})` : ''}.` : ''}`,
     `- **${k.begrip}**: ${k.kernidee}`,
     `- Traditie: ${TRADNAAM[k.trad]}. Rij: ${k.rijen.map((r) => RIJNAAM[r]).join(', ')}. Kost: ${kost(k)}. Punten: ${k.vp}. Boeken: ${k.cap}.`,
     k.kracht ? `- ${KLEUR[k.kracht.kl].naam}: ${p(krachtTekst(k.kracht))}` : '- Geen kracht.',
