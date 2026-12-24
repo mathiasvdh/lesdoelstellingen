@@ -11,6 +11,8 @@ Nodig: [Node.js](https://nodejs.org) (gemaakt en getest met versie 22).
 | `npm install` | haalt de hulpmiddelen op, een keer nodig |
 | `npm run build` | maakt `../app/index.html` |
 | `npm test` | controleert of de regels, de krachten, de beurten en het online spelen nog kloppen |
+| `npm run teksten -- bestand.xlsx` | zet de teksten uit een aangepaste Excel op de kaarten en maakt de app, de documenten en de Excel opnieuw |
+| `npm run teksten:maak` | maakt `../kaartteksten/kaartteksten.xlsx` opnieuw |
 | `npm run documenten` | maakt de spelregels, de denkerslijst, de analyses, het verslag en de leerlingenhandleiding opnieuw |
 | `npm run sim -- 4 1000 denker wingspan academie` | speelt 1000 partijen met 4 computerspelers in elk spel en toont de cijfers naast elkaar op het scherm |
 | `npm run meten` | speelt alle partijen voor de documenten opnieuw en bewaart de cijfers in `sim/uitslagen/`; dat duurt een half uur of langer |
@@ -19,7 +21,8 @@ Nodig: [Node.js](https://nodejs.org) (gemaakt en getest met versie 22).
 
 | Wat | Waar |
 |---|---|
-| Jaren, herkomst, kernwerk en kernidee van een denker | `src/data/denkers.js` |
+| Teksten op de kaarten | `../kaartteksten/kaartteksten.xlsx`, zie `../kaartteksten/LEESMIJ.md` |
+| Jaren van een denker, en de basistekst op de kaart | `src/data/denkers.js` |
 | Traditie, rij, kost, punten, boeken en kracht van een denker | `src/data/spelwaarden.js` |
 | Paradigmaverschuivingen en levenswerken | `src/data/set.js` |
 | Spelregels | `src/data/regels.js` |
@@ -27,7 +30,9 @@ Nodig: [Node.js](https://nodejs.org) (gemaakt en getest met versie 22).
 | Rondleiding | `src/ui/rondleiding.js` |
 | Portretten | `gereedschap/lino/denkers/`, zie `gereedschap/lino/HANDLEIDING.md` |
 
-Draai daarna `npm test`, `npm run build` en `npm run documenten`. Pas de documenten niet met de hand aan: `spelregels.md`, `denkers.md`, `ontwerpdocument.md`, `analyse-wingspan-mapping.md`, `balans-analyse.md`, `vergelijking-wingspan.html` en `playtest/handleiding-leerlingen.html` worden telkens overschreven.
+Wat via de Excel veranderd is, staat in `src/data/eigen-teksten.json` en gaat voor op de basistekst. Voor de Excel is Python 3 nodig met `XlsxWriter` en `openpyxl` (`pip install XlsxWriter openpyxl`).
+
+Pas je iets aan in `src/`, draai dan `npm test`, `npm run build`, `npm run documenten` en `npm run teksten:maak`. Pas de documenten niet met de hand aan: `spelregels.md`, `denkers.md`, `ontwerpdocument.md`, `analyse-wingspan-mapping.md`, `balans-analyse.md`, `vergelijking-wingspan.html` en `playtest/handleiding-leerlingen.html` worden telkens overschreven.
 
 Verander je spelwaarden, dan kloppen de metingen in `sim/uitslagen/` niet meer. Draai dan `npm run meten` en daarna `npm run documenten`. Verander je de spelmotor, meet dan ook Wingspan opnieuw: `npm run meten -- wingspan`.
 
