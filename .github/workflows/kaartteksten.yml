@@ -1,0 +1,80 @@
+name: Kaartteksten verwerken
+
+# Start als er een Excel verandert in de map bordspel/kaartteksten, bijvoorbeeld via Add file > Upload files op GitHub.
+# Zet de teksten in het spel, maakt de app en de documenten opnieuw en zet de app online.
+# Is er iets mis met het bestand, dan verandert er niets en staat in het verslag welke cel je moet nakijken.
+on:
+  push:
+    paths:
+      - "bordspel/kaartteksten/*.xls*"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: kaartteksten-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verwerk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: bordspel/academie-3d
+    steps:
+      - name: Bestanden ophalen
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Node klaarzetten
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: bordspel/academie-3d/package-lock.json
+
+      - name: Python klaarzetten
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Hulpmiddelen installeren
+        run: |
+          npm ci --no-audit --no-fund
+          pip install --quiet XlsxWriter==3.2.9 openpyxl==3.1.5
+
+      - name: Teksten in het spel zetten
+        run: npm run teksten -- ../kaartteksten --verslag "$GITHUB_STEP_SUMMARY"
+
+      - name: Spel testen
+        run: npm test
+
+      - name: Bewaren
+        id: bewaren
+        working-directory: .
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then echo "Er is niets veranderd."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A bordspel
+          git commit --quiet -m "Kaartteksten bijgewerkt vanuit de Excel"
+          git push
+          echo "klaar=ja" >> "$GITHUB_OUTPUT"
+
+      # Dezelfde takken als in deploy-pages.yml. Een push door deze workflow start die niet vanzelf.
+      - name: Online zetten
+        if: steps.bewaren.outputs.klaar == 'ja' && contains(fromJSON('["main", "claude/philosophy-board-game-design-J4sBt"]'), github.ref_name)
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh workflow run deploy-pages.yml --ref "$GITHUB_REF_NAME"; then
+            echo "Over een minuut of twee staan de teksten online." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "De teksten zitten in het spel, maar de website is nog niet vernieuwd. Open het tabblad Actions, kies Deploy De Academie to GitHub Pages en klik op Run workflow." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
