@@ -20,8 +20,8 @@ Je kan het bestand ook aan Claude geven, in het gesprek over het spel, met de vr
 
 - Na het verwerken staat hier een nieuw `kaartteksten.xlsx` met je teksten erin. De gele cellen zijn dan weer wit. Werk daarin verder.
 - Het bestand mag een andere naam hebben. Na het verwerken blijft enkel `kaartteksten.xlsx` over.
-- Laad je een ouder bestand op, dan tellen de gele cellen. Waar een cel wit is, blijft de tekst die nu in het spel staat.
-- Een oude tekst terug? Klik op `kaartteksten.xlsx` en dan op **History**, en haal een vroegere versie op. Kopieer de tekst naar het bestand van nu. Wil je alles uit die versie terug, kies er dan op het blad *Zo werkt het* bij "Dit komt in het spel" voor "Alle cellen van dit bestand", en laad ze op.
+- Laad je een ouder bestand op, dan tellen enkel de teksten die je daarin veranderd hebt (geel of oranje). Waar een cel wit is, blijft de tekst die nu in het spel staat.
+- Een oude tekst terug? Klik op `kaartteksten.xlsx` en dan op **History**, en haal een vroegere versie op. Kopieer de tekst naar het bestand van nu. Wil je alles uit die versie terug, kies er dan op het blad *Zo werkt het* bij "Dit komt in het spel" voor "Alle cellen van dit bestand", en laad ze op. Staat die keuze er niet, neem dan de versie erboven.
 - Iedereen kan deze map bekijken. Zet dus geen namen van leerlingen in het bestand.
 - De voorbeeldkaart op het blad *Zo werkt het* en de schermbeelden in de leerlingenhandleiding tonen de oorspronkelijke teksten.
 

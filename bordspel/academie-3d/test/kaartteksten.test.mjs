@@ -25,7 +25,7 @@ function boek(eigen = LEEG) {
     b.rijen.forEach((r, n) => { zet(n + 1, breed, r[0]); t.forEach((i, j) => zet(n + 1, breed + 1 + j, r[i])); });
     return { naam: b.naam, cellen: [b.kolommen.map((k) => cel(k.onder ? `${k.kop}\n${k.onder}` : k.kop)), ...b.rijen.map((r) => r.map(cel))] };
   });
-  return { bladen: [{ naam: 'Zo werkt het', cellen: [[], [null, cel('De Academie')]] }, ...bladen, { naam: 'Origineel', cellen: oer }] };
+  return { bladen: [{ naam: 'Zo werkt het', cellen: [[], [null, cel('De Academie')], [null, cel(KEUZE.vraag), null, cel(KEUZE.opties[0])]] }, ...bladen, { naam: 'Origineel', cellen: oer }] };
 }
 const blad = (b, naam) => b.bladen.find((x) => x.naam === naam).cellen;
 const kol = (b, naam, k) => blad(b, naam)[0].findIndex((c) => c && c[1].split('\n')[0] === k);
@@ -70,7 +70,7 @@ test('fouten in het bestand: een duidelijke melding en geen enkele wijziging', (
   const goed = () => zet(boek(), 'Denkers', 1, 'Kernidee', 'Alles is water.'); // staat er telkens bij: ook dat mag dan niet doorgaan
   fout(zet(goed(), 'Denkers', 4, 'Kernbegrip', ''), /^Denkers, cel E5 \(Heraclitus, Kernbegrip\): deze cel is leeg.*"Alles stroomt"/);
   fout(zet(goed(), 'Krachten', 3, 'Tekst van de kracht', 'Trek 1 {kart}.'), /\{kart\} bestaat niet\. Bedoel je \{kaart\}\?/);
-  fout(zet(goed(), 'Krachten', 3, 'Tekst van de kracht', 'Trek 1 {fiets met wielen}.'), /De lijst met tekens staat op het blad Zo werkt het/);
+  fout(zet(goed(), 'Krachten', 3, 'Tekst van de kracht', 'Trek 1 {fiets met wielen}.'), /De lijst met symbolen staat op het blad Zo werkt het/);
   fout(zet(goed(), 'Krachten', 3, 'Tekst van de kracht', 'Trek 1 {kaart.'), /accolade te veel of te weinig/);
   fout(zet(goed(), 'Denkers', 3, 'Kernidee', 'Trek 1 {kaart}.'), /Haal de accolades weg/);
   fout(zet(goed(), 'Denkers', 3, 'Kernidee', ['f', '']), /formule/);
@@ -80,9 +80,23 @@ test('fouten in het bestand: een duidelijke melding en geen enkele wijziging', (
   fout(zet(goed(), 'Denkers', 3, 'Nr', 4), /nummer 4 staat er twee keer, op rij 4 en rij 5/);
   fout(zet(goed(), 'Denkers', 3, 'Nr', 999), /nummer 999 bestaat niet/);
   fout(zet(goed(), 'Denkers', 3, 'Nr', ''), /rij 4: er staat geen geldig nummer/);
-  const k = goed(); blad(k, 'Denkers')[0][kol(k, 'Denkers', 'Kernidee')] = cel('Idee'); fout(k, /ik vind de kolom Kernidee niet, wel "Idee"/);
   fout({ bladen: [{ naam: 'Blad1', cellen: [[cel('hallo')]] }] }, /niet het bestand met de kaartteksten/);
   const z = goed(); blad(z, 'Denkers')[0][0] = null; fout(z, /de rij met de koppen niet/);
+  // Dezelfde fout in veel cellen van een kolom is een enkel punt in het verslag.
+  const v = goed(); for (const n of [3, 5, 8, 9]) zet(v, 'Denkers', n, 'Kernidee', ''); fout(v, /^Denkers, 4 cellen in de kolom Kernidee: deze cel is leeg.*Het gaat om F4, F6, F9 en F10\.$/);
+});
+
+test('een kop die weg of veranderd is', () => {
+  const goed = () => zet(boek(), 'Denkers', 1, 'Kernidee', 'Alles is water.'); const kopVan = (b, k) => kol(b, 'Denkers', k);
+  const a = goed(); blad(a, 'Denkers')[0][kopVan(a, 'Kernidee')] = cel('Idee'); fout(a, /ik vind de kolom Kernidee niet, wel "Idee" \(kolom F\)\. Zet er opnieuw Kernidee boven/);
+  const b = goed(); blad(b, 'Denkers')[0][kopVan(b, 'Kernidee')] = null; blad(b, 'Denkers')[4][13] = cel('nakijken'); fout(b, /ik vind de kolom Kernidee niet, wel kolom F zonder kop\./);
+  const c = goed(); blad(c, 'Denkers')[0] = [cel('Nr')]; fout(c, /ik vind de kolommen Naam, Korte naam, Geboorteplaats, Kernbegrip, Kernidee en nog 4 niet, wel kolom B zonder kop.*Zet de oude koppen terug/);
+  // Een kolom die echt weg is, met eigen notities bij enkele kaarten: dat mag. Met een volle eigen kolom is het niet zeker.
+  const zonder = (vol) => { const d = goed(); const i = kopVan(d, 'Stroming'); for (const r of blad(d, 'Denkers')) r.splice(i, 1); blad(d, 'Denkers').forEach((r, j) => { if (!j) r[12] = cel('Opmerkingen'); else if (vol || j === 3) r[12] = cel('nakijken'); }); return d; };
+  const d = vergelijk(zonder(false), LEEG); assert.deepEqual([d.fouten, d.wijzigingen.length, d.letop.length], [[], 1, 2]); assert.match(d.letop.join(' '), /de kolom Stroming is weg.*"Opmerkingen" lees ik niet/);
+  fout(zonder(true), /ik vind de kolom Stroming niet, wel "Opmerkingen" \(kolom M\)\..*Staat er iets anders in, haal die kolom dan weg/);
+  // Een kolom die helemaal leeg is, valt op.
+  const e = goed(); for (const r of blad(e, 'Denkers').slice(1)) r[kopVan(e, 'Stroming')] = null; const r = vergelijk(e, LEEG); assert.deepEqual(r.fouten, []); assert.match(r.letop.join(' '), /kolom Stroming: \d+ teksten zijn nu leeg\. Ze verdwijnen uit het spel/);
 });
 
 test('wat weg is, blijft zoals het was', () => {
@@ -109,10 +123,14 @@ test('een oude tekst terugzetten: het spel blijft zo en dat wordt gezegd, tenzij
   assert.equal(r.verouderd, true); assert.equal(r.fouten.length, 1); assert.deepEqual(r.eigen, nu);
   assert.match(r.fouten[0], /niets nieuws in dit bestand\. Denkers, cel F2 \(Thales van Milete, Kernidee\): deze cel is wit, maar in het spel staat intussen "Alles is water\."\. Dat blijft zo\..*"Alle cellen van dit bestand"/);
   assert.match(vergelijk(boek(), { ...LEEG, denkers: { 1: { kernidee: 'Alles is water.', kort: 'T' } } }).fouten[0], /2 cellen zijn wit.*Denkers C2 \(Thales van Milete, Korte naam\) en Denkers F2 \(Thales van Milete, Kernidee\)\./);
+  // Een bestand van voor die keuze bestond, krijgt een andere raad.
+  assert.match(vergelijk({ bladen: boek().bladen.filter((x) => x.naam !== 'Zo werkt het') }, nu).fouten[0], /zet die dan in het nieuwste bestand\.$/);
+  // Heeft een ander bestand de tekst in dezelfde beurt veranderd, dan is er niets te melden.
+  assert.deepEqual(vergelijk(boek(), { ...LEEG, denkers: { 1: { kernidee: 'Nog nieuwer.' } } }, nu).letop, []);
   const s = vergelijk(zet(boek(), 'Denkers', 7, 'Kernidee', 'Nieuw.'), nu);
   assert.deepEqual([s.fouten, s.letop.length, s.verouderd], [[], 1, false]); assert.match(s.letop[0], /cel F2/); assert.deepEqual(s.eigen.denkers, { 1: { kernidee: 'Alles is water.' }, 7: { kernidee: 'Nieuw.' } });
-  const kies = (b, t) => { blad(b, 'Zo werkt het').push([null, cel(KEUZE.vraag), null, cel(t)]); return b; };
-  assert.equal(vergelijk(kies(boek(), KEUZE.opties[0]), nu).verouderd, true);
+  const kies = (b, t) => { blad(b, 'Zo werkt het')[2][3] = cel(t); return b; };
+  assert.equal(vergelijk(kies(boek(), ''), nu).verouderd, true);
   const t = vergelijk(kies(boek(), KEUZE.opties[1]), nu); assert.deepEqual([t.fouten, t.wijzigingen.length, t.eigen], [[], 1, LEEG]);
   // Hetzelfde bestand nog eens: niets te doen, en ook geen fout.
   const u = vergelijk(zet(boek(), 'Denkers', 1, 'Kernidee', 'Alles is water.'), nu);
@@ -131,6 +149,15 @@ test('een kolom die apart gesorteerd of opgeschoven is, valt in elke kolom op', 
   const vaak = [...keer].filter(([, x]) => x > 1).sort((p, q) => q[1] - p[1]).slice(0, 8).map(([x]) => x); assert.equal(vaak.length, 8); let n = 0;
   for (const k of BASIS.kaarten) { const i = vaak.indexOf(k.stroming); if (i >= 0) { zet(b, 'Denkers', k.id, 'Stroming', vaak[i + 1] ?? 'Iets nieuws'); n++; } }
   const r = vergelijk(b, LEEG); assert.deepEqual(r.fouten, []); assert.equal(r.wijzigingen.length, n); assert.ok(n > 15);
+  // Een blok dezelfde stroming doortrekken mag ook. Onderaan een cel invoegen niet: dan krijgen elf denkers een verkeerde.
+  const d = boek(); const c = kol(d, 'Denkers', 'Stroming'); for (let i = 120; i < 140; i++) blad(d, 'Denkers')[i][c] = cel('Analytische filosofie'); assert.deepEqual(vergelijk(d, LEEG).fouten, []);
+  const e = boek(); const rijen = blad(e, 'Denkers'); const t = rijen.map((x) => x[c] ?? null); for (let i = 158; i < rijen.length; i++) rijen[i][c] = i === 158 ? cel('Iets nieuws') : t[i - 1]; fout(e, /kolom Stroming: \d+ teksten staan bij een andere kaart/);
+  // Bij veel nieuwe jaartallen valt er al eens een samen met het oude jaar van een andere kaart. Dat is geen fout.
+  const f = boek(); const oud = new Set(BASIS.kaarten.map((k) => k.werkjaar)); let samen = 0; let jaren = 0;
+  for (const k of BASIS.kaarten) if (/^\d{4}$/.test(k.werkjaar ?? '')) { const j = String(Number(k.werkjaar) + 2); zet(f, 'Denkers', k.id, 'Jaar van dat werk', j); jaren++; if (oud.has(j)) samen++; }
+  const g = vergelijk(f, LEEG); assert.deepEqual([g.fouten, g.wijzigingen.length], [[], jaren]); assert.ok(samen > 10 && jaren > 60, `${samen} van ${jaren}`);
+  // Alles gesorteerd behalve de nummers: een melding voor het hele blad.
+  const h = boek(); const rij = blad(h, 'Denkers').slice(1).map((x) => x.slice(1)).reverse(); blad(h, 'Denkers').slice(1).forEach((x, i) => x.splice(1, x.length, ...rij[i])); fout(h, /^Denkers, kolommen Naam, .* en Jaar van dat werk: teksten staan bij een andere kaart.*zonder de kolom Nr/);
 });
 
 test('eigen kolommen, eigen notities, een kopie en een blad met een andere naam', () => {
@@ -141,14 +168,22 @@ test('eigen kolommen, eigen notities, een kopie en een blad met een andere naam'
   const c = goed(); blad(c, 'Denkers').splice(63, 1); prima(c, /nummer 63 \(Hannah Arendt\) staat er niet meer in/);
   const d = goed(); d.bladen.find((x) => x.naam === 'Denkers').naam = 'Denkers klas 5'; prima(d, /"Denkers klas 5" lees ik als Denkers/);
   const kopie = (van, naar) => { naar.bladen.push({ naam: 'Denkers (2)', cellen: structuredClone(blad(van, 'Denkers')) }); return naar; };
-  prima(kopie(boek(), goed())); prima(kopie(goed(), goed())); // een reservekopie mag
-  fout(kopie(zet(boek(), 'Denkers', 7, 'Kernidee', 'Werk op de kopie.'), goed()), /"Denkers \(2\)" is een kopie met aangepaste teksten die niet op het blad Denkers staan: cel F8/);
+  for (const b of [boek(), goed()]) prima(kopie(b, goed()), /^Het blad "Denkers \(2\)" is een kopie\. Enkel het blad Denkers telt mee\.$/); // een reservekopie mag
+  const werk = () => zet(boek(), 'Denkers', 7, 'Kernidee', 'Werk op de kopie.'); const weg = (b, naam, ...koppen) => { for (const k of koppen) { const i = kol(b, naam, k); for (const r of blad(b, naam)) r.splice(i, 1); } return b; };
+  fout(kopie(werk(), goed()), /"Denkers \(2\)" is een kopie met aangepaste teksten die niet op het blad Denkers staan: cel F8/);
+  fout(weg(kopie(werk(), goed()), 'Denkers (2)', 'Leefjaren', 'Traditie', 'Kenmerken'), /is een kopie met aangepaste teksten.*cel F8/);
+  const half = kopie(werk(), goed()); blad(half, 'Denkers').splice(5); fout(half, /is een kopie met aangepaste teksten.*cel F8/); // de rest van de rijen staat op een ander blad
+  prima(weg(kopie(werk(), goed()), 'Denkers (2)', 'Stroming'), /Het blad "Denkers \(2\)" lees ik niet\. Wat daar staat, komt niet in het spel/);
+  const los = goed(); los.bladen.push({ naam: 'Blad1', cellen: [] }); prima(los); los.bladen.at(-1).cellen.push([cel('Ideeën')]); prima(los, /Het blad "Blad1" lees ik niet/);
+  const f = weg(goed(), 'Denkers', 'Traditie'); f.bladen.find((x) => x.naam === 'Denkers').naam = 'Filosofen'; prima(f, /"Filosofen" lees ik als Denkers/);
+  for (const naam of ['Levenswerken', 'Paradigmaverschuivingen']) for (const g of [goed(), weg(goed(), 'Levenswerken', 'Punten')]) { g.bladen.find((x) => x.naam === naam).naam = 'Kaarten'; prima(g, new RegExp(`"Kaarten" lees ik als ${naam}`)); }
   const e = goed(); const i = kol(e, 'Denkers', 'Kernidee'); for (const r of blad(e, 'Denkers')) r.splice(i, 0, r[i]); fout(e, /de kolom Kernidee staat er twee keer, in F en G/);
 });
 
 test('korte naam: leeg wordt vanzelf ingevuld, een vergeten korte naam geeft een melding', () => {
   const r = vergelijk(zet(zet(boek(), 'Denkers', 7, 'Naam', 'Plato van Athene'), 'Denkers', 7, 'Korte naam', ''), LEEG);
   assert.deepEqual(r.eigen.denkers[7], { naam: 'Plato van Athene', kort: 'Van Athene' }); assert.deepEqual(r.letop, []);
+  assert.deepEqual(vergelijk(zet(boek(), 'Denkers', BASIS.kaarten.find((k) => korteNaam(k) === 'Kant').id, 'Naam', 'Emmanuel Kant'), LEEG).letop, []); // de korte naam past nog
   const s = vergelijk(zet(boek(), 'Denkers', 7, 'Naam', 'Platoon'), LEEG);
   assert.equal(korteNaam(metTeksten(BASIS, s.eigen).kaarten[6]), 'Plato'); assert.match(s.letop.join(' '), /de korte naam op het bord blijft "Plato"/);
   const t = vergelijk(zet(boek(), 'Denkers', 7, 'Korte naam', 'Kant'), LEEG); assert.match(t.letop.join(' '), /"Kant" hoort nu bij 2 denkers/);

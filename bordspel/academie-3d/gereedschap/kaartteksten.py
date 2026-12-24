@@ -126,7 +126,7 @@ def maak(uit, d):
                 ws.data_validation(1, i, n, i, {'validate': 'custom', 'value': '=FALSE', 'ignore_blank': False, 'error_title': 'Ter info', 'error_message': 'Grijze en gekleurde cellen zijn ter info. Pas de witte cellen aan.'})
         ws.ignore_errors({'number_stored_as_text': f'{a}2:{z}{n + 1}'})
         ws.freeze_panes(1, 2)
-        ws.autofilter(0, 0, n, len(kolommen) - 1)
+        ws.autofilter(0, 0, n, len(kolommen))  # een kolom breder: zo sorteren eigen notities rechts van de laatste kolom mee
         ws.set_landscape()
         ws.set_paper(8 if len(kolommen) > 6 else 9)
         ws.fit_to_pages(1, 0)
@@ -204,25 +204,26 @@ def uitleg(wb, ws, d, f, anders, lang, leeg):
     ws.merge_range(q, 1, q + 1, 2, 'Via GitHub', vv)
     ws.write(q, 3, 'Open de map hieronder. Klik op Add file en Upload files, sleep het bestand in het vak en klik op Commit changes. Op het tabblad Actions zie je na een minuut of het gelukt is: dan staat er een groen vinkje.', v)
     ws.write_url(rij(), 3, GITHUB, f(**vak, font_color='#1F5FA8', underline=1), 'Open de map kaartteksten op GitHub')
-    kop('Tekens in een tekst')
+    kop('Symbolen in een tekst')
     q = rij(3, 4)
-    ws.merge_range(q, 1, q, 3, 'Wat tussen accolades staat, wordt in het spel een tekening. Je mag een teken verplaatsen, weglaten of er een bij zetten. Dat kan in de kolommen Tekst van de kracht en Wat telt.', t)
-    for teken, z in d['tekens']:
+    ws.merge_range(q, 1, q, 3, 'Wat tussen accolades staat, wordt in het spel een symbool. Je mag een symbool verplaatsen, weglaten of er een bij zetten. Dat kan in de kolommen Tekst van de kracht en Wat telt.', t)
+    for symbool, z in d['symbolen']:
         q = rij()
-        ws.merge_range(q, 1, q, 2, teken, vv)
+        ws.merge_range(q, 1, q, 2, symbool, vv)
         ws.write(q, 3, z[0].upper() + z[1:], v)
     for titel, zinnen in [
         ('Bij het aanpassen', [
-            ('Rijen sorteren en filteren mag. Een kolom apart sorteren of een cel verwijderen mag niet.', 1),
+            ('Rijen sorteren en filteren mag, met de knoppen in de kop. Een kolom apart sorteren of een cel verwijderen mag niet.', 2),
             ('Plak je tekst uit Word? Dubbelklik eerst in de cel en plak dan pas. Anders komt elke alinea in een andere rij.', 2),
             ('Een kracht blijft hetzelfde doen, ook met een andere tekst. Laat de woorden Citeer, Onderzoek, Kritiek en Navolging staan: twee levenswerken verwijzen ernaar.', 2),
             ('Leefjaren, traditie en kenmerken liggen vast, want het spel telt ermee. Ook wie leerling van wie was, kan je hier niet aanpassen.', 2),
             ('Laat je een korte naam leeg, dan maakt het spel er zelf een uit de naam.', 1),
-            ('Eigen notities zet je in een kolom rechts van de laatste. Ze komen niet in het spel en staan niet in het nieuwe bestand. Op GitHub kan iedereen dit bestand openen: zet er geen namen van leerlingen in.', 3),
+            ('Eigen notities zet je in de eerste lege kolom rechts. Ze komen niet in het spel en staan niet in het nieuwe bestand. Op GitHub kan iedereen dit bestand openen: zet er geen namen van leerlingen in.', 3),
         ]),
         ('Later verder werken', [
-            ('Na het verwerken krijg je een nieuw bestand met je teksten erin. De gele cellen zijn dan weer wit. Werk daarin verder.', 2),
-            ('Wil je een oude tekst terug? Klik onderaan met de rechtermuisknop op de naam van een blad, kies Zichtbaar maken en open Origineel. Daar staan de teksten van toen dit bestand gemaakt werd.', 3),
+            ('Na het verwerken is er een nieuw bestand met je teksten erin. Je vindt het in de map op GitHub, of je vraagt het aan Claude. De gele cellen zijn dan weer wit. Werk in dat bestand verder.', 3),
+            ('Wil je een oude tekst terug en heb je dit bestand nog niet opgeladen? Klik onderaan met de rechtermuisknop op de naam van een blad, kies Zichtbaar maken en open Origineel. Daar staan de teksten van toen dit bestand gemaakt werd.', 3),
+            ('Heb je al opgeladen? Zoek de oude tekst dan in een vroeger bestand, op GitHub bij History, en zet hem in het nieuwste bestand.', 2),
             (f'Wil je een ouder bestand helemaal terugzetten? Open het, kies hierboven bij "{d["keuze"]["vraag"]}" voor "{d["keuze"]["opties"][1]}" en laad het op.', 2),
         ]),
     ]:

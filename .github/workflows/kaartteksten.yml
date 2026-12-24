@@ -68,7 +68,10 @@ jobs:
           git add -A bordspel
           git commit --quiet -m "Kaartteksten bijgewerkt vanuit de Excel"
           # Is er intussen nog een bestand opgeladen, dan blijft dat staan. De volgende uitvoering verwerkt het.
-          git push || { git pull --quiet --rebase -X ours origin "$GITHUB_REF_NAME" && git push; }
+          if ! git push; then
+            git pull --quiet --rebase -X ours origin "$GITHUB_REF_NAME" || { git add -A bordspel; GIT_EDITOR=true git rebase --continue; }
+            git push
+          fi
           echo "klaar=ja" >> "$GITHUB_OUTPUT"
 
       # Een push door deze workflow start deploy-pages.yml niet vanzelf. Klik je op Re-run jobs, dan gaat de app altijd opnieuw online.
