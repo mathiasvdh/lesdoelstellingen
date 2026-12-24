@@ -223,7 +223,7 @@ Elke tegel heeft twee kanten. Er komen er vier in het spel, een per ronde.
 
 | Levenswerk | Wat telt | Punten |
 |---|---|---|
-| Diep Denken | Denkers uit de contemplatieve traditie | 4 tot 5: 4 punten, 6 of meer: 7 punten |
+| Een eigen naam | Denkers uit de contemplatieve traditie | 4 tot 5: 4 punten, 6 of meer: 7 punten |
 | De Empirist | Denkers uit de empirische traditie | 4 tot 5: 4 punten, 6 of meer: 7 punten |
 | De Dialecticus | Denkers uit de dialectische traditie | 4 tot 5: 4 punten, 6 of meer: 7 punten |
 | De Moralist | Denkers uit de normatieve traditie | 4 tot 5: 4 punten, 6 of meer: 7 punten |

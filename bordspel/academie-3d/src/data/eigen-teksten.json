@@ -1,5 +1,22 @@
 {
-  "denkers": {},
-  "levenswerken": {},
+  "denkers": {
+    "1": {
+      "kernidee": "Alles is water."
+    },
+    "4": {
+      "kracht": "Neem 1 {O}."
+    },
+    "30": {
+      "kort": "Bacon"
+    },
+    "164": {
+      "kort": "Bacon"
+    }
+  },
+  "levenswerken": {
+    "Diep Denken": {
+      "naam": "Een eigen naam"
+    }
+  },
   "doelen": {}
 }

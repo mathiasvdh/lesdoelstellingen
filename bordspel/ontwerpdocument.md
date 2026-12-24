@@ -173,7 +173,7 @@ Er zijn 8 tegels met twee kanten. Per spel gebruik je er 4.
 
 | Levenswerk | Wat telt |
 |---|---|
-| Diep Denken | Denkers uit de contemplatieve traditie |
+| Een eigen naam | Denkers uit de contemplatieve traditie |
 | De Empirist | Denkers uit de empirische traditie |
 | De Dialecticus | Denkers uit de dialectische traditie |
 | De Moralist | Denkers uit de normatieve traditie |

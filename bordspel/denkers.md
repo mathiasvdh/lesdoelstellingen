@@ -7,7 +7,7 @@ De punten op een kaart zeggen niets over hoe belangrijk een denker is. Het kerni
 ## Thales van Milete
 
 ca. 624 v.Chr. tot 546 v.Chr., Milete (nu Turkije). Kernwerk: geen geschriften bewaard.
-- **Oerstof**: Alles komt voort uit water: achter alle veelheid zit één oerstof.
+- **Oerstof**: Alles is water.
 - Traditie: empirisch. Rij: Lezen. Kost: Waarneming. Punten: 2. Boeken: 1.
 - Bij aanstelling: Je mag meteen nog een denker aanstellen in Lezen. Je betaalt de gewone kosten.
 - Waarom deze kracht: Thales opent de rij. Na hem durven ook anderen naar een verklaring te zoeken.
@@ -36,7 +36,7 @@ ca. 570 v.Chr. tot 495 v.Chr., Samos (Griekenland). Kernwerk: geen geschriften b
 ca. 535 v.Chr. tot 475 v.Chr., Efeze (nu Turkije). Kernwerk: Over de natuur (fragmenten).
 - **Alles stroomt**: Alles verandert voortdurend, en in die strijd van tegendelen zit een orde.
 - Traditie: dialectisch. Rij: Lezen. Kost: Metafysica. Punten: 3. Boeken: 1.
-- Tijdens de beurt: Gooi alle stenen opnieuw in de Bibliotheek. Pak 1 idee uit de Bibliotheek.
+- Tijdens de beurt: Neem 1 idee Waarneming.
 - Waarom deze kracht: Alles stroomt: de Bibliotheek ligt er telkens anders bij.
 - Kenmerken: geboren buiten Europa, de VS en Canada.
 
