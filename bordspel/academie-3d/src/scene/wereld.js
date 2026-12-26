@@ -6,7 +6,8 @@ import { Bieb } from './bieb.js';
 import { Pion } from './pion.js';
 import { wolkTextuur } from './papier.js';
 import { Decor, SFEER, maakTerrassen } from './toneel.js';
-import { BAK, DIEP, HELLING, KAART, LINKS, OPEN, PLAAT, RECHTS, TOREN, kaartX, plekX, rijY, rijZ } from './maten.js';
+import { prentMateriaal, zetRijkleuren } from './borden.js';
+import { BAK, DIEP, HELLING, KAART, KLEUR, LINKS, OPEN, PLAAT, RECHTS, TOREN, kaartX, plekX, rijY, rijZ } from './maten.js';
 
 const S = Math.sin(HELLING);
 const C = Math.cos(HELLING);
@@ -74,7 +75,8 @@ export class Wereld {
     this.plein.rotation.x = -Math.PI / 2; this.plein.position.set(RECHTS + 2.3, -0.005, 0.0); this.plein.receiveShadow = true;
     this.scene.add(this.plein);
 
-    this.scene.add(maakTerrassen());
+    this.treden = maakTerrassen();
+    this.scene.add(this.treden);
     this.decor = new Decor(this.klok);
     this.scene.add(this.decor.groep);
     this.bord = new Bord({ klok: this.klok, R, beeld });
@@ -93,6 +95,18 @@ export class Wereld {
 
   // Een portret is binnen: teken de plaquette en de open kaart van die denker opnieuw.
   ververs(k) { const c = this.R.kaarten.indexOf(k); this.bord.ververs(c); this.bieb.ververs(c); this.vuil = true; }
+
+  // Toont een voorstel voor een nieuw bord, of het huidige bord (null). Het lopende spel gaat gewoon verder.
+  zetVoorstel(v) {
+    zetRijkleuren(KLEUR, v);
+    this.scene.remove(this.treden); this.treden.traverse((m) => { m.geometry?.dispose(); if (m.material && !m.material.vertexColors) { m.material.map?.dispose(); m.material.dispose(); } });
+    this.treden = maakTerrassen(v);
+    this.scene.add(this.treden);
+    this.plein.userData.eigen ??= this.plein.material; this.plein.material = v ? prentMateriaal(v) : this.plein.userData.eigen;
+    this.bord.zetVoorstel(v); this.bieb.zetVoorstel(v); this.decor.zetVoorstel(v);
+    this.bord.verversAlles(); this.bieb.verversAlles();
+    this.vuil = true;
+  }
 
   begin() { this.loopt = true; requestAnimationFrame(this.lus); }
 

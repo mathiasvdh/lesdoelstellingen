@@ -1,6 +1,7 @@
 // De Bibliotheek (toren met vijf stenen), de open kaarten en de stapel.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { prentMateriaal } from './borden.js';
 import { Knipsel, boogVorm, drukMateriaal, papierMateriaal, rondVorm } from './papier.js';
 import { BAK, KAART, KLEUR, OPEN, TOREN, kaartX } from './maten.js';
 import { tekenKaart, tekenRug, tekenZijde, textuur } from './plaat.js';
@@ -83,7 +84,17 @@ export class Bieb {
     bak.vorm(rondVorm(-2.05, -0.62, 4.1, 1.24, 0.24), '#1f4f59', 0.03, 0.03);
     const bm = bak.mesh(mat); bm.rotation.x = -Math.PI / 2; bm.position.set(BAK.x, 0, BAK.z); g.parent?.add(bm);
     this.groep.add(bm);
+    this.bak = bm;
   }
+
+  // De toren en de bak: zoals ze zijn, of geschilderd zoals in een voorstel voor een nieuw bord.
+  zetVoorstel(v) {
+    const verf = v && prentMateriaal(v);
+    const zet = (m) => { if (!m.isMesh) return; m.userData.eigen ??= m.material; m.material = verf || m.userData.eigen; };
+    this.toren.traverse(zet); zet(this.bak);
+  }
+
+  verversAlles() { for (const c of this.kaartMat.keys()) this.ververs(c); }
 
   // Materialen van een steen met zijde t boven; de andere zijden zijn sier.
   materialen(t, i) {

@@ -1,6 +1,7 @@
 // Het papieren theater: drie terrassen (Lezen, Schrijven, Spreken) en een decor dat bij elke ronde wisselt.
 import * as THREE from 'three';
 import { Knipsel, boogVorm, papierMateriaal, wolkTextuur } from './papier.js';
+import { prentMateriaal } from './borden.js';
 import { DIEP, KLEUR, LINKS, RECHTS, STAP, rijY, rijZ } from './maten.js';
 
 const lijst = (n, f) => Array.from({ length: n }, (_, i) => f(i));
@@ -101,28 +102,49 @@ const stootbord = [
   }),
 ];
 
-export function maakTerrassen() {
+// voorstel: een tekening van het hele bord in plaats van de eigen kleuren, zie borden.js.
+export function maakTerrassen(voorstel = null) {
   const g = new THREE.Group();
   const breed = RECHTS - LINKS;
+  const verf = voorstel && prentMateriaal(voorstel);
   for (let r = 0; r < 3; r++) {
     const y = rijY(r);
-    const vl = vloer[r]();
-    vl.repeat.set(breed / 3.2, DIEP / 3.2);
-    const boven = new THREE.Mesh(new THREE.PlaneGeometry(breed, DIEP), new THREE.MeshStandardMaterial({ map: vl, roughness: 0.95 }));
+    const vl = verf ? null : vloer[r]();
+    if (vl) vl.repeat.set(breed / 3.2, DIEP / 3.2);
+    const boven = new THREE.Mesh(new THREE.PlaneGeometry(breed, DIEP), verf || new THREE.MeshStandardMaterial({ map: vl, roughness: 0.95 }));
     boven.rotation.x = -Math.PI / 2;
     boven.position.set((LINKS + RECHTS) / 2, y, rijZ(r));
     boven.receiveShadow = true;
     g.add(boven);
     // Stootbord aan de voorkant van dit terras.
     const h = r === 2 ? 0.34 : STAP;
-    const vt = stootbord[r]();
-    vt.repeat.set(r === 2 ? 1.6 : 1, 1);
-    const voor = new THREE.Mesh(new THREE.PlaneGeometry(breed, h), new THREE.MeshStandardMaterial({ map: vt, roughness: 0.95 }));
+    const vt = verf ? null : stootbord[r]();
+    if (vt) vt.repeat.set(r === 2 ? 1.6 : 1, 1);
+    const voor = new THREE.Mesh(new THREE.PlaneGeometry(breed, h), verf || new THREE.MeshStandardMaterial({ map: vt, roughness: 0.95 }));
     voor.position.set((LINKS + RECHTS) / 2, y - h / 2, rijZ(r) + DIEP / 2);
     voor.receiveShadow = true;
     g.add(voor);
   }
-  const mat = papierMateriaal();
+  // In een voorstel loopt de tekening achter de bovenste rij door op een lage muur.
+  if (verf) {
+    const muur = new THREE.Mesh(new THREE.PlaneGeometry(breed, STAP), verf);
+    muur.position.set((LINKS + RECHTS) / 2, rijY(0) + STAP / 2, rijZ(0) - DIEP / 2);
+    muur.receiveShadow = true;
+    g.add(muur);
+    // De naamborden staan links op elke trede, even schuin als de plaatsen. Er valt geen schaduw op, zodat de naam leesbaar blijft.
+    const effen = prentMateriaal(voorstel, { sterkte: 0.4, gloed: 0.56 });
+    for (let r = 0; r < 3; r++) {
+      const s = new THREE.Shape(); const b = 0.9; const h = 1.1;
+      if (r < 2) { s.moveTo(-b, 0); s.lineTo(b, 0); s.lineTo(b, h); s.lineTo(-b, h); } else {
+        const y = 0.09; const q = 0.23;
+        s.moveTo(-0.6, y); s.lineTo(-0.56, -0.04); s.lineTo(-0.33, -0.04); s.lineTo(-0.28, y); s.lineTo(b - q, y); s.quadraticCurveTo(b, y, b, y + q); s.lineTo(b, h - q); s.quadraticCurveTo(b, h, b - q, h); s.lineTo(-b + q, h); s.quadraticCurveTo(-b, h, -b, h - q); s.lineTo(-b, y + q); s.quadraticCurveTo(-b, y, -b + q, y);
+      }
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(s), effen);
+      m.position.set(-6.99, rijY(r) + 0.12, rijZ(r) + 0.47); m.rotation.x = -0.52; g.add(m);
+    }
+    const rug = new Knipsel(0.08); rug.recht(LINKS, rijY(0) + STAP - 0.05, breed, 0.085, '#fff6e2', rijZ(0) - DIEP / 2 - 0.05, 0.09); g.add(rug.mesh(verf));
+  }
+  const mat = verf || papierMateriaal();
   const k = new Knipsel(0.08);
   // Lichte randen langs de terrassen, alsof het karton is.
   for (let r = 0; r < 3; r++) {
@@ -141,6 +163,7 @@ export function maakTerrassen() {
       s.lineTo(a, rijY(r) + 0.22);
       s.lineTo(b, rijY(r) + 0.22);
     }
+    if (verf) { s.lineTo(v, rijY(0) + STAP + 0.02); s.lineTo(v + 0.06, rijY(0) + STAP + 0.02); s.lineTo(v + 0.06, -0.34); }
     s.lineTo(v, -0.34);
     s.closePath();
     z.vorm(s, '#e9dcc0', 0, 0.1);
@@ -374,7 +397,20 @@ export class Decor {
     this.groep.add(this.hoog);
   }
 
-  verf(a) {
+  // In een voorstel voor een nieuw bord zijn de decors overschilderd in waterverf. De vormen zijn dezelfde.
+  zetVoorstel(v) {
+    this.voorstel = v;
+    for (const m of this.flats) m.material = this.verfVan(this.nu);
+    if (this.nu >= 0) this.verf(SFEER[this.nu].lucht);
+  }
+
+  verfVan(ronde) {
+    const v = this.voorstel;
+    return v ? prentMateriaal({ prent: v.decor.prenten[ronde], kijk: v.decor.kijk }, { kleur: v.decorkleur ?? 1, sterkte: 0.5, gloed: 0.46 }) : this.mat;
+  }
+
+  verf(tinten) {
+    const a = tinten.map((k) => (this.voorstel?.lucht ? `#${new THREE.Color(k).lerp(new THREE.Color('#ebe5d8'), this.voorstel.lucht).getHexString()}` : k));
     const x = this.luchtDoek.getContext('2d');
     const g = x.createLinearGradient(0, 0, 0, 256);
     g.addColorStop(0.42, a[0]); g.addColorStop(0.64, a[1]); g.addColorStop(0.82, a[2]);
@@ -387,7 +423,7 @@ export class Decor {
     const lagen = [0.34, 0.24, 0.16].map((zacht) => new Knipsel(0.05, zacht)); // wat verder weg is, is bleker
     DECOR[ronde](lagen);
     return lagen.map((k, i) => {
-      const m = k.mesh(this.mat);
+      const m = k.mesh(this.verfVan(ronde));
       m.position.z = [-5.35, -4.45, -3.62][i];
       return m;
     });

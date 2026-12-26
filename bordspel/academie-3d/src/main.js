@@ -22,6 +22,7 @@ import { alleenvenster } from './ui/alleenvenster.js';
 import { eindzin, isAlleen, standVan, telUitslag } from './spel/alleen.js';
 import { winnaars } from './engine/motor.js';
 import { AVATARS, denkervenster, doelvenster, doorgeven, einde, gids, hoofdmenu, instellingen, logboek, nieuwspel, over, regels, venster } from './ui/vensters.js';
+import { laadVoorstel, VOORSTEL } from './scene/borden.js';
 import { $, $$, bewaard, el, ico, leeg, opSite } from './ui/basis.js';
 
 const BASIS = maakAcademie();
@@ -58,6 +59,14 @@ class App {
     this.scherm = new Scherm(this.lagen, { R, wereld: this.wereld, doe: this.doen() });
     this.regie = new Regie({ R, wereld: this.wereld, scherm: this.scherm, geluid: this.geluid, bijDoel: (e, z) => doelvenster(R, z, e.ronde, this.T.spelers, this.regie.wie, { uitslag: true }) });
     this.wereld.begin();
+    if (this.voorstel) this.wereld.zetVoorstel(this.voorstel);
+  }
+
+  // Een voorstel voor een nieuw bord tonen (1, 2 of 3), of het huidige bord (0). Kan ook tijdens een spel.
+  async toonVoorstel(nr) {
+    this.voorstel = await laadVoorstel(nr);
+    this.wereld.zetVoorstel(this.voorstel);
+    for (const b of $$('.bordkeuze button')) b.setAttribute('aria-pressed', +b.dataset.nr === (this.voorstel?.nr ?? 0));
   }
 
   // Wat de knoppen op het scherm doen.
@@ -534,8 +543,14 @@ async function start() {
   }
   app.menu();
   window.academie = app;
-  const code = new URLSearchParams(location.search).get('spel');
+  const vraag = new URLSearchParams(location.search);
+  const code = vraag.get('spel');
   if (code) app.online(code);
+  // Met ?bord=1, 2 of 3 in het adres kan je de voorstellen voor een nieuw bord bekijken en ertussen wisselen.
+  if (vraag.has('bord') || window.academieBorden) {
+    if (!vraag.has('stil')) document.body.append(el('div.bordkeuze', { role: 'group', 'aria-label': 'Bord' }, el('span', { 'aria-hidden': 'true' }, 'Bord'), [0, ...Object.keys(VOORSTEL)].map((n) => el('button', { type: 'button', 'data-nr': n, 'aria-pressed': +n === 0, title: VOORSTEL[n]?.naam ?? 'Het huidige bord', onclick: () => app.toonVoorstel(+n) }, +n ? n : 'nu'))));
+    await app.toonVoorstel(+vraag.get('bord') || 0);
+  }
   // Op claude.ai herlaadt de pagina als er een nieuwe versie van de app is. Een lopend spel gaat dan verder waar het was.
   const hot = window.claude?.hot;
   hot?.snapshot?.(() => (app.T?.s?.fase === 'spel' && !app.inMenu && !app.gast ? { spel: bewaard.lees('spel') } : {}));

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BOEKKOST, OPBRENGST, RUIL } from '../engine/motor.js';
 import { KLEUR, PLAAT, plekX, rijY, rijZ } from './maten.js';
+import { prentMateriaal } from './borden.js';
 import { drukMateriaal } from './papier.js';
 import { PLAAT_PX, tekenIdee, tekenPlaat, tekenPlek, textuur } from './plaat.js';
 import { IDEETEKEN } from '../data/tekst.js';
@@ -38,6 +39,7 @@ export class Bord {
     this.klok = klok; this.R = R; this.beeld = beeld;
     this.groep = new THREE.Group();
     this.zij = new THREE.MeshStandardMaterial({ color: '#fff7e4', roughness: 0.95 });
+    this.niets = new THREE.MeshBasicMaterial({ visible: false });
     this.geo = new THREE.BoxGeometry(PLAAT.b, PLAAT.h, 0.055);
     this.geo.translate(0, PLAAT.h / 2, 0);
     this.boekGeo = BOEKKLEUR.map(boekGeo);
@@ -60,14 +62,30 @@ export class Bord {
         const scharnier = new THREE.Group();
         scharnier.position.set(plekX(i), rijY(r) + 0.05, rijZ(r) + 0.05);
         scharnier.rotation.x = -PLAAT.helling;
-        const t = textuur(...PLAAT_PX, (c, b, h) => tekenPlek(c, b, h, r, i, { opbrengst: OPBRENGST[r][i], ruil: RUIL[i], kost: BOEKKOST[i] }));
-        const leeg = new THREE.Mesh(this.geo, this.materialen(t, { sterkte: 0.76, gloed: 0.06 }));
+        const leeg = new THREE.Mesh(this.geo, this.zij);
         leeg.receiveShadow = true; leeg.castShadow = true;
         scharnier.add(leeg);
         this.groep.add(scharnier);
         rij.push({ r, i, scharnier, leeg, c: -1, plaat: null, boeken: [], munten: [], vellen: [], soort: 0 });
       }
       this.plek.push(rij);
+    }
+    this.zetVoorstel(null);
+  }
+
+  // De lege plaatsen: zoals ze zijn, of zoals in een voorstel voor een nieuw bord.
+  zetVoorstel(v) {
+    this.voorstel = v;
+    const verf = v && !v.dicht ? prentMateriaal(v) : null;
+    for (const { r, i, leeg } of this.plek.flat()) {
+      for (const m of leeg.children.slice()) { m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); leeg.remove(m); }
+      if (Array.isArray(leeg.material) && leeg.material[4].map) { leeg.material[4].map.dispose(); leeg.material[4].dispose(); }
+      const wat = { opbrengst: OPBRENGST[r][i], ruil: RUIL[i], kost: BOEKKOST[i] };
+      const t = textuur(...PLAAT_PX, (c, b, h) => (v ? v.plek(c, b, h, r, i, wat) : tekenPlek(c, b, h, r, i, wat)));
+      if (!v) { leeg.material = this.materialen(t, { sterkte: 0.76, gloed: 0.06 }); continue; }
+      leeg.material = v.vorm ? this.niets : [this.zij, this.zij, this.zij, this.zij, verf || this.zij, this.zij];
+      const op = new THREE.Mesh(new THREE.PlaneGeometry(PLAAT.b, PLAAT.h), drukMateriaal(t, { transparent: true, sterkte: 0.58, gloed: 0.36, ...(v.vorm ? { alphaTest: 0.4 } : {}) }));
+      op.position.set(0, PLAAT.h / 2, 0.031); op.receiveShadow = true; op.castShadow = !!v.vorm; leeg.add(op);
     }
   }
 
@@ -83,6 +101,9 @@ export class Bord {
     }
     return this.plaatMat.get(c);
   }
+
+  // Alle plaquettes die al getekend zijn, bijvoorbeeld als de kleur van een rij verandert.
+  verversAlles() { for (const c of this.plaatMat.keys()) this.ververs(c); }
 
   // Texturen opnieuw tekenen (als lettertypes of portretten later binnen zijn).
   ververs(c) {
