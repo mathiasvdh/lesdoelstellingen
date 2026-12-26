@@ -107,7 +107,7 @@ export function beschrijf(R, z, d) {
       V.kop = kan ? 'Pak een idee uit de Bibliotheek' : 'Er ligt geen passend idee';
       V.uitleg = d.opt.some((o) => o.her) ? (z.bib.length === 1 ? 'Er ligt nog maar 1 steen. Je mag eerst alle stenen opnieuw gooien.' : 'Alle stenen tonen hetzelfde. Je mag ze eerst opnieuw gooien.') : nog.trim();
       d.opt.forEach((o, i) => {
-        if (o.z !== undefined) doel('steen', i, { z: o.z, t: o.t }, `Pak {${IDEETEKEN[o.t]}} ${IDEENAAM[o.t]}${o.z === 5 ? ' met het Wilde Idee' : ''}`);
+        if (o.z !== undefined) doel('steen', i, { z: o.z, t: o.t }, `Pak 1 {${IDEETEKEN[o.t]}}${o.z === 5 ? ' met het Wilde Idee' : ''}`);
         else knop(o.her ? 'Alle stenen opnieuw gooien' : 'Geen idee pakken', i, !kan && !!o.her);
       });
       if (V.bron && d.p !== z.aan) V.door = door(z.sp[V.bron[0]].rijen[V.bron[1]][V.bron[2]].c);
@@ -142,7 +142,7 @@ export function beschrijf(R, z, d) {
     case 'ruilIdee':
       V.kop = 'Ruil je een idee voor een extra boek?';
       V.uitleg = 'Kies welk idee je afgeeft.';
-      ideeen((t) => `Geef 1 {${IDEETEKEN[t]}} ${IDEENAAM[t]} af`);
+      ideeen((t) => `Geef 1 {${IDEETEKEN[t]}} af`);
       niet('Niet ruilen');
       break;
     case 'ruilBoek':
@@ -154,7 +154,7 @@ export function beschrijf(R, z, d) {
     case 'soort':
       V.kop = d.n > 1 ? `Kies een idee (nog ${d.n})` : 'Kies een idee';
       V.uitleg = 'Je krijgt het uit de voorraad.';
-      ideeen((t) => `Neem 1 {${IDEETEKEN[t]}} ${IDEENAAM[t]}`);
+      ideeen((t) => `Neem 1 {${IDEETEKEN[t]}}`);
       break;
     case 'citeer':
       V.kop = 'Kies een kaart om te citeren';
@@ -171,7 +171,7 @@ export function beschrijf(R, z, d) {
     case 'kostIdee':
       V.kop = 'Geef je een idee af?';
       V.uitleg = 'Doe je dat, dan werkt de rest van de kracht.';
-      ideeen((t) => `Geef 1 {${IDEETEKEN[t]}} ${IDEENAAM[t]} af`);
+      ideeen((t) => `Geef 1 {${IDEETEKEN[t]}} af`);
       niet('Kracht niet gebruiken');
       break;
     case 'verplaats':

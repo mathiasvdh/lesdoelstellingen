@@ -99,7 +99,7 @@ h1, h2, h3, h4, p { margin: 0; }
 
 /* Vraagbalk */
 .vraag { position: absolute; left: 0; right: 0; width: fit-content; margin-inline: auto; top: 3.85rem; transform: translateY(-.6rem); max-width: 58rem; display: flex; align-items: center; gap: 1.1rem; padding: .55rem .8rem .65rem 1.1rem; background: var(--papier); border-radius: .6rem; box-shadow: 0 0 0 .13rem var(--inkt), 0 .32rem 0 rgba(12, 30, 38, .3); opacity: 0; visibility: hidden; transition: opacity .16s, transform .16s, visibility .16s; }
-.vraag.open { opacity: 1; visibility: visible; transform: none; }
+.vraag.open { opacity: 1; visibility: visible; transform: none; transition: opacity .16s, transform .16s; } /* meteen zichtbaar, anders kan een knop de focus niet krijgen */
 .vraag-tekst { min-width: 11rem; max-width: calc(24rem * var(--tekst)); } /* grotere letters: breder, niet hoger */
 .vraag-kop { font: 700 calc(1.2rem * var(--tekst))/1.15 Vollkorn, serif; text-wrap: balance; }
 .vraag-bron { display: inline-block; margin-right: .5rem; padding: .02rem .5rem .1rem; background: var(--inkt); color: #fff; border-radius: .3rem; font-size: .88em; }
@@ -333,10 +333,10 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
   .groot .gk { box-shadow: none; }
   .groot .kenmerken { display: none; }
   /* Weinig hoogte: de tekening naast de naam in plaats van erboven. */
-  :is(.groot, .gids-detail, .kies-kaart) .gk-kop { display: grid; grid-template-columns: 42% 1fr; }
-  :is(.groot, .gids-detail, .kies-kaart) .gk-kop .beeld { --vw: .72; aspect-ratio: auto; min-height: 6.2em; }
-  :is(.groot, .gids-detail, .kies-kaart) .gk-band { flex-direction: column; align-items: flex-start; justify-content: center; gap: .3em; padding: .5em .7em; }
-  :is(.groot, .gids-detail, .kies-kaart) .gk-band .trad { flex-direction: row; }
+  :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-kop { display: grid; grid-template-columns: 42% 1fr; }
+  :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-kop .beeld { --vw: .72; aspect-ratio: auto; min-height: 6.2em; }
+  :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-band { flex-direction: column; align-items: flex-start; justify-content: center; gap: .3em; padding: .5em .7em; }
+  :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-band .trad { flex-direction: row; }
   .groot .gk h3 { font-size: 1.24em; }
 }
 .gk { font-size: calc(var(--letter, 1) * 1em); background: var(--papier); border-radius: .6rem; box-shadow: 0 0 0 .13rem var(--inkt), 0 .4rem 0 rgba(12, 30, 38, .32); overflow: hidden; text-align: left; container: kaart / inline-size; }
@@ -410,6 +410,13 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .kaartknop { width: 17rem; padding: 0; border: 0; background: none; border-radius: .6rem; font-size: .84rem; }
 .kaartknop:hover .gk, .blad .lw:hover { box-shadow: 0 0 0 .24rem var(--kan), 0 0 0 .4rem var(--inkt); }
 .blad .lw { width: 17rem; font-size: 1rem; padding: .9rem 1.1rem 1rem; box-shadow: 0 0 0 .13rem var(--inkt), 0 .4rem 0 rgba(12, 30, 38, .32); }
+/* Op een gsm staat het blad ook over de hand. De kaarten zijn zo laag als bij de startkeuze, en ook hier schuif je erdoorheen. */
+@media (max-height: 480px) {
+  .blad:not(:has(.toets)) { top: 6.9rem; bottom: 0; display: flex; overflow: auto; overscroll-behavior: contain; padding: .5rem .8rem .8rem; }
+  .blad-in { margin: auto; max-height: none; flex-wrap: nowrap; align-items: flex-start; }
+  .kaartknop { flex: none; width: 18.6rem; font-size: calc(1rem * var(--tekst)); }
+  .kaartknop .gk :is(.vraag-op-kaart, .kern, .aanloop) { display: none; }
+}
 .melding { position: absolute; left: 50%; bottom: 11.3rem; transform: translate(-50%, .5rem); opacity: 0; transition: opacity .18s, transform .18s; z-index: 6; }
 .melding.open { opacity: 1; transform: translate(-50%, 0); }
 @media (max-height: 480px) { #lagen:has(> .vraag.open) > .melding { display: none; } }
