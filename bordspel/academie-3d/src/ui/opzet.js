@@ -1,10 +1,18 @@
 // De startkeuze: samen vijf kaarten en ideeën houden, en een levenswerk kiezen.
 import { IDEENAAM, RONDENAAM } from '../data/tekst.js';
-import { startregel } from '../spel/vragen.js';
+import { DOELPUNTEN } from '../engine/motor.js';
+import { PLAATS, startregel } from '../spel/vragen.js';
 import { grotekaart, levenswerk } from './kaart.js';
 import { denkervenster, venster } from './vensters.js';
 import { prent } from './beelden.js';
 import { el, ico, leeg, munt, rijk } from './basis.js';
+
+// Wat een denkrichting opbrengt voor de eerste, tweede en derde plaats. De plaats staat naast de medaille, want niet iedereen
+// ziet goud, zilver en brons.
+const medailles = (punten) => el('div.medailles', {}, punten.map((n, i) => {
+  const tekst = `${PLAATS[i]} plaats ${n} ${n === 1 ? 'punt' : 'punten'}`;
+  return el(`span.medaille.m${i + 1}`, { role: 'img', 'aria-label': tekst, title: tekst }, el('small', {}, `${i + 1}e`), el('b', {}, n));
+}));
 
 // opzet = { kaarten: [5], bonus: [2] }. Geeft { kaarten, idee: [0/1 x 5], bonus }.
 // Alles staat eerst uit: de speler tikt aan wat hij houdt. De regel onderaan telt mee.
@@ -30,7 +38,9 @@ export function opzetvenster(R, opzet, { naam, doelen, alleen, rond = false }) {
     return e;
   });
   const inhoud = el('div.opzet', {},
-    el('div.opzet-doelen', {}, el('b', {}, 'De denkrichtingen van dit spel'), doelen.map((d, r) => el('span.opzet-doel', {}, prent(`pv:${R.doelen[d].sleutel}`), el('span', {}, el('small', {}, RONDENAAM[r]), rijk(R.doelen[d].tekst))))),
+    el('div.opzet-doelen', {},
+      el('div.opzet-doelkop', {}, el('h3', {}, 'De denkrichtingen van dit spel'), el('p', {}, 'Eén per ronde. Wie er op het einde van die ronde het meest van heeft, krijgt de meeste punten.')),
+      doelen.map((d, r) => el('div.opzet-doel', {}, prent(`pv:${R.doelen[d].sleutel}`), el('div', {}, el('small', {}, RONDENAAM[r]), rijk(R.doelen[d].tekst), medailles(DOELPUNTEN[r]))))),
     el('div.opzet-kaarten', { role: 'group', 'aria-label': 'Denkers' }, kaartvak),
     el('div.opzet-onder', {},
       el('div', {}, el('h3', {}, 'Ideeën'), el('div.opzet-idee', { role: 'group', 'aria-label': 'Ideeën' }, ideeknop)),

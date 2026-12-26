@@ -510,17 +510,25 @@ input[type=text], input[type=search], select { min-height: 2.6rem; border: .13re
 .erbij { display: flex; gap: .6rem; }
 
 /* Startkeuze */
-.opzetvenster.breed { width: min(84rem, 98vw); max-height: 97vh; }
-.opzetvenster .venster-in { gap: .5rem; }
-.opzetvenster > header { justify-content: flex-start; align-items: baseline; gap: 1.6rem; padding-bottom: .3rem; }
-.opzet { display: grid; gap: .8rem; }
-.opzet-doelen { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); align-items: center; gap: .35rem 1.2rem; font-size: .92rem; }
-.opzet-doelen > b { max-width: 11rem; line-height: 1.2; }
-.opzet-doelen span:not(.sr):not(.ding):not(.rijw):not(.tradw):not(.munt) { line-height: 1.3; }
-.opzet-doel { display: flex; align-items: center; gap: .6rem; }
+.opzetvenster.breed { width: min(84rem, 98vw); max-height: 98vh; }
+.opzetvenster .venster-in { gap: .5rem; padding-bottom: .6rem; }
+.opzetvenster > footer { padding-block: .45rem .6rem; }
+.opzetvenster > header { justify-content: flex-start; align-items: baseline; gap: 1.6rem; padding-block: .6rem .25rem; }
+.opzet { display: grid; gap: .5rem; }
+.opzet-doelen { display: grid; grid-template-columns: 14rem repeat(4, minmax(0, 1fr)); gap: .35rem 1.2rem; font-size: .92rem; line-height: 1.25; }
+.opzet-doelkop h3 { font: 700 .92rem/1.2 'Atkinson Hyperlegible Next', sans-serif; }
+.opzet-doelkop p { margin-top: .2rem; color: var(--zacht); font-size: .82rem; }
+.opzet-doel { display: flex; gap: .6rem; }
 .opzet-doel .prent { width: 3.1rem; height: 3.1rem; border-radius: .3rem; flex: none; }
-.opzet-doelen small { display: block; color: var(--zacht); font-size: .82rem; }
-.opzet-kaarten { display: grid; grid-template-columns: repeat(5, minmax(15em, 1fr)); gap: .8rem; padding: .5rem .5rem .6rem; margin: -.2rem; overflow-x: auto; overscroll-behavior-x: contain; font-size: calc(max(.82rem, 12px) * var(--tekst)); }
+.opzet-doel > div { display: flex; flex-direction: column; }
+.opzet-doelen small { color: var(--zacht); font-size: .82rem; }
+/* Goud, zilver en brons aan een lint. In een rij staan ze overal even hoog, ook onder een kortere tekst. */
+.medailles { display: flex; gap: .8rem; margin-top: auto; padding-top: .5rem; }
+.medaille { display: flex; align-items: center; gap: .3rem; isolation: isolate; }
+.medaille b { position: relative; display: grid; place-items: center; flex: none; width: 1.4rem; height: 1.4rem; margin-bottom: .1rem; border-radius: 50%; background: var(--metaal); box-shadow: inset 0 0 0 .12rem rgba(255, 255, 255, .55), 0 0 0 .09rem var(--inkt); font-size: .95rem; font-weight: 750; line-height: 1; }
+.medaille b::before { content: ''; position: absolute; z-index: -1; inset: -.48rem .1rem auto; height: .95rem; background: #b3363c; clip-path: polygon(0 0, 38% 0, 50% 34%, 62% 0, 100% 0, 74% 100%, 26% 100%); }
+.medaille.m1 { --metaal: #f2c230; } .medaille.m2 { --metaal: #cfd6d9; } .medaille.m3 { --metaal: #d79a62; }
+.opzet-kaarten { display: grid; grid-template-columns: repeat(5, minmax(15em, 1fr)); gap: .8rem; padding: .5rem; margin: -.2rem; overflow-x: auto; overscroll-behavior-x: contain; font-size: calc(max(.82rem, 12px) * var(--tekst)); }
 .kies-kaart { position: relative; padding: 0; border: 0; background: none; border-radius: .6rem; font-size: 1em; display: flex; container: startkaart / inline-size; }
 .kies-kaart .gk { width: 100%; box-shadow: 0 0 0 .1rem #b9b19a; transition: box-shadow .12s; }
 .kies-vak { position: relative; display: flex; }
@@ -538,15 +546,15 @@ input[type=text], input[type=search], select { min-height: 2.6rem; border: .13re
 .vinkje { position: absolute; right: .4rem; top: .4rem; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--kan); box-shadow: 0 0 0 .14rem var(--inkt); display: grid; place-items: center; font-size: 1.3rem; opacity: 0; transform: scale(.6); transition: .12s; }
 [aria-pressed=true] > .vinkje { opacity: 1; transform: none; }
 .opzet-onder { display: flex; flex-wrap: wrap; gap: 1rem 2.6rem; }
-.opzet-onder h3 { font-size: 1.1rem; margin-bottom: .4rem; }
-.opzet-idee, .opzet-werk { display: flex; gap: .7rem; }
+.opzet-onder h3 { font-size: 1.1rem; margin-bottom: .3rem; }
+.opzet-idee, .opzet-werk { display: flex; gap: .6rem; }
 .opzet-onder > :last-child { flex: 1 1 35rem; }
-.kies-idee { position: relative; display: grid; justify-items: center; gap: .25rem; width: 5.6rem; padding: .5rem .2rem .4rem; border: 0; border-radius: .5rem; background: #fff; box-shadow: 0 0 0 .1rem #b9b19a; font-size: .84rem; }
+.kies-idee { position: relative; display: grid; justify-items: center; gap: .25rem; width: 5.4rem; padding: .5rem .2rem .4rem; border: 0; border-radius: .5rem; background: #fff; box-shadow: 0 0 0 .1rem #b9b19a; font-size: .84rem; }
 .kies-idee .munt { font-size: 1.35rem; }
 .kies-idee .vinkje { right: .25rem; top: .25rem; width: 1.35rem; height: 1.35rem; font-size: .85rem; box-shadow: 0 0 0 .1rem var(--inkt); }
 @media (hover: hover) { .kies-idee:hover { box-shadow: 0 0 0 .16rem var(--inkt); } }
 .kies-idee[aria-pressed=true] { box-shadow: 0 0 0 .22rem var(--kan), 0 0 0 .34rem var(--inkt); }
-.opzet-werk .lw { flex: 0 1 22rem; background: #fff; font-size: .95rem; box-shadow: 0 0 0 .1rem #b9b19a; }
+.opzet-werk .lw { flex: 1 1 22rem; row-gap: 0; padding-block: .25rem .3rem; background: #fff; font-size: .95rem; box-shadow: 0 0 0 .1rem #b9b19a; }
 @media (hover: hover) { .opzet-werk .lw:hover { box-shadow: 0 0 0 .16rem var(--inkt); } }
 .opzet-werk .lw[aria-pressed=true] { box-shadow: 0 0 0 .22rem var(--kan), 0 0 0 .36rem var(--inkt); }
 .opzet-status { margin-right: auto; color: var(--zacht); }
@@ -561,8 +569,9 @@ input[type=text], input[type=search], select { min-height: 2.6rem; border: .13re
   .kies-vak .meer { left: .3rem; top: .3rem; } .kies-vak .meer::after { content: ''; position: absolute; inset: -.5rem; }
   .kies-kaart .vinkje { right: auto; left: .3rem; top: 4.1rem; }
   .kies-kaart .gk-kop .beeld img { object-position: clamp(0%, calc((var(--gx, .5) - .42) / .37 * 100%), 100%) 0; }
-  .opzet-doelen { order: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: .4rem; }
-  .opzet-doelen > b { grid-column: 1 / -1; max-width: none; font: 700 1.1rem/1.2 Vollkorn, serif; }
+  .opzet-doelen { order: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: .6rem; padding-bottom: .4rem; font-size: 1rem; }
+  .opzet-doelkop { grid-column: 1 / -1; } .opzet-doelkop h3 { font: 700 1.1rem/1.2 Vollkorn, serif; } .opzet-doelkop p { max-width: none; font-size: .95rem; }
+  .opzet-doelen small { font-size: .9rem; } .medaille b { width: 1.6rem; height: 1.6rem; font-size: 1.05rem; }
 }
 
 /* Spelregels */

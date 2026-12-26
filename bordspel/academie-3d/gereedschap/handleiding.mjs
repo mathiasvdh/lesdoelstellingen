@@ -111,7 +111,7 @@ ${tip('Jouw bord', `Bij ${knop('Instellingen')} kies je uit vier borden. De rege
 <section class="blad"><h2>2. Je startpakket kiezen</h2>
 <p>Je krijgt <b>5 denkers</b>, <b>5 ideeën</b> (1 van elke soort) en <b>2 levenswerken</b>.</p>
 <div class="naast breedbeeld">
-${beeld('opzet', 'Startscherm van een spel: bovenaan de vier doelen van het spel, daaronder vijf denkers, vijf ideeën en twee levenswerken.', [[1, 'kaarten', 'lb', 2.4, 6.4], [2, 'idee', 'lb', 7.8, -1.8], [3, 'werk', 'lb', 17.8, -1.8], [4, 'begin', 'l', -2.6, 0]])}
+${beeld('opzet', 'Startscherm van een spel: bovenaan de vier denkrichtingen met hun punten, daaronder vijf denkers, vijf ideeën en twee levenswerken.', [[1, 'kaarten', 'lb', 2.4, 6.4], [2, 'idee', 'lb', 7.8, -1.8], [3, 'werk', 'lb', 17.8, -1.8], [4, 'begin', 'l', -2.6, 0]])}
 ${legende([
     ['Denkers.', 'Klik op de kaarten die je wil houden.'],
     ['Ideeën.', 'Klik aan waarmee je denkers wil betalen. Hou <b>samen 5</b> kaarten en ideeën. Bij 2 kaarten hou je dus 3 ideeën.'],
