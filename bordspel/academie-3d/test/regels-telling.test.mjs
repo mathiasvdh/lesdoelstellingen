@@ -190,7 +190,7 @@ const LEVENSWERK = {
   'De Metafysicus': [/\{M\} in hun kosten/, (d) => d.kosten.includes('M')],
   'De Stem van het Volk': [/minder dan 4 punten/, (d) => d.vp < 4],
   Kroniekschrijver: [/cit(eer|er)/i, (d) => /citeer>|>stapel/.test(d.code)],
-  'Vrij Onderzoek': [/Onderzoek, Kritiek of Navolging/, (d) => /\b(onderzoek|kritiek|navolging)\b/.test(d.code)],
+  'Vrij Onderzoek': [/Out of the box denken, Kritiek of Navolging/, (d) => /\b(onderzoek|kritiek|navolging)\b/.test(d.code)],
   'De Boekenplank': [/minstens 4 \{boek\}/, null, (q) => bord(q).filter((x) => x.e >= 4).length],
   Bibliothecaris: [/minstens 1 \{boek\}/, null, (q) => bord(q).filter((x) => x.e >= 1).length],
   'Universeel Genie': [/kortste rij/, null, (q) => q.rijen.map((r) => r.length).sort()[0]],
@@ -906,7 +906,7 @@ test('levenswerken: elke trap is haalbaar (een rij heeft 5 plaatsen)', () => {
 
 test('levenswerken: het woord op de kaart beslist wie meetelt', () => {
   // Wie de kaart leest, moet zonder uitzoekwerk zien of een denker meetelt.
-  for (const [naam, woord] of [['Kroniekschrijver', /\bciteer/i], ['Vrij Onderzoek', /^(Onderzoek|Kritiek|Navolging):/]]) {
+  for (const [naam, woord] of [['Kroniekschrijver', /\bciteer/i], ['Vrij Onderzoek', /^(Out of the box denken|Kritiek|Navolging):/]]) {
     const b = RA.bonussen.find((x) => x.naam === naam);
     const mis = RA.kaarten.filter((k) => k.kracht && k.kracht.kl !== 'geel' && woord.test(krachtTekst(k.kracht)) !== b.kaart(k)).map((k) => k.naam);
     assert.deepEqual(mis, [], naam);

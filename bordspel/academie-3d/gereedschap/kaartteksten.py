@@ -165,7 +165,7 @@ def uitleg(wb, ws, d, f, anders, lang, leeg):
 
     ws.write(rij(2, 4), 1, 'De Academie: teksten op de kaarten', f(font_size=20, bold=True, font_color=ACCENT, valign='vcenter'))
     q = rij(3, 4)
-    ws.merge_range(q, 1, q, 3, 'In dit bestand staan alle teksten van de 170 denkers, 26 levenswerken en 16 paradigmaverschuivingen. Pas aan wat je wil en laad het bestand weer op. Kosten, punten en spelregels blijven gelijk.', t)
+    ws.merge_range(q, 1, q, 3, 'In dit bestand staan alle teksten van de 170 denkers, 26 levenswerken en 16 denkrichtingen. Pas aan wat je wil en laad het bestand weer op. Kosten, punten en spelregels blijven gelijk.', t)
     kop('Zo doe je het')
     for i, (z, regels) in enumerate([
         ('Klik onderaan op een blad en typ in de witte cellen. Boven elke kolom staat hoeveel tekens er passen.', 2),
@@ -215,8 +215,9 @@ def uitleg(wb, ws, d, f, anders, lang, leeg):
         ('Bij het aanpassen', [
             ('Rijen sorteren en filteren mag, met de knoppen in de kop. Een kolom apart sorteren of een cel verwijderen mag niet.', 2),
             ('Plak je tekst uit Word? Dubbelklik eerst in de cel en plak dan pas. Anders komt elke alinea in een andere rij.', 2),
-            ('Een kracht blijft hetzelfde doen, ook met een andere tekst. Laat de woorden Citeer, Onderzoek, Kritiek en Navolging staan: twee levenswerken verwijzen ernaar.', 2),
+            ('Een kracht blijft hetzelfde doen, ook met een andere tekst. Laat de woorden Citeer, Out of the box denken, Kritiek en Navolging staan: twee levenswerken verwijzen ernaar.', 2),
             ('Leefjaren, traditie en kenmerken liggen vast, want het spel telt ermee. Ook wie leerling van wie was, kan je hier niet aanpassen.', 2),
+            ('Staat er een citaat, dan komt dat groot op de kaart, met de vraag eronder. Zonder citaat staat de kernidee groot. De bron van het citaat lees je in de Denkersgids.', 2),
             ('Laat je een korte naam leeg, dan maakt het spel er zelf een uit de naam.', 1),
             ('Eigen notities zet je in de eerste lege kolom rechts. Ze komen niet in het spel en staan niet in het nieuwe bestand. Op GitHub kan iedereen dit bestand openen: zet er geen namen van leerlingen in.', 3),
         ]),
@@ -234,7 +235,7 @@ def uitleg(wb, ws, d, f, anders, lang, leeg):
             ws.merge_range(q, 2, q, 3, z, f(text_wrap=True))
     beeld = os.path.join(HIER, 'kaartteksten', 'kaart.png')
     ws.write(1, 5, 'Waar staat welke tekst?', h)
-    ws.insert_image(2, 5, beeld, {'x_scale': 0.5, 'y_scale': 0.5, 'object_position': 3, 'description': 'Een grote kaart uit het spel, een kaart in de hand, een levenswerk en een paradigmaverschuiving. Lijnen tonen waar elke kolom van dit bestand op de kaart staat.'})
+    ws.insert_image(2, 5, beeld, {'x_scale': 0.5, 'y_scale': 0.5, 'object_position': 3, 'description': 'Een grote kaart uit het spel, een kaart in de hand, een levenswerk en een denkrichting. Lijnen tonen waar elke kolom van dit bestand op de kaart staat.'})
     ws.set_paper(9)
     ws.set_margins(0.4, 0.4, 0.4, 0.4)
     ws.fit_to_pages(1, 1)

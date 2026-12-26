@@ -46,11 +46,11 @@ test('elke kolom met tekst komt op de kaart en het spel zelf blijft gelijk', () 
   const b = boek(); let n = 0;
   for (const x of BLADEN) for (const k of x.kolommen.filter((y) => y.k)) blad(b, x.naam).slice(1).forEach((r, i) => { r[kol(b, x.naam, k.kop)] = cel(`${k.k.slice(0, 3)} ${i}${k.tekens ? ' {boek}' : ''}`); n++; });
   const r = vergelijk(b, LEEG);
-  assert.deepEqual(r.fouten, []); assert.equal(r.wijzigingen.length, n); assert.equal(n, 170 * 11 + 26 * 2 + 16 * 2);
+  assert.deepEqual(r.fouten, []); assert.equal(r.wijzigingen.length, n); assert.equal(n, 170 * 14 + 26 * 2 + 16 * 2);
   const R = metTeksten(BASIS, r.eigen);
   assert.equal(spelwaarden(R), spelwaarden(BASIS));
   R.kaarten.forEach((k, i) => {
-    assert.deepEqual([k.naam, korteNaam(k), k.plaats, k.begrip, k.kernidee, k.uitleg, k.stroming, k.werk, k.werkjaar, k.waarom, krachtTekst(k.kracht)], ['naa', 'kor', 'pla', 'beg', 'ker', 'uit', 'str', 'wer', 'wer', 'waa', 'kra'].map((v) => `${v} ${i}${v === 'kra' ? ' {boek}' : ''}`));
+    assert.deepEqual([k.naam, korteNaam(k), k.plaats, k.citaat, k.bron, k.vraag, k.begrip, k.kernidee, k.uitleg, k.stroming, k.werk, k.werkjaar, k.waarom, krachtTekst(k.kracht)], ['naa', 'kor', 'pla', 'cit', 'bro', 'vra', 'beg', 'ker', 'uit', 'str', 'wer', 'wer', 'waa', 'kra'].map((v) => `${v} ${i}${v === 'kra' ? ' {boek}' : ''}`));
     assert.equal(k.id, BASIS.kaarten[i].id);
   });
   for (const s of ['bonussen', 'doelen']) R[s].forEach((x, i) => { assert.deepEqual([x.naam, x.tekst, x.sleutel], [`naa ${i}`, `tek ${i} {boek}`, BASIS[s][i].sleutel]); });
@@ -68,7 +68,7 @@ test('sorteren mag, ook met een ander opschrift erboven', () => {
 
 test('fouten in het bestand: een duidelijke melding en geen enkele wijziging', () => {
   const goed = () => zet(boek(), 'Denkers', 1, 'Kernidee', 'Alles is water.'); // staat er telkens bij: ook dat mag dan niet doorgaan
-  fout(zet(goed(), 'Denkers', 4, 'Kernbegrip', ''), /^Denkers, cel E5 \(Heraclitus, Kernbegrip\): deze cel is leeg.*"Alles stroomt"/);
+  fout(zet(goed(), 'Denkers', 4, 'Kernbegrip', ''), /^Denkers, cel H5 \(Heraclitus, Kernbegrip\): deze cel is leeg.*"Alles stroomt"/);
   fout(zet(goed(), 'Krachten', 3, 'Tekst van de kracht', 'Trek 1 {kart}.'), /\{kart\} bestaat niet\. Bedoel je \{kaart\}\?/);
   fout(zet(goed(), 'Krachten', 3, 'Tekst van de kracht', 'Trek 1 {fiets met wielen}.'), /De lijst met symbolen staat op het blad Zo werkt het/);
   fout(zet(goed(), 'Krachten', 3, 'Tekst van de kracht', 'Trek 1 {kaart.'), /accolade te veel of te weinig/);
@@ -83,18 +83,18 @@ test('fouten in het bestand: een duidelijke melding en geen enkele wijziging', (
   fout({ bladen: [{ naam: 'Blad1', cellen: [[cel('hallo')]] }] }, /niet het bestand met de kaartteksten/);
   const z = goed(); blad(z, 'Denkers')[0][0] = null; fout(z, /de rij met de koppen niet/);
   // Dezelfde fout in veel cellen van een kolom is een enkel punt in het verslag.
-  const v = goed(); for (const n of [3, 5, 8, 9]) zet(v, 'Denkers', n, 'Kernidee', ''); fout(v, /^Denkers, 4 cellen in de kolom Kernidee: deze cel is leeg.*Het gaat om F4, F6, F9 en F10\.$/);
+  const v = goed(); for (const n of [3, 5, 8, 9]) zet(v, 'Denkers', n, 'Kernidee', ''); fout(v, /^Denkers, 4 cellen in de kolom Kernidee: deze cel is leeg.*Het gaat om I4, I6, I9 en I10\.$/);
 });
 
 test('een kop die weg of veranderd is', () => {
   const goed = () => zet(boek(), 'Denkers', 1, 'Kernidee', 'Alles is water.'); const kopVan = (b, k) => kol(b, 'Denkers', k);
-  const a = goed(); blad(a, 'Denkers')[0][kopVan(a, 'Kernidee')] = cel('Idee'); fout(a, /ik vind de kolom Kernidee niet, wel "Idee" \(kolom F\)\. Zet er opnieuw Kernidee boven/);
-  const b = goed(); blad(b, 'Denkers')[0][kopVan(b, 'Kernidee')] = null; blad(b, 'Denkers')[4][13] = cel('nakijken'); fout(b, /ik vind de kolom Kernidee niet, wel kolom F zonder kop\./);
-  const c = goed(); blad(c, 'Denkers')[0] = [cel('Nr')]; fout(c, /ik vind de kolommen Naam, Korte naam, Geboorteplaats, Kernbegrip, Kernidee en nog 4 niet, wel kolom B zonder kop.*Zet de oude koppen terug/);
+  const a = goed(); blad(a, 'Denkers')[0][kopVan(a, 'Kernidee')] = cel('Idee'); fout(a, /ik vind de kolom Kernidee niet, wel "Idee" \(kolom I\)\. Zet er opnieuw Kernidee boven/);
+  const b = goed(); blad(b, 'Denkers')[0][kopVan(b, 'Kernidee')] = null; blad(b, 'Denkers')[4][16] = cel('nakijken'); fout(b, /ik vind de kolom Kernidee niet, wel kolom I zonder kop\./);
+  const c = goed(); blad(c, 'Denkers')[0] = [cel('Nr')]; fout(c, /ik vind de kolommen Naam, Korte naam, Geboorteplaats, Citaat, Bron van het citaat en nog 7 niet, wel kolom B zonder kop.*Zet de oude koppen terug/);
   // Een kolom die echt weg is, met eigen notities bij enkele kaarten: dat mag. Met een volle eigen kolom is het niet zeker.
-  const zonder = (vol) => { const d = goed(); const i = kopVan(d, 'Stroming'); for (const r of blad(d, 'Denkers')) r.splice(i, 1); blad(d, 'Denkers').forEach((r, j) => { if (!j) r[12] = cel('Opmerkingen'); else if (vol || j === 3) r[12] = cel('nakijken'); }); return d; };
+  const zonder = (vol) => { const d = goed(); const i = kopVan(d, 'Stroming'); for (const r of blad(d, 'Denkers')) r.splice(i, 1); blad(d, 'Denkers').forEach((r, j) => { if (!j) r[15] = cel('Opmerkingen'); else if (vol || j === 3) r[15] = cel('nakijken'); }); return d; };
   const d = vergelijk(zonder(false), LEEG); assert.deepEqual([d.fouten, d.wijzigingen.length, d.letop.length], [[], 1, 2]); assert.match(d.letop.join(' '), /de kolom Stroming is weg.*"Opmerkingen" lees ik niet/);
-  fout(zonder(true), /ik vind de kolom Stroming niet, wel "Opmerkingen" \(kolom M\)\..*Staat er iets anders in, haal die kolom dan weg/);
+  fout(zonder(true), /ik vind de kolom Stroming niet, wel "Opmerkingen" \(kolom P\)\..*Staat er iets anders in, haal die kolom dan weg/);
   // Een kolom die helemaal leeg is, valt op.
   const e = goed(); for (const r of blad(e, 'Denkers').slice(1)) r[kopVan(e, 'Stroming')] = null; const r = vergelijk(e, LEEG); assert.deepEqual(r.fouten, []); assert.match(r.letop.join(' '), /kolom Stroming: \d+ teksten zijn nu leeg\. Ze verdwijnen uit het spel/);
 });
@@ -121,14 +121,14 @@ test('een oude tekst terugzetten: het spel blijft zo en dat wordt gezegd, tenzij
   const nu = { ...LEEG, denkers: { 1: { kernidee: 'Alles is water.' } } };
   const r = vergelijk(boek(), nu); // in de Excel staat de oude tekst, verder niets nieuws
   assert.equal(r.verouderd, true); assert.equal(r.fouten.length, 1); assert.deepEqual(r.eigen, nu);
-  assert.match(r.fouten[0], /niets nieuws in dit bestand\. Denkers, cel F2 \(Thales van Milete, Kernidee\): deze cel is wit, maar in het spel staat intussen "Alles is water\."\. Dat blijft zo\..*"Alle cellen van dit bestand"/);
-  assert.match(vergelijk(boek(), { ...LEEG, denkers: { 1: { kernidee: 'Alles is water.', kort: 'T' } } }).fouten[0], /2 cellen zijn wit.*Denkers C2 \(Thales van Milete, Korte naam\) en Denkers F2 \(Thales van Milete, Kernidee\)\./);
+  assert.match(r.fouten[0], /niets nieuws in dit bestand\. Denkers, cel I2 \(Thales van Milete, Kernidee\): deze cel is wit, maar in het spel staat intussen "Alles is water\."\. Dat blijft zo\..*"Alle cellen van dit bestand"/);
+  assert.match(vergelijk(boek(), { ...LEEG, denkers: { 1: { kernidee: 'Alles is water.', kort: 'T' } } }).fouten[0], /2 cellen zijn wit.*Denkers C2 \(Thales van Milete, Korte naam\) en Denkers I2 \(Thales van Milete, Kernidee\)\./);
   // Een bestand van voor die keuze bestond, krijgt een andere raad.
   assert.match(vergelijk({ bladen: boek().bladen.filter((x) => x.naam !== 'Zo werkt het') }, nu).fouten[0], /zet die dan in het nieuwste bestand\.$/);
   // Heeft een ander bestand de tekst in dezelfde beurt veranderd, dan is er niets te melden.
   assert.deepEqual(vergelijk(boek(), { ...LEEG, denkers: { 1: { kernidee: 'Nog nieuwer.' } } }, nu).letop, []);
   const s = vergelijk(zet(boek(), 'Denkers', 7, 'Kernidee', 'Nieuw.'), nu);
-  assert.deepEqual([s.fouten, s.letop.length, s.verouderd], [[], 1, false]); assert.match(s.letop[0], /cel F2/); assert.deepEqual(s.eigen.denkers, { 1: { kernidee: 'Alles is water.' }, 7: { kernidee: 'Nieuw.' } });
+  assert.deepEqual([s.fouten, s.letop.length, s.verouderd], [[], 1, false]); assert.match(s.letop[0], /cel I2/); assert.deepEqual(s.eigen.denkers, { 1: { kernidee: 'Alles is water.' }, 7: { kernidee: 'Nieuw.' } });
   const kies = (b, t) => { blad(b, 'Zo werkt het')[2][3] = cel(t); return b; };
   assert.equal(vergelijk(kies(boek(), ''), nu).verouderd, true);
   const t = vergelijk(kies(boek(), KEUZE.opties[1]), nu); assert.deepEqual([t.fouten, t.wijzigingen.length, t.eigen], [[], 1, LEEG]);
@@ -170,14 +170,17 @@ test('eigen kolommen, eigen notities, een kopie en een blad met een andere naam'
   const kopie = (van, naar) => { naar.bladen.push({ naam: 'Denkers (2)', cellen: structuredClone(blad(van, 'Denkers')) }); return naar; };
   for (const b of [boek(), goed()]) prima(kopie(b, goed()), /^Het blad "Denkers \(2\)" is een kopie\. Enkel het blad Denkers telt mee\.$/); // een reservekopie mag
   const werk = () => zet(boek(), 'Denkers', 7, 'Kernidee', 'Werk op de kopie.'); const weg = (b, naam, ...koppen) => { for (const k of koppen) { const i = kol(b, naam, k); for (const r of blad(b, naam)) r.splice(i, 1); } return b; };
-  fout(kopie(werk(), goed()), /"Denkers \(2\)" is een kopie met aangepaste teksten die niet op het blad Denkers staan: cel F8/);
-  fout(weg(kopie(werk(), goed()), 'Denkers (2)', 'Leefjaren', 'Traditie', 'Kenmerken'), /is een kopie met aangepaste teksten.*cel F8/);
-  const half = kopie(werk(), goed()); blad(half, 'Denkers').splice(5); fout(half, /is een kopie met aangepaste teksten.*cel F8/); // de rest van de rijen staat op een ander blad
+  fout(kopie(werk(), goed()), /"Denkers \(2\)" is een kopie met aangepaste teksten die niet op het blad Denkers staan: cel I8/);
+  fout(weg(kopie(werk(), goed()), 'Denkers (2)', 'Leefjaren', 'Traditie', 'Kenmerken'), /is een kopie met aangepaste teksten.*cel I8/);
+  const half = kopie(werk(), goed()); blad(half, 'Denkers').splice(5); fout(half, /is een kopie met aangepaste teksten.*cel I8/); // de rest van de rijen staat op een ander blad
   prima(weg(kopie(werk(), goed()), 'Denkers (2)', 'Stroming'), /Het blad "Denkers \(2\)" lees ik niet\. Wat daar staat, komt niet in het spel/);
   const los = goed(); los.bladen.push({ naam: 'Blad1', cellen: [] }); prima(los); los.bladen.at(-1).cellen.push([cel('Ideeën')]); prima(los, /Het blad "Blad1" lees ik niet/);
   const f = weg(goed(), 'Denkers', 'Traditie'); f.bladen.find((x) => x.naam === 'Denkers').naam = 'Filosofen'; prima(f, /"Filosofen" lees ik als Denkers/);
-  for (const naam of ['Levenswerken', 'Paradigmaverschuivingen']) for (const g of [goed(), weg(goed(), 'Levenswerken', 'Punten')]) { g.bladen.find((x) => x.naam === naam).naam = 'Kaarten'; prima(g, new RegExp(`"Kaarten" lees ik als ${naam}`)); }
-  const e = goed(); const i = kol(e, 'Denkers', 'Kernidee'); for (const r of blad(e, 'Denkers')) r.splice(i, 0, r[i]); fout(e, /de kolom Kernidee staat er twee keer, in F en G/);
+  for (const naam of ['Levenswerken', 'Denkrichtingen']) for (const g of [goed(), weg(goed(), 'Levenswerken', 'Punten')]) { g.bladen.find((x) => x.naam === naam).naam = 'Kaarten'; prima(g, new RegExp(`"Kaarten" lees ik als ${naam}`)); }
+  // Een bestand van voor het blad Denkrichtingen heette, met de oude naam op het blad en in Origineel.
+  const o = zet(goed(), 'Denkrichtingen', 1, 'Naam', 'De Leesclub'); o.bladen.find((x) => x.naam === 'Denkrichtingen').naam = 'Paradigmaverschuivingen'; for (const c of blad(o, 'Origineel')[0]) if (c) c[1] = c[1].replace('Denkrichtingen|', 'Paradigmaverschuivingen|');
+  const u = vergelijk(o, LEEG); assert.deepEqual([u.fouten, u.letop, u.eigen], [[], [], { ...klopt, doelen: { [BASIS.doelen[0].sleutel]: { naam: 'De Leesclub' } } }]);
+  const e = goed(); const i = kol(e, 'Denkers', 'Kernidee'); for (const r of blad(e, 'Denkers')) r.splice(i, 0, r[i]); fout(e, /de kolom Kernidee staat er twee keer, in I en J/);
 });
 
 test('korte naam: leeg wordt vanzelf ingevuld, een vergeten korte naam geeft een melding', () => {
@@ -236,20 +239,20 @@ test('een echte Excel heen en terug', { skip: python ? false : 'Python met XlsxW
     maakExcel(p('b.xlsx'), eigen); assert.equal(spawnSync('cmp', [p('a.xlsx'), p('b.xlsx')]).status, 0);
     // Aanpassen en bewaren met een ander programma.
     const pas = (uit, code) => { const x = spawnSync('python3', ['-I', '-c', `import openpyxl, sys\nwb = openpyxl.load_workbook(sys.argv[1])\n${code}\nwb.save(sys.argv[2])`, p('a.xlsx'), p(uit)], { encoding: 'utf8' }); assert.equal(x.status, 0, x.stderr); };
-    pas('c.xlsx', "wb['Denkers']['F2'] = 'Alles is water.'\nwb['Denkers']['J8'] = 1958\nwb['Krachten']['D4'] = 'Neem 1 {kaart}.'");
+    pas('c.xlsx', "wb['Denkers']['I2'] = 'Alles is water.'\nwb['Denkers']['M8'] = 1958\nwb['Krachten']['D4'] = 'Neem 1 {kaart}.'");
     const s = leesExcel(p('c.xlsx'), eigen);
     assert.deepEqual(s.fouten, []); assert.deepEqual(s.eigen.denkers, { 1: { kernidee: 'Alles is water.' }, 3: { kracht: 'Neem 1 {kaart}.' }, 7: { ...eigen.denkers[7], werkjaar: '1958' } });
     assert.match(verslag(s), /3 teksten aangepast op 3 kaarten/);
-    pas('d.xlsx', "import datetime\nwb['Denkers']['F2'] = '=1+1'\nwb['Denkers']['J8'] = datetime.date(1958, 1, 1)");
+    pas('d.xlsx', "import datetime\nwb['Denkers']['I2'] = '=1+1'\nwb['Denkers']['M8'] = datetime.date(1958, 1, 1)");
     assert.equal(leesExcel(p('d.xlsx'), eigen).fouten.length, 2);
     // Een hele map: het ene bestand na het andere.
     rmSync(p('d.xlsx')); const m = leesAlles(map, eigen); assert.deepEqual([m.bestanden.length, m.wijzigingen.length, m.eigen], [3, 3, s.eigen]);
     // Twee bestanden met een andere tekst voor dezelfde cel. En een fout in een van de twee houdt alles tegen.
-    pas('d.xlsx', "wb['Denkers']['F2'] = 'Alles is lucht.'");
+    pas('d.xlsx', "wb['Denkers']['I2'] = 'Alles is lucht.'");
     const n = leesAlles(map, eigen); assert.equal(n.eigen.denkers[1].kernidee, 'Alles is lucht.'); assert.match(n.letop.join(' '), /Kernidee: c\.xlsx en d\.xlsx hebben elk een andere tekst\. Die uit d\.xlsx geldt/);
-    pas('d.xlsx', "wb['Denkers']['F2'] = None");
-    const o = leesAlles(map, eigen); assert.match(o.fouten[0], /^d\.xlsx: Denkers, cel F2/); assert.match(o.letop.join(' '), /verwijder dan d\.xlsx uit de map/);
-    pas('a2.xlsx', "wb['Denkers']['F2'] = 'Alles is lucht.'\nwb['Denkers']['E2'] = None"); assert.doesNotMatch(leesAlles(map, eigen).letop.join(' '), /elk een andere tekst/); rmSync(p('a2.xlsx'));
+    pas('d.xlsx', "wb['Denkers']['I2'] = None");
+    const o = leesAlles(map, eigen); assert.match(o.fouten[0], /^d\.xlsx: Denkers, cel I2/); assert.match(o.letop.join(' '), /verwijder dan d\.xlsx uit de map/);
+    pas('a2.xlsx', "wb['Denkers']['I2'] = 'Alles is lucht.'\nwb['Denkers']['H2'] = None"); assert.doesNotMatch(leesAlles(map, eigen).letop.join(' '), /elk een andere tekst/); rmSync(p('a2.xlsx'));
     // De keuze op het blad Zo werkt het zit ook in de echte Excel.
     pas('d.xlsx', `wb['Zo werkt het']['D25'] = '${KEUZE.opties[1]}'`); assert.deepEqual(leesExcel(p('d.xlsx'), s.eigen).eigen, netjes(eigen));
     // Geen Excel.

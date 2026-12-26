@@ -15,9 +15,9 @@ export const SPELWAARDEN = `
 3|C|P|L|3|0|trek 1|Zijn volgelingen vormden een hechte gemeenschap.
 4|D|L|M|3|1|hergooi|Alles stroomt: de Bibliotheek ligt er telkens anders bij.
 5|C|L|M|3|1|+M|Voor Parmenides verandert er niets: je krijgt telkens hetzelfde idee.
-6|D|P|WL?|6|0|boek>ideeen 2|In Plato's Phaedrus noemt Socrates het levende gesprek beter dan een geschreven tekst.
-7|C|S|WLM|5|4|navolging|Whitehead noemde de Europese filosofie een reeks voetnoten bij Plato.
-8|X|S|OL?|4|5|boek *|Hij ordende de kennis van zijn tijd, van dieren tot staten.
+6|D|P|WL?|6|0|boek>ideeen 2|Een levend gesprek is beter dan een geschreven tekst.
+7|C|S|WLM|5|4|navolging|Wie na Plato komt, wordt een voetnoot.
+8|X|S|OL?|4|5|boek *|Aristoteles wou alle kennis ordenen.
 9|N|P|-|1|1|*>trek 2|Volgens de verhalen gooide Diogenes weg wat hij niet nodig had, zelfs zijn beker.
 10|N|P|W|2|4|trek 1|In zijn tuin waren ook vrouwen en slaven welkom.
 11|N|P|W/L|3|3|wit extra P|Na Zeno volgden eeuwen stoïcijnen.
@@ -31,7 +31,7 @@ export const SPELWAARDEN = `
 19|D|LS|LW|3|3|citeer>boek|Boëthius gaf de logica van Aristoteles door aan de middeleeuwen.
 20|C|L|LM?|6|2|wit levenswerk|Zijn hele bewijs steunt op één begrip.
 21|D|P|LM|3|3|citeer>trek|Sic et non zet uitspraken die elkaar tegenspreken naast elkaar.
-22|E|LS|LM|3|4|citeer>L/M|Hij legde Aristoteles uit. In christelijk Europa noemde men hem daarom de Commentator.
+22|E|LS|LM|3|4|citeer>L/M|In christelijk Europa noemde men hem de Commentator.
 23|N|S|WM?|4|4|wit boekelk N|Hij ordende de joodse wet in een werk van veertien boeken.
 24|D|S|WLM|6|4|navolging|Zijn Summa was eeuwenlang een vertrekpunt voor latere denkers.
 25|E|L|LM|4|3|roze LL bewaar L|Telkens als iemand logisch redeneert, komt zijn scheermes van pas.
@@ -52,7 +52,7 @@ export const SPELWAARDEN = `
 40|N|LSP|WI|5|3|boek>ideeen 1|Zijn boeken werden verbrand, zijn ideeën leefden verder.
 41|N|P|WOL|6|2|wit verdeel|Verdeel de macht, dan houdt ze zichzelf in evenwicht.
 42|X|S|OLW|4|5|wit boekelk rij|Aan de Encyclopédie werkten meer dan honderd auteurs mee.
-43|N|LS|WLM|4|4|geel kortste 2|Kant schreef drie Kritieken: over weten, handelen en oordelen. Hou jouw drie rijen in evenwicht.
+43|N|LS|WLM|4|4|geel kortste 2|Drie Kritieken: over weten, handelen en oordelen.
 44|E|P|WO|4|2|roze S boek E|De onzichtbare hand: als anderen produceren, win jij mee.
 45|N|S|WI|4|3|allen boek N|Ze pleitte voor scholen waar meisjes en jongens, arm en rijk, samen leren.
 46|C|LP|I|1|2|+I|Voor Fichte begint alle kennis bij het Ik.
@@ -72,7 +72,7 @@ export const SPELWAARDEN = `
 60|C|SP|IW?|4|4|boek *|Filosofie, romans, toneel: Sartre schreef in veel genres.
 61|N|S|WI?|6|3|kritiek|Ze onderzocht wat filosofen en schrijvers voor haar over vrouwen beweerden.
 62|C|LSP|IM|3|3|hergooi|Sisyphus rolt de steen telkens opnieuw naar boven.
-63|N|P|WIO|6|3|roze P trek|Politiek ontstaat waar mensen samen spreken en handelen.
+63|N|P|WIO|6|3|roze P trek|Politiek begint waar mensen samen spreken.
 64|X|SP|LI|1|2|boek>trek 2|Later verwierp Wittgenstein een groot deel van zijn eerste boek.
 65|E|L|LLW|5|5|wit extra L|Russell moedigde de jonge Wittgenstein aan om filosoof te worden.
 66|E|L|L|3|2|+L|Frege bedacht een nieuwe schrijfwijze voor de logica.
@@ -150,7 +150,7 @@ export const SPELWAARDEN = `
 138|E|P|O/I|3|3|trek 2 weg 1|Onze hersenen maken tegelijk verschillende versies van wat er gebeurt.
 139|E|L|LO?|5|3|wit +3 L|Een kind krijgt van bij de geboorte veel aanleg voor taal mee.
 140|X|P|W/I|3|3|wit extra P|Voor West lijkt democratie op jazz: je laat je stem horen en luistert naar anderen.
-141|N|P|WI|6|3|allen trek|Lesgeven is voor haar een weg naar vrijheid, voor iedereen.
+141|N|P|WI|6|3|allen trek|Lesgeven is een weg naar vrijheid, voor iedereen.
 142|D|SP|IO|3|3|citeer>trek|Ze maakte Derrida bekend bij Engelstalige lezers.
 143|D|LSP|IO|4|3|verplaats|Said voelde zich zijn leven lang tussen twee werelden.
 144|C|S|IW|4|3|allen boek C|Je wordt jezelf door de erkenning van anderen.

@@ -41,7 +41,7 @@ Van de 29 mechanieken hieronder werkten er in de oude app 5 zoals in Wingspan, 1
 | Voedsel bewaren op een kaart | 1 punt per stuk | de app kon het, maar geen enkele kaart gebruikte het | ontbrak of week af | ideeën bewaren, 1 punt per stuk |
 | Kaarten onder een vogel | uit de hand of van de stapel | altijd de bovenste van de stapel | deels | citeren, uit de hand of van de stapel |
 | Jagen op vleugelwijdte | bovenste kaart omdraaien: kleiner dan de grens? | bestond niet | ontbrak of week af | Navolging en Kritiek: later of vroeger geboren dan de grens? (eigen invulling) |
-| Jagen met dobbelstenen | gooi de stenen buiten het voederhuisje | bestond niet | ontbrak of week af | Onderzoek: gooi de stenen buiten de Bibliotheek |
+| Jagen met dobbelstenen | gooi de stenen buiten het voederhuisje | bestond niet | ontbrak of week af | Out of the box denken: gooi de stenen buiten de Bibliotheek |
 | Kracht herhalen | op 3 vogels | bestond niet | ontbrak of week af | op 4 denkers |
 | Tweede kaart spelen | op 10 vogels | bestond niet | ontbrak of week af | op 11 denkers |
 | Krachten voor alle spelers | op 18 vogels | stond op 3 kaarten, de app deed er niets mee | ontbrak of week af | op 16 denkers |
@@ -51,7 +51,7 @@ Van de 29 mechanieken hieronder werkten er in de oude app 5 zoals in Wingspan, 1
 | Mechaniek | Wingspan | Oude app | Stand oude app | Nieuwe versie |
 |---|---|---|---|---|
 | Nestsoorten | kom, holte, grond, platform en ster | tradities, met eclectisch als ster | zoals Wingspan | hetzelfde: vier tradities, eclectisch telt overal mee |
-| Doel per ronde | vergelijken met de anderen, van 4 punten in ronde 1 tot 7 in ronde 4 | het aantal zelf waren de punten, zonder vergelijken | ontbrak of week af | paradigmaverschuivingen, geteld zoals in Wingspan |
+| Doel per ronde | vergelijken met de anderen, van 4 punten in ronde 1 tot 7 in ronde 4 | het aantal zelf waren de punten, zonder vergelijken | ontbrak of week af | denkrichtingen, geteld zoals in Wingspan |
 | Bonuskaarten | 26, elk een keer, met trappen of punten per stuk | 14, met een vaste bonus; twee spelers konden dezelfde hebben | deels | 26 levenswerken, elk een keer, met trappen of punten per stuk |
 | Overgebleven voedsel | enkel bij gelijke stand | 1 punt volgens de documenten, 0 in de app | deels | enkel bij gelijke stand |
 | Alleen spelen | Automa met eigen kaarten | Automaat in de spelregels, in de app geen tegenstander | deels | Automaat aan tafel; op de computer 1, 2 of 3 computerspelers op drie niveaus (eigen invulling) |
@@ -96,7 +96,7 @@ De speler haalt die boeken weg bij denkers naar keuze.
 | normatief | ethiek en politiek, hoe het moet zijn | 39 | Diogenes van Sinope, Thomas More, Hannah Arendt, Confucius, Amartya Sen |
 | eclectisch | over de grenzen heen | 18 | Aristoteles, Denis Diderot, Simone Weil, Hilary Putnam, Susanne K. Langer |
 
-Een eclectische denker telt bij elke traditie mee, zoals een sternest in Wingspan. Tradities tellen voor paradigmaverschuivingen, levenswerken en sommige krachten.
+Een eclectische denker telt bij elke traditie mee, zoals een sternest in Wingspan. Tradities tellen voor denkrichtingen, levenswerken en sommige krachten.
 
 ---
 
@@ -116,7 +116,7 @@ In een eerdere versie had elke filosoof een invloed van 1 tot 9. Dat getal is we
 | bruin | When activated | Tijdens de beurt | Werkt telkens als je de actie van deze rij kiest, van rechts naar links. | 116 | 110 |
 | wit | When played | Bij aanstelling | Werkt een keer, op het moment dat je deze denker aanstelt. | 36 | 34 |
 | roze | Once between turns | Tijdgeest | Werkt tijdens de beurt van een ander, hoogstens een keer tussen twee van jouw beurten. | 12 | 10 |
-| groenblauw | End of round (uitbreiding) | Einde van de ronde | Werkt na de laatste beurt van elke ronde, voor de paradigmaverschuiving geteld wordt. | 0 | 8 |
+| groenblauw | End of round (uitbreiding) | Einde van de ronde | Werkt na de laatste beurt van elke ronde, voor de denkrichting geteld wordt. | 0 | 8 |
 | geel | Game end (uitbreiding) | Einde van het spel | Levert op het einde van het spel extra punten op. | 0 | 8 |
 
 Wingspan heeft ook 6 vogels zonder kracht. In De Academie heeft elke denker een kracht, met een zin die uitlegt wat die met het werk van de denker te maken heeft.
@@ -130,6 +130,7 @@ Wingspan heeft ook 6 vogels zonder kracht. In De Academie heeft elke denker een 
 | Tijdens Onderzoek | Tijdens de beurt |
 | Tussen beurten | Tijdgeest |
 | Bij Aanstelling | Bij aanstelling |
+| Paradigmaverschuiving | Denkrichting |
 | n.v.t. | Einde van de ronde |
 | n.v.t. | Einde van het spel |
 | Referentie | geciteerde kaart |
@@ -141,7 +142,7 @@ Wingspan heeft ook 6 vogels zonder kracht. In De Academie heeft elke denker een 
 ## 8. Mechanieken die er nu bij zijn
 
 - **Bewaren** (Wingspan: cache). Een idee op een denker is 1 punt waard, maar je kan er niet meer mee betalen.
-- **Navolging, Kritiek en Onderzoek** (Wingspan: roofvogels). Je hebt geluk nodig: de bovenste kaart of de stenen beslissen.
+- **Navolging, Kritiek en Out of the box denken** (Wingspan: roofvogels). Je hebt geluk nodig: de bovenste kaart of de stenen beslissen.
 - **Ruilen** bij 1, 3 en 5 denkers in een rij.
 - **Herhalen**: een denker gebruikt de bruine kracht van een andere denker.
 - **Een extra denker aanstellen** met een witte kracht.
@@ -166,7 +167,7 @@ Wingspan heeft ook 6 vogels zonder kracht. In De Academie heeft elke denker een 
 | Boeken | 1 per boek |
 | Geciteerde kaarten | 1 per kaart |
 | Bewaarde ideeën | 1 per idee op een denker |
-| Paradigmaverschuivingen | volgens je plaats, per ronde |
+| Denkrichtingen | volgens je plaats, per ronde |
 | Levenswerk | volgens de trap op de kaart |
 | Gele krachten | volgens de kaart |
 | Overgebleven ideeën | enkel bij een gelijke stand |

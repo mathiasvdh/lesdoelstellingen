@@ -1,19 +1,27 @@
 // Maakt de schermbeelden voor de leerlingenhandleiding uit de gebouwde app, met de plaats van elk onderdeel.
 // Gebruik: node gereedschap/handleiding/beelden.cjs [app.html] [zaad] [beurten]   (vraagt Playwright met Chromium)
-const fs = require('fs'); const path = require('path'); const { chromium } = require('playwright');
+const fs = require('fs'); const http = require('http'); const path = require('path'); const { chromium } = require('playwright');
 const hier = process.env.UIT ? path.resolve(process.env.UIT) : __dirname;
 const app = path.resolve(process.argv[2] || path.join(__dirname, '../../../app/index.html'));
 const zaad = +(process.argv[3] || 21); const beurten = +(process.argv[4] || 28);
 // De toren van de Bibliotheek is geen knop. Zijn plaats ligt vast bij 1366 op 768: links, boven, rechts, onder in procent.
 const BIEB = [76, 20, 90, 60];
 
+// De app via een kleine webserver, want enkel op een website haalt ze de scherpe tekeningen op.
+const server = http.createServer((q, r) => {
+  const u = decodeURIComponent(q.url.split('?')[0]); const p = u === '/' ? app : path.join(path.dirname(app), path.normalize(u));
+  if (!fs.existsSync(p)) { r.writeHead(404); r.end(); return; }
+  r.writeHead(200, { 'content-type': { '.html': 'text/html', '.webp': 'image/webp' }[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r);
+});
+
 (async () => {
+  await new Promise((klaar) => { server.listen(0, '127.0.0.1', klaar); });
   const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await br.newPage({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 2 });
   p.setDefaultTimeout(20000);
   p.on('pageerror', (e) => console.log('FOUT', (e.stack || e.message).slice(0, 400)));
   await p.addInitScript((z) => { let a = z >>> 0; Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, zaad);
-  await p.goto(`file://${app}`);
+  await p.goto(`http://127.0.0.1:${server.address().port}/`);
   await p.waitForFunction(() => window.academie); await p.waitForTimeout(900);
   const merken = {};
   // Zet een beeld om naar webp met een vaste breedte.
@@ -39,14 +47,16 @@ const BIEB = [76, 20, 90, 60];
   const klem = (sel, rand = 0) => p.evaluate(([s, m]) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left - m, y: r.top - m, width: r.width + 2 * m, height: r.height + 2 * m }; }, [sel, rand]);
 
   // Een grote kaart uit de Denkersgids.
+  await p.setViewportSize({ width: 1366, height: 1200 }); // hoog genoeg voor een hele kaart
   await p.getByRole('button', { name: 'Denkersgids' }).click(); await p.waitForTimeout(300);
   await p.locator('dialog[open] input[type=search], dialog[open] input[type=text]').first().fill('Arendt'); await p.waitForTimeout(300);
   await p.locator('.gids-lijst button').first().click(); await p.waitForTimeout(300);
   await p.addStyleTag({ content: '.gids-detail .gk { box-shadow: none !important; }' });
   const gk = '.gids-detail .gk';
-  merken.kaart = { naam: await p.locator(`${gk} h3`).innerText(), vak: { portret: await vak(`${gk} .beeld`, gk), naam: await vak(`${gk} .wie h3`, gk), jaren: await vak(`${gk} .jaren`, gk), traditie: await vak(`${gk} .trad`, gk), punten: await vak(`${gk} .gk-kop > :last-child`, gk), kost: await vak(`${gk} .gk-spel > :nth-child(1)`, gk), rij: await vak(`${gk} .gk-spel > :nth-child(2)`, gk), boeken: await vak(`${gk} .gk-spel > :nth-child(3)`, gk), kracht: await vak(`${gk} .gk-kracht`, gk), idee: await vak(`${gk} .gk-idee h4`, gk), kernidee: await vak(`${gk} .gk-idee`, gk), kenmerken: await vak(`${gk} .kenmerken`, gk) } };
+  merken.kaart = { naam: await p.locator(`${gk} h3`).innerText(), vak: { portret: await vak(`${gk} .beeld`, gk), naam: await vak(`${gk} .wie h3`, gk), jaren: await vak(`${gk} .jaren`, gk), traditie: await vak(`${gk} .trad`, gk), punten: await vak(`${gk} .gk-spel > :nth-child(4) small`, gk), kost: await vak(`${gk} .gk-spel > :nth-child(1) small`, gk), rij: await vak(`${gk} .gk-spel > :nth-child(2) small`, gk), boeken: await vak(`${gk} .gk-spel > :nth-child(3) small`, gk), citaat: await vak(`${gk} .gk-idee blockquote`, gk), vraag: await vak(`${gk} .vraag-op-kaart`, gk), kernidee: await vak(`${gk} .gk-idee .kern`, gk), kracht: await vak(`${gk} .gk-kracht`, gk) } };
   await bewaar('kaart', 900, await klem(gk));
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  await p.setViewportSize({ width: 1366, height: 768 }); await p.waitForTimeout(300);
 
   await p.getByRole('button', { name: 'Alleen spelen' }).click(); await p.waitForTimeout(400);
   await bewaar('alleen', 1100, await klem('dialog[open]'));
@@ -77,5 +87,5 @@ const BIEB = [76, 20, 90, 60];
   await bewaar('scherm', 1900);
   console.log(await p.evaluate(() => { const a = window.academie; const R = a.R || a.regie.R; const s = a.T.s; return JSON.stringify({ ronde: s.ronde, borden: s.sp.map((q) => q.rijen.map((r) => r.map((x) => R.kaarten[x.c].naam))), hand: s.sp.map((q) => q.hand.map((c) => R.kaarten[c].naam)) }); }));
   fs.writeFileSync(path.join(hier, 'merken.json'), `${JSON.stringify(merken, null, 1)}\n`);
-  await br.close();
+  await br.close(); server.close();
 })().catch((e) => { console.error(e.message); process.exit(1); });

@@ -18,7 +18,7 @@ export const kaartX = (i) => OPEN.x + (i - 1.5) * 1.12; // 0 = stapel, 1 tot 3 =
 export const KLEUR = {
   rij: ['#2f7480', '#b8563a', '#7f9a45'],
   rijDonker: ['#235863', '#93402a', '#647b34'],
-  rijLicht: ['#8fc3c9', '#eab79f', '#cfdc9d'],
+  rijLicht: ['#a5c9cd', '#e6c0ac', '#ccd6a8'],
   idee: ['#e2a613', '#2f7bd9', '#9145cf', '#159a63', '#f3f4ee'],
   ideeInkt: ['#3b2a00', '#ffffff', '#ffffff', '#ffffff', '#33424d'],
   trad: ['#5f4a9c', '#23689f', '#b3363c', '#2f7a55', '#c26a17'],

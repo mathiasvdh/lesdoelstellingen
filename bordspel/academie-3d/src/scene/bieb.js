@@ -1,7 +1,7 @@
 // De Bibliotheek (toren met vijf stenen), de open kaarten en de stapel.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { Knipsel, boogVorm, papierMateriaal, rondVorm } from './papier.js';
+import { Knipsel, boogVorm, drukMateriaal, papierMateriaal, rondVorm } from './papier.js';
 import { BAK, KAART, KLEUR, OPEN, TOREN, kaartX } from './maten.js';
 import { tekenKaart, tekenRug, tekenZijde, textuur } from './plaat.js';
 import { verloop } from './tijd.js';
@@ -31,7 +31,7 @@ export class Bieb {
       const g = new THREE.Group();
       g.position.set(kaartX(i + 1), 0.06, OPEN.z);
       g.rotation.x = -0.52;
-      const m = new THREE.Mesh(this.kaartGeo, new THREE.MeshStandardMaterial({ map: this.rug, transparent: true, alphaTest: 0.5, roughness: 0.9, side: THREE.DoubleSide }));
+      const m = new THREE.Mesh(this.kaartGeo, drukMateriaal(this.rug, { transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }));
       m.position.y = KAART.h / 2; m.castShadow = true;
       g.add(m); this.groep.add(g);
       return { g, m, c: -2 };
@@ -39,7 +39,7 @@ export class Bieb {
     // Stapel
     const st = new THREE.Group();
     st.position.set(kaartX(0), 0.06, OPEN.z); st.rotation.x = -0.52;
-    const rugMat = new THREE.MeshStandardMaterial({ map: this.rug, transparent: true, alphaTest: 0.5, roughness: 0.9 });
+    const rugMat = drukMateriaal(this.rug, { transparent: true, alphaTest: 0.5 });
     for (let j = 0; j < 4; j++) { const m = new THREE.Mesh(this.kaartGeo, rugMat); m.position.set(j * 0.015, KAART.h / 2 + j * 0.02, j * 0.035 - 0.08); m.castShadow = true; st.add(m); }
     this.stapel = st;
     this.groep.add(st);
@@ -135,7 +135,7 @@ export class Bieb {
     if (!this.kaartMat.has(c)) {
       const k = this.R.kaarten[c];
       const t = textuur(300, 420, (x, b, h) => tekenKaart(x, b, h, k, this.beeld ? (cc, a, d, e, f) => this.beeld(cc, k, a, d, e, f) : null));
-      this.kaartMat.set(c, new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.5, roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.3 }));
+      this.kaartMat.set(c, drukMateriaal(t, { transparent: true, alphaTest: 0.5 }));
     }
     return this.kaartMat.get(c);
   }

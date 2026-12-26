@@ -1,0 +1,777 @@
+{
+"andere": {
+"dier:eend:0": "dieren/eend-0.webp",
+"dier:eend:1": "dieren/eend-1.webp",
+"dier:eend:2": "dieren/eend-2.webp",
+"dier:eend:3": "dieren/eend-3.webp",
+"dier:eend:4": "dieren/eend-4.webp",
+"dier:egel:0": "dieren/egel-0.webp",
+"dier:egel:1": "dieren/egel-1.webp",
+"dier:egel:2": "dieren/egel-2.webp",
+"dier:egel:3": "dieren/egel-3.webp",
+"dier:egel:4": "dieren/egel-4.webp",
+"dier:kat:0": "dieren/kat-0.webp",
+"dier:kat:1": "dieren/kat-1.webp",
+"dier:kat:2": "dieren/kat-2.webp",
+"dier:kat:3": "dieren/kat-3.webp",
+"dier:kat:4": "dieren/kat-4.webp",
+"dier:schildpad:0": "dieren/schildpad-0.webp",
+"dier:schildpad:1": "dieren/schildpad-1.webp",
+"dier:schildpad:2": "dieren/schildpad-2.webp",
+"dier:schildpad:3": "dieren/schildpad-3.webp",
+"dier:schildpad:4": "dieren/schildpad-4.webp",
+"dier:uil:0": "dieren/uil-0.webp",
+"dier:uil:1": "dieren/uil-1.webp",
+"dier:uil:2": "dieren/uil-2.webp",
+"dier:uil:3": "dieren/uil-3.webp",
+"dier:uil:4": "dieren/uil-4.webp",
+"dier:vleermuis:0": "dieren/vleermuis-0.webp",
+"dier:vleermuis:1": "dieren/vleermuis-1.webp",
+"dier:vleermuis:2": "dieren/vleermuis-2.webp",
+"dier:vleermuis:3": "dieren/vleermuis-3.webp",
+"dier:vleermuis:4": "dieren/vleermuis-4.webp",
+"dier:vlinder:0": "dieren/vlinder-0.webp",
+"dier:vlinder:1": "dieren/vlinder-1.webp",
+"dier:vlinder:2": "dieren/vlinder-2.webp",
+"dier:vlinder:3": "dieren/vlinder-3.webp",
+"dier:vlinder:4": "dieren/vlinder-4.webp",
+"dier:vos:0": "dieren/vos-0.webp",
+"dier:vos:1": "dieren/vos-1.webp",
+"dier:vos:2": "dieren/vos-2.webp",
+"dier:vos:3": "dieren/vos-3.webp",
+"dier:vos:4": "dieren/vos-4.webp",
+"lw:Bibliothecaris": "levenswerken/bibliothecaris.webp",
+"lw:De Boekenplank": "levenswerken/de-boekenplank.webp",
+"lw:De Dialecticus": "levenswerken/de-dialecticus.webp",
+"lw:De Empirist": "levenswerken/de-empirist.webp",
+"lw:De Klassieken": "levenswerken/de-klassieken.webp",
+"lw:De Logicus": "levenswerken/de-logicus.webp",
+"lw:De Metafysicus": "levenswerken/de-metafysicus.webp",
+"lw:De Moralist": "levenswerken/de-moralist.webp",
+"lw:De Natuurfilosoof": "levenswerken/de-natuurfilosoof.webp",
+"lw:De Rechtvaardige": "levenswerken/de-rechtvaardige.webp",
+"lw:De Stad der Vrouwen": "levenswerken/de-stad-der-vrouwen.webp",
+"lw:De Stem van het Volk": "levenswerken/de-stem-van-het-volk.webp",
+"lw:De Verzamelaar": "levenswerken/de-verzamelaar.webp",
+"lw:De Waarnemer": "levenswerken/de-waarnemer.webp",
+"lw:Dichters en Denkers": "levenswerken/dichters-en-denkers.webp",
+"lw:Diep Denken": "levenswerken/diep-denken.webp",
+"lw:Ken Jezelf": "levenswerken/ken-jezelf.webp",
+"lw:Kroniekschrijver": "levenswerken/kroniekschrijver.webp",
+"lw:Meester-Lezer": "levenswerken/meester-lezer.webp",
+"lw:Meester-Schrijver": "levenswerken/meester-schrijver.webp",
+"lw:Redenaar": "levenswerken/redenaar.webp",
+"lw:Tijdgenoten": "levenswerken/tijdgenoten.webp",
+"lw:Universeel Genie": "levenswerken/universeel-genie.webp",
+"lw:Verboden Denkers": "levenswerken/verboden-denkers.webp",
+"lw:Vrij Onderzoek": "levenswerken/vrij-onderzoek.webp",
+"lw:Wereldburger": "levenswerken/wereldburger.webp",
+"niveau:docent": "niveaus/docent.webp",
+"niveau:professor": "niveaus/professor.webp",
+"niveau:student": "niveaus/student.webp",
+"pv:De Analytische School": "denkrichtingen/de-analytische-school.webp",
+"pv:De Brede Academie": "denkrichtingen/de-brede-academie.webp",
+"pv:De Contemplatieve Traditie": "denkrichtingen/de-contemplatieve-traditie.webp",
+"pv:De Ethische School": "denkrichtingen/de-ethische-school.webp",
+"pv:De Leeskring": "denkrichtingen/de-leeskring.webp",
+"pv:De Leeszaal": "denkrichtingen/de-leeszaal.webp",
+"pv:De Polymath": "denkrichtingen/de-polymath.webp",
+"pv:De Schrijftafel": "denkrichtingen/de-schrijftafel.webp",
+"pv:Diepe Gedachten": "denkrichtingen/diepe-gedachten.webp",
+"pv:Het Gedrukte Woord": "denkrichtingen/het-gedrukte-woord.webp",
+"pv:Het Grote Debat": "denkrichtingen/het-grote-debat.webp",
+"pv:Het Laboratorium": "denkrichtingen/het-laboratorium.webp",
+"pv:Het Oeuvre": "denkrichtingen/het-oeuvre.webp",
+"pv:Het Twistgesprek": "denkrichtingen/het-twistgesprek.webp",
+"pv:Het Wetboek": "denkrichtingen/het-wetboek.webp",
+"pv:Kritische Massa": "denkrichtingen/kritische-massa.webp",
+"ronde:0": "rondes/de-oudheid.webp",
+"ronde:1": "rondes/de-middeleeuwen.webp",
+"ronde:2": "rondes/de-verlichting.webp",
+"ronde:3": "rondes/de-moderne-tijd.webp",
+"titel": "titel.webp",
+"rug": "kaartrug.webp"
+},
+"denkers": {
+"1": [
+"denkers/001-thales-van-milete.webp",
+0.52
+],
+"2": [
+"denkers/002-anaximander.webp",
+0.41
+],
+"3": [
+"denkers/003-pythagoras.webp",
+0.6
+],
+"4": [
+"denkers/004-heraclitus.webp",
+0.59
+],
+"5": [
+"denkers/005-parmenides.webp",
+0.52
+],
+"6": [
+"denkers/006-socrates.webp",
+0.38
+],
+"7": [
+"denkers/007-plato.webp",
+0.61
+],
+"8": [
+"denkers/008-aristoteles.webp",
+0.375
+],
+"9": [
+"denkers/009-diogenes-van-sinope.webp",
+0.5
+],
+"10": [
+"denkers/010-epicurus.webp",
+0.63
+],
+"11": [
+"denkers/011-zeno-van-citium.webp",
+0.63
+],
+"12": [
+"denkers/012-cicero.webp",
+0.4
+],
+"13": [
+"denkers/013-seneca.webp",
+0.375
+],
+"14": [
+"denkers/014-epictetus.webp",
+0.5
+],
+"15": [
+"denkers/015-marcus-aurelius.webp",
+0.395
+],
+"16": [
+"denkers/016-plotinus.webp",
+0.5
+],
+"17": [
+"denkers/017-hypatia.webp",
+0.61
+],
+"18": [
+"denkers/018-augustinus.webp",
+0.56
+],
+"19": [
+"denkers/019-boethius.webp",
+0.5
+],
+"20": [
+"denkers/020-anselmus-van-canterbury.webp",
+0.41
+],
+"21": [
+"denkers/021-petrus-abaelardus.webp",
+0.38
+],
+"22": [
+"denkers/022-averroes-ibn-rushd.webp",
+0.505
+],
+"23": [
+"denkers/023-maimonides.webp",
+0.375
+],
+"24": [
+"denkers/024-thomas-van-aquino.webp",
+0.375
+],
+"25": [
+"denkers/025-willem-van-ockham.webp",
+0.47
+],
+"26": [
+"denkers/026-niccolo-machiavelli.webp",
+0.39
+],
+"27": [
+"denkers/027-erasmus.webp",
+0.5
+],
+"28": [
+"denkers/028-thomas-more.webp",
+0.63
+],
+"29": [
+"denkers/029-michel-de-montaigne.webp",
+0.59
+],
+"30": [
+"denkers/030-francis-bacon.webp",
+0.375
+],
+"31": [
+"denkers/031-thomas-hobbes.webp",
+0.5
+],
+"32": [
+"denkers/032-rene-descartes.webp",
+0.39
+],
+"33": [
+"denkers/033-baruch-spinoza.webp",
+0.54
+],
+"34": [
+"denkers/034-gottfried-wilhelm-leibniz.webp",
+0.37
+],
+"35": [
+"denkers/035-blaise-pascal.webp",
+0.39
+],
+"36": [
+"denkers/036-john-locke.webp",
+0.635
+],
+"37": [
+"denkers/037-george-berkeley.webp",
+0.5
+],
+"38": [
+"denkers/038-david-hume.webp",
+0.505
+],
+"39": [
+"denkers/039-voltaire.webp",
+0.5
+],
+"40": [
+"denkers/040-jean-jacques-rousseau.webp",
+0.56
+],
+"41": [
+"denkers/041-montesquieu.webp",
+0.5
+],
+"42": [
+"denkers/042-denis-diderot.webp",
+0.5
+],
+"43": [
+"denkers/043-immanuel-kant.webp",
+0.37
+],
+"44": [
+"denkers/044-adam-smith.webp",
+0.39
+],
+"45": [
+"denkers/045-mary-wollstonecraft.webp",
+0.375
+],
+"46": [
+"denkers/046-johann-gottlieb-fichte.webp",
+0.63
+],
+"47": [
+"denkers/047-friedrich-schelling.webp",
+0.375
+],
+"48": [
+"denkers/048-georg-wilhelm-friedrich-hegel.webp",
+0.52
+],
+"49": [
+"denkers/049-arthur-schopenhauer.webp",
+0.39
+],
+"50": [
+"denkers/050-karl-marx.webp",
+0.63
+],
+"51": [
+"denkers/051-friedrich-engels.webp",
+0.62
+],
+"52": [
+"denkers/052-john-stuart-mill.webp",
+0.59
+],
+"53": [
+"denkers/053-soren-kierkegaard.webp",
+0.39
+],
+"54": [
+"denkers/054-friedrich-nietzsche.webp",
+0.375
+],
+"55": [
+"denkers/055-charles-sanders-peirce.webp",
+0.47
+],
+"56": [
+"denkers/056-william-james.webp",
+0.4
+],
+"57": [
+"denkers/057-john-dewey.webp",
+0.56
+],
+"58": [
+"denkers/058-edmund-husserl.webp",
+0.5
+],
+"59": [
+"denkers/059-martin-heidegger.webp",
+0.5
+],
+"60": [
+"denkers/060-jean-paul-sartre.webp",
+0.41
+],
+"61": [
+"denkers/061-simone-de-beauvoir.webp",
+0.38
+],
+"62": [
+"denkers/062-albert-camus.webp",
+0.44
+],
+"63": [
+"denkers/063-hannah-arendt.webp",
+0.48
+],
+"64": [
+"denkers/064-ludwig-wittgenstein.webp",
+0.46
+],
+"65": [
+"denkers/065-bertrand-russell.webp",
+0.5
+],
+"66": [
+"denkers/066-gottlob-frege.webp",
+0.61
+],
+"67": [
+"denkers/067-alfred-north-whitehead.webp",
+0.63
+],
+"68": [
+"denkers/068-karl-popper.webp",
+0.495
+],
+"69": [
+"denkers/069-rudolf-carnap.webp",
+0.5
+],
+"70": [
+"denkers/070-willard-van-orman-quine.webp",
+0.5
+],
+"71": [
+"denkers/071-theodor-w-adorno.webp",
+0.375
+],
+"72": [
+"denkers/072-max-horkheimer.webp",
+0.49
+],
+"73": [
+"denkers/073-herbert-marcuse.webp",
+0.5
+],
+"74": [
+"denkers/074-jurgen-habermas.webp",
+0.39
+],
+"75": [
+"denkers/075-michel-foucault.webp",
+0.375
+],
+"76": [
+"denkers/076-jacques-derrida.webp",
+0.41
+],
+"77": [
+"denkers/077-gilles-deleuze.webp",
+0.59
+],
+"78": [
+"denkers/078-jean-francois-lyotard.webp",
+0.5
+],
+"79": [
+"denkers/079-richard-rorty.webp",
+0.56
+],
+"80": [
+"denkers/080-slavoj-zizek.webp",
+0.39
+],
+"81": [
+"denkers/081-maurice-merleau-ponty.webp",
+0.59
+],
+"82": [
+"denkers/082-emmanuel-levinas.webp",
+0.6
+],
+"83": [
+"denkers/083-paul-ricoeur.webp",
+0.387
+],
+"84": [
+"denkers/084-hans-georg-gadamer.webp",
+0.39
+],
+"85": [
+"denkers/085-simone-weil.webp",
+0.41
+],
+"86": [
+"denkers/086-john-rawls.webp",
+0.5
+],
+"87": [
+"denkers/087-robert-nozick.webp",
+0.5
+],
+"88": [
+"denkers/088-martha-nussbaum.webp",
+0.62
+],
+"89": [
+"denkers/089-peter-singer.webp",
+0.41
+],
+"90": [
+"denkers/090-judith-butler.webp",
+0.59
+],
+"91": [
+"denkers/091-iris-murdoch.webp",
+0.52
+],
+"92": [
+"denkers/092-philippa-foot.webp",
+0.63
+],
+"93": [
+"denkers/093-elizabeth-anscombe.webp",
+0.375
+],
+"94": [
+"denkers/094-frantz-fanon.webp",
+0.505
+],
+"95": [
+"denkers/095-antonio-gramsci.webp",
+0.52
+],
+"96": [
+"denkers/096-rosa-luxemburg.webp",
+0.5
+],
+"97": [
+"denkers/097-confucius.webp",
+0.5
+],
+"98": [
+"denkers/098-laozi.webp",
+0.37
+],
+"99": [
+"denkers/099-zhuangzi.webp",
+0.5
+],
+"100": [
+"denkers/100-nagarjuna.webp",
+0.61
+],
+"101": [
+"denkers/101-al-kindi.webp",
+0.51
+],
+"102": [
+"denkers/102-al-farabi.webp",
+0.62
+],
+"103": [
+"denkers/103-avicenna-ibn-sina.webp",
+0.54
+],
+"104": [
+"denkers/104-al-ghazali.webp",
+0.5
+],
+"105": [
+"denkers/105-giordano-bruno.webp",
+0.53
+],
+"106": [
+"denkers/106-galileo-galilei.webp",
+0.45
+],
+"107": [
+"denkers/107-jeremy-bentham.webp",
+0.505
+],
+"108": [
+"denkers/108-harriet-taylor-mill.webp",
+0.375
+],
+"109": [
+"denkers/109-ralph-waldo-emerson.webp",
+0.38
+],
+"110": [
+"denkers/110-henry-david-thoreau.webp",
+0.46
+],
+"111": [
+"denkers/111-georg-simmel.webp",
+0.37
+],
+"112": [
+"denkers/112-max-weber.webp",
+0.63
+],
+"113": [
+"denkers/113-democritus.webp",
+0.39
+],
+"114": [
+"denkers/114-empedocles.webp",
+0.38
+],
+"115": [
+"denkers/115-xenophanes.webp",
+0.5
+],
+"116": [
+"denkers/116-protagoras.webp",
+0.59
+],
+"117": [
+"denkers/117-gorgias.webp",
+0.37
+],
+"118": [
+"denkers/118-hildegard-van-bingen.webp",
+0.39
+],
+"119": [
+"denkers/119-christine-de-pizan.webp",
+0.5
+],
+"120": [
+"denkers/120-nicolaus-cusanus.webp",
+0.495
+],
+"121": [
+"denkers/121-ibn-khaldun.webp",
+0.375
+],
+"122": [
+"denkers/122-anne-conway.webp",
+0.375
+],
+"123": [
+"denkers/123-nicolas-malebranche.webp",
+0.495
+],
+"124": [
+"denkers/124-thomas-reid.webp",
+0.41
+],
+"125": [
+"denkers/125-nicolas-de-condorcet.webp",
+0.46
+],
+"126": [
+"denkers/126-olympe-de-gouges.webp",
+0.5
+],
+"127": [
+"denkers/127-auguste-comte.webp",
+0.63
+],
+"128": [
+"denkers/128-harriet-martineau.webp",
+0.375
+],
+"129": [
+"denkers/129-max-stirner.webp",
+0.51
+],
+"130": [
+"denkers/130-fjodor-dostojevski.webp",
+0.53
+],
+"131": [
+"denkers/131-henri-bergson.webp",
+0.5
+],
+"132": [
+"denkers/132-alfred-jules-ayer.webp",
+0.39
+],
+"133": [
+"denkers/133-gilbert-ryle.webp",
+0.5
+],
+"134": [
+"denkers/134-saul-kripke.webp",
+0.41
+],
+"135": [
+"denkers/135-hilary-putnam.webp",
+0.31
+],
+"136": [
+"denkers/136-donald-davidson.webp",
+0.515
+],
+"137": [
+"denkers/137-thomas-kuhn.webp",
+0.44
+],
+"138": [
+"denkers/138-daniel-dennett.webp",
+0.39
+],
+"139": [
+"denkers/139-noam-chomsky.webp",
+0.41
+],
+"140": [
+"denkers/140-cornel-west.webp",
+0.56
+],
+"141": [
+"denkers/141-bell-hooks.webp",
+0.5
+],
+"142": [
+"denkers/142-gayatri-chakravorty-spivak.webp",
+0.5
+],
+"143": [
+"denkers/143-edward-said.webp",
+0.44
+],
+"144": [
+"denkers/144-charles-taylor.webp",
+0.375
+],
+"145": [
+"denkers/145-alasdair-macintyre.webp",
+0.38
+],
+"146": [
+"denkers/146-michael-sandel.webp",
+0.5
+],
+"147": [
+"denkers/147-amartya-sen.webp",
+0.495
+],
+"148": [
+"denkers/148-kwame-anthony-appiah.webp",
+0.41
+],
+"149": [
+"denkers/149-luce-irigaray.webp",
+0.38
+],
+"150": [
+"denkers/150-julia-kristeva.webp",
+0.5
+],
+"151": [
+"denkers/151-donna-haraway.webp",
+0.5
+],
+"152": [
+"denkers/152-gianni-vattimo.webp",
+0.63
+],
+"153": [
+"denkers/153-richard-swinburne.webp",
+0.44
+],
+"154": [
+"denkers/154-alvin-plantinga.webp",
+0.6
+],
+"155": [
+"denkers/155-leo-apostel.webp",
+0.53
+],
+"156": [
+"denkers/156-byung-chul-han.webp",
+0.375
+],
+"157": [
+"denkers/157-giorgio-agamben.webp",
+0.53
+],
+"158": [
+"denkers/158-bruno-latour.webp",
+0.49
+],
+"159": [
+"denkers/159-alain-badiou.webp",
+0.5
+],
+"160": [
+"denkers/160-kwame-nkrumah.webp",
+0.63
+],
+"161": [
+"denkers/161-mencius.webp",
+0.53
+],
+"162": [
+"denkers/162-xunzi.webp",
+0.5
+],
+"163": [
+"denkers/163-johannes-duns-scotus.webp",
+0.5
+],
+"164": [
+"denkers/164-roger-bacon.webp",
+0.375
+],
+"165": [
+"denkers/165-tommaso-campanella.webp",
+0.39
+],
+"166": [
+"denkers/166-giovanni-pico-della-mirandola.webp",
+0.61
+],
+"167": [
+"denkers/167-susanne-k-langer.webp",
+0.375
+],
+"168": [
+"denkers/168-edith-stein.webp",
+0.5
+],
+"169": [
+"denkers/169-wang-yangming.webp",
+0.4
+],
+"170": [
+"denkers/170-umberto-eco.webp",
+0.41
+]
+}
+}

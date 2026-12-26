@@ -1,6 +1,6 @@
 // Vensters boven het spel: menu, nieuw spel, spelregels, Denkersgids, logboek, instellingen, eindscherm.
 import { REGELS } from '../data/regels.js';
-import { IDEENAAM, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, platteTekst } from '../data/tekst.js';
+import { IDEENAAM, KENMERK, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, platteTekst } from '../data/tekst.js';
 import { korteNaam } from '../data/namen.js';
 import { MAKERS } from './iconenlijst.js';
 import { NIVEAUS } from '../spel/computer.js';
@@ -133,7 +133,7 @@ export function gids(R, eerst = null) {
     const naar = (i) => el('button.link', { type: 'button', onclick: () => { toon(i); $(`[data-c="${i}"]`, lijst)?.scrollIntoView({ block: 'nearest' }); } }, korteNaam(R.kaarten[i]));
     leeg(detail).append(grotekaart(R, c), el('div.gids-tekst', {},
       el('p', {}, k.uitleg),
-      el('dl', {}, k.stroming ? [el('dt', {}, 'Stroming'), el('dd', {}, k.stroming)] : null, k.werk ? [el('dt', {}, 'Werk'), el('dd', {}, k.werk, k.werkjaar ? ` (${k.werkjaar})` : '')] : null,
+      el('dl', {}, k.bron ? [el('dt', {}, 'Citaat uit'), el('dd', {}, k.bron)] : null, k.plaats ? [el('dt', {}, 'Geboren in'), el('dd', {}, k.plaats)] : null, k.kenmerk.length ? [el('dt', {}, 'Kenmerken'), el('dd', {}, k.kenmerk.map((x) => KENMERK[x]).join('; '))] : null, k.stroming ? [el('dt', {}, 'Stroming'), el('dd', {}, k.stroming)] : null, k.werk ? [el('dt', {}, 'Werk'), el('dd', {}, k.werk, k.werkjaar ? ` (${k.werkjaar})` : '')] : null,
         meester >= 0 ? [el('dt', {}, 'Leerling van'), el('dd', {}, naar(meester))] : null,
         leerling.length ? [el('dt', {}, 'Leerlingen'), el('dd', {}, leerling.flatMap((i, j) => (j ? [', ', naar(i)] : [naar(i)])))] : null),
       kanVoorlezen() ? el('button.knop', { type: 'button', onclick: () => leesVoor(leestekst(k)) }, ico('geluid'), 'Lees voor') : null));
@@ -192,12 +192,12 @@ export function instellingen(I, wijzig, { inSpel = false, uit = false, online = 
   ], { klas: 'instelvenster', knoppen: [inSpel ? ['Naar het startscherm', 'menu', false, 'tempel'] : null, inSpel ? ['Spelregels', 'regels', false, 'r0'] : null, ['Klaar', null, true]].filter(Boolean) });
 }
 
-// --- Paradigmaverschuiving ---
+// --- Denkrichting ---
 export function doelvenster(R, z, ronde, spelers, wie, { uitslag = false } = {}) {
   const t = doeltegel(R, z, ronde);
   const orde = t.tel.map((_, p) => p).sort((a, b) => t.tel[b] - t.tel[a]);
   const top = Math.max(1, ...t.tel);
-  return venster(uitslag ? `${t.naam} is voorbij` : `Paradigmaverschuiving: ${t.naam}`, [
+  return venster(uitslag ? `${t.naam} is voorbij` : `Denkrichting: ${t.naam}`, [
     prent(`ronde:${ronde}`, { klas: 'strook' }),
     el('div.doelkop', {}, prent(`pv:${t.d.sleutel}`), el('div', {}, el('b', {}, t.d.naam), el('p', {}, rijk(t.d.tekst, { woorden: true })))),
     el('ol.stand', {}, orde.map((p) => el('li', { stijl: { '--kl': `var(--sp${spelers[p].kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(spelers[p].avatar, spelers[p].kleur)), el('span.stand-naam', {}, wie(p)), el('span.balk', { 'aria-hidden': 'true' }, el('i', { stijl: { width: `${(100 * t.tel[p]) / top}%` } })), el('b', {}, t.tel[p]), t.klaar ? el('span.stand-pt', {}, `${t.pt[p]} ${t.pt[p] === 1 ? 'punt' : 'punten'}`) : null))),
@@ -209,7 +209,7 @@ export function doelvenster(R, z, ronde, spelers, wie, { uitslag = false } = {})
 export const doorgeven = (speler, straks = false) => venster('Geef het scherm door', el('div.doorgeef', { stijl: { '--kl': `var(--sp${speler.kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(speler.avatar, speler.kleur)), el('p', {}, el('b', {}, speler.naam), ` is ${straks ? 'straks ' : ''}aan de beurt. De anderen kijken even weg.`)), { klas: 'klein.dicht', sluitbaar: false, knoppen: [[`Ik ben ${speler.naam}`, 1, true]] });
 
 // --- Einde ---
-const POSTEN = [['kaarten', 'Denkers', 'mens'], ['eieren', 'Boeken', 'boek'], ['geciteerd', 'Geciteerde kaarten', 'kaart'], ['opgeslagen', 'Bewaarde ideeën', 'idee'], ['doelen', 'Paradigmaverschuivingen', 'vlag'], ['bonus', 'Levenswerk', 'zegel'], ['overig', 'Gele krachten', 'geel']];
+const POSTEN = [['kaarten', 'Denkers', 'mens'], ['eieren', 'Boeken', 'boek'], ['geciteerd', 'Geciteerde kaarten', 'kaart'], ['opgeslagen', 'Bewaarde ideeën', 'idee'], ['doelen', 'Denkrichtingen', 'vlag'], ['bonus', 'Levenswerk', 'zegel'], ['overig', 'Gele krachten', 'geel']];
 export function einde(R, z, spelers, kijker, onder = null) {
   const e = z.eind; const w = winnaars(e);
   const naam = (p) => z.sp[p].naam;
@@ -248,8 +248,8 @@ function kiesPaar(op) {
 export function over(R) {
   return venster('Over dit spel', [
     el('p', {}, 'De Academie is een spel over filosofen. De opbouw van het spel volgt Wingspan van Elizabeth Hargrave (Stonemaier Games). De Academie is een eigen bewerking en geen officiële uitgave.'),
-    el('p', {}, `Het spel telt ${R.kaarten.length} denkers. De feiten in de oorspronkelijke teksten zijn nagekeken in december 2026. De portretten zijn vrije tekeningen in de stijl van een linosnede. Van veel oude denkers bestaat geen portret uit hun eigen tijd.`),
-    el('p', {}, 'Iconen: ', el('a', { href: 'https://game-icons.net/', target: '_blank', rel: 'noopener' }, 'game-icons.net'), `, makers ${MAKERS.join(', ')}, licentie `, el('a', { href: 'https://creativecommons.org/licenses/by/3.0/', target: '_blank', rel: 'noopener' }, 'CC BY 3.0'), '. De kleuren zijn aangepast. Letters: Vollkorn en Atkinson Hyperlegible Next, licentie SIL OFL. 3D: three.js, licentie MIT. Samen spelen: PeerJS, licentie MIT.'),
+    el('p', {}, `Het spel telt ${R.kaarten.length} denkers. De feiten in de oorspronkelijke teksten zijn nagekeken in december 2026. De tekeningen zijn met de computer gemaakt in de stijl van waterverf en vergeleken met foto’s, schilderijen of bustes als die er zijn. Van veel oude denkers bestaat geen portret uit hun eigen tijd.`),
+    el('p', {}, 'Iconen: ', el('a', { href: 'https://game-icons.net/', target: '_blank', rel: 'noopener' }, 'game-icons.net'), `, makers ${MAKERS.join(', ')}, licentie `, el('a', { href: 'https://creativecommons.org/licenses/by/3.0/', target: '_blank', rel: 'noopener' }, 'CC BY 3.0'), '. De kleuren zijn aangepast. Letters: Vollkorn en Atkinson Hyperlegible Next, licentie SIL OFL. 3D: three.js, licentie MIT. Gezichten in de tekeningen: vormen uit ICT-FaceKit (USC Institute for Creative Technologies), licentie MIT. Samen spelen: PeerJS, licentie MIT.'),
     el('p', {}, 'Het spel bewaart enkel op dit toestel wat je instelt en waar je zit. Er gaan geen gegevens naar een server. Speel je samen online, dan zoekt een openbare dienst (PeerJS) de verbinding tussen de toestellen.'),
     opSite() ? el('p', {}, el('a', { href: 'klassiek/' }, 'Naar de eerste versie van de app')) : null,
     el('details.licenties', {}, el('summary', {}, 'Volledige licentieteksten'), el('pre', { tabIndex: 0 }, (document.getElementById('licenties')?.textContent || '').replaceAll('<\\/', '</'))),

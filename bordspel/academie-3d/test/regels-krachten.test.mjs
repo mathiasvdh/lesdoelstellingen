@@ -431,7 +431,7 @@ test('roze bij Lezen: het idee van een andere speler of van een andere actie tel
   assert.equal(t.slot('Willem van Ockham').b, 0);
 });
 
-test('groenblauw: na de laatste beurt en voor de paradigmaverschuiving geteld wordt', () => {
+test('groenblauw: na de laatste beurt en voor de denkrichting geteld wordt', () => {
   const t = new Tafel(A);
   t.leg(0, 1, 'Marcus Aurelius');
   t.s.doelen[0] = A.doelen.findIndex((d) => d.tel === 'boekenRij' && d.x === 1);

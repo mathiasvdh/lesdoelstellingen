@@ -13,15 +13,16 @@ const klein = !arg.includes('--leesbaar');
 const teksten = arg.includes('--teksten') ? path.resolve(arg[arg.indexOf('--teksten') + 1]) : null;
 const andereTeksten = { name: 'teksten', setup: (b) => b.onResolve({ filter: /eigen-teksten\.json$/ }, () => ({ path: teksten })) };
 
-// De licentietekst van elk pakket dat in de bundel zit. Die moet meegaan met de app.
+// De licentietekst van elk pakket dat in de bundel zit, en van het gezichtsmodel achter de tekeningen. Die moet meegaan met de app.
 function licenties(meta) {
   const pakketten = [...new Set(Object.keys(meta.inputs).map((x) => x.match(/.*node_modules\/((?:@[^/]+\/)?[^/]+)/)?.[1]).filter(Boolean))].sort();
-  return pakketten.map((naam) => {
+  const model = `ICT-FaceKit (vormen van de gezichten in de tekeningen)\n\n${fs.readFileSync(path.join(hier, '../prenten/ICT-FaceKit-LICENSE.txt'), 'utf8').trim()}`;
+  return [...pakketten.map((naam) => {
     const map = path.join(hier, 'node_modules', naam);
     const bestand = fs.readdirSync(map).find((x) => /^licen[sc]e/i.test(x));
     if (!bestand) throw new Error(`Geen licentietekst gevonden voor ${naam}`);
     return `${naam} ${JSON.parse(fs.readFileSync(path.join(map, 'package.json'), 'utf8')).version}\n\n${fs.readFileSync(path.join(map, bestand), 'utf8').trim()}`;
-  }).join(`\n\n${'-'.repeat(60)}\n\n`);
+  }), model].join(`\n\n${'-'.repeat(60)}\n\n`);
 }
 
 export async function bouw() {

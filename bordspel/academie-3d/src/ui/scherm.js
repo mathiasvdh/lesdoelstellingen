@@ -36,7 +36,7 @@ export class Scherm {
     this.boven = el('header.boven', {},
       el('button.knop.rondje', { type: 'button', title: 'Menu (Esc)', 'aria-label': 'Menu', onclick: () => d.menu() }, ico('tandwiel')),
       this.rondeVak = el('div.ronde'),
-      this.doelVak = el('div.doelen', { role: 'group', 'aria-label': 'Paradigmaverschuivingen' }),
+      this.doelVak = el('div.doelen', { role: 'group', 'aria-label': 'Denkrichtingen' }),
       this.spelerVak = el('div.spelers', { role: 'group', 'aria-label': 'Spelers' }),
       el('button.knop.rondje', { type: 'button', title: 'Logboek (L)', 'aria-label': 'Logboek', onclick: () => d.logboek() }, ico('lijst')),
       el('button.knop.rondje', { type: 'button', title: 'Uitleg bij het scherm (?)', 'aria-label': 'Uitleg bij het scherm', onclick: () => d.uitleg() }, ico('vraag')));
@@ -99,9 +99,9 @@ export class Scherm {
       const nu = r === z.ronde && z.fase !== 'einde';
       const mijn = t.tel[this.kijker];
       this.doelVak.append(el(`button.doel${nu ? '.nu' : ''}${t.klaar ? '.klaar' : ''}`, {
-        type: 'button', 'aria-label': `${t.naam}: ${t.d.naam}. ${platteTekst(t.d.tekst)}. ${t.klaar ? `Jij kreeg ${t.pt[this.kijker]} punten` : `Jij hebt er ${mijn}`}`,
+        type: 'button', title: `${t.d.naam}: ${platteTekst(t.d.tekst)}`, 'aria-label': `${t.naam}: ${t.d.naam}. ${platteTekst(t.d.tekst)}. ${t.klaar ? `Jij kreeg ${t.pt[this.kijker]} punten` : `Jij hebt er ${mijn}`}`,
         onclick: () => this.doe.doel(r),
-      }, z.n > 2 ? null : el('span.doel-tekst', { 'aria-hidden': 'true' }, rijk(t.d.tekst)), el('span.doel-kort', { 'aria-hidden': 'true' }, doelkort(t.d)), el('b', { 'aria-hidden': 'true' }, t.klaar ? `+${t.pt[this.kijker]}` : mijn)));
+      }, z.n > 2 ? null : el('span.doel-tekst', { 'aria-hidden': 'true' }, rijk(t.d.tekst, { kort: true })), el('span.doel-kort', { 'aria-hidden': 'true' }, doelkort(t.d)), el('b', { 'aria-hidden': 'true' }, t.klaar ? `+${t.pt[this.kijker]}` : mijn)));
     }
     const had = this.spelerVak.contains(document.activeElement) ? document.activeElement.dataset.p : null;
     leeg(this.spelerVak);
@@ -230,10 +230,13 @@ export class Scherm {
     this.grootVak.classList.toggle('links', !rechts && (v.left + v.right) / 2 > innerWidth * 0.5);
     this.grootVak.hidden = false;
     this.grootVak.scrollTop = 0;
-    // Past een lange tekst niet op het scherm, dan worden de letters op de kaart iets kleiner. Op een gsm schuif je ze.
-    const s = this.grootVak.style; s.fontSize = '';
+    // Past een lange tekst niet op het scherm, dan wordt eerst de tekening minder hoog. Helpt dat niet genoeg, dan worden
+    // de letters op de kaart iets kleiner. Op een gsm schuif je de kaart.
+    const s = this.grootVak.style; s.fontSize = ''; s.setProperty('--bh', 205);
     if (getComputedStyle(this.grootVak).overflowY === 'auto') return;
-    for (let m = 0.96; m > 0.7 && this.grootVak.getBoundingClientRect().bottom > innerHeight - 6; m -= 0.04) s.fontSize = `calc(${m.toFixed(2)}rem * var(--tekst))`;
+    const teLang = () => this.grootVak.getBoundingClientRect().bottom > innerHeight - 6;
+    for (let h = 190; h >= 160 && teLang(); h -= 15) s.setProperty('--bh', h);
+    for (let m = 0.96; m > 0.7 && teLang(); m -= 0.04) s.fontSize = `calc(${m.toFixed(2)}rem * var(--tekst))`;
   }
 
   verbergGroot() { clearTimeout(this.grootKlok); this.grootKlok = setTimeout(() => { this.grootVak.hidden = true; }, 60); }

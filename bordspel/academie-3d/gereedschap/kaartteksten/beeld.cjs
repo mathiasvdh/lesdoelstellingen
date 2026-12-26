@@ -36,12 +36,12 @@ const DENKER = 62; // plaats van Hannah Arendt in de lijst: heeft alle velden en
 
   await p.getByRole('button', { name: 'Denkersgids' }).click();
   await p.locator(`.gids-lijst [data-c="${DENKER}"]`).click();
-  await p.addStyleTag({ content: '.gids-detail { overflow: visible !important; max-height: none !important; } .gids-detail .knop { display: none !important; } .venster, .venster-in, .gids { max-height: none !important; }' });
+  await p.addStyleTag({ content: '.gids-detail { overflow: visible !important; max-height: none !important; } .gids-detail .knop { display: none !important; } .venster, .venster-in, .gids { max-height: none !important; } .gids { grid-template-columns: 1fr 500px !important; } .gids-detail { grid-template-columns: 1fr !important; } .gk .trad span { visibility: hidden; }' });
   const kaart = await knip('.gids-detail', [
-    ['Denkers|Naam', '.wie h3'], ['Denkers|Geboorteplaats', '.jaren', true], ['Krachten|Tekst van de kracht', '.gk-kracht p'],
-    ['Denkers|Kernbegrip', '.gk-idee h4'], ['Denkers|Kernidee', '.gk-idee h4 + p'], ['Krachten|Waarom deze kracht?', '.gk-idee .waarom'],
-    ['Denkers|Uitleg', '.gids-tekst p'], ['Denkers|Stroming', '.gids-tekst dd'], ['Denkers|Werk, Jaar van dat werk', '.gids-tekst dd:nth-of-type(2)'],
-  ], '.gids-tekst dd:nth-of-type(2)');
+    ['Denkers|Naam', '.wie h3'], ['Denkers|Geboorteplaats', '.jaren', true], ['Denkers|Citaat', '.gk-idee blockquote'], ['Denkers|Vraag', '.vraag-op-kaart'],
+    ['Denkers|Kernbegrip en Kernidee', '.gk-idee .kern'], ['Krachten|Waarom deze kracht?', '.gk-kracht .waarom'], ['Krachten|Tekst van de kracht', '.gk-kracht .regel'],
+    ['Denkers|Uitleg', '.gids-tekst p'], ['Denkers|Bron van het citaat', '.gids-tekst dd'], ['Denkers|Stroming', '.gids-tekst dd:nth-of-type(4)'], ['Denkers|Werk, Jaar van dat werk', '.gids-tekst dd:nth-of-type(5)'],
+  ], '.gids-tekst dd:nth-of-type(5)');
   await p.keyboard.press('Escape');
 
   await p.addStyleTag({ content: '.hand .hk { filter: none !important; opacity: 1 !important; } .hand .hk::after { display: none !important; } .lw-nu { display: none !important; }' });
@@ -61,7 +61,7 @@ const DENKER = 62; // plaats van Hannah Arendt in de lijst: heeft alle velden en
   const werk = await knip('.groot .lw', [['Levenswerken|Naam', '.lw-naam'], ['Levenswerken|Wat telt', '.lw-tekst']]);
   await p.evaluate(() => { window.academie.scherm.grootVak.hidden = true; });
   await p.locator('.doel').first().click();
-  const doel = await knip('dialog[open] .doelkop', [['Paradigmaverschuivingen|Naam', 'b'], ['Paradigmaverschuivingen|Wat telt', 'p']]);
+  const doel = await knip('dialog[open] .doelkop', [['Denkrichtingen|Naam', 'b'], ['Denkrichtingen|Wat telt', 'p']]);
 
   // Alles op een blad: links de kaart, rechts de kolommen, lijnen ertussen.
   const M = 0.74; const X = 392; const labels = []; const lijnen = [];
@@ -87,7 +87,7 @@ const DENKER = 62; // plaats van Hannah Arendt in de lijst: heeft alle velden en
     h2 { position: absolute; left: 0; margin: 0; font-size: 15px; line-height: 22px; }
     .sleutel { position: absolute; right: 0; top: 4px; white-space: nowrap; font-size: 12.5px; line-height: 22px; font-weight: 700; } .sleutel i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin: 0 5px -1px 0; } .sleutel span { margin-left: 14px; }
     </style>${kop(4, 'Grote kaart en Denkersgids', 'Denkers')}<div class="sleutel">${['Denkers', 'Krachten'].map((b) => `<span style="color:${KLEUR[b]}"><i style="background:${KLEUR[b]}"></i>Blad ${b}</span>`).join('')}</div>
-    ${kop(y2 - 28, 'Kaart in je hand', 'Denkers')}${kop(y2 + hand.h + 16, 'Blad Levenswerken', 'Levenswerken')}${kop(y2 + hand.h + werk.h * 0.9 + 60, 'Blad Paradigmaverschuivingen', 'Paradigmaverschuivingen')}
+    ${kop(y2 - 28, 'Kaart in je hand', 'Denkers')}${kop(y2 + hand.h + 16, 'Blad Levenswerken', 'Levenswerken')}${kop(y2 + hand.h + werk.h * 0.9 + 60, 'Blad Denkrichtingen', 'Denkrichtingen')}
     ${beelden.join('')}<svg width="620" height="${hoog}">${lijnen.join('')}</svg>${labels.join('')}`;
   const q = await br.newPage({ viewport: { width: 620, height: Math.ceil(hoog) }, deviceScaleFactor: 2 });
   await q.setContent(html); await q.waitForTimeout(200); await q.screenshot({ path: uit });

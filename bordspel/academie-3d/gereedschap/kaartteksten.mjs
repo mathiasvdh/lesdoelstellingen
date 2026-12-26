@@ -60,6 +60,7 @@ export function uitExcel(t, tekens = true) {
 
 // ---------------------------------------------------------------------------
 // De bladen. max: hoeveel tekens vlot passen, geteld zoals in Excel. moet: mag niet leeg zijn.
+// vroeger: hoe het blad heette in een ouder bestand. Zo blijft dat bruikbaar.
 
 const KAART = 'op de kaart'; const GIDS = 'in de Denkersgids';
 const kaart = (id) => BASIS.kaarten.find((k) => k.id === id);
@@ -71,6 +72,9 @@ export const BLADEN = [
     { k: 'naam', kop: 'Naam', waar: KAART, max: 36, moet: true, breed: 27 },
     { k: 'kort', kop: 'Korte naam', waar: 'op het bord en in je hand', max: 18, breed: 19 },
     { k: 'plaats', kop: 'Geboorteplaats', waar: KAART, max: 50, breed: 27 },
+    { k: 'citaat', kop: 'Citaat', waar: KAART, max: 100, breed: 40 },
+    { k: 'bron', kop: 'Bron van het citaat', waar: GIDS, max: 90, breed: 36 },
+    { k: 'vraag', kop: 'Vraag', waar: KAART, max: 70, breed: 34 },
     { k: 'begrip', kop: 'Kernbegrip', waar: KAART, max: 36, moet: true, breed: 25 },
     { k: 'kernidee', kop: 'Kernidee', waar: KAART, max: 120, moet: true, breed: 44 },
     { k: 'uitleg', kop: 'Uitleg', waar: GIDS, max: 350, moet: true, breed: 66 },
@@ -92,7 +96,7 @@ export const BLADEN = [
     { k: 'tekst', kop: 'Wat telt', waar: KAART, max: 75, moet: true, tekens: true, breed: 60 },
     { kop: 'Punten', info: (s) => trap(BASIS.bonussen.find((b) => b.sleutel === s)), breed: 42 },
   ] },
-  { naam: 'Paradigmaverschuivingen', soort: 'doelen', kleur: '#4E5B12', kolommen: [
+  { naam: 'Denkrichtingen', vroeger: 'Paradigmaverschuivingen', soort: 'doelen', kleur: '#4E5B12', kolommen: [
     { k: 'naam', kop: 'Naam', waar: KAART, max: 32, moet: true, breed: 30 },
     { k: 'tekst', kop: 'Wat telt', waar: KAART, max: 60, moet: true, tekens: true, breed: 60 },
   ] },
@@ -109,7 +113,7 @@ const sleutelVan = (soort, nr) => (soort === 'denkers' ? NRS.denkers.find((id) =
 // Alle teksten van een set, per soort en per kaart.
 export function teksten(R) {
   return {
-    denkers: Object.fromEntries(R.kaarten.map((k) => [k.id, { naam: k.naam, kort: korteNaam(k), plaats: k.plaats, begrip: k.begrip, kernidee: k.kernidee, uitleg: k.uitleg, stroming: k.stroming, werk: k.werk, werkjaar: k.werkjaar, waarom: k.waarom, kracht: krachtTekst(k.kracht) }])),
+    denkers: Object.fromEntries(R.kaarten.map((k) => [k.id, { naam: k.naam, kort: korteNaam(k), plaats: k.plaats, citaat: k.citaat, bron: k.bron, vraag: k.vraag, begrip: k.begrip, kernidee: k.kernidee, uitleg: k.uitleg, stroming: k.stroming, werk: k.werk, werkjaar: k.werkjaar, waarom: k.waarom, kracht: krachtTekst(k.kracht) }])),
     levenswerken: Object.fromEntries(R.bonussen.map((b) => [b.sleutel, { naam: b.naam, tekst: b.tekst }])),
     doelen: Object.fromEntries(R.doelen.map((d) => [d.sleutel, { naam: d.naam, tekst: d.tekst }])),
   };
@@ -186,7 +190,7 @@ const kopRij = (cellen) => cellen.findIndex((r, i) => i < 15 && r.some((c) => vo
 const koppenVan = (b) => ['nr', ...b.kolommen.map((x) => vorm(x.kop))];
 const nummerIn = (c) => { const [t] = celtekst(c); return /^\d+([.,]0+)?$/.test(t) ? parseInt(t, 10) : null; };
 // Op welk blad lijkt een blad met een andere naam? Nr en de koppen van de teksten moeten er staan, de grijze kolommen niet.
-// Levenswerken en Paradigmaverschuivingen hebben dezelfde koppen, op Punten na. Dan beslissen eerst de nummers.
+// Levenswerken en Denkrichtingen hebben dezelfde koppen, op Punten na. Dan beslissen eerst de nummers.
 function lijktOp(cellen) {
   const boven = kopRij(cellen); const er = (cellen[boven] ?? []).map((c) => vorm(kopTekst(c))); const nrs = cellen.slice(boven + 1).map((r) => nummerIn(r[er.indexOf('nr')])).filter((n) => n !== null);
   const mist = (b) => nrs.filter((n) => sleutelVan(b.soort, n) === undefined).length * 100 + koppenVan(b).filter((k) => !er.includes(k)).length;
@@ -291,17 +295,17 @@ export function vergelijk(boek, eigen, start = eigen) {
   const keuze = gekozen(gids); const alles = !!keuze?.startsWith('alle');
 
   // Een blad met een andere naam geldt als het echte er niet meer is. Anders is het een kopie of een eigen blad.
-  const bladen = new Map(BLADEN.map((b) => [b, vind(b.naam)])); const kopieen = [];
+  const bladen = new Map(BLADEN.map((b) => [b, vind(b.naam) ?? (b.vroeger && vind(b.vroeger))])); const kopieen = [];
   for (const x of boek.bladen) {
     if (!x.cellen.length || [gids, oorsprong, ...bladen.values()].includes(x)) continue;
     const b = lijktOp(x.cellen);
     if (!b) letop.push(`Het blad "${x.naam}" lees ik niet. Wat daar staat, komt niet in het spel en niet in het nieuwe bestand.`);
     else if (bladen.get(b)) kopieen.push([x, b]); else { bladen.set(b, x); letop.push(`Het blad "${x.naam}" lees ik als ${b.naam}.`); }
   }
-  if (![...bladen.values()].some(Boolean)) return { fouten: ['Dit lijkt niet het bestand met de kaartteksten: de bladen Denkers, Krachten, Levenswerken en Paradigmaverschuivingen staan er niet in.'], letop: [], wijzigingen, stondErAl, eigen };
+  if (![...bladen.values()].some(Boolean)) return { fouten: ['Dit lijkt niet het bestand met de kaartteksten: de bladen Denkers, Krachten, Levenswerken en Denkrichtingen staan er niet in.'], letop: [], wijzigingen, stondErAl, eigen };
   if (alles) letop.push('Alle cellen van dit bestand tellen mee, ook de witte. Zo is het gekozen op het blad Zo werkt het.');
 
-  const oorspronkelijk = (b, s, nr, k) => schoon(oud.get(`${b.naam}|${nr}|${k}`) ?? naarExcel(nu[b.soort][s][k] ?? ''));
+  const oorspronkelijk = (b, s, nr, k) => schoon(oud.get(`${b.naam}|${nr}|${k}`) ?? oud.get(`${b.vroeger}|${nr}|${k}`) ?? naarExcel(nu[b.soort][s][k] ?? ''));
   const anders = new Set(); // cellen van de echte bladen met een andere tekst dan de oorspronkelijke
   for (const b of BLADEN) {
     const blad = bladen.get(b);
@@ -347,7 +351,7 @@ export function vergelijk(boek, eigen, start = eigen) {
       letop.push(...(lang.length > 3 ? [samen(lang, `meer tekens dan ${past}`)] : lang.map((y) => `${y.plek}: ${y.n} tekens, meer dan ${past}`)));
       if (geleegd >= 10) letop.push(`${blad.naam}, kolom ${x.kop}: ${geleegd} teksten zijn nu leeg. Ze verdwijnen uit het spel.`);
     }
-    if (scheef.length) fouten.push(`${blad.naam}, ${scheef.length === 1 ? `kolom ${scheef[0][0]}: ${scheef[0][1]} teksten` : `kolommen ${opsom(scheef.map(([k]) => k), 9)}: teksten`} staan bij een andere kaart dan eerst. ${scheef.length === 1 ? 'Is deze kolom apart gesorteerd' : 'Zijn deze kolommen gesorteerd zonder de kolom Nr'}, of is er een cel verwijderd waardoor de rest opschoof? Maak dat ongedaan of begin opnieuw van het vorige bestand. Het hele blad sorteren mag wel, met de kolom Nr erbij. Wil je teksten zelf verwisselen, doe er dan hoogstens vier per bestand.`);
+    if (scheef.length) fouten.push(`${blad.naam}, ${scheef.length === 1 ? `kolom ${scheef[0][0]}: ${scheef[0][1]} teksten` : `kolommen ${opsom(scheef.map(([k]) => k), 12)}: teksten`} staan bij een andere kaart dan eerst. ${scheef.length === 1 ? 'Is deze kolom apart gesorteerd' : 'Zijn deze kolommen gesorteerd zonder de kolom Nr'}, of is er een cel verwijderd waardoor de rest opschoof? Maak dat ongedaan of begin opnieuw van het vorige bestand. Het hele blad sorteren mag wel, met de kolom Nr erbij. Wil je teksten zelf verwisselen, doe er dan hoogstens vier per bestand.`);
   }
   // Enkel het echte blad telt. Staat er op een kopie werk dat daar niet op staat, dan zou dat verloren gaan.
   for (const [x, b] of kopieen) {

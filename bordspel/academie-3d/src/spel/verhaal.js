@@ -31,11 +31,11 @@ export function vertel(R, z, e, wie = (p) => z.sp[p].naam) {
     case 'openNieuw': return 'Er liggen 3 nieuwe open kaarten.';
     case 'schud': return 'De afgelegde kaarten vormen een nieuwe stapel.';
     case 'toets': return `De bovenste kaart is ${kaart(e.c)} (${jaartal(R.kaarten[e.c].maat)}). ${e.lukt ? 'Dat lukt.' : 'Dat lukt niet.'}`;
-    case 'worp': return `Onderzoek naar ${t(e.soort)}: ${e.worp.map(t).join(' ')}. ${e.lukt ? 'Gevonden.' : 'Niets gevonden.'}`;
+    case 'worp': return `Out of the box denken, op zoek naar ${t(e.soort)}: ${e.worp.map(t).join(' ')}. ${e.lukt ? 'Gevonden.' : 'Niets gevonden.'}`;
     case 'verplaats': return `${kaart(e.c)} verhuist naar {r${e.naar[0]}}.`;
     case 'bonus': return `${N} kiest een levenswerk.`;
     case 'verdeel': return `${N} verdeelt ${lijst(e.kaarten.map(kaart))}.`;
-    case 'doel': return `Paradigmaverschuiving ${R.doelen[e.doel].naam}: ${lijst(e.pt.map((n, p) => `${wie(p)} ${n}`))}.`;
+    case 'doel': return `Denkrichting ${R.doelen[e.doel].naam}: ${lijst(e.pt.map((n, p) => `${wie(p)} ${n}`))}.`;
     case 'einde': return 'Het spel is afgelopen.';
     default: return '';
   }

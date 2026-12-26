@@ -1,5 +1,6 @@
-// Regelset van De Academie: 170 denkers, 26 levenswerken, 16 paradigmaverschuivingen op 8 tegels.
+// Regelset van De Academie: 170 denkers, 26 levenswerken, 16 denkrichtingen op 8 tegels.
 import { maakSet } from '../engine/motor.js';
+import { CITATEN } from './citaten.js';
 import { DENKERS } from './denkers.js';
 import { SPELWAARDEN } from './spelwaarden.js';
 import { IDEE, RIJ, TRAD, leesKracht } from './krachten.js';
@@ -31,6 +32,7 @@ export function leesDenkers() {
       rijen: [...rijen].map((c) => RIJ.indexOf(c)), kost, wild, of, kracht: leesKracht(code, jaar), code, waarom,
       geboren: jaar, overleden: ovl === '' ? null : Number(ovl), ca, plaats, werk, werkjaar, begrip, kernidee, uitleg,
       kenmerk: kenmerk ? kenmerk.split(' ') : [], meester: meester ? Number(meester) : null, stroming,
+      citaat: '', bron: '', vraag: '', ...CITATEN[id],
     };
   });
 }
@@ -64,7 +66,7 @@ export const LEVENSWERKEN = [
   { naam: 'De Metafysicus', tekst: 'Denkers met {M} in hun kosten', kaart: kost(4), trap: [[4, 3], [6, 6]], beeld: 'M' },
   { naam: 'De Stem van het Volk', tekst: 'Denkers met minder dan 4 punten', kaart: (k) => k.vp < 4, trap: [[5, 3], [7, 6]], beeld: 'punt' },
   { naam: 'Kroniekschrijver', tekst: 'Denkers met Citeer in hun kracht', kaart: citeert, per: 2, beeld: 'citaat' },
-  { naam: 'Vrij Onderzoek', tekst: 'Denkers met Onderzoek, Kritiek of Navolging als kracht', kaart: onderzoekt, per: 2, beeld: 'onderzoek' },
+  { naam: 'Vrij Onderzoek', tekst: 'Denkers met Out of the box denken, Kritiek of Navolging als kracht', kaart: onderzoekt, per: 2, beeld: 'onderzoek' },
   { naam: 'De Boekenplank', tekst: 'Denkers met minstens 4 {boek}', tel: (q) => alle(q).filter((x) => x.e >= 4).length, per: 1, beeld: 'boek' },
   { naam: 'Bibliothecaris', tekst: 'Denkers met minstens 1 {boek}', tel: (q) => alle(q).filter((x) => x.e > 0).length, trap: [[7, 3], [9, 6]], beeld: 'boek' },
   { naam: 'Universeel Genie', tekst: 'Denkers in je kortste rij', tel: (q) => Math.min(q.rijen[0].length, q.rijen[1].length, q.rijen[2].length), per: 2, beeld: 'rijen' },
@@ -78,7 +80,7 @@ export const LEVENSWERKEN = [
   { naam: 'Tijdgenoten', tekst: 'Denkers geboren in 1900 of later', kaart: (k) => k.maat >= 1900, trap: [[4, 3], [6, 6]], beeld: 'nieuw' },
 ];
 
-// Paradigmaverschuivingen: twee per tegel (voorkant en achterkant).
+// Denkrichtingen: twee per tegel (voorkant en achterkant).
 export const DOELEN = [
   { naam: 'De Leeskring', tekst: 'Denkers in {r0}', tel: 'rij', x: 0 },
   { naam: 'De Leeszaal', tekst: '{boek} in {r0}', tel: 'boekenRij', x: 0 },

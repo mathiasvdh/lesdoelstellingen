@@ -1,6 +1,6 @@
 # Kaartteksten
 
-In `kaartteksten.xlsx` staan alle teksten op de kaarten van De Academie: 170 denkers, 26 levenswerken en 16 paradigmaverschuivingen. Pas je een tekst aan en laad je het bestand hier op, dan komt je tekst in het spel. Kosten, punten en spelregels blijven gelijk.
+In `kaartteksten.xlsx` staan alle teksten op de kaarten van De Academie: 170 denkers, 26 levenswerken en 16 denkrichtingen. Pas je een tekst aan en laad je het bestand hier op, dan komt je tekst in het spel. Kosten, punten en spelregels blijven gelijk.
 
 ## Zo doe je het
 

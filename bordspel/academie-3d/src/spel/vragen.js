@@ -230,7 +230,7 @@ export function beschrijf(R, z, d) {
       ja('Kaarten verdelen');
     } else {
       const k = d.op;
-      V.kop = d.soort === 'gooi' ? 'Doe je het onderzoek?' : k.na !== undefined ? 'Zoek je navolging?' : 'Geef je kritiek?';
+      V.kop = d.soort === 'gooi' ? 'Denk je out of the box?' : k.na !== undefined ? 'Zoek je navolging?' : 'Geef je kritiek?';
       V.uitleg = `${d.soort === 'gooi' ? `Je zoekt een {${IDEETEKEN[k.t]}}` : `De bovenste kaart moet een denker zijn die ${k.na !== undefined ? `na ${jaartal(k.na)}` : `voor ${jaartal(k.voor)}`} geboren is`}. Lukt het, dan levert dat ook een andere speler iets op.`;
       ja('Ja, proberen');
     }
