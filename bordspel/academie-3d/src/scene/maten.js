@@ -27,4 +27,5 @@ export const KLEUR = {
   speler: ['#d8402f', '#2456b8', '#e0a01b', '#2e8b57', '#8d4bb8'],
   papier: '#fbfaf5',
   inkt: '#17303a',
+  kan: '#ffd43b', // wat je kan kiezen, zoals --kan in stijl.css
 };

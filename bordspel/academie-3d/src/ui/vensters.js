@@ -6,7 +6,7 @@ import { MAKERS } from './iconenlijst.js';
 import { NIVEAUS } from '../spel/computer.js';
 import { eindscore, winnaars } from '../engine/motor.js';
 import { doeltegel, grotekaart, leestekst, levenswerk, pasKaart } from './kaart.js';
-import { BORDNAAM } from '../scene/bordstijlen.js';
+import { BORDNAAM, STANDAARDBORD } from '../scene/bordstijlen.js';
 import { portret } from './portret.js';
 import { dier, prent } from './beelden.js';
 import { kanVoorlezen, leesVoor, zwijg } from '../audio/stem.js';
@@ -217,7 +217,7 @@ export function instellingen(I, wijzig, { inSpel = false, uit = false, online = 
     if (uitslag === 'nee') { vinkBord(bordnu); bordnieuws.textContent = geenBord(BORDNAAM[nr]); return; }
     bordnieuws.textContent = bordzin; opzij();
   };
-  const borden = el('fieldset', {}, el('legend', {}, 'Bord'), el('div.kaartkeuze.borden', {}, [1, 2, 3, 0].map((nr) => el('label.keuzekaart', {}, el('input', { type: 'radio', name: 'bord', value: nr, checked: I.bord === nr, onchange: () => kiesBord(nr) }), el('span.keuze-in', {}, prent(`bord:${nr}`), el('b', {}, BORDNAAM[nr]))))), bordnieuws);
+  const borden = el('fieldset', {}, el('legend', {}, 'Bord'), el('div.kaartkeuze.borden', {}, [STANDAARDBORD, ...[1, 2, 3, 0].filter((nr) => nr !== STANDAARDBORD)].map((nr) => el('label.keuzekaart', {}, el('input', { type: 'radio', name: 'bord', value: nr, checked: I.bord === nr, onchange: () => kiesBord(nr) }), el('span.keuze-in', {}, prent(`bord:${nr}`), el('b', {}, BORDNAAM[nr]))))), bordnieuws);
   const v = venster('Instellingen', [
     online ? el('div.codekaart.klein', {}, el('span', {}, 'Code van dit spel'), el('b', { 'aria-label': online.code.split('').join(' ') }, online.code), el('small', {}, 'Viel iemand weg? Met deze code komt die weer binnen.')) : null,
     borden,

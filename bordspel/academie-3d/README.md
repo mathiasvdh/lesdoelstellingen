@@ -42,7 +42,7 @@ Verander je spelwaarden, dan kloppen de metingen in `sim/uitslagen/` niet meer. 
 
 ## Het bord
 
-Bij Instellingen kiest elke speler een bord: Drie plekken, Schetsboek, Stof en papier of Effen. Welk bord iemand ziet die niets koos, staat bij `STANDAARDBORD` in `src/scene/bordstijlen.js`. Daar staat ook hoe een lege plaats eruitziet. Met `?bord=0`, `1`, `2` of `3` achter het adres toon je een bord zonder de keuze te bewaren. De beelden en de uitleg staan in `../voorstellen-bord/`.
+Bij Instellingen kiest elke speler een bord: Schetsboek, Drie plekken, Stof en papier of Effen. Welk bord iemand ziet die niets koos, staat bij `STANDAARDBORD` in `src/scene/bordstijlen.js`. Daar staat ook hoe een lege plaats eruitziet. Met `?bord=0`, `1`, `2` of `3` achter het adres toon je een bord zonder de keuze te bewaren. De beelden en de uitleg staan in `../voorstellen-bord/`.
 
 De geschilderde borden zitten in `../app/bord/`. `npm run build` zet het standaardbord in de app zelf. De andere worden pas opgehaald als iemand ze kiest. Met `npm run build -- --met-borden --uit proef.html` krijg je een los bestand waar alle borden in zitten.
 

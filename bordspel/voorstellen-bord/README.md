@@ -2,13 +2,13 @@
 
 ![De vier borden naast elkaar](vergelijking.webp)
 
-Elke speler kiest zelf een bord bij Instellingen. **Drie plekken** is de standaard. Alle beelden tonen hetzelfde spel, precies halverwege.
+Elke speler kiest zelf een bord bij Instellingen. **Schetsboek** is de standaard. Alle beelden tonen hetzelfde spel, precies halverwege.
 
 De treden, de plaatsen, de stenen, de stapel en de open kaarten staan op elk bord op dezelfde plek. Ook de kleur van een rij blijft dezelfde, want die staat op de kaarten, in de Denkersgids en in de uitleg. Bij de drie geschilderde borden ligt een tekening van het hele bord over de treden, het plein en de Bibliotheek. De vier achtergronden zijn overschilderd, met dezelfde vormen.
 
 Met `?bord=0`, `1`, `2` of `3` achter het adres zie je een bord zonder je keuze te wijzigen.
 
-## 1. Drie plekken (standaard)
+## 1. Drie plekken
 
 | Leeg, De Oudheid | Halverwege, De Oudheid |
 |---|---|
@@ -18,11 +18,11 @@ Met `?bord=0`, `1`, `2` of `3` achter het adres zie je een bord zonder je keuze 
 
 **Idee.** Het bord is één schilderij: een leeszaal, een schrijfatelier en een zuilengang met uitzicht op zee, die achter de kaarten doorlopen.
 **Rij en traditie.** De vloeren zijn van notenhout, lichte eik en koele steen en nooit in de kleur van een portret, en elke rij heeft een eigen naambord: een boek, een vel of een tekstballon.
-**Grootte en snelheid.** Dit bord zit in de app, die daardoor van 3,9 naar 4,3 MB gaat, en het tekent 12 procent trager dan het effen bord.
+**Grootte en snelheid.** Wie dit bord kiest, haalt 0,2 MB op, en het tekent 12 procent trager dan het effen bord.
 
 **Nog zwak.** Het blijft het drukste van de vier. Op een gsm zie je van de zaal, het atelier en de tuin enkel de grote vormen.
 
-## 2. Schetsboek
+## 2. Schetsboek (standaard)
 
 | Leeg, De Oudheid | Halverwege, De Oudheid |
 |---|---|
@@ -30,11 +30,11 @@ Met `?bord=0`, `1`, `2` of `3` achter het adres zie je een bord zonder je keuze 
 | **Halverwege, De Moderne Tijd** | **Gsm** |
 | ![Halverwege in De Moderne Tijd](bord-2-modern.webp) | ![Liggende gsm](bord-2-gsm.webp) |
 
-**Idee.** Het bord is een gevouwen blad uit een schetsboek, met in de hoek van elke lege plaats een andere potloodschets, zodat de kleur in de denkers, de ideeën en de boeken zit.
+**Idee.** Het bord is een gevouwen blad uit een schetsboek, met in de hoek van elke lege plaats een andere potloodschets met een vleugje verf, zodat de volle kleur in de denkers, de ideeën en de boeken zit.
 **Rij en traditie.** Elke rij heeft een heel bleke tint en eigen lijnen: staand bij Lezen, liggend bij Schrijven en rond bij Spreken.
-**Grootte en snelheid.** Wie dit bord kiest, haalt 0,3 MB op, en het tekent 15 procent trager dan het effen bord.
+**Grootte en snelheid.** Dit bord zit in de app, die daardoor van 3,9 naar 4,3 MB gaat, en het tekent 15 procent trager dan het effen bord.
 
-**Nog zwak.** Het is potlood en wijkt dus het verst af van de waterverf op de kaarten. De schetsen zie je op een gsm amper.
+**Nog zwak.** Het is potlood en wijkt dus het verst af van de waterverf op de kaarten. Schrijven en Spreken verschillen maar weinig van tint: je herkent ze aan de lijnen, de schetsen en het naambord.
 
 ## 3. Stof en papier
 

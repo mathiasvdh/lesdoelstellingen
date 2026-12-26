@@ -220,10 +220,7 @@ export class Wereld {
     return this.vak([new THREE.Vector3(LINKS + 0.12, y + 0.02, z + 0.9), new THREE.Vector3(plekX(0) - PLAAT.b / 2 - 0.12, y + 1.3, z - 0.55)]);
   }
 
-  vakSteen(i) {
-    const p = this.bieb.stenen[i].m.position;
-    return this.vak([new THREE.Vector3(p.x - 0.34, p.y - 0.3, p.z + 0.32), new THREE.Vector3(p.x + 0.34, p.y + 0.36, p.z - 0.32)]);
-  }
+  vakSteen(i) { return this.vak(this.bieb.hoeken(i)); }
 
   vakOpen(i) {
     const x = kaartX(i < 3 ? i + 1 : 0);

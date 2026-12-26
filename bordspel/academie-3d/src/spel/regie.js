@@ -113,7 +113,8 @@ export class Regie {
         let van;
         if (e.van === 'bib') { const j = z.bib.indexOf(e.z); van = this.mid(w.vakSteen(Math.max(0, j))); g.speel('steen'); } else van = bij ? this.slot(e.p, bij[1], bij[2]) : this.mid(w.vakSteen(2));
         pasToe(z, e);
-        if (e.van === 'bib') w.bieb.toonStenen(z.bib);
+        // De andere stenen schuiven naar het midden. De knoppen gaan mee.
+        if (e.van === 'bib') { w.bieb.toonStenen(z.bib); s.plaats(); }
         w.vuil = true; s.toonTafel();
         await Promise.all(Array.from({ length: e.n }, (_, j) => this.vlieg(munt(e.t, { stil: true }), van, s.midden(s.ideePlek(e.p, e.t)), 460 + j * 90)));
         g.speel('idee', e.t);

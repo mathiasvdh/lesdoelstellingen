@@ -8,7 +8,9 @@ import { tekenKaart, tekenRug, tekenZijde, textuur } from './plaat.js';
 import { verloop } from './tijd.js';
 
 const STEEN = 0.6;
-const steenX = (i) => BAK.x + (i - 2) * 0.76;
+const LAAG = STEEN / 2 + 0.05; // hoogte van het midden van een steen in de bak
+const LICHT = 0.16; // zoveel hoger ligt een steen die je kan kiezen
+const steenX = (i, n = 5) => BAK.x + (i - (n - 1) / 2) * 0.76;
 
 export class Bieb {
   constructor({ klok, R, beeld }) {
@@ -18,13 +20,19 @@ export class Bieb {
     this.zijMat = [0, 1, 2, 3, 4, 5].map((t) => new THREE.MeshStandardMaterial({ map: textuur(128, 128, (c, b) => tekenZijde(c, b, t)), roughness: 0.5 }));
     for (const m of this.zijMat) { m.emissive.set('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = 0.2; }
     this.geo = new RoundedBoxGeometry(STEEN, STEEN, STEEN, 2, 0.07);
+    // Een steen die je kan kiezen, licht zelf op: een gele rand en een donkere lijn, zoals bij de andere plaatsen.
+    // Elke rand is een iets grotere steen waarvan je enkel de achterkant ziet.
+    const rand = [[KLEUR.kan, 0.055], [KLEUR.inkt, 0.085]].map(([kleur, d]) => [new RoundedBoxGeometry(STEEN + 2 * d, STEEN + 2 * d, STEEN + 2 * d, 2, 0.07 + d), new THREE.MeshBasicMaterial({ color: kleur, side: THREE.BackSide })]);
     this.stenen = [0, 1, 2, 3, 4].map((i) => {
       const m = new THREE.Mesh(this.geo, this.materialen(0, i));
       m.castShadow = true; m.receiveShadow = true;
-      m.position.set(steenX(i), STEEN / 2 + 0.05, BAK.z);
+      const licht = new THREE.Group(); licht.visible = false;
+      for (const [geo, mat] of rand) licht.add(new THREE.Mesh(geo, mat));
+      m.add(licht);
       this.groep.add(m);
-      return { m, in: true, t: 0 };
+      return { m, licht, plek: new THREE.Vector3(), t: 0 };
     });
+    this.toonStenen([0, 0, 0, 0, 0]);
     this.kaartGeo = new THREE.PlaneGeometry(KAART.b, KAART.h);
     this.rug = textuur(300, 420, (c, b, h) => tekenRug(c, b, h, () => { tekenRug(c, b, h); this.rug.needsUpdate = true; }));
     this.kaartMat = new Map();
@@ -102,24 +110,36 @@ export class Bieb {
     return [a[z], a[rest[0]], a[t], a[rest[4]], a[t], a[rest[2]]];
   }
 
-  // bib: lijst zijden in de Bibliotheek. Toont stenen op volgorde; de rest staat op de trap.
+  // bib: lijst zijden in de Bibliotheek. Toont de stenen op volgorde, in het midden van de bak; de rest staat op de trap.
+  // De knoppen op het scherm volgen de stenen: roep hierna scherm.plaats() op.
   toonStenen(bib) {
     this.stenen.forEach((s, i) => {
-      const er = i < bib.length;
-      s.m.visible = true;
-      s.in = er;
-      if (er) {
+      s.licht.visible = false;
+      if (i < bib.length) {
         s.t = bib[i];
         s.m.material = this.materialen(bib[i], i);
-        s.m.position.set(BAK.x + (i - (bib.length - 1) / 2) * 0.76, STEEN / 2 + 0.05, BAK.z);
+        s.plek.set(steenX(i, bib.length), LAAG, BAK.z);
         s.m.rotation.set(0, 0, 0); s.m.scale.setScalar(1);
       } else {
         // Gebruikte stenen staan op de trap van de toren, links en rechts van de glijbaan.
         const hoek = (Math.PI / 180) * [30, -30, 47, -47, 64][i - bib.length];
-        s.m.position.set(TOREN.x + 1.48 * Math.sin(hoek), 0.16 + STEEN * 0.21, TOREN.z + 1.48 * Math.cos(hoek));
+        s.plek.set(TOREN.x + 1.48 * Math.sin(hoek), 0.16 + STEEN * 0.21, TOREN.z + 1.48 * Math.cos(hoek));
         s.m.scale.setScalar(0.42); s.m.rotation.set(0, hoek, 0);
       }
+      s.m.position.copy(s.plek);
     });
+  }
+
+  // Laat de stenen oplichten die je nu kan kiezen (kan: hun plaatsen in de Bibliotheek). Ze komen ook een eindje omhoog.
+  lichtOp(kan) {
+    this.stenen.forEach((s, i) => { s.licht.visible = kan.includes(i); s.m.position.copy(s.plek); if (s.licht.visible) s.m.position.y += LICHT; });
+  }
+
+  // De acht hoeken van een steen, om er een knop precies rond te leggen. Ook tijdens het rollen gaat het om de vaste plaats.
+  hoeken(i) {
+    const { plek, licht, m } = this.stenen[i];
+    const h = (STEEN / 2) * m.scale.x; const y = plek.y + (licht.visible ? LICHT : 0);
+    return [-h, h].flatMap((a) => [-h, h].flatMap((b) => [-h, h].map((c) => new THREE.Vector3(plek.x + a, y + b, plek.z + c))));
   }
 
   // Alle stenen rollen uit de toren.
@@ -127,8 +147,7 @@ export class Bieb {
     const K = this.klok;
     this.toonStenen(bib);
     await Promise.all(bib.map((t, i) => {
-      const s = this.stenen[i].m;
-      const doel = s.position.clone();
+      const { m: s, plek: doel } = this.stenen[i];
       const start = new THREE.Vector3(TOREN.x + (i - 2) * 0.12, 0.7, TOREN.z + 1.1);
       const dr = 2 + (i % 3);
       return K.loop(820 + i * 70, (q) => {
