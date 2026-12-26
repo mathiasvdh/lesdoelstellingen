@@ -72,9 +72,6 @@ export const BLADEN = [
     { k: 'naam', kop: 'Naam', waar: KAART, max: 36, moet: true, breed: 27 },
     { k: 'kort', kop: 'Korte naam', waar: 'op het bord en in je hand', max: 18, breed: 19 },
     { k: 'plaats', kop: 'Geboorteplaats', waar: KAART, max: 50, breed: 27 },
-    { k: 'citaat', kop: 'Citaat', waar: KAART, max: 100, breed: 40 },
-    { k: 'bron', kop: 'Bron van het citaat', waar: GIDS, max: 90, breed: 36 },
-    { k: 'vraag', kop: 'Vraag', waar: KAART, max: 70, breed: 34 },
     { k: 'begrip', kop: 'Kernbegrip', waar: KAART, max: 36, moet: true, breed: 25 },
     { k: 'kernidee', kop: 'Kernidee', waar: KAART, max: 120, moet: true, breed: 44 },
     { k: 'uitleg', kop: 'Uitleg', waar: GIDS, max: 350, moet: true, breed: 66 },
@@ -113,7 +110,7 @@ const sleutelVan = (soort, nr) => (soort === 'denkers' ? NRS.denkers.find((id) =
 // Alle teksten van een set, per soort en per kaart.
 export function teksten(R) {
   return {
-    denkers: Object.fromEntries(R.kaarten.map((k) => [k.id, { naam: k.naam, kort: korteNaam(k), plaats: k.plaats, citaat: k.citaat, bron: k.bron, vraag: k.vraag, begrip: k.begrip, kernidee: k.kernidee, uitleg: k.uitleg, stroming: k.stroming, werk: k.werk, werkjaar: k.werkjaar, waarom: k.waarom, kracht: krachtTekst(k.kracht) }])),
+    denkers: Object.fromEntries(R.kaarten.map((k) => [k.id, { naam: k.naam, kort: korteNaam(k), plaats: k.plaats, begrip: k.begrip, kernidee: k.kernidee, uitleg: k.uitleg, stroming: k.stroming, werk: k.werk, werkjaar: k.werkjaar, waarom: k.waarom, kracht: krachtTekst(k.kracht) }])),
     levenswerken: Object.fromEntries(R.bonussen.map((b) => [b.sleutel, { naam: b.naam, tekst: b.tekst }])),
     doelen: Object.fromEntries(R.doelen.map((d) => [d.sleutel, { naam: d.naam, tekst: d.tekst }])),
   };
@@ -351,7 +348,7 @@ export function vergelijk(boek, eigen, start = eigen) {
       letop.push(...(lang.length > 3 ? [samen(lang, `meer tekens dan ${past}`)] : lang.map((y) => `${y.plek}: ${y.n} tekens, meer dan ${past}`)));
       if (geleegd >= 10) letop.push(`${blad.naam}, kolom ${x.kop}: ${geleegd} teksten zijn nu leeg. Ze verdwijnen uit het spel.`);
     }
-    if (scheef.length) fouten.push(`${blad.naam}, ${scheef.length === 1 ? `kolom ${scheef[0][0]}: ${scheef[0][1]} teksten` : `kolommen ${opsom(scheef.map(([k]) => k), 12)}: teksten`} staan bij een andere kaart dan eerst. ${scheef.length === 1 ? 'Is deze kolom apart gesorteerd' : 'Zijn deze kolommen gesorteerd zonder de kolom Nr'}, of is er een cel verwijderd waardoor de rest opschoof? Maak dat ongedaan of begin opnieuw van het vorige bestand. Het hele blad sorteren mag wel, met de kolom Nr erbij. Wil je teksten zelf verwisselen, doe er dan hoogstens vier per bestand.`);
+    if (scheef.length) fouten.push(`${blad.naam}, ${scheef.length === 1 ? `kolom ${scheef[0][0]}: ${scheef[0][1]} teksten` : `kolommen ${opsom(scheef.map(([k]) => k), 9)}: teksten`} staan bij een andere kaart dan eerst. ${scheef.length === 1 ? 'Is deze kolom apart gesorteerd' : 'Zijn deze kolommen gesorteerd zonder de kolom Nr'}, of is er een cel verwijderd waardoor de rest opschoof? Maak dat ongedaan of begin opnieuw van het vorige bestand. Het hele blad sorteren mag wel, met de kolom Nr erbij. Wil je teksten zelf verwisselen, doe er dan hoogstens vier per bestand.`);
   }
   // Enkel het echte blad telt. Staat er op een kopie werk dat daar niet op staat, dan zou dat verloren gaan.
   for (const [x, b] of kopieen) {

@@ -1,12 +1,13 @@
 // Eigen teksten op de kaarten, los van hoe het spel werkt.
 //
-// De basisteksten staan in denkers.js, citaten.js, spelwaarden.js, set.js en tekst.js. Wat via de Excel veranderd is, staat in
+// De basisteksten staan in denkers.js, spelwaarden.js, set.js en tekst.js. Wat via de Excel veranderd is, staat in
 // eigen-teksten.json en gaat voor. Enkel de velden hieronder kunnen veranderen. Kosten, punten, rijen, jaren en wat
-// een kracht doet, komen altijd uit de basis. De Excel maken en inlezen gebeurt in gereedschap/kaartteksten.mjs.
+// een kracht doet, komen altijd uit de basis. Citaat, vraag, aanloop en bron staan in citaten.json, niet in de Excel.
+// De Excel maken en inlezen gebeurt in gereedschap/kaartteksten.mjs.
 import eigen from './eigen-teksten.json' with { type: 'json' };
 import { kortUit } from './namen.js';
 
-const DENKER = ['naam', 'kort', 'plaats', 'citaat', 'bron', 'vraag', 'begrip', 'kernidee', 'uitleg', 'stroming', 'werk', 'werkjaar', 'waarom'];
+const DENKER = ['naam', 'kort', 'plaats', 'begrip', 'kernidee', 'uitleg', 'stroming', 'werk', 'werkjaar', 'waarom'];
 const TEGEL = ['naam', 'tekst'];
 const neem = (t, velden) => Object.fromEntries(velden.filter((v) => typeof t?.[v] === 'string').map((v) => [v, t[v]]));
 

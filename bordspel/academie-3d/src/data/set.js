@@ -1,9 +1,13 @@
 // Regelset van De Academie: 170 denkers, 26 levenswerken, 16 denkrichtingen op 8 tegels.
 import { maakSet } from '../engine/motor.js';
-import { CITATEN } from './citaten.js';
+import CITATEN from './citaten.json' with { type: 'json' };
 import { DENKERS } from './denkers.js';
 import { SPELWAARDEN } from './spelwaarden.js';
 import { IDEE, RIJ, TRAD, leesKracht } from './krachten.js';
+
+// Per denker een citaat, een vraag en een aanloop bij de kracht, met de bron en het soort citaat. In het bestand staat ook
+// de herkomst van de Nederlandse tekst. Die is enkel voor wie de citaten nakijkt en gaat niet mee naar het spel.
+const BIJ = new Map(CITATEN.map(({ nr, citaat, vraag, aanloop, bron, soort }) => [nr, { citaat, vraag, aanloop, bron, soort }]));
 
 export function leesDenkers() {
   const spel = new Map(SPELWAARDEN.trim().split('\n').map((l) => l.split('|')).map((x) => [x[0], x]));
@@ -11,6 +15,7 @@ export function leesDenkers() {
     const [id, naam, geb, ovl, ca, plaats, werk, werkjaar, begrip, kernidee, uitleg, kenmerk, meester, stroming] = regel.split('|');
     const g = spel.get(id);
     if (!g) throw new Error(`Geen spelwaarden voor ${naam}`);
+    if (!BIJ.has(Number(id))) throw new Error(`Geen citaat voor ${naam}`);
     const [, trad, rijen, kosten, vp, cap, code, waarom] = g;
     const kost = [0, 0, 0, 0, 0];
     let wild = 0;
@@ -31,8 +36,7 @@ export function leesDenkers() {
       id: Number(id), naam, vp: Number(vp), cap: Number(cap), trad: TRAD.indexOf(trad), maat: jaar,
       rijen: [...rijen].map((c) => RIJ.indexOf(c)), kost, wild, of, kracht: leesKracht(code, jaar), code, waarom,
       geboren: jaar, overleden: ovl === '' ? null : Number(ovl), ca, plaats, werk, werkjaar, begrip, kernidee, uitleg,
-      kenmerk: kenmerk ? kenmerk.split(' ') : [], meester: meester ? Number(meester) : null, stroming,
-      citaat: '', bron: '', vraag: '', ...CITATEN[id],
+      kenmerk: kenmerk ? kenmerk.split(' ') : [], meester: meester ? Number(meester) : null, stroming, ...BIJ.get(Number(id)),
     };
   });
 }

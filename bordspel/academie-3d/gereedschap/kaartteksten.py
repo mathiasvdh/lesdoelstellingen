@@ -217,7 +217,6 @@ def uitleg(wb, ws, d, f, anders, lang, leeg):
             ('Plak je tekst uit Word? Dubbelklik eerst in de cel en plak dan pas. Anders komt elke alinea in een andere rij.', 2),
             ('Een kracht blijft hetzelfde doen, ook met een andere tekst. Laat de woorden Citeer, Out of the box denken, Kritiek en Navolging staan: twee levenswerken verwijzen ernaar.', 2),
             ('Leefjaren, traditie en kenmerken liggen vast, want het spel telt ermee. Ook wie leerling van wie was, kan je hier niet aanpassen.', 2),
-            ('Staat er een citaat, dan komt dat groot op de kaart, met de vraag eronder. Zonder citaat staat de kernidee groot. De bron van het citaat lees je in de Denkersgids.', 2),
             ('Laat je een korte naam leeg, dan maakt het spel er zelf een uit de naam.', 1),
             ('Eigen notities zet je in de eerste lege kolom rechts. Ze komen niet in het spel en staan niet in het nieuwe bestand. Op GitHub kan iedereen dit bestand openen: zet er geen namen van leerlingen in.', 3),
         ]),
