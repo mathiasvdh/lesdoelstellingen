@@ -23,6 +23,7 @@ Je kan het bestand ook aan Claude geven, in het gesprek over het spel, met de vr
 - Laad je een ouder bestand op, dan tellen enkel de teksten die je daarin veranderd hebt (geel of oranje). Waar een cel wit is, blijft de tekst die nu in het spel staat.
 - Een oude tekst terug? Klik op `kaartteksten.xlsx` en dan op **History**, en haal een vroegere versie op. Kopieer de tekst naar het bestand van nu. Wil je alles uit die versie terug, kies er dan op het blad *Zo werkt het* bij "Dit komt in het spel" voor "Alle cellen van dit bestand", en laad ze op. Staat die keuze er niet, neem dan de versie erboven.
 - Iedereen kan deze map bekijken. Zet dus geen namen van leerlingen in het bestand.
+- Het citaat, de vraag, de schuine zin bij de kracht en de bron staan niet in de Excel. Je vindt ze in `../academie-3d/src/data/citaten.json`.
 - De voorbeeldkaart op het blad *Zo werkt het* en de schermbeelden in de leerlingenhandleiding tonen de oorspronkelijke teksten.
 
 ## Voor wie met de broncode werkt

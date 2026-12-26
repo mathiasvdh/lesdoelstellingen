@@ -1,5 +1,6 @@
 // Maakt ../playtest/handleiding-leerlingen.html: de speelhandleiding voor leerlingen, op scherm en als afdruk op A4.
-// Getallen, krachten en ronden komen uit het spel, de schermbeelden uit handleiding/beelden.cjs.
+// Getallen, krachten en ronden komen uit het spel, de schermbeelden uit handleiding/beelden.cjs, de bronnen van de
+// citaten uit src/data/citaten.json.
 // Gebruik: node gereedschap/handleiding.mjs   (UIT=<bestand> voor een proefversie)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -7,6 +8,9 @@ import { PAD } from '../src/ui/iconen.js';
 import { BEURTEN, BOEKKOST, DOELPUNTEN, OPBRENGST, RUIL } from '../src/engine/motor.js';
 import { IDEENAAM, IDEESYMBOOL, IDEETEKEN, KLEUR, RIJNAAM, RONDENAAM, TRADBIJ, TRADTEKEN, TRADUITLEG } from '../src/data/tekst.js';
 import { NIVEAUS } from '../src/spel/computer.js';
+import { korteNaam } from '../src/data/namen.js';
+import { maakAcademie } from '../src/data/set.js';
+import { metTeksten } from '../src/data/teksten.js';
 
 const hier = (p) => new URL(p, import.meta.url);
 const vraag = createRequire(import.meta.url);
@@ -41,6 +45,11 @@ const legende = (xs) => `<ol class="legende">${xs.map(([kop, t]) => `<li><b>${ko
 
 const niveaus = NIVEAUS.map((n) => `${n.naam} (${n.graad})`).join(', ').replace(/, ([^,]*)$/, ' of $1');
 const wanneer = { bruin: 'Bruin', wit: 'Wit', roze: 'Roze', blauw: 'Groenblauw', geel: 'Geel' };
+
+// Waar elk citaat vandaan komt, alfabetisch op de korte naam die op de kaarten staat.
+const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const bronnen = metTeksten(maakAcademie()).kaarten.map((k) => [korteNaam(k), k]).sort((a, b) => a[0].localeCompare(b[0], 'nl'))
+  .map(([naam, k]) => `<li><b>${esc(naam)}</b> ${esc(k.bron)}${k.soort === 'letterlijk' ? '' : ` <small>${esc(k.soort)}</small>`}</li>`);
 
 const css = readFileSync(hier('./handleiding/pagina.css'), 'utf8');
 const titelprent = `<img src="data:image/webp;base64,${b64(hier('../../prenten/titel.webp'))}" alt="">`;
@@ -126,7 +135,7 @@ ${legende([
     ['Jouw levenswerk.', 'Je persoonlijke doel, met je stand.'],
     ['Vraagteken.', 'Uitleg bij het scherm.'],
   ]).replace('class="legende"', 'class="legende kolommen"')}
-${tip('Geel omrand', 'Wat een gele rand heeft, kan je nu aanklikken. Ga met de muis over een kaart om ze groot te lezen. Op een gsm tik je op de kaart.')}
+${tip('Geel omrand', 'Wat een gele rand heeft, kan je nu aanklikken. Ga met de muis over een kaart om ze groot te lezen. Op een gsm tik je op de kaart. Klik je op een denker op tafel, dan lees je er meer over.')}
 </section>
 
 <section class="blad"><h2>4. Hoe het spel werkt</h2>
@@ -169,7 +178,7 @@ ${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen
     ['Rij.', 'In welke rij de denker past.'],
     ['Boeken.', 'Hoeveel boeken er op de kaart passen.'],
     ['Punten.', 'Die krijg je op het einde van het spel.'],
-    ['Citaat en vraag.', 'Een zin van deze denker, met een vraag voor jou. Niet elke kaart heeft een citaat.'],
+    ['Citaat en vraag.', 'Een bekende zin, met een vraag voor jou.'],
     ['Kernidee.', 'Waar deze denker voor staat.'],
     ['Kracht.', 'De kleur zegt wanneer ze werkt. Zie deel 7. In schuine letters lees je wat de kracht met de denker te maken heeft.'],
   ])}
@@ -228,6 +237,10 @@ ${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen
 <div><dt>Levenswerk</dt><dd>je eigen doel, voor het einde van het spel</dd></div>
 <div><dt>Wilde Idee</dt><dd>telt als elk idee dat je wil</dd></div>
 </dl></section>
+
+<section class="blad"><h2>Bronnen van de citaten</h2>
+<p>Op elke kaart staat een citaat. Hier lees je per denker waar het vandaan komt. Staat er niets achter, dan is het citaat letterlijk.</p>
+<ul class="bronnen">${bronnen.join('\n')}</ul></section>
 </main>
 </body>
 </html>

@@ -130,7 +130,6 @@ Wingspan heeft ook 6 vogels zonder kracht. In De Academie heeft elke denker een 
 | Tijdens Onderzoek | Tijdens de beurt |
 | Tussen beurten | Tijdgeest |
 | Bij Aanstelling | Bij aanstelling |
-| Paradigmaverschuiving | Denkrichting |
 | n.v.t. | Einde van de ronde |
 | n.v.t. | Einde van het spel |
 | Referentie | geciteerde kaart |

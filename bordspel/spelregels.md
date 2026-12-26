@@ -122,7 +122,7 @@ De kleur zegt wanneer een kracht werkt.
 | Groenblauw: Einde van de ronde | Werkt na de laatste beurt van elke ronde, voor de denkrichting geteld wordt. |
 | Geel: Einde van het spel | Levert op het einde van het spel extra punten op. |
 
-Kiest een andere speler een rij, dan werkt je Tijdgeest na de opbrengst en het ruilen, en voor de bruine krachten van die speler. Een idee uit een bruine kracht telt dus niet mee. Stelt een andere speler een denker aan, dan werkt je Tijdgeest na de witte kracht. Reageert je Tijdgeest op Out of the box denken, Kritiek of Navolging, dan werkt die meteen als het lukt.
+Kiest een andere speler een rij, dan werkt je Tijdgeest na de opbrengst en het ruilen, en voor de bruine krachten van die speler. Een idee uit een bruine kracht telt dus niet mee. Stelt een andere speler een denker aan, dan werkt je Tijdgeest na de witte kracht. Reageert je Tijdgeest op out of the box denken, kritiek of navolging, dan werkt die meteen als het lukt.
 
 Werkt de Tijdgeest van meer spelers tegelijk, dan begint de speler links van wie aan de beurt is.
 
@@ -282,6 +282,6 @@ Vijf levenswerken kijken naar het leven van een denker. Enkel wat bij Kenmerken 
 
 De punten op een kaart zeggen niets over hoe belangrijk een denker is. Ze houden het spel in evenwicht.
 
-Staat een zin tussen «», dan is het een citaat. De bron ervan lees je in de Denkersgids. Het kernidee is een samenvatting in eigen woorden. Bij elke kracht staat in schuine letters wat die met de denker te maken heeft.
+Op elke kaart staat een citaat tussen «». Waar het vandaan komt, lees je als je op de kaart klikt, en achteraan in de leerlingenhandleiding. Het kernidee is een samenvatting in eigen woorden. De schuine zin bij de kracht zegt wat die met de denker te maken heeft.
 
 Van veel denkers uit de oudheid en de middeleeuwen bestaat geen portret dat tijdens hun leven gemaakt is. Hun beeld is dan een verbeelding.

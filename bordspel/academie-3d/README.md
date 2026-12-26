@@ -28,7 +28,7 @@ Nodig: [Node.js](https://nodejs.org) (gemaakt en getest met versie 22).
 | Spelregels | `src/data/regels.js` |
 | Hoe sterk de computers spelen | `src/spel/computer.js` |
 | Rondleiding | `src/ui/rondleiding.js` |
-| Citaten, bronnen en vragen op de kaarten | `src/data/citaten.js` |
+| Citaat, vraag, aanloop en bron op de kaarten | `src/data/citaten.json`, met ook de herkomst van de Nederlandse tekst |
 | Tekeningen van de denkers | `../app/denkers/`, webp van 840 op 456 beeldpunten |
 | Andere prenten | `../prenten/`, met in `prenten.json` welk bestand waarbij hoort |
 

@@ -91,7 +91,13 @@ main { padding-bottom: 4rem; }
   .aantal { flex-wrap: wrap; justify-content: center; max-width: 3rem; font-size: 1.05rem; }
 }
 
-/* Afdruk: vijf bladen A4, elk over een onderwerp. */
+/* Bronnen van de citaten: een lange lijst, klein gezet in twee kolommen. */
+.bronnen { list-style: none; margin: .8rem 0 0; padding: 0; columns: 2; column-gap: 2rem; font-size: .92rem; line-height: 1.38; }
+.bronnen li { break-inside: avoid; margin: 0 0 .42rem; padding-left: .9rem; text-indent: -.9rem; }
+.bronnen small { color: var(--zacht); font-size: .92em; font-style: italic; white-space: normal; }
+@media (max-width: 720px) { .bronnen { columns: 1; } }
+
+/* Afdruk: vijf bladen A4, elk over een onderwerp, met daarna de bronnen. */
 @page { size: A4; margin: 11mm 13mm; }
 @media print {
   html { font-size: 12.9px; }
@@ -107,4 +113,5 @@ main { padding-bottom: 4rem; }
   table { margin-top: .5rem; } th, td { padding-block: .33rem; } .samen > p { max-width: none; }
   dl { margin-top: .3rem; column-gap: 1.6rem; } dl div { display: block; padding: .26rem 0; line-height: 1.32; } dt, dd { display: inline; } dt::after { content: ': '; } .tips li { margin-top: .4rem; }
   a { color: var(--inkt); text-decoration: none; }
+  .bronnen { columns: 2; font-size: .82rem; line-height: 1.24; column-gap: 1.6rem; margin-top: .5rem; } .bronnen li { margin-bottom: .17rem; }
 }

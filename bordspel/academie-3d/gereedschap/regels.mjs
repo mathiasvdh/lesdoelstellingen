@@ -167,14 +167,15 @@ const lijst = `# De Academie - De 170 denkers
 
 > Dit document komt rechtstreeks uit het spel (\`node gereedschap/regels.mjs\` in de map \`academie-3d\`). Pas het niet met de hand aan.
 
-De punten op een kaart zeggen niets over hoe belangrijk een denker is. Het kernidee is een samenvatting in eigen woorden. Een citaat staat tussen «», met de bron erbij.
+De punten op een kaart zeggen niets over hoe belangrijk een denker is. Het kernidee is een samenvatting in eigen woorden. Het citaat staat tussen «», met de bron en de soort erbij.
 
 ${R.kaarten.map((k) => `## ${k.naam}
 
 ${[
     `${`${jaren(k)}${k.plaats ? `, ${k.plaats}` : ''}`.replace(/\.$/, '')}.${k.werk ? ` Kernwerk: ${k.werk}${k.werkjaar ? ` (${k.werkjaar})` : ''}.` : ''}`,
-    k.citaat ? `- Citaat: «${k.citaat}» (${k.bron})` : null,
-    k.vraag ? `- Vraag: ${k.vraag}` : null,
+    `- Citaat: «${k.citaat}»`,
+    `- Bron: ${k.bron} Soort: ${k.soort}.`,
+    `- Vraag: ${k.vraag}`,
     `- **${k.begrip}**: ${k.kernidee}`,
     `- Traditie: ${TRADNAAM[k.trad]}. Rij: ${k.rijen.map((r) => RIJNAAM[r]).join(', ')}. Kost: ${kost(k)}. Punten: ${k.vp}. Boeken: ${k.cap}.`,
     k.kracht ? `- ${KLEUR[k.kracht.kl].naam}: ${p(krachtTekst(k.kracht))}` : '- Geen kracht.',

@@ -94,7 +94,7 @@ export const REGELS = [
   ] },
   { k: 'denkers', kop: 'Over de denkers', blokken: [
     'De punten op een kaart zeggen niets over hoe belangrijk een denker is. Ze houden het spel in evenwicht.',
-    'Staat een zin tussen «», dan is het een citaat. De bron ervan lees je in de Denkersgids. Het kernidee is een samenvatting in eigen woorden. Bij elke kracht staat in schuine letters wat die met de denker te maken heeft.',
+    'Op elke kaart staat een citaat tussen «». Waar het vandaan komt, lees je als je op de kaart klikt, en achteraan in de leerlingenhandleiding. Het kernidee is een samenvatting in eigen woorden. De schuine zin bij de kracht zegt wat die met de denker te maken heeft.',
     'Van veel denkers uit de oudheid en de middeleeuwen bestaat geen portret dat tijdens hun leven gemaakt is. Hun beeld is dan een verbeelding.',
   ] },
 ];
