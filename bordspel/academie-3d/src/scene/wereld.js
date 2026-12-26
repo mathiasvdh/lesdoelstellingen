@@ -7,6 +7,7 @@ import { Pion } from './pion.js';
 import { wolkTextuur } from './papier.js';
 import { Decor, SFEER, maakTerrassen, naamhoeken } from './toneel.js';
 import { prentMateriaal } from './borden.js';
+import { MEEST, VOL, begrens, verleg, verschuiving } from './zoom.js';
 import { BAK, DIEP, HELLING, KAART, LINKS, OPEN, PLAAT, RECHTS, TOREN, kaartX, plekX, rijY, rijZ } from './maten.js';
 
 const S = Math.sin(HELLING);
@@ -47,8 +48,12 @@ export class Wereld {
     this.camera.rotation.x = -HELLING;
     this.marge = { l: 0, r: 0, t: 0, b: 0 };
     this.kader = KADER.alles.slice();
+    this.zoom = VOL; // hoe ver de speler ingezoomd is en waar: zie zoom.js
+    this.zoomdoel = null; // waar een lopende beweging naartoe gaat
+    this.aangekomen = -Infinity; // wanneer de vorige beweging klaar was
     this.volgers = new Set();
     this.vuil = true;
+    this.richten = false; // de camera moet bij het volgende beeld opnieuw gericht worden
     this.licht = 0; // 0 tot 2: hoeveel het beeld lichter gemaakt werd omdat de computer niet volgt. Staat alles stil, dan is het scherp.
     this.beeldnr = 0;
 
@@ -127,9 +132,12 @@ export class Wereld {
     requestAnimationFrame(this.lus);
     const echt = nu - this.vorige; const dt = Math.min(100, echt); this.vorige = nu;
     if (this.klok.tik(dt)) this.vuil = true;
+    // Verandert enkel het zicht, dan blijven de schaduwen zoals ze zijn. Dat scheelt veel werk bij het zoomen.
+    const enkelZicht = this.richten && !this.vuil;
+    if (this.richten) this.richt();
     const druk = this.vuil;
     if (druk) this.laatst = nu;
-    if (druk) this.teken(true); else if (this.grof && nu - this.laatst > 160) this.teken(); // alles staat stil: nu scherp
+    if (druk) this.teken({ beweegt: true, schaduw: !enkelZicht }); else if (this.grof && nu - this.laatst > 160) this.teken(); // alles staat stil: nu scherp
     this.meet(druk, echt);
   }
 
@@ -155,11 +163,12 @@ export class Wereld {
     this.maatNu = m; this.maler.setPixelRatio(s); this.maler.setSize(this.b, this.h, false);
   }
 
-  teken(beweegt = false) {
+  // beweegt: er volgen nog beelden. schaduw: er is iets verschoven, dus de schaduwen kunnen anders vallen.
+  teken({ beweegt = false, schaduw = true } = {}) {
     this.vuil = false;
     this.zetMaat(beweegt && this.licht ? [1, 0.8, 0.65][this.licht] : 1);
     // Op een trage computer schuiven de schaduwen niet bij elk beeld mee.
-    this.beeldnr++; this.maler.shadowMap.needsUpdate = this.licht === 0 || !this.klok.bezig || this.beeldnr % (this.licht * 4) === 0;
+    this.beeldnr++; this.maler.shadowMap.needsUpdate = schaduw && (this.licht === 0 || !this.klok.bezig || this.beeldnr % (this.licht * 4) === 0);
     this.maler.render(this.scene, this.camera);
   }
 
@@ -168,8 +177,10 @@ export class Wereld {
     this.richt();
   }
 
-  // Zet de camera zo dat het kader precies in het vrije deel van het scherm past.
+  // Zet de camera zo dat het kader precies in het vrije deel van het scherm past, en vergroot dan het beeld als de speler
+  // inzoomt. De camera zelf komt niet dichter, zodat het bord er van dichtbij hetzelfde uitziet.
   richt() {
+    this.richten = false;
     const [l, r, o, t] = this.kader;
     const m = this.marge;
     const vb = Math.max(80, this.b - m.l - m.r); const vh = Math.max(80, this.h - m.t - m.b);
@@ -181,8 +192,11 @@ export class Wereld {
     const u = (l + r) / 2; const v = (o + t) / 2;
     // Midden van het kader naar het midden van het vrije vlak schuiven.
     const dx = (m.l + vb / 2 - this.b / 2) / schaal; const dy = (this.h / 2 - (m.t + vh / 2)) / schaal;
+    const maten = this.maten = { mx: m.l + vb / 2, my: m.t + vh / 2, vb, vh, bb: (r - l) * schaal, bh: (t - o) * schaal };
+    this.zoom = begrens(this.zoom, maten);
+    const { s } = this.zoom; const [px, py] = verschuiving(this.zoom, maten);
     cam.clearViewOffset();
-    cam.setViewOffset(this.b, this.h, -dx * schaal, dy * schaal, this.b, this.h);
+    cam.setViewOffset(this.b * s, this.h * s, px - dx * schaal * s, py + dy * schaal * s, this.b, this.h);
     const w0 = 0.7;
     cam.position.set(u, v * C + (D + w0) * S, -v * S + (D + w0) * C);
     cam.updateProjectionMatrix();
@@ -191,7 +205,41 @@ export class Wereld {
     for (const f of this.volgers) f();
   }
 
-  zetKader(naam) { this.kader = KADER[naam].slice(); }
+  // Een ander kader begint met het volledige beeld.
+  zetKader(naam) { if (naam !== this.kadernaam) { this.zoom = VOL; this.zoomdoel = null; } this.kadernaam = naam; this.kader = KADER[naam].slice(); }
+
+  // --- zoomen ---
+  // Alles loopt via zetZoom. De camera draait pas bij het volgende beeld, dus nooit meer dan een keer per beeld.
+  zetZoom(z) { this.zoom = begrens(z, this.maten); this.richten = true; }
+
+  // Vergroot tot s en legt wat op schermpunt `van` lag op `naar`: zie zoom.js. z: de stand waar dat van vertrekt. De vingers
+  // of de muis nemen het over, dus een lopende beweging stopt.
+  verleg(s, van, naar, z = this.zoom) { this.zoomdoel = null; this.zetZoom(verleg(z, s, van, naar, this.maten)); }
+
+  schuif(dx, dy) { this.verleg(this.zoom.s, [0, 0], [dx, dy]); }
+
+  // Een stap verder (1) of terug (-1) met de knoppen. Vier stappen gaan van het volledige beeld tot het dichtst.
+  zoomStap(kant) {
+    const z = this.zoomdoel || this.zoom; const k = Math.log(z.s) / Math.log(MEEST) * 4;
+    this.zoomNaar({ ...z, s: MEEST ** ((kant > 0 ? Math.floor(k + 1.05) : Math.ceil(k - 1.05)) / 4) }, 180);
+  }
+
+  heelBeeld() { if (this.zoom.s > 1 || this.zoomdoel) this.zoomNaar(VOL, 280); }
+
+  // Zo dicht mogelijk, met dit schermpunt in het midden van het vrije vlak.
+  vanDichtbij(punt) { this.zoomNaar(verleg(this.zoom, MEEST, punt, [this.maten.mx, this.maten.my], this.maten), 280); }
+
+  // Is het bord ingezoomd, of is het daarnaar op weg?
+  get dichtbij() { return (this.zoomdoel || this.zoom).s > 1; }
+
+  // Beweegt het bord vanzelf, of deed het dat net nog?
+  get beweegt() { return !!this.zoomdoel || performance.now() - this.aangekomen < 250; }
+
+  async zoomNaar(doel, duur) {
+    const van = this.zoom; const naar = this.zoomdoel = begrens(doel, this.maten);
+    await this.klok.loop(duur, (t) => { if (naar === this.zoomdoel) this.zetZoom({ s: van.s + (naar.s - van.s) * t, x: van.x + (naar.x - van.x) * t, y: van.y + (naar.y - van.y) * t }); }, verloop.inuit, 0, true);
+    if (naar === this.zoomdoel) { this.zoomdoel = null; this.aangekomen = performance.now(); }
+  }
 
   async kijk(naam, duur = 620) {
     const van = this.kader.slice(); const naar = KADER[naam] || KADER.alles;

@@ -24,7 +24,7 @@ import { winnaars } from './engine/motor.js';
 import { AVATARS, bordMislukt, denkervenster, doelvenster, doorgeven, einde, gids, hoofdmenu, instellingen, logboek, nieuwspel, over, regels, venster } from './ui/vensters.js';
 import { laadStijl } from './scene/borden.js';
 import { BORDNAAM, STANDAARDBORD } from './scene/bordstijlen.js';
-import { $, $$, bewaard, el, ico, leeg, opSite } from './ui/basis.js';
+import { $, $$, bewaard, el, gewoneMaat, ico, leeg, opSite } from './ui/basis.js';
 
 const BASIS = maakAcademie();
 const R = metTeksten(BASIS);
@@ -71,7 +71,7 @@ class App {
     return {
       menu: () => this.instellen(),
       logboek: () => logboek(this.regie.log, this.T.spelers),
-      uitleg: () => rondleiding(this.lagen, { lees: leesVoor }),
+      uitleg: () => { this.wereld.heelBeeld(); rondleiding(this.lagen, { lees: leesVoor }); },
       doel: (r) => doelvenster(R, this.regie.z, r, this.T.spelers, this.regie.wie),
       bekijk: (p) => this.bekijk(p),
       geluid: (n, x) => this.geluid.speel(n, x),
@@ -201,7 +201,7 @@ class App {
 
   // --- een spel ---
   verlaatMenu() {
-    this.inMenu = false; this.wereld.namen(false);
+    this.inMenu = false; this.wereld.namen(false); gewoneMaat();
     document.body.classList.remove('in-menu');
     $('.start')?.remove();
     if (this.beeldkwaliteit !== this.I.kwaliteit) { this.maakWereld(); this.pasIn(); }
@@ -536,7 +536,7 @@ class App {
   }
 
   // behalve: vensters die open mogen blijven.
-  sluitVensters(behalve = null) { for (const d of $$('#vensters dialog')) if (!behalve || !d.matches(behalve)) { if (d.open) d.close(); d.remove(); } }
+  sluitVensters(behalve = null) { for (const d of $$('#vensters dialog')) if (!behalve || !d.matches(behalve)) { if (d.open) d.close(); d.remove(); } gewoneMaat(); }
 
   async slot() {
     const gast = !this.T.s; // wie online meespeelde, heeft geen eigen motor
@@ -566,8 +566,9 @@ class App {
   }
 
   async bekijk(p) {
+    if (p !== this.regie.kijker) this.scherm.vanStenen();
     if (this.regie.bord !== p) await this.regie.toonBord(p);
-    if (this.scherm.kies) this.scherm.toonVraag();
+    if (this.scherm.kies) { this.scherm.toonVraag(); if (p === this.regie.kijker) this.scherm.toonKeuzes(); }
     else if (this.nakijken === this.sein) this.naspel();
   }
 }

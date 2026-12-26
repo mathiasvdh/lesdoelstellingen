@@ -123,7 +123,7 @@ ${tip('Strategie', 'Meer kaarten: meer keuze, maar minder ideeën om ze te betal
 </section>
 
 <section><h2>3. Wat staat er op het scherm?</h2>
-${beeld('scherm', 'Het spel tijdens een beurt, met genummerde onderdelen. De legende onder het beeld legt elk nummer uit.', [[1, 'ronde', 'o', 0, 2.9], [2, 'doelen', 'lo', 6, 2.9], [3, 'spelers', 'lo', 6, 2.9], [4, 'rij0', 'lb', -1.4, -0.4], [4, 'rij1', 'lb', -1.4, -0.4], [4, 'rij2', 'lb', -1.4, -0.4], [5, 'bieb', 'lb', 0.6, 5], [6, 'open', 'lb', 0.3, -0.6], [7, 'ideeen', 'lb', 0.4, -0.2], [8, 'hand', 'lb', 5.8, 4], [9, 'werken', 'lb', 0.2, 0], [10, 'vraagteken', 'o', 0, 2.9]])}
+${beeld('scherm', 'Het spel tijdens een beurt, met genummerde onderdelen. De legende onder het beeld legt elk nummer uit.', [[1, 'ronde', 'o', 0, 2.9], [2, 'doelen', 'lo', 6, 2.9], [3, 'spelers', 'lo', 6, 2.9], [4, 'rij0', 'lb', -1.4, -0.4], [4, 'rij1', 'lb', -1.4, -0.4], [4, 'rij2', 'lb', -1.4, -0.4], [5, 'bieb', 'lb', 0.6, 5], [6, 'open', 'lb', 0.3, -0.6], [7, 'ideeen', 'lb', 0.4, -0.2], [8, 'hand', 'lb', 5.8, 4], [9, 'werken', 'lb', 0.2, 0], [10, 'vraagteken', 'rb', 0.4, -0.5]])}
 ${legende([
     ['Ronde en beurten.', 'Elk vol blokje is een beurt die je nog hebt.'],
     ['Vier denkrichtingen.', 'De doelen van de vier rondes.'],
@@ -209,6 +209,7 @@ ${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen
 <section><h2>9. Snelle tips</h2>
 <ul class="tips">
 <li><b>Zit je vast?</b> Klik op het vraagteken (rechtsboven) voor uitleg bij het scherm.</li>
+<li><b>Is het bord te klein?</b> Zoom in met plus en min, met het wiel van de muis of met twee vingers.</li>
 <li><b>Kan je een kaart niet spelen?</b> Klik op de kaart. Dan staat er waarom het niet lukt.</li>
 <li><b>Verkeerd geklikt?</b> Klik op ${knop('Terug')}. Na je beurt kan je soms nog op ${knop('Overdoen')} klikken. Dat kan enkel zolang je niets nieuws zag, zoals een nieuwe kaart.</li>
 <li><b>Boeken zijn belangrijk.</b> Je hebt ze nodig om verder in een rij te komen.</li>

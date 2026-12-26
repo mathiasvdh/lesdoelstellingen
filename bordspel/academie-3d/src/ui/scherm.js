@@ -1,6 +1,7 @@
 // Alles wat rond en boven de 3D-wereld ligt: spelers, doelen, ideeën, hand, vraagbalk en de aanklikbare
 // plaatsen. De 3D-wereld zelf is enkel beeld. Elke handeling loopt via gewone knoppen, zodat toetsenbord en
 // schermlezer hetzelfde kunnen als de muis.
+import { MEEST } from '../scene/zoom.js';
 import { BOEKKOST, MAX_RIJ, OPBRENGST, RUIL, tussenstand } from '../engine/motor.js';
 import { IDEENAAM, IDEETEKEN, RIJNAAM, RONDENAAM, TRADTEKEN, jaartal, platteTekst } from '../data/tekst.js';
 import { korteNaam } from '../data/namen.js';
@@ -9,6 +10,7 @@ import { enigeBetaling, gelegd, isVol, leg, maakLeeg, maakVakken, watNog } from 
 import { doelkort, doeltegel, grotekaart, handkaart, kosten, levenswerk } from './kaart.js';
 import { portret } from './portret.js';
 import { ideekader, ideeknoppen } from './vensters.js';
+import { Zoomen } from './zoomen.js';
 import { dier, prent } from './beelden.js';
 import { $, $$, el, ico, leeg, munt, rijk, ververs, voeg, vul } from './basis.js';
 
@@ -24,10 +26,17 @@ export class Scherm {
     this.kies = null; // lopende vraag
     this.betaald = []; // ideeën die net uit de vakjes van de kost komen: [idee, plaats op het scherm]
     this.groot = null; // wat de speler nu op de grote kaart leest: { c, slot, bij, vak }. vak is de plaats van knop `bij`
+    this.bijStenen = false; // het bord kwam vanzelf dichterbij, omdat de speler op een gsm een steen kiest
     this.wijzers = new WeakMap(); // wat er groot te lezen valt bij een knop
     this.bouw();
     this.w.volgers.add(() => this.plaats());
     this.stop = new AbortController();
+    // Eerst de gebaren: een klik die bij het slepen hoort, mag nergens anders aankomen. Zoomt of sleept de speler met de muis,
+    // dan sluit de grote kaart, want ze ligt over het bord. Met de vinger blijft ze staan.
+    this.gebaren = new Zoomen({
+      wereld, plekken: this.plekken, signaal: this.stop.signal, kiest: (b) => this.kiest(b),
+      metMuis: () => { if (this.groot || this.grootVak.hidden) this.verbergGroot(); }, bijDubbel: () => this.verbergGroot(),
+    });
     this.laagScherm = matchMedia('(max-height: 480px)');
     this.laagScherm.addEventListener('change', () => { if (this.z) this.toonWerken(); }, { signal: this.stop.signal });
     addEventListener('keydown', (e) => this.toets(e), { signal: this.stop.signal });
@@ -68,6 +77,12 @@ export class Scherm {
     this.stapelKnop = el('button.open.stapel', { type: 'button', onclick: () => this.klikDoel('stapel', () => true) });
     this.steenKnop = [0, 1, 2, 3, 4].map((i) => el('button.steen', { type: 'button', onclick: () => this.klikSteen(i) }));
     voeg(this.plekken, [this.rijKnop, this.slotKnop, this.steenKnop, this.openKnop, this.stapelKnop]);
+    // Met het toetsenbord schuift een ingezoomd bord mee naar de plaats waar je bent.
+    this.plekken.addEventListener('focusin', (e) => { if (this.metToetsen) this.toonPlek(e.target); });
+    // Ingezoomd loopt het bord door achter de balken en de hand. Daar is het donkerder en vangen deze randen de klikken op.
+    this.randen = [el('div.rand'), el('div.rand.onderaan')];
+    const zoomknop = (icoon, naam, kant) => el('button.knop.rondje', { type: 'button', title: naam, 'aria-label': naam, onclick: () => this.w.zoomStap(kant) }, ico(icoon));
+    this.zoomVak = el('div.zoom', { role: 'group', 'aria-label': 'Zoomen op het bord' }, this.zoomIn = zoomknop('plus', 'Inzoomen', 1), this.zoomUit = zoomknop('min', 'Uitzoomen', -1));
     this.onder = el('footer.onder', {},
       this.ideeVak = el('div.ideeen', { role: 'group', 'aria-label': 'Jouw ideeën' }),
       this.handVak = el('div.hand', { role: 'group', 'aria-label': 'Jouw hand' }),
@@ -78,7 +93,7 @@ export class Scherm {
     this.meldVak = el('div.melding', { role: 'status', 'aria-live': 'polite' });
     this.vliegVak = el('div.vlieg', { 'aria-hidden': 'true' });
     this.blad = el('div.blad', { hidden: true });
-    voeg(leeg(this.laag), [this.boven, this.plekken, this.wildVak, this.vraagVak, this.meldVak, this.onder, this.grootVak, this.vliegVak, this.blad]);
+    voeg(leeg(this.laag), [this.boven, this.plekken, this.randen, this.zoomVak, this.wildVak, this.vraagVak, this.meldVak, this.onder, this.grootVak, this.vliegVak, this.blad]);
   }
 
   // Vrije ruimte voor de 3D-wereld, in pixels.
@@ -89,8 +104,12 @@ export class Scherm {
   // --- plaatsen van de knoppen boven de 3D-wereld ---
   plaats() {
     const w = this.w;
-    // Past de naam niet op elk van de drie rijblokken, dan tonen ze alle drie enkel hun teken.
-    this.plekken.classList.toggle('smal', Math.min(...[0, 1, 2].map((r) => w.vakRij(r).b)) < (w.stijl ? 6.6 : 6.8) * rem());
+    const { s } = w.zoom;
+    // Ingezoomd worden de letters op de rijblokken mee groter. Op een geschilderd bord horen ze bij de tekening, dus daar groeien ze
+    // even snel. Past de naam niet op elk van de drie rijblokken, dan tonen ze alle drie enkel hun teken.
+    const groei = w.stijl ? s : Math.max(1, s * 0.55);
+    this.plekken.style.setProperty('--groei', groei.toFixed(3));
+    this.plekken.classList.toggle('smal', Math.min(...[0, 1, 2].map((r) => w.vakRij(r).b)) < (w.stijl ? 6.6 : 6.8 * groei) * rem());
 
     const zet = (e, v, ruim = 0) => { e.style.left = `${v.l - ruim}px`; e.style.top = `${v.t - ruim}px`; e.style.width = `${v.b + 2 * ruim}px`; e.style.height = `${v.h + 2 * ruim}px`; };
     for (let r = 0; r < 3; r++) {
@@ -102,7 +121,45 @@ export class Scherm {
     zet(this.stapelKnop, w.vakOpen(3), 2);
     for (let i = 0; i < 5; i++) zet(this.steenKnop[i], w.vakSteen(i));
     this.plaatsWild();
+    this.laag.classList.toggle('ingezoomd', s > 1); w.doek.classList.toggle('grijp', s > 1);
+    // Kan een knop niets meer doen, dan geeft hij de focus door aan de andere.
+    for (const [knop, ander, op] of [[this.zoomIn, this.zoomUit, s >= MEEST], [this.zoomUit, this.zoomIn, s === 1]]) if (knop.disabled !== op) {
+      if (op && document.activeElement === knop) { ander.disabled = false; ander.focus(); }
+      knop.disabled = op;
+    }
   }
+
+  // --- zoomen ---
+  // Maakt een klik op deze knop op het bord nu een keuze? Een kaart bekijken is geen keuze.
+  kiest(knop) { return !!knop && !!this.kies && (knop.matches('.kan') || !knop.matches('.slot.vol, .open')); }
+
+  // Het vrije deel van het scherm, tussen de balken en de hand: [links, boven, rechts, onder].
+  vrij() { const m = this.marge(); return [m.l, m.t, innerWidth - m.r, innerHeight - m.b]; }
+
+  // Schuift het bord tot deze knop in het vrije deel staat.
+  toonPlek(e) {
+    const v = e.getBoundingClientRect(); const [l, t, r, o] = this.vrij(); const ruim = 0.6 * rem();
+    const nodig = (a, b, min, max) => (a < min + ruim ? min + ruim - a : b > max - ruim ? max - ruim - b : 0);
+    const dx = nodig(v.left, v.right, l, r); const dy = nodig(v.top, v.bottom, t, o);
+    if ((dx || dy) && !this.w.zoomdoel) this.w.schuif(dx, dy); // niet als het bord al onderweg is naar het volledige beeld
+  }
+
+  // Een nieuwe keuze. Ligt er iets wat je kan kiezen buiten beeld of achter de vraagbalk, omdat je ingezoomd bent, dan gaat het
+  // bord terug naar het volledige beeld. Moet je op een gsm een steen kiezen, dan komt het bord juist dichterbij, want in het
+  // volledige beeld is een steen te klein voor een vinger. Zoom je intussen zelf uit, dan blijft dat zo. Liggen er nog vingers op
+  // het bord, dan gebeurt dat als die weg zijn.
+  toonKeuzes() {
+    this.gebaren.naGebaar(() => {
+      const [l, t, r, o] = this.vrij(); const balk = this.vraagVak.getBoundingClientRect(); const { dichtbij } = this.w;
+      const weg = ([x, y]) => x < l || x > r || y < t || y > o || (y < balk.bottom && x > balk.left && x < balk.right);
+      const kan = $$('.kan', this.plekken); const uitBeeld = dichtbij && kan.some((e) => weg(this.midden(e)));
+      const stenen = this.laagScherm.matches ? kan.filter((e) => e.matches('.steen')).map((e) => this.midden(e)) : [];
+      if (stenen.length && (uitBeeld || (!dichtbij && !this.bijStenen))) { this.bijStenen = true; this.w.vanDichtbij([(stenen[0][0] + stenen.at(-1)[0]) / 2, stenen[0][1]]); } else if (uitBeeld) this.w.heelBeeld();
+    });
+  }
+
+  // Kwam het bord vanzelf dichterbij voor de stenen, dan gaat het ook vanzelf terug.
+  vanStenen() { if (this.bijStenen) { this.bijStenen = false; this.w.heelBeeld(); } }
 
   // --- stand tonen ---
   toon(z, { kijker = this.kijker, bord = this.bord, spelers = this.spelers } = {}) {
@@ -321,8 +378,9 @@ export class Scherm {
     const v = beschrijf(this.R, this.z, d);
     return new Promise((ja) => {
       // Wie antwoordt, is klaar met lezen. Een gedwongen idee komt ertussen: daarna staat de grote kaart er nog.
-      this.kies = { d, v, kaart: null, terug, antwoord: (x) => { if (!v.door) this.verbergGroot(); this.wis(); ja(x); } };
-      this.toonVraag(); this.wijk();
+      // Volgt er nog een steen, dan blijft het bord dichtbij.
+      this.kies = { d, v, kaart: null, terug, antwoord: (x) => { if (!v.door) this.verbergGroot(); this.wis(d.k === 'steen' && (d.n > 1 || !!d.opt[x.i]?.her)); ja(x); } };
+      this.toonVraag(); this.wijk(); this.toonKeuzes();
       // Bij het begin van je eigen beurt speelt de regie het beurtgeluid. Hier is het voor een keuze in de beurt van een ander.
       if (this.z.aan !== this.kijker) this.doe.geluid('beurt');
       if (!v.door) this.roep();
@@ -343,7 +401,7 @@ export class Scherm {
   // speler ziet altijd de vakjes en tikt zijn ideeën aan. Pas na Betaal gaat keuze i naar de motor. Terug kan altijd nog.
   eerstBetalen(i, c, x) {
     const K = this.kies; const d = { k: 'betaal', p: K.d.p, c, opt: [x] };
-    const terug = () => { K.kaart = null; this.kies = K; this.toonIdeeen(); this.toonVraag(); if (this.metToetsen) this.zetFocus(); };
+    const terug = () => { K.kaart = null; this.kies = K; this.toonIdeeen(); this.toonVraag(); this.toonKeuzes(); if (this.metToetsen) this.zetFocus(); };
     this.kies = { d, v: beschrijf(this.R, this.z, d), kaart: null, terug: true, antwoord: (y) => { if (y.terug) { this.doe.geluid('klik'); terug(); } else K.antwoord({ i }); } };
     this.doe.geluid('klik');
     this.toonVraag(); if (this.metToetsen) this.zetFocus();
@@ -353,9 +411,10 @@ export class Scherm {
   kanVanHier(d) { return overalTeKiezen(beschrijf(this.R, this.z, d)); }
 
   // Haalt de vraag weg, ook als ze niet beantwoord is (startscherm, verbroken verbinding).
-  wis() {
+  wis(blijfDichtbij = false) {
     const betaling = this.kies?.vakken;
     this.kies = null;
+    if (!blijfDichtbij) this.vanStenen();
     if (betaling) this.toonIdeeen();
     this.vraagVak.classList.remove('open');
     leeg(this.vraagTekst); leeg(this.vraagKnoppen);
@@ -599,7 +658,7 @@ export class Scherm {
     const mag = K.v.doelen.filter((x) => x.w === 'vrij' && x.c === c);
     K.kaart = K.kaart === c ? null : c;
     this.doe.geluid(mag.length ? 'kaart' : 'nee');
-    this.toonVraag();
+    this.toonVraag(); if (K.kaart !== null) this.toonKeuzes();
     if (this.vinger && K.kaart !== null) this.toonGroot(e, { c }, { vast: true, rechts: true }); else this.verbergGroot();
     if (mag.length && this.metToetsen && K.kaart !== null) this.slotKnop[mag[0].r][mag[0].p].focus();
   }

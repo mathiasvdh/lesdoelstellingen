@@ -11,14 +11,14 @@ import { BORDNAAM, STANDAARDBORD } from '../scene/bordstijlen.js';
 import { portret } from './portret.js';
 import { dier, prent } from './beelden.js';
 import { kanVoorlezen, leesVoor, zwijg } from '../audio/stem.js';
-import { $, $$, el, ico, leeg, munt, rijk, voeg, opSite } from './basis.js';
+import { $, $$, el, gewoneMaat, ico, leeg, munt, rijk, voeg, opSite } from './basis.js';
 
 // Toont een venster en geeft een belofte die afloopt met de waarde van de knop (of null bij sluiten).
 export function venster(titel, inhoud, { klas = '', knoppen = [], sluitbaar = true, breed = false, onder = null } = {}) {
   let klaar;
   const uit = new Promise((ja) => { klaar = ja; });
   const d = el(`dialog.venster${breed ? '.breed' : ''}${klas ? `.${klas}` : ''}`, { 'aria-label': titel });
-  const dicht = (x = null) => { zwijg(); if (d.open) d.close(); d.remove(); klaar(x); };
+  const dicht = (x = null) => { zwijg(); if (d.open) d.close(); d.remove(); gewoneMaat(); klaar(x); };
   voeg(d, [
     el('header', {}, el('h2', {}, titel), onder ? el('p', {}, onder) : null, sluitbaar ? el('button.knop.rondje', { type: 'button', 'aria-label': 'Sluiten', onclick: () => dicht() }, ico('nee')) : null),
     el('div.venster-in', {}, inhoud),
