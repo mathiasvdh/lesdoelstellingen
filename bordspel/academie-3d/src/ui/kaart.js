@@ -8,7 +8,8 @@ import { portret } from './portret.js';
 import { prent } from './beelden.js';
 import { el, ico, leefjaren, munt, rijk } from './basis.js';
 
-const klein = (z) => z.charAt(0).toLowerCase() + z.slice(1);
+// Een zin na een dubbelepunt begint met een kleine letter, tenzij er een naam vooraan staat.
+const klein = (z) => (/^(God|Afrika)\b/.test(z) ? z : z.charAt(0).toLowerCase() + z.slice(1));
 const lijst = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} of ${a.at(-1)}`);
 
 export function kosten(k, { klas = '' } = {}) {

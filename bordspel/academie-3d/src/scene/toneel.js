@@ -1,7 +1,7 @@
 // Het papieren theater: drie terrassen (Lezen, Schrijven, Spreken) en een decor dat bij elke ronde wisselt.
 import * as THREE from 'three';
-import { Knipsel, boogVorm, gat, papierMateriaal, rechtVorm, spitsVorm, wolkTextuur } from './papier.js';
-import { DIEP, KLEUR, LINKS, RECHTS, STAP, TUSSEN, plekX, rijY, rijZ } from './maten.js';
+import { Knipsel, boogVorm, papierMateriaal, wolkTextuur } from './papier.js';
+import { DIEP, KLEUR, LINKS, RECHTS, STAP, rijY, rijZ } from './maten.js';
 
 const lijst = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 

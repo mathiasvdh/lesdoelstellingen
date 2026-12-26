@@ -48,7 +48,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .munt.mW { background: var(--W); color: #3b2a00; } .munt.mO { background: var(--O); } .munt.mI { background: var(--I); } .munt.mL { background: var(--L); }
 .munt.mM { background: var(--M); color: #33424d; box-shadow: inset 0 0 0 .1em #8d9aa0, 0 .1em 0 rgba(12, 30, 38, .3); }
 .munt.midee { background: #22333b; }
-.munt.inl { width: 1.42em; height: 1.42em; margin: 0 .08em; vertical-align: -.36em; }
+.munt.inl { width: 1.42em; height: 1.42em; margin: -.25em .08em; vertical-align: -.15em; }
 .munt.inl .i { width: .96em; height: .96em; }
 .rijw, .tradw, .ding { white-space: nowrap; font-weight: 700; }
 .rijw .i, .tradw .i, .ding .i { display: inline-block; vertical-align: -.14em; margin: 0 .22em 0 .05em; }
