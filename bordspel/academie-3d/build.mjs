@@ -5,11 +5,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import esbuild from 'esbuild';
+import { STANDAARDBORD } from './src/scene/bordstijlen.js';
 
 const hier = path.dirname(fileURLToPath(import.meta.url));
 const arg = process.argv.slice(2);
 const uit = arg.includes('--uit') ? path.resolve(arg[arg.indexOf('--uit') + 1]) : path.join(hier, '../app/index.html');
 const klein = !arg.includes('--leesbaar');
+// Het standaardbord zit in de app. Met --met-borden zitten ook de andere erin, om ze zonder website te proberen.
+const mee = arg.includes('--met-borden') ? [1, 2, 3] : [STANDAARDBORD].filter(Boolean);
+const borden = [...mee.map((nr) => `stijl-${nr}`), ...(mee.length ? ['achtergrond'] : [])];
 const teksten = arg.includes('--teksten') ? path.resolve(arg[arg.indexOf('--teksten') + 1]) : null;
 const andereTeksten = { name: 'teksten', setup: (b) => b.onResolve({ filter: /eigen-teksten\.json$/ }, () => ({ path: teksten })) };
 
@@ -39,7 +43,8 @@ export async function bouw() {
   const js = r.outputFiles.find((f) => f.path.endsWith('.js')).text.replaceAll('</script', '<\\/script');
   const css = r.outputFiles.find((f) => f.path.endsWith('.css'))?.text ?? '';
   const sjabloon = fs.readFileSync(path.join(hier, 'src/index.html'), 'utf8');
-  const html = sjabloon.replace('/*STIJL*/', () => css).replace('/*LICENTIES*/', () => licenties(r.metafile).replaceAll('</', '<\\/')).replace('/*CODE*/', () => js);
+  const verf = borden.map((n) => fs.readFileSync(path.join(hier, '../app/bord', `${n}.js`), 'utf8')).join('');
+  const html = sjabloon.replace('/*STIJL*/', () => css).replace('/*LICENTIES*/', () => licenties(r.metafile).replaceAll('</', '<\\/')).replace('/*CODE*/', () => verf + js);
   fs.mkdirSync(path.dirname(uit), { recursive: true });
   fs.writeFileSync(uit, html);
   return { grootte: html.length, meta: r.metafile };

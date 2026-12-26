@@ -165,7 +165,8 @@ h1, h2, h3, h4, p { margin: 0; }
 @keyframes wenk { 50% { box-shadow: 0 0 0 .34rem var(--kan), 0 0 0 .48rem var(--inkt); } }
 .plekken .rijbord { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .3rem; padding: 0 .7rem; color: #fff; background: var(--rk); border-radius: .3rem 1.6rem 1.6rem .3rem; box-shadow: var(--schaduw); text-align: left; }
 .plekken .rijbord { container-type: inline-size; }
-@container (max-width: 5.4rem) { .rijbord .rb-naam { font-size: 0; } .rijbord .rb-naam .i { font-size: 1.35rem; } .rijbord .rb-op { font-size: .95rem; gap: .1rem; } }
+.plekken.smal .rb-naam { font-size: 0; } .plekken.smal .rb-naam .i { font-size: 1.35rem; } .plekken.smal .rb-op { font-size: .95rem; gap: .1rem; }
+.plekken .rijbord.kan { box-shadow: 0 0 0 .24rem var(--kan), 0 0 0 .38rem var(--inkt); }
 .rijbord.r0 { --rk: #1f5a66; } .rijbord.r1 { --rk: #93402a; } .rijbord.r2 { --rk: #556d26; }
 .rb-naam { display: flex; align-items: center; gap: .4rem; font: 700 1.12rem/1 Vollkorn, serif; }
 .rb-op { display: flex; gap: .2rem; font-size: 1.15rem; opacity: .95; }
@@ -616,6 +617,25 @@ input[type=range] { width: 16rem; accent-color: var(--inkt); }
 
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 
+/* Rijblokken op een geschilderd bord: de knop ligt op het naambord (een boek, een vel of een tekstballon). Het teken staat in een
+   vakje in de kleur van de rij, zoals op de kaarten. Past de naam er niet op, dan blijft het teken over (.smal). */
+:root[data-bord] .plekken .rijbord { background: none; color: var(--inkt); align-items: center; gap: 0; padding: 0; border-radius: .4rem; container-type: size; }
+:root[data-bord] .plekken .rijbord:not(.kan) { box-shadow: none; }
+:root[data-bord] .plekken .rijbord.r2 { border-radius: 19% / 26%; }
+:root[data-bord] .plekken .rijbord::before { content: ''; position: absolute; inset: -.5rem -.25rem -.7rem -.6rem; }
+:root[data-bord] .rb-naam { font-size: min(1.12rem, 13.4cqi); gap: .32em; }
+:root[data-bord] .rb-naam .i { width: 1.42em; height: 1.42em; padding: .2em; border-radius: .28em; background: var(--rk); color: #fff; }
+:root[data-bord] .rb-op { margin-top: min(.32rem, 5cqh); font-size: 1.1rem; }
+:root[data-bord] .r2 .rb-op { margin-bottom: 5cqh; }
+:root[data-bord] .plekken.smal .rb-naam { font-size: 0; }
+:root[data-bord] .plekken.smal .rb-naam .i { font-size: min(1.12rem, 33cqh); }
+:root[data-bord] .plekken.smal .rb-op { font-size: min(.95rem, 27cqh, 20cqi); gap: .12rem; }
+:root[data-bord] .plekken .rijbord.kan:hover { background: rgba(255, 212, 59, .22); filter: none; }
+
+/* Een bord kiezen: het venster gaat even opzij, zodat je het bord ziet */
+.instelvenster, .instelvenster::backdrop { transition: opacity .2s; }
+.instelvenster.opzij { opacity: .06; } .instelvenster.opzij::backdrop { opacity: 0; }
+
 /* Alleen spelen */
 .alleenvenster { width: min(54rem, 95vw); }
 .alleenvenster fieldset { min-width: 0; }
@@ -627,6 +647,11 @@ input[type=range] { width: 16rem; accent-color: var(--inkt); }
 .keuzekaart input:checked + .keuze-in { box-shadow: 0 0 0 .26rem var(--kan), 0 0 0 .4rem var(--inkt); }
 .keuzekaart input:focus-visible + .keuze-in { outline: .2rem solid var(--inkt); outline-offset: .55rem; }
 .keuzekaart b { font-size: 1.12rem; }
+.kaartkeuze.borden { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; padding: .3rem; }
+.borden .keuze-in { padding: .4rem .4rem .5rem; justify-items: center; text-align: center; }
+.borden .keuzekaart b { font-size: .98rem; line-height: 1.15; }
+.borden .prent { aspect-ratio: 240 / 116; object-fit: cover; margin-bottom: .1rem; }
+@media (max-width: 560px) { .kaartkeuze.borden { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .keuzekaart b i { font-style: normal; font-weight: 400; color: var(--zacht); margin-left: .5rem; font-size: .95rem; }
 .keuzekaart small { color: var(--zacht); font-size: .86rem; line-height: 1.3; }
 .keuzekaart .prent { width: 100%; aspect-ratio: 2 / 1; border-radius: .35rem; margin-bottom: .25rem; }

@@ -40,6 +40,16 @@ Pas je iets aan in `src/`, draai dan `npm test`, `npm run build`, `npm run docum
 
 Verander je spelwaarden, dan kloppen de metingen in `sim/uitslagen/` niet meer. Draai dan `npm run meten` en daarna `npm run documenten`. Verander je de spelmotor, meet dan ook Wingspan opnieuw: `npm run meten -- wingspan`.
 
+## Het bord
+
+Bij Instellingen kiest elke speler een bord: Drie plekken, Schetsboek, Stof en papier of Effen. Welk bord iemand ziet die niets koos, staat bij `STANDAARDBORD` in `src/scene/bordstijlen.js`. Daar staat ook hoe een lege plaats eruitziet. Met `?bord=0`, `1`, `2` of `3` achter het adres toon je een bord zonder de keuze te bewaren. De beelden en de uitleg staan in `../voorstellen-bord/`.
+
+De geschilderde borden zitten in `../app/bord/`. `npm run build` zet het standaardbord in de app zelf. De andere worden pas opgehaald als iemand ze kiest. Met `npm run build -- --met-borden --uit proef.html` krijg je een los bestand waar alle borden in zitten.
+
+Je maakt de tekeningen opnieuw met `python3 gereedschap/bord/maak.py werkmap` (vraagt `g++` en Python 3 met `numpy`, `scipy`, `opencv-python` en `Pillow`, en voor de achtergronden Playwright). De vormen staan in `motor.cpp`, de kleuren en patronen in `plekken.py`, `schets.py`, `kleden.py` en `achtergrond.py`, de verf in `schilder.py`. De schermbeelden en de kleine beelden bij Instellingen maak je daarna met `node gereedschap/bord/beelden.cjs`. Veranderde er een klein beeld, voeg het dan toe met `python3 gereedschap/beelden.py` en bouw opnieuw.
+
+## Handleiding
+
 De schermbeelden in de handleiding maak je met `node gereedschap/handleiding/beelden.cjs`. Daarvoor is [Playwright](https://playwright.dev) met Chromium nodig.
 
 ## Mappen
@@ -50,7 +60,7 @@ De schermbeelden in de handleiding maak je met `node gereedschap/handleiding/bee
 | `src/data` | denkers, krachten, doelen en spelregels |
 | `src/bots` | de computerspelers |
 | `src/spel` | een partij: beurten, wat een speler mag zien, alleen spelen |
-| `src/scene` | de 3D-tafel |
+| `src/scene` | de 3D-tafel en de borden |
 | `src/ui` | kaarten, knoppen en vensters |
 | `src/net` | samen online spelen |
 | `src/audio` | geluid en voorlezen |

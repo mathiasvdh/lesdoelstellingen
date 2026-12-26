@@ -71,6 +71,9 @@ export class Scherm {
   // --- plaatsen van de knoppen boven de 3D-wereld ---
   plaats() {
     const w = this.w;
+    // Past de naam niet op elk van de drie rijblokken, dan tonen ze alle drie enkel hun teken.
+    this.plekken.classList.toggle('smal', Math.min(...[0, 1, 2].map((r) => w.vakRij(r).b)) < (w.stijl ? 6.6 : 6.8) * rem());
+
     const zet = (e, v, ruim = 0) => { e.style.left = `${v.l - ruim}px`; e.style.top = `${v.t - ruim}px`; e.style.width = `${v.b + 2 * ruim}px`; e.style.height = `${v.h + 2 * ruim}px`; };
     for (let r = 0; r < 3; r++) {
       const v = w.vakRij(r);

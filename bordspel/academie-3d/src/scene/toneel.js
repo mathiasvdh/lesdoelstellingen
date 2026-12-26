@@ -1,6 +1,9 @@
 // Het papieren theater: drie terrassen (Lezen, Schrijven, Spreken) en een decor dat bij elke ronde wisselt.
 import * as THREE from 'three';
-import { Knipsel, boogVorm, papierMateriaal, wolkTextuur } from './papier.js';
+import { Knipsel, boogVorm, drukMateriaal, papierMateriaal, wolkTextuur } from './papier.js';
+import { RIJNAAM } from '../data/tekst.js';
+import { tekenIcoon } from '../ui/iconen.js';
+import { prentMateriaal } from './borden.js';
 import { DIEP, KLEUR, LINKS, RECHTS, STAP, rijY, rijZ } from './maten.js';
 
 const lijst = (n, f) => Array.from({ length: n }, (_, i) => f(i));
@@ -101,28 +104,72 @@ const stootbord = [
   }),
 ];
 
-export function maakTerrassen() {
+// Een naambord: een open boek, een vel op een schrijfplank of een tekstballon, met een rand in de kleur van de rij. Het staat links
+// op elke trede, even schuin als de plaatsen. In het spel ligt er een knop met de naam en de opbrengst overheen. Op het
+// startscherm zijn er geen knoppen: dan staat de naam op het bord zelf.
+const NAAM = { x: -7.02, y: 0.1, z: 0.2, helling: 0.52, b: 0.89, o: -0.03, h: 1.28, maat: 0.97 };
+function naambord(stijl, r) {
+  const beeld = stijl.decor.naam[r];
+  const t = doek(beeld.width, beeld.height, () => {}); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  const teken = (metNaam) => {
+    const c = t.image.getContext('2d'); const { width: b, height: h } = t.image;
+    c.clearRect(0, 0, b, h); c.drawImage(beeld, 0, 0);
+    if (metNaam) {
+      c.font = '700 44px Vollkorn, serif'; c.textBaseline = 'middle'; c.textAlign = 'left';
+      const g = 54; const w = c.measureText(RIJNAAM[r]).width; const x = (b - w - g - 12) / 2; const y = h * 0.485;
+      c.fillStyle = KLEUR.rijDonker[r]; c.beginPath(); c.roundRect(x, y - g / 2, g, g, 11); c.fill();
+      tekenIcoon(c, `r${r}`, x + g / 2, y, 38, '#fff'); c.fillStyle = KLEUR.inkt; c.fillText(RIJNAAM[r], x + g + 12, y + 3);
+    }
+    t.needsUpdate = true;
+  };
+  teken(false);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2.04 * NAAM.maat, 1.54 * NAAM.maat).translate(0, 0.65 * NAAM.maat, 0), drukMateriaal(t, { alphaTest: 0.5, sterkte: 0.5, gloed: 0.46 }));
+  m.position.set(NAAM.x, rijY(r) + NAAM.y, rijZ(r) + NAAM.z); m.rotation.x = -NAAM.helling; m.castShadow = true;
+  m.userData.naam = teken;
+  return m;
+}
+// De hoeken van een naambord in de wereld, om er een knop overheen te leggen.
+export function naamhoeken(r) {
+  return [[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([x, y]) => {
+    const h = NAAM.o + y * (NAAM.h - NAAM.o);
+    return new THREE.Vector3(NAAM.x + x * NAAM.b, rijY(r) + NAAM.y + h * Math.cos(NAAM.helling), rijZ(r) + NAAM.z - h * Math.sin(NAAM.helling));
+  });
+}
+
+// stijl: een geschilderd bord in plaats van de effen kleuren, zie borden.js.
+export function maakTerrassen(stijl = null) {
   const g = new THREE.Group();
   const breed = RECHTS - LINKS;
+  const verf = stijl && prentMateriaal(stijl);
   for (let r = 0; r < 3; r++) {
     const y = rijY(r);
-    const vl = vloer[r]();
-    vl.repeat.set(breed / 3.2, DIEP / 3.2);
-    const boven = new THREE.Mesh(new THREE.PlaneGeometry(breed, DIEP), new THREE.MeshStandardMaterial({ map: vl, roughness: 0.95 }));
+    const vl = verf ? null : vloer[r]();
+    if (vl) vl.repeat.set(breed / 3.2, DIEP / 3.2);
+    const boven = new THREE.Mesh(new THREE.PlaneGeometry(breed, DIEP), verf || new THREE.MeshStandardMaterial({ map: vl, roughness: 0.95 }));
     boven.rotation.x = -Math.PI / 2;
     boven.position.set((LINKS + RECHTS) / 2, y, rijZ(r));
     boven.receiveShadow = true;
     g.add(boven);
     // Stootbord aan de voorkant van dit terras.
     const h = r === 2 ? 0.34 : STAP;
-    const vt = stootbord[r]();
-    vt.repeat.set(r === 2 ? 1.6 : 1, 1);
-    const voor = new THREE.Mesh(new THREE.PlaneGeometry(breed, h), new THREE.MeshStandardMaterial({ map: vt, roughness: 0.95 }));
+    const vt = verf ? null : stootbord[r]();
+    if (vt) vt.repeat.set(r === 2 ? 1.6 : 1, 1);
+    const voor = new THREE.Mesh(new THREE.PlaneGeometry(breed, h), verf || new THREE.MeshStandardMaterial({ map: vt, roughness: 0.95 }));
     voor.position.set((LINKS + RECHTS) / 2, y - h / 2, rijZ(r) + DIEP / 2);
     voor.receiveShadow = true;
     g.add(voor);
   }
-  const mat = papierMateriaal();
+  // Bij een geschilderd bord loopt de tekening achter de bovenste rij door op een lage muur.
+  if (verf) {
+    const muur = new THREE.Mesh(new THREE.PlaneGeometry(breed, STAP), verf);
+    muur.position.set((LINKS + RECHTS) / 2, rijY(0) + STAP / 2, rijZ(0) - DIEP / 2);
+    muur.receiveShadow = true;
+    g.add(muur);
+    const namen = [0, 1, 2].map((r) => naambord(stijl, r)); g.add(...namen);
+    g.userData.namen = (aan) => { for (const m of namen) m.userData.naam(aan); };
+    const rug = new Knipsel(0.08); rug.recht(LINKS, rijY(0) + STAP - 0.05, breed, 0.085, '#fff6e2', rijZ(0) - DIEP / 2 - 0.05, 0.09); g.add(rug.mesh(verf));
+  }
+  const mat = verf || papierMateriaal();
   const k = new Knipsel(0.08);
   // Lichte randen langs de terrassen, alsof het karton is.
   for (let r = 0; r < 3; r++) {
@@ -141,6 +188,7 @@ export function maakTerrassen() {
       s.lineTo(a, rijY(r) + 0.22);
       s.lineTo(b, rijY(r) + 0.22);
     }
+    if (verf) { s.lineTo(v, rijY(0) + STAP + 0.02); s.lineTo(v + 0.06, rijY(0) + STAP + 0.02); s.lineTo(v + 0.06, -0.34); }
     s.lineTo(v, -0.34);
     s.closePath();
     z.vorm(s, '#e9dcc0', 0, 0.1);
@@ -224,7 +272,7 @@ const DECOR = [
     boom(voor, 12.8, -0.1, 2.6, '#7d9a4e', '#9bb465', '#7a5a3b', 0.05);
   },
   // 1 De Middeleeuwen: abdijkerk, koepel met minaret, stadsmuur, maan en sterren
-  (L) => {
+  (L, verf) => {
     const [ver, midden, voor] = L;
     ver.cirkel(4.9, Y + 2.3, 0.56, '#fff1c4', -0.2);
     ver.cirkel(5.18, Y + 2.42, 0.47, '#8b99c2', -0.17);
@@ -235,7 +283,9 @@ const DECOR = [
       ver.recht(x - 0.006, Y + y + 0.1, 0.012, 3, '#8fa3c4', -0.12, 0.008);
     }
     ver.heuvel([[-22, Y + 1.2], [-9, Y + 1.7], [-5, Y + 0.8], [0, Y + 1.2], [5, Y + 0.7], [9, Y + 1.5], [14, Y + 0.8], [22, Y + 1.4]], -0.4, '#7c90b4', 0);
-    const st = '#dcd3c3'; const sd = '#b8ae9d'; const dk = '#7488a2'; const li = '#ffd58a';
+    // In waterverf zou de burcht wegvallen tegen de heuvel. Daar is ze van warme steen, met daken in dezelfde tint.
+    const [dk, muurAchter, muurVoor, toren] = verf ? ['#9e908b', '#a99c96', '#90807a', '#b6a79d'] : ['#7488a2', '#98a2b2', '#8b96a8', '#a2acba'];
+    const st = '#dcd3c3'; const sd = '#b8ae9d'; const li = '#ffd58a';
     // Abdijkerk
     const x = -6.2; const y = Y - 0.1;
     midden.recht(x + 0.9, y, 2.2, 1.55, st, 0.05);
@@ -268,9 +318,9 @@ const DECOR = [
       voor.recht(a, y0, b, h, kl, 0);
       for (let i = 0; i < b / 0.42; i++) voor.recht(a + i * 0.42, y0 + h, 0.24, 0.2, kl, 0);
     };
-    muur(-22, 15.3, 0.7, Y - 0.1, '#98a2b2'); muur(4.9, 1.4, 0.7, Y - 0.1, '#98a2b2');
-    muur(6.4, 16, 1.9, -0.2, '#8b96a8');
-    voor.recht(11.2, -0.2, 1.3, 3.3, '#a2acba', 0.06); lijst(3, (i) => voor.recht(11.2 + i * 0.48, 3.1, 0.3, 0.22, '#a2acba', 0.06));
+    muur(-22, 15.3, 0.7, Y - 0.1, muurAchter); muur(4.9, 1.4, 0.7, Y - 0.1, muurAchter);
+    muur(6.4, 16, 1.9, -0.2, muurVoor);
+    voor.recht(11.2, -0.2, 1.3, 3.3, toren, 0.06); lijst(3, (i) => voor.recht(11.2 + i * 0.48, 3.1, 0.3, 0.22, toren, 0.06));
     voor.spits(11.65, 1.8, 0.36, 0.7, li, 0.12, 0.02);
   },
   // 2 De Verlichting: paleis, sterrenwacht, luchtballon en gesnoeide tuinen
@@ -348,9 +398,11 @@ export const SFEER = [
   { lucht: ['#8ebccc', '#f2d6bf', '#fbe6cc'], zon: '#ffe3c2', kracht: 2.1, hemel: '#f8e8dc', grond: '#a69a9c', vul: 2.15, van: [-9, 9, 7], tafel: '#3b3e46', ui: '#454954' },
 ];
 
+const LAAG = [-5.35, -4.45, -3.62]; // hoe ver de drie lagen van een decor naar achteren staan
+
 export class Decor {
-  constructor(klok) {
-    this.klok = klok;
+  constructor(klok, stijl = null) {
+    this.klok = klok; this.stijl = stijl;
     this.groep = new THREE.Group();
     this.mat = papierMateriaal();
     this.nu = -1;
@@ -374,7 +426,25 @@ export class Decor {
     this.groep.add(this.hoog);
   }
 
-  verf(a) {
+  // Bij een geschilderd bord zijn ook de decors in waterverf. De vormen zijn dezelfde.
+  zetStijl(v) {
+    this.stijl = v;
+    if (this.nu < 0) return;
+    const oud = this.flats; const staat = oud.some((m) => m.parent); // schuift het vorige decor nog weg, dan staat dit er nog niet
+    this.flats = this.bouw(this.nu);
+    for (const m of oud) { this.groep.remove(m); this.ruim(m); }
+    if (staat) this.groep.add(...this.flats);
+    this.verf(SFEER[this.nu].lucht);
+  }
+
+  // De verf hoort bij de plaats waar een laag staat als alles stilstaat. Zo schuift en klapt ze mee bij het wisselen van ronde.
+  verfVan(ronde, i) {
+    const v = this.stijl;
+    return v ? prentMateriaal({ prent: v.decor.prenten[ronde], kijk: v.decor.kijk }, { kleur: v.decorkleur ?? 1, sterkte: 0.5, gloed: 0.46, rust: new THREE.Matrix4().makeTranslation(0, 0, LAAG[i]) }) : this.mat;
+  }
+
+  verf(tinten) {
+    const a = tinten.map((k) => (this.stijl?.grijs ? `#${new THREE.Color(k).lerp(new THREE.Color('#ebe5d8'), this.stijl.grijs).getHexString()}` : k));
     const x = this.luchtDoek.getContext('2d');
     const g = x.createLinearGradient(0, 0, 0, 256);
     g.addColorStop(0.42, a[0]); g.addColorStop(0.64, a[1]); g.addColorStop(0.82, a[2]);
@@ -383,12 +453,14 @@ export class Decor {
     this.hoog.material.color.set(a[0]);
   }
 
+  ruim(m) { m.geometry.dispose(); if (m.material !== this.mat) m.material.dispose(); }
+
   bouw(ronde) {
     const lagen = [0.34, 0.24, 0.16].map((zacht) => new Knipsel(0.05, zacht)); // wat verder weg is, is bleker
-    DECOR[ronde](lagen);
+    DECOR[ronde](lagen, !!this.stijl);
     return lagen.map((k, i) => {
-      const m = k.mesh(this.mat);
-      m.position.z = [-5.35, -4.45, -3.62][i];
+      const m = k.mesh(this.verfVan(ronde, i));
+      m.position.z = LAAG[i];
       return m;
     });
   }
@@ -399,12 +471,16 @@ export class Decor {
     const oud = this.flats;
     this.nu = ronde;
     this.flats = this.bouw(ronde);
+    const los = (lagen, aan) => { for (const m of lagen) if (m.material.userData.los) m.material.userData.los.value = aan; };
+    if (beweeg) { los(oud, 1); los(this.flats, 1); }
     if (beweeg && oud.length) {
       await Promise.all(oud.map((m, i) => this.klok.loop(620, (t) => { m.position.x = (i % 2 ? 1 : -1) * 34 * t; }, (t) => t * t, i * 90)));
     }
-    for (const m of oud) { this.groep.remove(m); m.geometry.dispose(); }
+    for (const m of oud) { this.groep.remove(m); this.ruim(m); }
+    if (this.nu !== ronde) return; // intussen kwam er al een andere ronde, of het startscherm
     this.verf(SFEER[ronde].lucht);
     for (const m of this.flats) this.groep.add(m);
     if (beweeg) await Promise.all(this.flats.map((m, i) => this.klok.loop(900, (t) => { m.rotation.x = (1 - t) * -1.5; }, (t) => 1 - (1 - t) ** 3 * Math.cos(t * 5), i * 160)));
+    los(this.flats, 0);
   }
 }

@@ -5,7 +5,8 @@ import { Bord } from './bord.js';
 import { Bieb } from './bieb.js';
 import { Pion } from './pion.js';
 import { wolkTextuur } from './papier.js';
-import { Decor, SFEER, maakTerrassen } from './toneel.js';
+import { Decor, SFEER, maakTerrassen, naamhoeken } from './toneel.js';
+import { prentMateriaal } from './borden.js';
 import { BAK, DIEP, HELLING, KAART, LINKS, OPEN, PLAAT, RECHTS, TOREN, kaartX, plekX, rijY, rijZ } from './maten.js';
 
 const S = Math.sin(HELLING);
@@ -30,8 +31,8 @@ export const KWALITEIT = {
 };
 
 export class Wereld {
-  constructor(doek, { R, beeld, kwaliteit = 'midden' }) {
-    this.R = R;
+  constructor(doek, { R, beeld, kwaliteit = 'midden', stijl = null, metNamen = false }) {
+    this.R = R; this.stijl = stijl; this.metNamen = metNamen;
     this.doek = doek;
     this.klok = new Klok();
     this.q = KWALITEIT[kwaliteit];
@@ -48,7 +49,7 @@ export class Wereld {
     this.kader = KADER.alles.slice();
     this.volgers = new Set();
     this.vuil = true;
-    this.licht = 0; // 0 tot 2: hoeveel het beeld lichter gemaakt werd omdat de computer niet volgt
+    this.licht = 0; // 0 tot 2: hoeveel het beeld lichter gemaakt werd omdat de computer niet volgt. Staat alles stil, dan is het scherp.
     this.beeldnr = 0;
 
     this.hemel = new THREE.HemisphereLight('#dff3f7', '#cdb98a', 1.4);
@@ -66,18 +67,17 @@ export class Wereld {
     this.tafel = new THREE.Mesh(new THREE.PlaneGeometry(120, 60), new THREE.MeshStandardMaterial({ color: '#2c6a72', roughness: 1 }));
     this.tafel.rotation.x = -Math.PI / 2; this.tafel.position.y = -0.34; this.tafel.receiveShadow = true;
     this.scene.add(this.tafel);
-    const golven = wolkTextuur({ golf: [2, 9], fijn: [5, 23], zaad: 23 }); golven.repeat.set(120 / 16, 60 / 8);
-    this.tafelGolf = new THREE.Mesh(new THREE.PlaneGeometry(120, 60), new THREE.MeshBasicMaterial({ map: golven, transparent: true, opacity: 0.2, depthWrite: false }));
+    this.golven = wolkTextuur({ golf: [2, 9], fijn: [5, 23], zaad: 23 }); this.golven.repeat.set(120 / 16, 60 / 8);
+    this.tafelGolf = new THREE.Mesh(new THREE.PlaneGeometry(120, 60), new THREE.MeshBasicMaterial({ map: this.golven, transparent: true, opacity: 0.2, depthWrite: false }));
     this.tafelGolf.rotation.x = -Math.PI / 2; this.tafelGolf.position.y = -0.33;
     this.scene.add(this.tafelGolf);
     this.plein = new THREE.Mesh(new THREE.PlaneGeometry(4.75, DIEP * 3 + 1.5), new THREE.MeshStandardMaterial({ color: '#d9c69c', roughness: 1 }));
     this.plein.rotation.x = -Math.PI / 2; this.plein.position.set(RECHTS + 2.3, -0.005, 0.0); this.plein.receiveShadow = true;
     this.scene.add(this.plein);
 
-    this.scene.add(maakTerrassen());
-    this.decor = new Decor(this.klok);
+    this.decor = new Decor(this.klok, stijl);
     this.scene.add(this.decor.groep);
-    this.bord = new Bord({ klok: this.klok, R, beeld });
+    this.bord = new Bord({ klok: this.klok, R, beeld, stijl });
     this.scene.add(this.bord.groep);
     this.bieb = new Bieb({ klok: this.klok, R, beeld });
     this.scene.add(this.bieb.groep);
@@ -89,10 +89,36 @@ export class Wereld {
     doek.addEventListener('webglcontextrestored', () => { this.vuil = true; });
     this.lus = this.lus.bind(this);
     this.sfeer(0, false);
+    this.schilder();
   }
 
   // Een portret is binnen: teken de plaquette en de open kaart van die denker opnieuw.
   ververs(k) { const c = this.R.kaarten.indexOf(k); this.bord.ververs(c); this.bieb.ververs(c); this.vuil = true; }
+
+  // Toont een ander bord, of het effen bord (null). Het lopende spel gaat gewoon verder.
+  zetStijl(v) {
+    this.stijl = v;
+    this.bord.zetStijl(v); this.decor.zetStijl(v); this.schilder();
+    this.tafel.material.color.copy(this.tafelkleur(this.decor.nu));
+  }
+
+  // Alles wat stilstaat: de treden, het plein, de Bibliotheek en de tafel.
+  schilder() {
+    const v = this.stijl; const s = document.documentElement;
+    if (v) s.dataset.bord = v.nr; else delete s.dataset.bord;
+    if (this.treden) { this.scene.remove(this.treden); this.treden.traverse((m) => { m.geometry?.dispose(); if (m.material && !m.material.vertexColors) { m.material.map?.dispose(); m.material.dispose(); } }); }
+    this.treden = maakTerrassen(v); this.scene.add(this.treden); this.namen(this.metNamen);
+    this.plein.userData.eigen ??= this.plein.material; this.plein.material = v ? prentMateriaal(v) : this.plein.userData.eigen;
+    this.bieb.zetStijl(v);
+    const golf = this.tafelGolf.material; golf.map = v ? v.decor.tafel : this.golven; golf.opacity = v ? 0.4 : 0.2;
+    this.vuil = true;
+  }
+
+  // Zet de namen van de rijen op de naamborden zelf, voor een scherm zonder rijknoppen.
+  namen(aan) { this.metNamen = aan; this.treden.userData.namen?.(aan); this.vuil = true; }
+
+  // Een grijzer bord krijgt ook een grijzere tafel, behalve als die al donker is.
+  tafelkleur(ronde) { const s = SFEER[ronde]; const k = new THREE.Color(s.tafel); return this.stijl?.grijs && !s.ui ? k.lerp(new THREE.Color('#cdc6b8'), this.stijl.grijs) : k; }
 
   begin() { this.loopt = true; requestAnimationFrame(this.lus); }
 
@@ -102,7 +128,8 @@ export class Wereld {
     const echt = nu - this.vorige; const dt = Math.min(100, echt); this.vorige = nu;
     if (this.klok.tik(dt)) this.vuil = true;
     const druk = this.vuil;
-    if (this.vuil) this.teken();
+    if (druk) this.laatst = nu;
+    if (druk) this.teken(true); else if (this.grof && nu - this.laatst > 160) this.teken(); // alles staat stil: nu scherp
     this.meet(druk, echt);
   }
 
@@ -112,11 +139,25 @@ export class Wereld {
     this.reeks = (this.reeks || 0) + 1; this.som = (this.som || 0) + dt;
     if (this.reeks < 45) return;
     const gem = this.som / this.reeks; this.reeks = 0; this.som = 0;
-    if (gem > 40 && this.licht < 2) { this.licht++; this.maat(this.b, this.h); }
+    if (gem > 40 && this.licht < 2) { this.licht++; this.vuil = true; }
   }
 
-  teken() {
+  // Een klein scherm mag meer beeldpunten per punt tekenen: het zijn er samen nog altijd minder dan op een laptop.
+  scherpte() {
+    const q = this.q.dichtheid; const klein = Math.min(2, Math.sqrt((1366 * 768 * q * q) / (this.b * this.h)));
+    return Math.min(window.devicePixelRatio || 1, q > 1 ? Math.max(q, klein) : q);
+  }
+
+  zetMaat(f) {
+    if (!this.b) return;
+    this.grof = f < 1; const s = this.scherpte() * f; const m = `${this.b} ${this.h} ${s}`;
+    if (m === this.maatNu) return;
+    this.maatNu = m; this.maler.setPixelRatio(s); this.maler.setSize(this.b, this.h, false);
+  }
+
+  teken(beweegt = false) {
     this.vuil = false;
+    this.zetMaat(beweegt && this.licht ? [1, 0.8, 0.65][this.licht] : 1);
     // Op een trage computer schuiven de schaduwen niet bij elk beeld mee.
     this.beeldnr++; this.maler.shadowMap.needsUpdate = this.licht === 0 || !this.klok.bezig || this.beeldnr % (this.licht * 4) === 0;
     this.maler.render(this.scene, this.camera);
@@ -124,8 +165,6 @@ export class Wereld {
 
   maat(b, h, marge = this.marge) {
     this.b = b; this.h = h; this.marge = marge;
-    this.maler.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.q.dichtheid) * [1, 0.8, 0.65][this.licht]);
-    this.maler.setSize(b, h, false);
     this.richt();
   }
 
@@ -174,7 +213,9 @@ export class Wereld {
 
   vakPlek(r, i) { return this.vak(this.bord.hoeken(r, i)); }
 
+  // Op een geschilderd bord ligt de knop van een rij precies op het naambord.
   vakRij(r) {
+    if (this.stijl) return this.vak(naamhoeken(r));
     const y = rijY(r); const z = rijZ(r);
     return this.vak([new THREE.Vector3(LINKS + 0.12, y + 0.02, z + 0.9), new THREE.Vector3(plekX(0) - PLAAT.b / 2 - 0.12, y + 1.3, z - 0.55)]);
   }
@@ -191,10 +232,13 @@ export class Wereld {
 
   async sfeer(r, beweeg = true) {
     const ronde = Math.min(r, SFEER.length - 1); // na de laatste ronde blijft de sfeer van die ronde
+    const keer = this.sfeerkeer = (this.sfeerkeer ?? 0) + 1;
     const s = SFEER[ronde];
     const a = { zon: this.zon.color.clone(), kr: this.zon.intensity, h: this.hemel.color.clone(), g: this.hemel.groundColor.clone(), v: this.hemel.intensity, p: this.zon.position.clone(), t: this.tafel.material.color.clone() };
-    const b = { zon: new THREE.Color(s.zon), h: new THREE.Color(s.hemel), g: new THREE.Color(s.grond), p: new THREE.Vector3(...s.van), t: new THREE.Color(s.tafel) };
+    const b = { zon: new THREE.Color(s.zon), h: new THREE.Color(s.hemel), g: new THREE.Color(s.grond), p: new THREE.Vector3(...s.van), t: this.tafelkleur(ronde) };
     const zet = (t) => {
+      if (keer !== this.sfeerkeer) return; // er kwam al een andere sfeer
+      b.t = this.tafelkleur(ronde); // de speler kan intussen een ander bord kiezen
       this.zon.color.lerpColors(a.zon, b.zon, t); this.zon.intensity = a.kr + (s.kracht - a.kr) * t;
       this.hemel.color.lerpColors(a.h, b.h, t); this.hemel.groundColor.lerpColors(a.g, b.g, t); this.hemel.intensity = a.v + (s.vul - a.v) * t;
       this.zon.position.lerpVectors(a.p, b.p, t); this.tafel.material.color.lerpColors(a.t, b.t, t);

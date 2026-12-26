@@ -1,5 +1,9 @@
 {
 "andere": {
+"bord:0": "bord/effen.webp",
+"bord:1": "bord/drie-plekken.webp",
+"bord:2": "bord/schetsboek.webp",
+"bord:3": "bord/stof-en-papier.webp",
 "dier:eend:0": "dieren/eend-0.webp",
 "dier:eend:1": "dieren/eend-1.webp",
 "dier:eend:2": "dieren/eend-2.webp",
