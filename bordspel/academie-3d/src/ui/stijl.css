@@ -15,6 +15,7 @@
   --sp0: #d8402f; --sp1: #2456b8; --sp2: #b87c00; --sp3: #2e8b57; --sp4: #8d4bb8;
   --schaduw: 0 .19rem 0 rgba(12, 30, 38, .28);
   --tekst: 1;
+  --groot: calc(23rem + (var(--tekst) - 1) * 16rem); /* breedte van de grote kaart */
 }
 * { box-sizing: border-box; }
 /* Alles schaalt mee met het venster: 1rem = 16 px op 1366 bij 768. */
@@ -299,11 +300,12 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .hk.gekozen { transform: translateY(-1.5rem); filter: none; z-index: 4; }
 
 /* Grote kaart */
-.groot { position: absolute; top: 3.9rem; right: .8rem; width: calc(23rem + (var(--tekst) - 1) * 16rem); font-size: calc(1rem * var(--tekst)); z-index: 20; }
+.groot { position: absolute; top: 3.9rem; right: .8rem; width: var(--groot); font-size: calc(1rem * var(--tekst)); z-index: 20; }
 .groot.links { right: auto; left: .8rem; }
 .groot.vast { pointer-events: auto; }
 @media (max-height: 480px) {
-  .groot { width: 18.6rem; right: .4rem; top: 7.1rem; max-height: calc(100% - 7.5rem); overflow-y: auto; overscroll-behavior: contain; border-radius: .7rem; }
+  :root { --groot: 18.6rem; }
+  .groot { right: .4rem; top: 7.1rem; max-height: calc(100% - 7.5rem); overflow-y: auto; overscroll-behavior: contain; border-radius: .7rem; }
   .groot.links { left: .4rem; }
   .groot:not(.bijwerk) { box-shadow: 0 0 0 .13rem var(--inkt), 0 .4rem 0 rgba(12, 30, 38, .32); background: var(--papier); }
   .groot .gk { box-shadow: none; }
@@ -360,6 +362,11 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .gk-bij { display: grid; gap: .4em; padding: .6em 1em .75em; font-size: .95em; line-height: 1.34; }
 .gk .teltvoor { display: flex; align-items: center; gap: .55em; }
 .gk .reden { padding: .35em .6em; border-left: .28rem solid var(--fout); background: #fbe9e4; }
+/* Een ander nam de open kaart die je leest. Dat staat op de tekening, zodat de tekst niet verschuift. */
+.gk-kop .beeld { position: relative; }
+.genomen { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: .5em; padding: .3em .8em .35em .5em; background: rgba(18, 40, 49, .92); color: #fff; font-weight: 650; line-height: 1.2; }
+.genomen .avatar { width: 1.7em; height: 1.7em; }
+@media (max-height: 480px) { .genomen { padding-left: .8em; font-size: .92em; } .genomen .avatar { display: none; } }
 /* Een smalle kaart, zoals bij de startkeuze: de traditie enkel als teken, de strook zonder opschriften. */
 @container kaart (max-width: 19em) {
   .gk .trad span, .kr-kop .picto, .gk-spel small { display: none; }
@@ -386,6 +393,14 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 @media (max-height: 480px) { #lagen:has(> .vraag.open) > .melding { display: none; } }
 .melding p { display: flex; align-items: center; gap: .6rem; padding: .35rem 1.1rem .4rem .4rem; background: rgba(18, 40, 49, .94); color: #fff; border-radius: 1.6rem .6rem .6rem 1.6rem; font-size: calc(1.02rem * var(--tekst)); max-width: 44rem; }
 .melding p > span:last-child { padding-left: .2rem; }
+.melding p:not(:has(> .avatar)) { padding-left: 1.1rem; }
+/* Leest de speler een grote kaart, dan komt een lange melding ernaast te staan. Op een gsm schuift ze naar het vrije deel. */
+#lagen:has(> .groot:not([hidden], .bijwerk)) > .melding p { max-width: min(44rem, 100vw - 2 * var(--groot) - 3.2rem); }
+@media (max-height: 480px) {
+  #lagen:has(> .groot:not([hidden], .bijwerk)) > .melding { left: calc(50% - var(--groot) / 2); width: calc(100vw - var(--groot) - 1.6rem); }
+  #lagen:has(> .groot.links:not([hidden], .bijwerk)) > .melding { left: calc(50% + var(--groot) / 2); }
+  #lagen:has(> .groot:not([hidden], .bijwerk)) > .melding p { max-width: 44rem; width: fit-content; margin-inline: auto; }
+}
 .melding .avatar { width: 2rem; height: 2rem; font-size: 1.25rem; }
 .melding .rijw, .melding .tradw { color: #ffe9a8; }
 .vlieg { position: absolute; inset: 0; overflow: hidden; z-index: 12; }
@@ -403,6 +418,11 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .toets-kaart b { font: 700 1.15rem/1.3 Vollkorn, serif; margin-top: .3rem; }
 .toets-uit { display: flex; align-items: center; gap: .5rem; font: 700 1.6rem/1 Vollkorn, serif; }
 .toets.lukt .toets-uit { color: #1b7043; } .toets.mis .toets-uit { color: var(--fout); }
+/* De omgedraaide kaart van een andere speler staat klein in de melding: de tekening, met groen of rood of het lukte. */
+.toets-klein { position: relative; flex: none; margin: -.75rem .45rem -.75rem 0; font-size: .92rem; }
+.toets-klein .beeld { --vw: .5; display: grid; width: 3.1rem; height: 3.6rem; overflow: hidden; border: .16rem solid var(--papier); border-radius: .4rem; background: var(--tk); }
+.toets-klein > .i { position: absolute; right: -.5rem; bottom: -.3rem; width: 1.5rem; height: 1.5rem; padding: .28rem; border-radius: 50%; background: #1b7043; box-shadow: 0 0 0 .12rem var(--papier); }
+.toets-klein.mis > .i { background: var(--fout); }
 /* Op een gsm staat de omgedraaide kaart hoger, zodat je de melding eronder kan lezen. */
 @media (max-height: 480px) { .blad:has(.toets) { top: 3.6rem; bottom: auto; } }
 .mini { width: 4.6rem; height: 6.3rem; border-radius: .4rem; background: var(--tk, #17434d); color: #fff; border: .26rem solid var(--papier); display: grid; place-items: center; font-size: 1.9rem; text-align: center; }
@@ -475,6 +495,9 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .venster > footer { display: flex; justify-content: flex-end; align-items: center; gap: .7rem; padding: .7rem 1.5rem 1rem; border-top: .1rem solid var(--papier2); }
 .venster p { max-width: 68ch; text-wrap: pretty; }
 input[type=text], input[type=search], select { min-height: 2.6rem; border: .13rem solid var(--inkt); border-radius: .45rem; background: #fff; padding: 0 .7rem; }
+
+/* Het spel wacht op wie in dit venster leest. Een bericht, dus donker zoals de meldingen op tafel. */
+.venster > .roep { flex: none; max-width: none; margin: 0 1.5rem .5rem; padding: .3rem .9rem .4rem; border-radius: .45rem; background: var(--inkt); color: #fff; font-weight: 650; }
 
 /* Nieuw spel */
 .venster.nieuw { width: min(44rem, 94vw); }

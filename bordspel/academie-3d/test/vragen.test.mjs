@@ -5,7 +5,7 @@ import { Motor, nieuwSpel } from '../src/engine/motor.js';
 import { maakAcademie } from '../src/data/set.js';
 import { platteTekst } from '../src/data/tekst.js';
 import { zichtVan } from '../src/spel/zicht.js';
-import { beschrijf, startregel, waaromNiet } from '../src/spel/vragen.js';
+import { beschrijf, overalTeKiezen, startregel, waaromNiet } from '../src/spel/vragen.js';
 import { korteNaam } from '../src/data/namen.js';
 import { willekeurigeOpzet } from './hulp.mjs';
 import { rng } from '../sim/metrieken.mjs';
@@ -52,6 +52,8 @@ for (const n of [1, 2, 3, 5]) {
         const nrs = [...v.doelen, ...v.knoppen].map((x) => { goedeTekst(x.tekst, waar); return x.i; }).sort((a, b) => a - b);
         assert.deepEqual(nrs, d.opt.map((_, i) => i), `${waar}: niet elke optie heeft precies één plaats`);
         if (v.bron) assert.ok(z.sp[v.bron[0]].rijen[v.bron[1]][v.bron[2]], waar);
+        // Wat je kan kiezen terwijl je naar het bord van een ander kijkt, ligt nooit op je eigen bord of in je hand.
+        if (overalTeKiezen(v)) assert.ok(v.doelen.every((x) => !['plek', 'rij', 'vrij', 'hand'].includes(x.w)), waar);
         if (d.k === 'hoofd') {
           const kan = new Set(d.opt.filter((o) => o.a === 'A').map((o) => o.c));
           for (const c of s.sp[d.p].hand) {

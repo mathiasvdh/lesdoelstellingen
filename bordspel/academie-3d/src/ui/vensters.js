@@ -228,7 +228,7 @@ export function instellingen(I, wijzig, { inSpel = false, uit = false, online = 
     keuze('Beeld', 'kwaliteit', [['laag', 'Snel'], ['midden', 'Gewoon'], ['hoog', 'Scherp']], 'Hapert het beeld? Kies Snel. De wijziging geldt bij het volgende spel.'),
     document.fullscreenEnabled ? el('button.knop', { type: 'button', stijl: { justifySelf: 'start' }, onclick: () => { const vol = document.fullscreenElement; Promise.resolve(vol ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); } }, ico('scherm'), document.fullscreenElement ? 'Volledig scherm verlaten' : 'Volledig scherm') : null,
     tip ? el('p.klein', {}, 'Speel je op een gsm of tablet? Kies in het menu van je browser "Zet op beginscherm" of "Toevoegen aan startscherm". Dan opent het spel zonder adresbalk.') : null,
-    vink('Volg de andere spelers', 'volg', 'Toon het bord van wie aan de beurt is.'),
+    vink('Volg de andere spelers', 'meekijken', 'Toon het bord van wie aan de beurt is. Staat dit uit, dan blijf je op je eigen bord.'),
     vink('Bevestig je beurt', 'bevestig', 'Zolang er niets nieuws onthuld is, kan je je beurt overdoen.'),
     inSpel && !uit ? el('p.klein', {}, !online ? 'Ga je naar het startscherm, dan blijft je spel bewaard.' : online.maker ? 'Ga je naar het startscherm, dan stopt het spel voor iedereen. Het blijft bewaard: later spelen jullie met dezelfde code verder.' : 'Ga je naar het startscherm, dan verlaat je het spel. Met de code kan je weer meedoen zolang het loopt.') : null,
   ], { klas: 'instelvenster', knoppen: [inSpel ? ['Naar het startscherm', 'menu', false, 'tempel'] : null, inSpel ? ['Spelregels', 'regels', false, 'r0'] : null, ['Klaar', null, true]].filter(Boolean) });

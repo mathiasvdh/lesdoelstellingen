@@ -59,6 +59,10 @@ export function startregel(kaarten, ideeen, werk) {
   return { kop: werk ? 'Klaar.' : 'Kies nog een levenswerk.', uitleg: `${houdt}${kaarten ? '' : ' Zonder kaarten kan je nog geen denker aanstellen.'}`, klaar: werk };
 }
 
+// Kan je dit kiezen terwijl je naar het bord van een ander kijkt? Stenen, open kaarten en de stapel liggen naast elk bord, en
+// een idee buiten je beurt kies je in een kader. v: het resultaat van beschrijf().
+export const overalTeKiezen = (v) => !!v.door || v.doelen.some((x) => ['open', 'stapel', 'steen'].includes(x.w));
+
 export function beschrijf(R, z, d) {
   const q = z.sp[d.p];
   const kaart = (c) => korteNaam(R.kaarten[c]);
