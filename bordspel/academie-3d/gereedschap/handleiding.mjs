@@ -171,7 +171,7 @@ ${tip('2 voor 1', 'Heb je niet het juiste idee? Dan tellen 2 andere ideeën same
 
 <section class="blad"><h2>6. De kaart van een denker</h2>
 <div class="naast">
-${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen.`, [[1, 'traditie', 'l', -4.5, 0], [2, 'kost', 'r', 3.4, 0], [3, 'rij', 'r', 3.4, 0], [4, 'boeken', 'r', 2.7, 0], [5, 'punten', 'r', 3.4, 0], [6, 'citaat', 'rb', -3, 2.2], [7, 'kernidee', 'r', -2.6, 0], [8, 'kracht', 'rb', -4.4, 0]])}
+${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen.`, [[1, 'traditie', 'l', -4.5, 0], [2, 'kost', 'r', 3.4, 0], [3, 'rij', 'r', 3.4, 0], [4, 'boeken', 'r', 2.1, 0], [5, 'punten', 'r', 3.8, 0], [6, 'citaat', 'rb', -3, 2.2], [7, 'kernidee', 'r', -2.6, 0], [8, 'kracht', 'rb', -4.4, 0]])}
 <div>${legende([
     ['Traditie.', 'De manier van denken. Zie onderaan.'],
     ['Kost.', 'De ideeën die je moet betalen.'],
