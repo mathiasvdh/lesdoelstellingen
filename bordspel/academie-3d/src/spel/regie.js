@@ -9,12 +9,12 @@ import { portret, warmPortret } from '../ui/portret.js';
 import { prent } from '../ui/beelden.js';
 
 // Deze gebeurtenissen vertellen niets nieuws voor wie zelf speelt: de speler zag zijn eigen keuze al.
-const STIL_VOOR_MIJ = new Set(['actie', 'stelAan', 'plaats', 'betaal', 'idee', 'ideeWeg', 'boek', 'boekWeg', 'bewaar', 'trek', 'weg', 'bonus', 'herrol', 'citeer', 'verplaats']);
+const STIL_VOOR_MIJ = new Set(['actie', 'stelAan', 'plaats', 'betaal', 'idee', 'ideeWeg', 'boek', 'boekWeg', 'bewaar', 'trek', 'weg', 'bonus', 'herrol', 'verplaats']);
 
 export class Regie {
   constructor({ R, wereld, scherm, geluid, bijDoel }) {
     this.R = R; this.w = wereld; this.s = scherm; this.g = geluid; this.bijDoel = bijDoel;
-    this.z = null; this.kijker = 0; this.bord = 0; this.volg = true; this.log = []; this.nr = 0;
+    this.z = null; this.kijker = 0; this.bord = 0; this.volg = false; this.log = []; this.nr = 0;
     this.wie = (p) => (p === this.kijker && this.alleen ? 'Jij' : this.z.sp[p].naam);
   }
 
@@ -61,14 +61,26 @@ export class Regie {
 
   stop() { this.nr++; }
 
+  // Laat een bericht zo lang staan dat je het kan lezen. Zonder beweging speelt het spel meteen verder, maar lezen vraagt ook dan
+  // tijd. In een verborgen tabblad leest er niemand.
+  leestijd(ms) { return this.snel === Infinity && !document.hidden ? new Promise((ja) => { setTimeout(ja, Math.max(ms, 1500)); }) : this.w.klok.wacht(ms); }
+
+  // Er komt een venster met nieuws, maar de speler leest nog iets. Dan wacht het venster. De melding zegt al wat er gebeurd is
+  // en wat er straks komt: `zin` eindigt met bijvoorbeeld 'De uitslag komt'. Geeft false als het spel intussen stopte.
+  async naLezen(zin) {
+    const { nr, s } = this;
+    if (s.leest()) { s.meld(`${zin} als je klaar bent met lezen.`); await s.uitgelezen(); if (nr === this.nr) s.meldWeg(); }
+    return nr === this.nr;
+  }
+
   async een(e) {
-    const { z, w, s, g, R } = this;
+    const { z, w, s, g, R, nr } = this;
     const K = w.klok;
     const mij = e.p === this.kijker;
     const hier = e.p === this.bord;
     const zin = vertel(R, z, schermAf(e, this.alleen ? this.kijker : null), this.wie);
     if (zin && !['betaal'].includes(e.e)) this.log.push({ p: e.p ?? null, tekst: zin, open: vertel(R, z, schermAf(e, null), (p) => z.sp[p].naam), soort: e.e, ronde: e.e === 'ronde' ? e.ronde : z.ronde });
-    if (zin && e.p !== undefined && e.e !== 'betaal' && !(mij && STIL_VOOR_MIJ.has(e.e))) s.meld(zin, { p: e.p });
+    if (zin && e.p !== undefined && e.e !== 'betaal' && !(mij && STIL_VOOR_MIJ.has(e.e))) s.meld(zin, { p: e.p, toets: e.e === 'toets' && !mij ? [R.kaarten[e.c], e.lukt] : null });
     if (e.c >= 0) warmPortret(R.kaarten[e.c]);
     const pas = () => { pasToe(z, e); this.ververs(); };
     const bij = (e.bij && e.bij[0] === e.p) ? e.bij : null;
@@ -84,7 +96,9 @@ export class Regie {
       case 'beurt':
         pas();
         if (mij) s.meldWeg();
-        if (mij || this.volg) await this.toonBord(e.p);
+        // Het beeld blijft staan waar de speler kijkt, tot het zijn beurt is. Spelen er enkel computers, dan heeft niemand een
+        // eigen bord en volgt het beeld het spel.
+        if (mij || this.volg || this.spelers.every((x) => x.soort === 'computer')) await this.toonBord(e.p);
         if (mij) g.speel('beurt');
         break;
       case 'eindeBeurt': pas(); if (hier) await w.pion.weg(); break;
@@ -98,7 +112,8 @@ export class Regie {
       case 'betaal': {
         const naar = hier ? null : s.midden(s.chip(e.p));
         const stuks = e.x.flatMap((n, t) => Array.from({ length: n }, () => t));
-        const van = stuks.map((t) => s.midden(s.ideePlek(e.p, t)));
+        // Tikte de speler de ideeën zelf aan, dan liggen ze al in de vakjes van de kost.
+        const van = stuks.map((t) => (mij && s.uitVakje(t)) || s.midden(s.ideePlek(e.p, t)));
         pas();
         const doel = naar || [innerWidth * 0.42, innerHeight * 0.5];
         await Promise.all(stuks.map((t, j) => this.vlieg(munt(t, { stil: true }), van[j], doel, 380 + j * 60)));
@@ -139,11 +154,13 @@ export class Regie {
         g.speel('citeer');
         await weg;
         if (hier) await w.bord.toon(z.sp[this.bord].rijen);
+        if (zin) await this.leestijd(1000); // wie citeert wie?
         break;
       }
       case 'trek': {
         const van = e.van < 4 ? this.mid(w.vakOpen(e.van)) : [innerWidth / 2, innerHeight * 0.4];
         pasToe(z, e);
+        if (e.van < 3 && !mij) s.kaartWeg(e.c, `${this.wie(e.p)} nam deze kaart.`, e.p);
         if (e.van < 3) w.bieb.open[e.van].m.visible = false;
         w.vuil = true;
         if (e.van < 3) w.bieb.open[e.van].c = -1;
@@ -154,6 +171,7 @@ export class Regie {
       }
       case 'verdeelKaart':
         pas(); g.speel('kaart');
+        if (e.van < 3 && !mij) s.kaartWeg(e.c, `${this.wie(e.p)} nam deze kaart.`, e.p);
         if (e.van < 3) { w.bieb.open[e.van].m.visible = false; w.bieb.open[e.van].c = -1; w.vuil = true; }
         await K.wacht(200);
         break;
@@ -165,7 +183,10 @@ export class Regie {
       }
       case 'bibliotheek': pas(); g.speel('rol'); await w.bieb.rol(z.bib); w.vuil = true; s.plaats(); break;
       case 'herrol': pas(); if (!mij) await K.wacht(400); break;
-      case 'open': case 'openNieuw': pas(); g.speel('kaart'); await w.bieb.toonOpen(z.open); w.vuil = true; break;
+      case 'open': case 'openNieuw':
+        if (e.e === 'openNieuw') for (const c of z.open) s.kaartWeg(c, 'Deze kaart ligt niet meer open.');
+        pas(); g.speel('kaart'); await w.bieb.toonOpen(z.open); w.vuil = true;
+        break;
       case 'kracht': {
         pas();
         const kr = R.kaarten[e.c].kracht;
@@ -175,13 +196,19 @@ export class Regie {
         if (!mij) await K.wacht(500);
         break;
       }
-      case 'toets': pas(); g.speel('kaart'); await s.toonToets(R.kaarten[e.c], e.lukt, zin, K); g.speel(e.lukt ? 'lukt' : 'nee'); break;
-      case 'worp': pas(); g.speel('rol'); s.meld(zin, { p: e.p }); await K.wacht(1100); g.speel(e.lukt ? 'lukt' : 'nee'); await K.wacht(300); break;
+      case 'toets':
+        pas(); g.speel('kaart');
+        if (mij) s.toonToets(R.kaarten[e.c], e.lukt);
+        await this.leestijd(e.lukt ? 1500 : 2200); // lukt het niet, dan is de zin langer
+        if (mij && nr === this.nr) s.sluitBlad();
+        g.speel(e.lukt ? 'lukt' : 'nee');
+        break;
+      case 'worp': pas(); g.speel('rol'); await this.leestijd(1500); g.speel(e.lukt ? 'lukt' : 'nee'); await K.wacht(300); break;
       case 'schud': pas(); s.meld(zin, { duur: 1800 }); break;
       case 'verdeel': pas(); await K.wacht(500); break;
       case 'doel':
         pas(); g.speel('doel'); s.meldWeg();
-        if (this.bijDoel) await this.bijDoel(e, z);
+        if (this.bijDoel) await this.bijDoel(e, z, zin);
         break;
       case 'einde': pas(); s.meldWeg(); g.speel('einde'); break;
       default: pas(); break;

@@ -68,8 +68,9 @@ const server = http.createServer((q, r) => {
   const houd = orde.slice(0, 2).map(([, i]) => i);
   for (const i of houd) await p.locator('.kies-kaart').nth(i).click();
   const wil = [0, 0, 0, 0, 0]; for (const i of houd) keuze.kaarten[i][2].forEach((n, t) => { wil[t] += n; });
-  const weg = [0, 1, 2, 3, 4].sort((a, b) => wil[a] - wil[b]).slice(0, 2);
-  for (const t of weg) await p.locator('.kies-idee').nth(t).click();
+  // Alles staat uit bij het begin: klik de drie ideeën aan die het meest op die kaarten staan.
+  const hou = [0, 1, 2, 3, 4].sort((a, b) => wil[a] - wil[b]).slice(2);
+  for (const t of hou) await p.locator('.kies-idee').nth(t).click();
   await p.locator('.opzet-werk button').first().click(); await p.waitForTimeout(300);
   await p.mouse.move(5, 5); await p.waitForTimeout(200);
   merken.opzet = { vak: { kaarten: await vak('.opzet-kaarten', 'dialog[open]'), idee: await vak('.opzet-idee', 'dialog[open]'), werk: await vak('.opzet-werk', 'dialog[open]'), begin: await vak('dialog[open] footer .hoofd', 'dialog[open]') } };

@@ -84,7 +84,7 @@ export function grotekaart(R, c, { slot = null, extra = null, lees = null, werke
   const citaten = slot && slot.g.length ? slot.g.filter((x) => x >= 0).map((x) => korteNaam(R.kaarten[x])) : [];
   const bij = [
     teltVoor.length ? el('p.teltvoor', {}, el('span.telt', { 'aria-hidden': 'true' }, ico('zegel')), el('span', {}, 'Telt mee voor ', el('b', {}, teltVoor.join(' en ')))) : null,
-    citaten.length ? el('p', {}, el('b', {}, 'Citeert: '), citaten.join(', ')) : null,
+    citaten.length ? el('p', {}, el('b', {}, 'Geciteerde kaarten: '), citaten.join(', ')) : null,
     slot && slot.b ? el('p', {}, el('b', {}, 'Bewaarde ideeën: '), slot.b) : null,
     extra].filter(Boolean);
   return el(`article.gk.t${TRADTEKEN[k.trad]}`, { 'data-c': c, 'aria-label': k.naam },

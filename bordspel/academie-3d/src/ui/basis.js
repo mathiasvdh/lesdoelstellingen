@@ -27,6 +27,27 @@ export function voeg(e, kids) {
   return e;
 }
 export const leeg = (e) => { e.textContent = ''; return e; };
+// Zet de inhoud van `nieuw` in een knop die al op het scherm staat. De knop zelf blijft, en zo ook de muis en de focus erop.
+export function ververs(oud, nieuw) {
+  if (oud.outerHTML === nieuw.outerHTML) return oud;
+  for (const { name } of [...oud.attributes]) if (!nieuw.hasAttribute(name)) oud.removeAttribute(name);
+  for (const { name, value } of [...nieuw.attributes]) oud.setAttribute(name, value);
+  oud.replaceChildren(...nieuw.childNodes);
+  return oud;
+}
+// Hetzelfde voor een vak vol knoppen. Doet een knop iets anders dan de vorige op die plaats, maak het vak dan eerst leeg.
+export function vul(vak, nieuw) {
+  nieuw.forEach((n, i) => { const oud = vak.children[i]; if (oud) ververs(oud, n); else vak.append(n); });
+  while (vak.children.length > nieuw.length) vak.lastElementChild.remove();
+}
+// Met twee vingers kan je de hele pagina vergroten, bijvoorbeeld om iets in een venster te lezen. In het spel zelf vallen de balken
+// dan buiten beeld. Staat er geen venster meer open, dan geeft dit de pagina haar gewone maat terug: de browser past ze aan zodra
+// de pagina een andere beginmaat vraagt.
+let maat = null;
+export function gewoneMaat() {
+  const m = $('meta[name=viewport]'); if (!m || $('dialog[open]') || !(window.visualViewport?.scale > 1.01)) return;
+  maat ??= m.content; m.content = 'width=device-width, initial-scale=1.001, maximum-scale=1.001'; setTimeout(() => { m.content = maat; }, 300);
+}
 export const ico = (k, klas = '') => { const t = document.createElement('template'); t.innerHTML = icoon(k, klas); return t.content.firstChild; };
 
 // Een idee als munt, met leesbare naam voor de schermlezer.

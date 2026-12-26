@@ -15,6 +15,7 @@
   --sp0: #d8402f; --sp1: #2456b8; --sp2: #b87c00; --sp3: #2e8b57; --sp4: #8d4bb8;
   --schaduw: 0 .19rem 0 rgba(12, 30, 38, .28);
   --tekst: 1;
+  --groot: calc(23rem + (var(--tekst) - 1) * 16rem); /* breedte van de grote kaart */
 }
 * { box-sizing: border-box; }
 /* Alles schaalt mee met het venster: 1rem = 16 px op 1366 bij 768. */
@@ -29,7 +30,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 #wereld { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #lagen { position: fixed; inset: 0; pointer-events: none; user-select: none; }
-#lagen button, #lagen .hand, #lagen dialog, #lagen .blad { pointer-events: auto; }
+#lagen button, #lagen .hand, #lagen dialog, #lagen .blad, #lagen .vraag, #lagen .wild { pointer-events: auto; }
 :focus-visible { outline: .2rem solid var(--inkt); outline-offset: .12rem; box-shadow: 0 0 0 .38rem var(--kan) !important; }
 
 /* Knoppen */
@@ -98,8 +99,8 @@ h1, h2, h3, h4, p { margin: 0; }
 
 /* Vraagbalk */
 .vraag { position: absolute; left: 0; right: 0; width: fit-content; margin-inline: auto; top: 3.85rem; transform: translateY(-.6rem); max-width: 58rem; display: flex; align-items: center; gap: 1.1rem; padding: .55rem .8rem .65rem 1.1rem; background: var(--papier); border-radius: .6rem; box-shadow: 0 0 0 .13rem var(--inkt), 0 .32rem 0 rgba(12, 30, 38, .3); opacity: 0; visibility: hidden; transition: opacity .16s, transform .16s, visibility .16s; }
-.vraag.open { opacity: 1; visibility: visible; transform: none; }
-.vraag-tekst { min-width: 11rem; max-width: 24rem; }
+.vraag.open { opacity: 1; visibility: visible; transform: none; transition: opacity .16s, transform .16s; } /* meteen zichtbaar, anders kan een knop de focus niet krijgen */
+.vraag-tekst { min-width: 11rem; max-width: calc(24rem * var(--tekst)); } /* grotere letters: breder, niet hoger */
 .vraag-kop { font: 700 calc(1.2rem * var(--tekst))/1.15 Vollkorn, serif; text-wrap: balance; }
 .vraag-bron { display: inline-block; margin-right: .5rem; padding: .02rem .5rem .1rem; background: var(--inkt); color: #fff; border-radius: .3rem; font-size: .88em; }
 .vraag-uitleg { font-size: calc(.95rem * var(--tekst)); line-height: 1.28; color: var(--zacht); margin-top: .12rem; text-wrap: pretty; }
@@ -109,8 +110,8 @@ h1, h2, h3, h4, p { margin: 0; }
 @media (max-height: 480px) {
   .vraag { top: 3.55rem; gap: .7rem; padding: .22rem .6rem .28rem .8rem; }
   .vraag-kop { font-size: calc(1.08rem * var(--tekst)); }
-  .vraag { max-width: 66rem; }
-  .vraag-tekst { min-width: 0; max-width: 34rem; }
+  .vraag { max-width: 68rem; }
+  .vraag-tekst { min-width: 0; max-width: calc(40rem * var(--tekst)); }
   .vraag-uitleg { font-size: calc(.86rem * var(--tekst)); line-height: 1.15; margin: 0; }
   .vraag .knop { min-height: 1.9rem; padding: .1rem .7rem; }
   .doel .doel-tekst { display: none; }
@@ -152,8 +153,49 @@ h1, h2, h3, h4, p { margin: 0; }
 }
 .knop.munten { padding: .3rem .6rem; gap: .25rem; font-size: 1rem; }
 
+/* Betalen: de kost als vakjes. Leeg toont een vakje wat er gevraagd is. Betaal je met twee andere ideeën, dan staat dat
+   teken klein in de hoek. */
+.kost { display: flex; align-items: center; gap: .45rem; margin: 0 .4rem 0 .3rem; }
+.vraag:has(.kost) .vraag-tekst { width: calc(18.5rem * var(--tekst)); } /* vast, zodat de vakjes op hun plaats blijven als de regel verandert */
+.vakje { position: relative; display: flex; align-items: center; justify-content: center; gap: .2rem; min-width: 4.6rem; height: 2.9rem; padding: 0 .4rem; border: .13rem dashed #8f866c; border-radius: .5rem; background: var(--papier2); font-size: 1.15rem; }
+.vakje.keuze { min-width: 6.8rem; }
+span.vakje .munt { opacity: .42; }
+.vakje .of { font-size: .95rem; font-weight: 700; color: var(--zacht); }
+.vakje.gevuld { border: .13rem solid var(--inkt); background: #fff; box-shadow: var(--schaduw); font-size: .98rem; }
+.vakje.gevuld > .munt:only-child { font-size: 1.25rem; }
+.vakje.gevuld:hover { background: #fff3c4; }
+.vakje .nog { width: 1.6em; height: 1.6em; border: .12rem dashed #8f866c; border-radius: 50%; }
+.vakje .voor { position: absolute; left: -.45rem; top: -.55rem; display: flex; align-items: center; gap: .1rem; padding: .1rem; border-radius: 1rem; background: var(--papier); box-shadow: 0 0 0 .1rem var(--inkt); font-size: .6rem; }
+.vakje .voor .of { font-size: .62rem; line-height: 1; color: var(--inkt); }
+.koers { padding: .1rem .5rem .15rem; border-radius: 1rem; background: var(--papier2); font-weight: 750; font-size: 1.05rem; white-space: nowrap; }
+.vraag-knoppen:has(.kost) { align-items: center; overflow: visible; }
+/* Een idee dat net aangetikt is, verschijnt pas in het vakje als het er aankomt (--duur: zo lang vliegt het). */
+.komt { animation: komt var(--duur); }
+@keyframes komt { 0%, 85% { opacity: 0; } }
+
 /* Plaatsen boven de 3D-wereld */
 .plekken { position: absolute; inset: 0; }
+/* Knijpen en slepen op het bord is zoomen en schuiven: de browser doet daar niets mee. Op de balken, de hand en de grote kaart
+   vergroot de browser de pagina ook niet, zodat ze op hun plaats blijven. In een venster kan dat wel. Is de pagina zo vergroot
+   (zie zoomen.js), dan mag de browser ze overal weer verkleinen. */
+html:not(.vergroot) #lagen { touch-action: pan-x pan-y; }
+html:not(.vergroot) :is(#wereld, .plekken button) { touch-action: none; }
+#wereld.grijp { cursor: grab; } #wereld.sleept { cursor: grabbing; }
+/* Ingezoomd loopt het bord door achter de balken en de hand. Daar is het donkerder, en een klik doet er niets op het bord. */
+.boven { z-index: 1; }
+.rand { position: absolute; left: 0; right: 0; top: 0; height: 3.65rem; background: rgba(23, 48, 58, .55); opacity: 0; transition: opacity .2s; }
+.rand.onderaan { top: auto; bottom: 0; height: 10.9rem; }
+.ingezoomd .rand { opacity: 1; pointer-events: auto; }
+/* Wat boven het bord ligt, is dan niet doorschijnend. */
+.ingezoomd :is(.doel, .speler) { background: var(--papier); opacity: 1; }
+.zoom .knop:disabled { opacity: 1; color: #899597; border-color: #899597; }
+.zoom { position: absolute; right: .6rem; top: 3.9rem; display: grid; gap: .45rem; }
+.zoom .knop { touch-action: manipulation; }
+@media (max-height: 480px) {
+  .zoom { top: 7.4rem; gap: .6rem; }
+  /* Rond de knop is er wat ruimte om hem ook met de vinger te raken. */
+  .zoom .knop { position: relative; } .zoom .knop::after { content: ''; position: absolute; inset: -.3rem -.6rem; }
+}
 .plekken button { position: absolute; background: none; border: 0; padding: 0; border-radius: .4rem; cursor: default; }
 .plekken .kan { cursor: pointer; box-shadow: 0 0 0 .24rem var(--kan), 0 0 0 .38rem var(--inkt); animation: wenk 1.5s ease-in-out infinite; }
 .plekken .kan.zacht { box-shadow: 0 0 0 .16rem var(--kan), 0 0 0 .26rem var(--inkt); }
@@ -172,8 +214,9 @@ h1, h2, h3, h4, p { margin: 0; }
 .plekken.smal .rb-naam { font-size: 0; } .plekken.smal .rb-naam .i { font-size: 1.35rem; } .plekken.smal .rb-op { font-size: .95rem; gap: .1rem; }
 .plekken .rijbord.kan { box-shadow: 0 0 0 .24rem var(--kan), 0 0 0 .38rem var(--inkt); }
 .rijbord.r0 { --rk: #1f5a66; } .rijbord.r1 { --rk: #93402a; } .rijbord.r2 { --rk: #556d26; }
-.rb-naam { display: flex; align-items: center; gap: .4rem; font: 700 1.12rem/1 Vollkorn, serif; }
-.rb-op { display: flex; gap: .2rem; font-size: 1.15rem; opacity: .95; }
+/* --groei: ingezoomd worden de letters op het bord mee groter. */
+.rb-naam { display: flex; align-items: center; gap: .36em; font: 700 calc(1.12rem * var(--groei, 1))/1 Vollkorn, serif; }
+.rb-op { display: flex; gap: .2rem; font-size: calc(1.15rem * var(--groei, 1)); opacity: .95; }
 .plekken .rijbord.kan:hover { background: var(--rk); filter: brightness(1.18); }
 .merk { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 8.6rem; padding: .3rem .6rem .36rem; border-radius: .4rem; background: var(--kan); font-weight: 700; font-size: .95rem; line-height: 1.15; box-shadow: var(--schaduw); }
 
@@ -190,12 +233,18 @@ h1, h2, h3, h4, p { margin: 0; }
 
 /* Onderbalk */
 .onder { position: absolute; left: .6rem; right: .6rem; bottom: .5rem; height: 10.2rem; display: flex; align-items: flex-end; gap: 1rem; }
-.ideeen { display: grid; grid-template-columns: repeat(5, 1fr); gap: .3rem; padding: .5rem .6rem .5rem; background: var(--papier); border-radius: .6rem; box-shadow: var(--schaduw); flex: none; }
+.ideeen { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: .3rem; padding: .5rem .6rem .5rem; background: var(--papier); border-radius: .6rem; box-shadow: var(--schaduw); flex: none; }
 .idee { display: grid; justify-items: center; gap: .1rem; width: 4.1rem; }
 .idee .munt { font-size: 1.35rem; }
 .idee b { font-size: 1.3rem; line-height: 1.1; font-weight: 750; }
 .idee.nul b { color: #8f9a9b; } .idee.nul .munt { opacity: .45; }
 .idee-naam { font-size: .74rem; color: var(--zacht); line-height: 1; }
+/* Tijdens het betalen tik je je ideeën aan. Het teken is dan iets kleiner, zodat de gele rand het cijfer eronder vrij laat. */
+.ideeen .merk { top: -1.2rem; max-width: none; white-space: nowrap; }
+button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; line-height: inherit; }
+.idee.kan .munt { transform: scale(.9); box-shadow: 0 0 0 .16rem var(--kan), 0 0 0 .26rem var(--inkt); animation: wenk-idee 1.5s ease-in-out infinite; }
+.idee.kan:hover { background: rgba(255, 212, 59, .3); }
+@keyframes wenk-idee { 50% { box-shadow: 0 0 0 .24rem var(--kan), 0 0 0 .34rem var(--inkt); } }
 .hand { flex: 1; min-width: 0; height: 100%; display: flex; justify-content: center; align-items: flex-end; padding: 0 1rem; }
 .hand-leeg { align-self: center; color: #fff; background: rgba(12, 30, 38, .5); padding: .5rem 1rem; border-radius: .5rem; }
 .werken { flex: none; width: 17.5rem; display: flex; flex-direction: column; gap: .4rem; justify-content: flex-end; }
@@ -273,20 +322,21 @@ h1, h2, h3, h4, p { margin: 0; }
 .hk.gekozen { transform: translateY(-1.5rem); filter: none; z-index: 4; }
 
 /* Grote kaart */
-.groot { position: absolute; top: 3.9rem; right: .8rem; width: calc(23rem + (var(--tekst) - 1) * 16rem); font-size: calc(1rem * var(--tekst)); z-index: 20; }
+.groot { position: absolute; top: 3.9rem; right: .8rem; width: var(--groot); font-size: calc(1rem * var(--tekst)); z-index: 20; }
 .groot.links { right: auto; left: .8rem; }
 .groot.vast { pointer-events: auto; }
 @media (max-height: 480px) {
-  .groot { width: 18.6rem; right: .4rem; top: 7.1rem; max-height: calc(100% - 7.5rem); overflow-y: auto; overscroll-behavior: contain; border-radius: .7rem; }
+  :root { --groot: 18.6rem; }
+  .groot { right: .4rem; top: 7.1rem; max-height: calc(100% - 7.5rem); overflow-y: auto; overscroll-behavior: contain; border-radius: .7rem; }
   .groot.links { left: .4rem; }
   .groot:not(.bijwerk) { box-shadow: 0 0 0 .13rem var(--inkt), 0 .4rem 0 rgba(12, 30, 38, .32); background: var(--papier); }
   .groot .gk { box-shadow: none; }
   .groot .kenmerken { display: none; }
   /* Weinig hoogte: de tekening naast de naam in plaats van erboven. */
-  :is(.groot, .gids-detail, .kies-kaart) .gk-kop { display: grid; grid-template-columns: 42% 1fr; }
-  :is(.groot, .gids-detail, .kies-kaart) .gk-kop .beeld { --vw: .72; aspect-ratio: auto; min-height: 6.2em; }
-  :is(.groot, .gids-detail, .kies-kaart) .gk-band { flex-direction: column; align-items: flex-start; justify-content: center; gap: .3em; padding: .5em .7em; }
-  :is(.groot, .gids-detail, .kies-kaart) .gk-band .trad { flex-direction: row; }
+  :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-kop { display: grid; grid-template-columns: 42% 1fr; }
+  :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-kop .beeld { --vw: .72; aspect-ratio: auto; min-height: 6.2em; }
+  :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-band { flex-direction: column; align-items: flex-start; justify-content: center; gap: .3em; padding: .5em .7em; }
+  :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-band .trad { flex-direction: row; }
   .groot .gk h3 { font-size: 1.24em; }
 }
 .gk { font-size: calc(var(--letter, 1) * 1em); background: var(--papier); border-radius: .6rem; box-shadow: 0 0 0 .13rem var(--inkt), 0 .4rem 0 rgba(12, 30, 38, .32); overflow: hidden; text-align: left; container: kaart / inline-size; }
@@ -334,6 +384,11 @@ h1, h2, h3, h4, p { margin: 0; }
 .gk-bij { display: grid; gap: .4em; padding: .6em 1em .75em; font-size: .95em; line-height: 1.34; }
 .gk .teltvoor { display: flex; align-items: center; gap: .55em; }
 .gk .reden { padding: .35em .6em; border-left: .28rem solid var(--fout); background: #fbe9e4; }
+/* Een ander nam de open kaart die je leest. Dat staat op de tekening, zodat de tekst niet verschuift. */
+.gk-kop .beeld { position: relative; }
+.genomen { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: .5em; padding: .3em .8em .35em .5em; background: rgba(18, 40, 49, .92); color: #fff; font-weight: 650; line-height: 1.2; }
+.genomen .avatar { width: 1.7em; height: 1.7em; }
+@media (max-height: 480px) { .genomen { padding-left: .8em; font-size: .92em; } .genomen .avatar { display: none; } }
 /* Een smalle kaart, zoals bij de startkeuze: de traditie enkel als teken, de strook zonder opschriften. */
 @container kaart (max-width: 19em) {
   .gk .trad span, .kr-kop .picto, .gk-spel small { display: none; }
@@ -355,11 +410,26 @@ h1, h2, h3, h4, p { margin: 0; }
 .kaartknop { width: 17rem; padding: 0; border: 0; background: none; border-radius: .6rem; font-size: .84rem; }
 .kaartknop:hover .gk, .blad .lw:hover { box-shadow: 0 0 0 .24rem var(--kan), 0 0 0 .4rem var(--inkt); }
 .blad .lw { width: 17rem; font-size: 1rem; padding: .9rem 1.1rem 1rem; box-shadow: 0 0 0 .13rem var(--inkt), 0 .4rem 0 rgba(12, 30, 38, .32); }
+/* Op een gsm staat het blad ook over de hand. De kaarten zijn zo laag als bij de startkeuze, en ook hier schuif je erdoorheen. */
+@media (max-height: 480px) {
+  .blad:not(:has(.toets)) { top: 6.9rem; bottom: 0; display: flex; overflow: auto; overscroll-behavior: contain; padding: .5rem .8rem .8rem; }
+  .blad-in { margin: auto; max-height: none; flex-wrap: nowrap; align-items: flex-start; }
+  .kaartknop { flex: none; width: 18.6rem; font-size: calc(1rem * var(--tekst)); }
+  .kaartknop .gk :is(.vraag-op-kaart, .kern, .aanloop) { display: none; }
+}
 .melding { position: absolute; left: 50%; bottom: 11.3rem; transform: translate(-50%, .5rem); opacity: 0; transition: opacity .18s, transform .18s; z-index: 6; }
 .melding.open { opacity: 1; transform: translate(-50%, 0); }
 @media (max-height: 480px) { #lagen:has(> .vraag.open) > .melding { display: none; } }
 .melding p { display: flex; align-items: center; gap: .6rem; padding: .35rem 1.1rem .4rem .4rem; background: rgba(18, 40, 49, .94); color: #fff; border-radius: 1.6rem .6rem .6rem 1.6rem; font-size: calc(1.02rem * var(--tekst)); max-width: 44rem; }
 .melding p > span:last-child { padding-left: .2rem; }
+.melding p:not(:has(> .avatar)) { padding-left: 1.1rem; }
+/* Leest de speler een grote kaart, dan komt een lange melding ernaast te staan. Op een gsm schuift ze naar het vrije deel. */
+#lagen:has(> .groot:not([hidden], .bijwerk)) > .melding p { max-width: min(44rem, 100vw - 2 * var(--groot) - 3.2rem); }
+@media (max-height: 480px) {
+  #lagen:has(> .groot:not([hidden], .bijwerk)) > .melding { left: calc(50% - var(--groot) / 2); width: calc(100vw - var(--groot) - 1.6rem); }
+  #lagen:has(> .groot.links:not([hidden], .bijwerk)) > .melding { left: calc(50% + var(--groot) / 2); }
+  #lagen:has(> .groot:not([hidden], .bijwerk)) > .melding p { max-width: 44rem; width: fit-content; margin-inline: auto; }
+}
 .melding .avatar { width: 2rem; height: 2rem; font-size: 1.25rem; }
 .melding .rijw, .melding .tradw { color: #ffe9a8; }
 .vlieg { position: absolute; inset: 0; overflow: hidden; z-index: 12; }
@@ -377,6 +447,13 @@ h1, h2, h3, h4, p { margin: 0; }
 .toets-kaart b { font: 700 1.15rem/1.3 Vollkorn, serif; margin-top: .3rem; }
 .toets-uit { display: flex; align-items: center; gap: .5rem; font: 700 1.6rem/1 Vollkorn, serif; }
 .toets.lukt .toets-uit { color: #1b7043; } .toets.mis .toets-uit { color: var(--fout); }
+/* De omgedraaide kaart van een andere speler staat klein in de melding: de tekening, met groen of rood of het lukte. */
+.toets-klein { position: relative; flex: none; margin: -.75rem .45rem -.75rem 0; font-size: .92rem; }
+.toets-klein .beeld { --vw: .5; display: grid; width: 3.1rem; height: 3.6rem; overflow: hidden; border: .16rem solid var(--papier); border-radius: .4rem; background: var(--tk); }
+.toets-klein > .i { position: absolute; right: -.5rem; bottom: -.3rem; width: 1.5rem; height: 1.5rem; padding: .28rem; border-radius: 50%; background: #1b7043; box-shadow: 0 0 0 .12rem var(--papier); }
+.toets-klein.mis > .i { background: var(--fout); }
+/* Op een gsm staat de omgedraaide kaart hoger, zodat je de melding eronder kan lezen. */
+@media (max-height: 480px) { .blad:has(.toets) { top: 3.6rem; bottom: auto; } }
 .mini { width: 4.6rem; height: 6.3rem; border-radius: .4rem; background: var(--tk, #17434d); color: #fff; border: .26rem solid var(--papier); display: grid; place-items: center; font-size: 1.9rem; text-align: center; }
 .mini:has(.beeld) { grid-template-rows: 1fr auto; place-items: stretch; overflow: hidden; }
 .mini .beeld { --vw: .5; min-height: 0; overflow: hidden; display: grid; }
@@ -384,6 +461,25 @@ h1, h2, h3, h4, p { margin: 0; }
 .mini.dicht { padding: 0; overflow: hidden; } .mini.dicht .prent { width: 100%; height: 100%; object-fit: cover; }
 .plekken.wissel button { visibility: hidden; }
 .plekken.wissel .rijbord { visibility: visible; }
+
+/* Een idee pakken buiten je beurt: wie het veroorzaakt en waarom, met de stenen als grote knoppen */
+.venster.gedwongen { width: min(46rem, 94vw); } .gedwongen .venster-in { background: none; }
+.gd { display: grid; grid-template: "kaart wie" auto "kaart keuze" 1fr / auto minmax(0, 1fr); gap: 1rem 1.6rem; padding-bottom: .3rem; }
+.gd .toets-kaart { grid-area: kaart; width: 12rem; align-self: start; }
+.gd .toets-kaart .beeld { height: 7.6rem; }
+.gd-wie { grid-area: wie; display: flex; align-items: center; gap: .8rem; line-height: 1.35; }
+.gd-wie .avatar { width: 3rem; height: 3rem; font-size: 2rem; }
+.gd-keuze { grid-area: keuze; display: grid; gap: .7rem; align-content: start; justify-items: start; }
+.gd-doe { font: 700 calc(1.2rem * var(--tekst))/1.2 Vollkorn, serif; }
+.gd-knoppen { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .3rem; }
+.dobbels { display: flex; flex-wrap: wrap; gap: .4rem; margin-left: -.5rem; }
+.dobbel { display: grid; justify-items: center; gap: .5rem; min-width: 5.6rem; padding: .5rem .2rem .3rem; border: 0; border-radius: .6rem; background: none; font-size: .95rem; font-weight: 650; }
+.zijde { width: 4.2rem; height: 4.2rem; border-radius: .75rem; display: grid; place-items: center; font-size: 2.9rem; color: #fff; box-shadow: 0 0 0 .24rem var(--kan), 0 0 0 .38rem var(--inkt); transition: transform .12s; }
+.dobbel:hover .zijde { transform: translateY(-.25rem); }
+/* Op een gsm staat het kader wat hoger, zodat je ziet wat de kaarten in je hand kosten. */
+@media (max-height: 480px) { .venster.gedwongen { margin-top: 3.4rem; } .gd { row-gap: .6rem; } .gd-keuze { gap: .5rem; } }
+.zijde.z0 { background: var(--W); color: #3b2a00; } .zijde.z1 { background: var(--O); } .zijde.z2 { background: var(--I); } .zijde.z3 { background: var(--L); } .zijde.z4 { background: var(--M); color: #33424d; }
+.zijde.z5 { background: conic-gradient(var(--W) 0 20%, var(--O) 0 40%, var(--I) 0 60%, var(--L) 0 80%, #cdd6da 0); }
 
 /* Startscherm */
 .in-menu #lagen { display: none; }
@@ -429,6 +525,9 @@ h1, h2, h3, h4, p { margin: 0; }
 .venster p { max-width: 68ch; text-wrap: pretty; }
 input[type=text], input[type=search], select { min-height: 2.6rem; border: .13rem solid var(--inkt); border-radius: .45rem; background: #fff; padding: 0 .7rem; }
 
+/* Het spel wacht op wie in dit venster leest. Een bericht, dus donker zoals de meldingen op tafel. */
+.venster > .roep { flex: none; max-width: none; margin: 0 1.5rem .5rem; padding: .3rem .9rem .4rem; border-radius: .45rem; background: var(--inkt); color: #fff; font-weight: 650; }
+
 /* Nieuw spel */
 .venster.nieuw { width: min(44rem, 94vw); }
 .spelerlijst { display: grid; gap: .7rem; justify-items: start; }
@@ -463,17 +562,25 @@ input[type=text], input[type=search], select { min-height: 2.6rem; border: .13re
 .erbij { display: flex; gap: .6rem; }
 
 /* Startkeuze */
-.opzetvenster.breed { width: min(84rem, 98vw); max-height: 97vh; }
-.opzetvenster .venster-in { gap: .5rem; }
-.opzetvenster > header { justify-content: flex-start; align-items: baseline; gap: 1.6rem; padding-bottom: .3rem; }
-.opzet { display: grid; gap: .8rem; }
-.opzet-doelen { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); align-items: center; gap: .35rem 1.2rem; font-size: .92rem; }
-.opzet-doelen > b { max-width: 11rem; line-height: 1.2; }
-.opzet-doelen span:not(.sr):not(.ding):not(.rijw):not(.tradw):not(.munt) { line-height: 1.3; }
-.opzet-doel { display: flex; align-items: center; gap: .6rem; }
+.opzetvenster.breed { width: min(84rem, 98vw); max-height: 98vh; }
+.opzetvenster .venster-in { gap: .5rem; padding-bottom: .6rem; }
+.opzetvenster > footer { padding-block: .45rem .6rem; }
+.opzetvenster > header { justify-content: flex-start; align-items: baseline; gap: 1.6rem; padding-block: .6rem .25rem; }
+.opzet { display: grid; gap: .5rem; }
+.opzet-doelen { display: grid; grid-template-columns: 14rem repeat(4, minmax(0, 1fr)); gap: .35rem 1.2rem; font-size: .92rem; line-height: 1.25; }
+.opzet-doelkop h3 { font: 700 .92rem/1.2 'Atkinson Hyperlegible Next', sans-serif; }
+.opzet-doelkop p { margin-top: .2rem; color: var(--zacht); font-size: .82rem; }
+.opzet-doel { display: flex; gap: .6rem; }
 .opzet-doel .prent { width: 3.1rem; height: 3.1rem; border-radius: .3rem; flex: none; }
-.opzet-doelen small { display: block; color: var(--zacht); font-size: .82rem; }
-.opzet-kaarten { display: grid; grid-template-columns: repeat(5, minmax(15em, 1fr)); gap: .8rem; padding: .5rem .5rem .6rem; margin: -.2rem; overflow-x: auto; overscroll-behavior-x: contain; font-size: calc(max(.82rem, 12px) * var(--tekst)); }
+.opzet-doel > div { display: flex; flex-direction: column; }
+.opzet-doelen small { color: var(--zacht); font-size: .82rem; }
+/* Goud, zilver en brons aan een lint. In een rij staan ze overal even hoog, ook onder een kortere tekst. */
+.medailles { display: flex; gap: .8rem; margin-top: auto; padding-top: .5rem; }
+.medaille { display: flex; align-items: center; gap: .3rem; isolation: isolate; }
+.medaille b { position: relative; display: grid; place-items: center; flex: none; width: 1.4rem; height: 1.4rem; margin-bottom: .1rem; border-radius: 50%; background: var(--metaal); box-shadow: inset 0 0 0 .12rem rgba(255, 255, 255, .55), 0 0 0 .09rem var(--inkt); font-size: .95rem; font-weight: 750; line-height: 1; }
+.medaille b::before { content: ''; position: absolute; z-index: -1; inset: -.48rem .1rem auto; height: .95rem; background: #b3363c; clip-path: polygon(0 0, 38% 0, 50% 34%, 62% 0, 100% 0, 74% 100%, 26% 100%); }
+.medaille.m1 { --metaal: #f2c230; } .medaille.m2 { --metaal: #cfd6d9; } .medaille.m3 { --metaal: #d79a62; }
+.opzet-kaarten { display: grid; grid-template-columns: repeat(5, minmax(15em, 1fr)); gap: .8rem; padding: .5rem; margin: -.2rem; overflow-x: auto; overscroll-behavior-x: contain; font-size: calc(max(.82rem, 12px) * var(--tekst)); }
 .kies-kaart { position: relative; padding: 0; border: 0; background: none; border-radius: .6rem; font-size: 1em; display: flex; container: startkaart / inline-size; }
 .kies-kaart .gk { width: 100%; box-shadow: 0 0 0 .1rem #b9b19a; transition: box-shadow .12s; }
 .kies-vak { position: relative; display: flex; }
@@ -491,16 +598,19 @@ input[type=text], input[type=search], select { min-height: 2.6rem; border: .13re
 .vinkje { position: absolute; right: .4rem; top: .4rem; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--kan); box-shadow: 0 0 0 .14rem var(--inkt); display: grid; place-items: center; font-size: 1.3rem; opacity: 0; transform: scale(.6); transition: .12s; }
 [aria-pressed=true] > .vinkje { opacity: 1; transform: none; }
 .opzet-onder { display: flex; flex-wrap: wrap; gap: 1rem 2.6rem; }
-.opzet-onder h3 { font-size: 1.1rem; margin-bottom: .4rem; }
-.opzet-idee, .opzet-werk { display: flex; gap: .7rem; }
+.opzet-onder h3 { font-size: 1.1rem; margin-bottom: .3rem; }
+.opzet-idee, .opzet-werk { display: flex; gap: .6rem; }
 .opzet-onder > :last-child { flex: 1 1 35rem; }
-.kies-idee { display: grid; justify-items: center; gap: .25rem; width: 5.6rem; padding: .5rem .2rem .4rem; border: 0; border-radius: .5rem; background: #fff; box-shadow: 0 0 0 .1rem #b9b19a; font-size: .84rem; }
+.kies-idee { position: relative; display: grid; justify-items: center; gap: .25rem; width: 5.4rem; padding: .5rem .2rem .4rem; border: 0; border-radius: .5rem; background: #fff; box-shadow: 0 0 0 .1rem #b9b19a; font-size: .84rem; }
 .kies-idee .munt { font-size: 1.35rem; }
+.kies-idee .vinkje { right: .25rem; top: .25rem; width: 1.35rem; height: 1.35rem; font-size: .85rem; box-shadow: 0 0 0 .1rem var(--inkt); }
+@media (hover: hover) { .kies-idee:hover { box-shadow: 0 0 0 .16rem var(--inkt); } }
 .kies-idee[aria-pressed=true] { box-shadow: 0 0 0 .22rem var(--kan), 0 0 0 .34rem var(--inkt); }
-.kies-idee[aria-pressed=false] .munt { opacity: .4; }
-.opzet-werk .lw { flex: 0 1 22rem; font-size: .95rem; box-shadow: none; }
+.opzet-werk .lw { flex: 1 1 22rem; row-gap: 0; padding-block: .25rem .3rem; background: #fff; font-size: .95rem; box-shadow: 0 0 0 .1rem #b9b19a; }
+@media (hover: hover) { .opzet-werk .lw:hover { box-shadow: 0 0 0 .16rem var(--inkt); } }
 .opzet-werk .lw[aria-pressed=true] { box-shadow: 0 0 0 .22rem var(--kan), 0 0 0 .36rem var(--inkt); }
-.opzet-status { margin-right: auto; font-weight: 650; }
+.opzet-status { margin-right: auto; color: var(--zacht); }
+.opzet-status b { margin-right: .3rem; color: var(--inkt); font: 700 1.2rem/1.2 Vollkorn, serif; }
 /* Op een gsm staan de kaarten vooraan en zijn ze groot genoeg om te lezen. Je schuift er met je vinger doorheen. */
 @media (max-width: 900px), (max-height: 480px) {
   .opzetvenster > header { gap: 1rem; padding: .55rem 1.5rem .25rem; }
@@ -511,8 +621,9 @@ input[type=text], input[type=search], select { min-height: 2.6rem; border: .13re
   .kies-vak .meer { left: .3rem; top: .3rem; } .kies-vak .meer::after { content: ''; position: absolute; inset: -.5rem; }
   .kies-kaart .vinkje { right: auto; left: .3rem; top: 4.1rem; }
   .kies-kaart .gk-kop .beeld img { object-position: clamp(0%, calc((var(--gx, .5) - .42) / .37 * 100%), 100%) 0; }
-  .opzet-doelen { order: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: .4rem; }
-  .opzet-doelen > b { grid-column: 1 / -1; max-width: none; font: 700 1.1rem/1.2 Vollkorn, serif; }
+  .opzet-doelen { order: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: .6rem; padding-bottom: .4rem; font-size: 1rem; }
+  .opzet-doelkop { grid-column: 1 / -1; } .opzet-doelkop h3 { font: 700 1.1rem/1.2 Vollkorn, serif; } .opzet-doelkop p { max-width: none; font-size: .95rem; }
+  .opzet-doelen small { font-size: .9rem; } .medaille b { width: 1.6rem; height: 1.6rem; font-size: 1.05rem; }
 }
 
 /* Spelregels */
@@ -638,13 +749,13 @@ input[type=range] { width: 16rem; accent-color: var(--inkt); }
 :root[data-bord] .plekken .rijbord:not(.kan) { box-shadow: none; }
 :root[data-bord] .plekken .rijbord.r2 { border-radius: 19% / 26%; }
 :root[data-bord] .plekken .rijbord::before { content: ''; position: absolute; inset: -.5rem -.25rem -.7rem -.6rem; }
-:root[data-bord] .rb-naam { font-size: min(1.12rem, 13.4cqi); gap: .32em; }
+:root[data-bord] .rb-naam { font-size: min(1.12rem * var(--groei, 1), 13.4cqi); gap: .32em; }
 :root[data-bord] .rb-naam .i { width: 1.42em; height: 1.42em; padding: .2em; border-radius: .28em; background: var(--rk); color: #fff; }
-:root[data-bord] .rb-op { margin-top: min(.32rem, 5cqh); font-size: 1.1rem; }
+:root[data-bord] .rb-op { margin-top: 5cqh; font-size: min(1.1rem * var(--groei, 1), 15.8cqi); gap: .18em; }
 :root[data-bord] .r2 .rb-op { margin-bottom: 5cqh; }
 :root[data-bord] .plekken.smal .rb-naam { font-size: 0; }
-:root[data-bord] .plekken.smal .rb-naam .i { font-size: min(1.12rem, 33cqh); }
-:root[data-bord] .plekken.smal .rb-op { font-size: min(.95rem, 27cqh, 20cqi); gap: .12rem; }
+:root[data-bord] .plekken.smal .rb-naam .i { font-size: min(1.12rem * var(--groei, 1), 33cqh); }
+:root[data-bord] .plekken.smal .rb-op { font-size: min(.95rem * var(--groei, 1), 27cqh, 20cqi); gap: .12em; }
 :root[data-bord] .plekken .rijbord.kan:hover { background: rgba(255, 212, 59, .22); filter: none; }
 
 /* Een bord kiezen: het venster gaat even opzij, zodat je het bord ziet */

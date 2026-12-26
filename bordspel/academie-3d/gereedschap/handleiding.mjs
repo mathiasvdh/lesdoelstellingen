@@ -111,10 +111,10 @@ ${tip('Jouw bord', `Bij ${knop('Instellingen')} kies je uit vier borden. De rege
 <section class="blad"><h2>2. Je startpakket kiezen</h2>
 <p>Je krijgt <b>5 denkers</b>, <b>5 ideeën</b> (1 van elke soort) en <b>2 levenswerken</b>.</p>
 <div class="naast breedbeeld">
-${beeld('opzet', 'Startscherm van een spel: bovenaan de vier doelen van het spel, daaronder vijf denkers, vijf ideeën en twee levenswerken.', [[1, 'kaarten', 'lb', 2.4, 6.4], [2, 'idee', 'lb', 7.8, -1.8], [3, 'werk', 'lb', 17.8, -1.8], [4, 'begin', 'l', -2.6, 0]])}
+${beeld('opzet', 'Startscherm van een spel: bovenaan de vier denkrichtingen met hun punten, daaronder vijf denkers, vijf ideeën en twee levenswerken.', [[1, 'kaarten', 'lb', 2.4, 6.4], [2, 'idee', 'lb', 7.8, -1.8], [3, 'werk', 'lb', 17.8, -1.8], [4, 'begin', 'l', -2.6, 0]])}
 ${legende([
     ['Denkers.', 'Klik op de kaarten die je wil houden.'],
-    ['Ideeën.', 'Hiermee betaal je denkers. Hou <b>samen 5</b> kaarten en ideeën. Hou je 2 kaarten, dan hou je dus 3 ideeën.'],
+    ['Ideeën.', 'Klik aan waarmee je denkers wil betalen. Hou <b>samen 5</b> kaarten en ideeën. Bij 2 kaarten hou je dus 3 ideeën.'],
     ['Levenswerk.', 'Kies 1 persoonlijk doel. Je krijgt er punten voor op het einde van het spel.'],
     ['Begin.', 'Klaar? Klik hier.'],
   ])}
@@ -123,7 +123,7 @@ ${tip('Strategie', 'Meer kaarten: meer keuze, maar minder ideeën om ze te betal
 </section>
 
 <section><h2>3. Wat staat er op het scherm?</h2>
-${beeld('scherm', 'Het spel tijdens een beurt, met genummerde onderdelen. De legende onder het beeld legt elk nummer uit.', [[1, 'ronde', 'o', 0, 2.9], [2, 'doelen', 'lo', 6, 2.9], [3, 'spelers', 'lo', 6, 2.9], [4, 'rij0', 'lb', -1.4, -0.4], [4, 'rij1', 'lb', -1.4, -0.4], [4, 'rij2', 'lb', -1.4, -0.4], [5, 'bieb', 'lb', 0.6, 5], [6, 'open', 'lb', 0.3, -0.6], [7, 'ideeen', 'lb', 0.4, -0.2], [8, 'hand', 'lb', 5.8, 4], [9, 'werken', 'lb', 0.2, 0], [10, 'vraagteken', 'o', 0, 2.9]])}
+${beeld('scherm', 'Het spel tijdens een beurt, met genummerde onderdelen. De legende onder het beeld legt elk nummer uit.', [[1, 'ronde', 'o', 0, 2.9], [2, 'doelen', 'lo', 6, 2.9], [3, 'spelers', 'lo', 6, 2.9], [4, 'rij0', 'lb', -1.4, -0.4], [4, 'rij1', 'lb', -1.4, -0.4], [4, 'rij2', 'lb', -1.4, -0.4], [5, 'bieb', 'lb', 0.6, 5], [6, 'open', 'lb', 0.3, -0.6], [7, 'ideeen', 'lb', 0.4, -0.2], [8, 'hand', 'lb', 5.8, 4], [9, 'werken', 'lb', 0.2, 0], [10, 'vraagteken', 'rb', 0.4, -0.5]])}
 ${legende([
     ['Ronde en beurten.', 'Elk vol blokje is een beurt die je nog hebt.'],
     ['Vier denkrichtingen.', 'De doelen van de vier rondes.'],
@@ -152,7 +152,7 @@ ${tip('Geel omrand', 'Wat een gele rand heeft, kan je nu aanklikken. Ga met de m
 ${stappen([
     'Klik op een kaart in je hand.',
     'De plaatsen waar deze denker past, krijgen een gele rand. Klik op een van die plaatsen.',
-    'Betaal de ideeën op de kaart.',
+    `Betaal de ideeën op de kaart. Klik linksonder op de ideeën die je geeft en daarna op ${knop('Betaal')}.`,
     `Betaal de plaats met boeken die al op je denkers liggen: ${BOEKKOST.join(', ')} boeken voor plaats 1&nbsp;tot&nbsp;5.`,
   ])}
 ${tip('2 voor 1', 'Heb je niet het juiste idee? Dan tellen 2 andere ideeën samen als het idee dat je mist.')}</div>
@@ -209,6 +209,7 @@ ${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen
 <section><h2>9. Snelle tips</h2>
 <ul class="tips">
 <li><b>Zit je vast?</b> Klik op het vraagteken (rechtsboven) voor uitleg bij het scherm.</li>
+<li><b>Is het bord te klein?</b> Zoom in met plus en min, met het wiel van de muis of met twee vingers.</li>
 <li><b>Kan je een kaart niet spelen?</b> Klik op de kaart. Dan staat er waarom het niet lukt.</li>
 <li><b>Verkeerd geklikt?</b> Klik op ${knop('Terug')}. Na je beurt kan je soms nog op ${knop('Overdoen')} klikken. Dat kan enkel zolang je niets nieuws zag, zoals een nieuwe kaart.</li>
 <li><b>Boeken zijn belangrijk.</b> Je hebt ze nodig om verder in een rij te komen.</li>

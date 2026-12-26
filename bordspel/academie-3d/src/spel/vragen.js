@@ -1,14 +1,16 @@
 // Zet een keuze van de motor om in een vraag die de interface kan stellen.
 //
-// Resultaat: { kop, uitleg, bron, doelen, knoppen }
+// Resultaat: { kop, uitleg, bron, doelen, knoppen, door }
 //   kop       korte opdracht
 //   uitleg    een zin extra, of leeg
 //   bron      [speler, rij, plaats] van de denker die de vraag stelt, of null
 //   doelen    wat je op het bord, in de hand of in de Bibliotheek kan aanklikken; `i` is het optienummer
 //   knoppen   keuzes die nergens op tafel liggen (niet ruilen, opnieuw gooien, ...)
+//   door      enkel als een speler buiten de eigen beurt een idee pakt: { p, c, wat, waarom }. Dat is de speler die aan
+//             de beurt is, de kaart die het veroorzaakt en twee zinnen daarover.
 // In teksten staan tekens tussen accolades ({W}, {boek}, {r0}) voor pictogrammen. Zie data/tekst.js.
 import { BOEKKOST, MAX_RIJ, OPBRENGST, RUIL, betaalbaar, boekenOp, tekort } from '../engine/motor.js';
-import { IDEENAAM, IDEETEKEN, RIJNAAM, jaartal } from '../data/tekst.js';
+import { IDEENAAM, IDEETEKEN, RIJNAAM, aanleiding, jaartal } from '../data/tekst.js';
 import { korteNaam } from '../data/namen.js';
 
 export const PLAATS = ['eerste', 'tweede', 'derde', 'vierde', 'vijfde'];
@@ -47,11 +49,25 @@ export function waaromNiet(R, q, c) {
   return redenen.length ? `${redenen.join('. ')}.` : '';
 }
 
+// De regel onderaan bij de startkeuze. De speler houdt samen 5 kaarten en ideeën, en 1 levenswerk. De kop telt mee, de
+// uitleg zegt wat hij nu houdt. werk: is er al een levenswerk gekozen? klaar: het spel kan beginnen.
+export function startregel(kaarten, ideeen, werk) {
+  const n = kaarten + ideeen; const ook = werk ? '' : ' Kies ook een levenswerk.';
+  const houdt = `Je houdt ${[kaarten && veel(kaarten, 'kaart', 'kaarten'), ideeen && veel(ideeen, 'idee', 'ideeën')].filter(Boolean).join(' en ')}.`;
+  if (n > 5) return { kop: `${n - 5} te veel.`, uitleg: `${houdt} Leg er nog ${n - 5} weg.`, klaar: false };
+  if (n < 5) return { kop: `Nog ${5 - n} kiezen.`, uitleg: `${n ? houdt : 'Tik op de kaarten en ideeën die je wil houden.'}${ook}`, klaar: false };
+  return { kop: werk ? 'Klaar.' : 'Kies nog een levenswerk.', uitleg: `${houdt}${kaarten ? '' : ' Zonder kaarten kan je nog geen denker aanstellen.'}`, klaar: werk };
+}
+
+// Kan je dit kiezen terwijl je naar het bord van een ander kijkt? Stenen, open kaarten en de stapel liggen naast elk bord, en
+// een idee buiten je beurt kies je in een kader. v: het resultaat van beschrijf().
+export const overalTeKiezen = (v) => !!v.door || v.doelen.some((x) => ['open', 'stapel', 'steen'].includes(x.w));
+
 export function beschrijf(R, z, d) {
   const q = z.sp[d.p];
   const kaart = (c) => korteNaam(R.kaarten[c]);
   const op = (r, i) => kaart(q.rijen[r][i].c);
-  const V = { kop: '', uitleg: '', bron: null, doelen: [], knoppen: [] };
+  const V = { kop: '', uitleg: '', bron: null, doelen: [], knoppen: [], door: null };
   const bron = d.bij || (d.r !== undefined && !['betaal'].includes(d.k) ? [d.p, d.r, d.i] : null);
   if (bron && z.sp[bron[0]].rijen[bron[1]] && z.sp[bron[0]].rijen[bron[1]][bron[2]]) V.bron = bron;
   const doel = (w, i, x, tekst) => V.doelen.push({ w, i, tekst, ...x });
@@ -78,7 +94,7 @@ export function beschrijf(R, z, d) {
       break;
     case 'betaal':
       V.kop = `Betaal voor ${kaart(d.c)}`;
-      V.uitleg = 'Twee ideeën naar keuze tellen samen als 1 idee dat je mist.';
+      // De regel eronder zegt wat er nog ontbreekt en verandert met elk idee dat de speler aantikt: zie betaling.js.
       d.opt.forEach((x, i) => doel('betaling', i, { x }, `Betaal ${lijst(x.map((n, t) => (n ? `${n} {${IDEETEKEN[t]}}` : '')).filter(Boolean))}`));
       break;
     case 'boekkost':
@@ -91,9 +107,10 @@ export function beschrijf(R, z, d) {
       V.kop = kan ? 'Pak een idee uit de Bibliotheek' : 'Er ligt geen passend idee';
       V.uitleg = d.opt.some((o) => o.her) ? (z.bib.length === 1 ? 'Er ligt nog maar 1 steen. Je mag eerst alle stenen opnieuw gooien.' : 'Alle stenen tonen hetzelfde. Je mag ze eerst opnieuw gooien.') : nog.trim();
       d.opt.forEach((o, i) => {
-        if (o.z !== undefined) doel('steen', i, { z: o.z, t: o.t }, `Pak {${IDEETEKEN[o.t]}} ${IDEENAAM[o.t]}${o.z === 5 ? ' met het Wilde Idee' : ''}`);
+        if (o.z !== undefined) doel('steen', i, { z: o.z, t: o.t }, `Pak 1 {${IDEETEKEN[o.t]}}${o.z === 5 ? ' met het Wilde Idee' : ''}`);
         else knop(o.her ? 'Alle stenen opnieuw gooien' : 'Geen idee pakken', i, !kan && !!o.her);
       });
+      if (V.bron && d.p !== z.aan) V.door = door(z.sp[V.bron[0]].rijen[V.bron[1]][V.bron[2]].c);
       break;
     }
     case 'alleOfHer':
@@ -125,7 +142,7 @@ export function beschrijf(R, z, d) {
     case 'ruilIdee':
       V.kop = 'Ruil je een idee voor een extra boek?';
       V.uitleg = 'Kies welk idee je afgeeft.';
-      ideeen((t) => `Geef 1 {${IDEETEKEN[t]}} ${IDEENAAM[t]} af`);
+      ideeen((t) => `Geef 1 {${IDEETEKEN[t]}} af`);
       niet('Niet ruilen');
       break;
     case 'ruilBoek':
@@ -137,12 +154,12 @@ export function beschrijf(R, z, d) {
     case 'soort':
       V.kop = d.n > 1 ? `Kies een idee (nog ${d.n})` : 'Kies een idee';
       V.uitleg = 'Je krijgt het uit de voorraad.';
-      ideeen((t) => `Neem 1 {${IDEETEKEN[t]}} ${IDEENAAM[t]}`);
+      ideeen((t) => `Neem 1 {${IDEETEKEN[t]}}`);
       break;
     case 'citeer':
       V.kop = 'Kies een kaart om te citeren';
       V.uitleg = `Schuif een kaart uit je hand onder ${op(d.r, d.i)}. Een geciteerde kaart is 1 punt waard.`;
-      uitHand((c) => `Citeer ${kaart(c)}`);
+      uitHand((c) => `Kies ${kaart(c)}`); // wie van de twee citeert, zegt het bericht: zie verhaal.js
       niet('Niet citeren');
       break;
     case 'kostBoek':
@@ -154,7 +171,7 @@ export function beschrijf(R, z, d) {
     case 'kostIdee':
       V.kop = 'Geef je een idee af?';
       V.uitleg = 'Doe je dat, dan werkt de rest van de kracht.';
-      ideeen((t) => `Geef 1 {${IDEETEKEN[t]}} ${IDEENAAM[t]} af`);
+      ideeen((t) => `Geef 1 {${IDEETEKEN[t]}} af`);
       niet('Kracht niet gebruiken');
       break;
     case 'verplaats':
@@ -204,6 +221,14 @@ export function beschrijf(R, z, d) {
     default: throw new Error(`Geen vraag voor ${d.k}`);
   }
   return V;
+
+  // Waarom pakt deze speler nu een idee, terwijl een ander aan de beurt is? Door de kracht van die ander, of door een
+  // eigen denker die op die ander reageert.
+  function door(c) {
+    const { bij, op: [o] } = R.kaarten[c].kracht; const wie = z.sp[z.aan].naam;
+    if (V.bron[0] === d.p) return { p: z.aan, c, wat: `Jouw denker ${kaart(c)} reageert op ${wie}.`, waarom: bij ? `${aanleiding(bij)}, pak jij 1 idee uit de Bibliotheek.` : 'Jij pakt 1 idee uit de Bibliotheek.' };
+    return { p: z.aan, c, wat: `${wie} gebruikt de kracht van ${kaart(c)}.`, waarom: `${o.o === 'minste' ? `Wie de minste denkers in {r${o.rij}} heeft,` : 'Elke speler'} pakt 1 idee uit de Bibliotheek.` };
+  }
 
   function aanstellen(o, i) {
     const n = q.rijen[o.r].length;
