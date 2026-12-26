@@ -72,15 +72,15 @@ function volzin(op) {
   switch (op.o) {
     case 'idee': return `${zin(op)}.${op.bewaar ? ' Je mag dat idee op deze denker bewaren.' : ''}`;
     case 'trek': return `${zin(op)}.${op.weg ? ' Leg op het einde van je beurt 1 {kaart} uit je hand af.' : ''}`;
-    case 'citeerHand': return `Citeer: je mag 1 {kaart} uit je hand onder deze denker schuiven. Doe je dat? ${reeks(op.dan)}.`;
+    case 'citeerHand': return `Citeer: schuif 1 {kaart} uit je hand onder deze denker. Doe je dat, dan volgt: ${klein(reeks(op.dan))}.`;
     case 'jaag':
-      if (op.na !== undefined) return `Navolging: draai de bovenste {kaart} van de stapel om. Geboren na ${jaartal(op.na)}? Schuif ze onder deze denker. Anders leg je ze af.`;
-      return `Kritiek: draai de bovenste {kaart} van de stapel om. Geboren voor ${jaartal(op.voor)}? Schuif ze onder deze denker. Anders leg je ze af.`;
+      if (op.na !== undefined) return `Navolging: draai de bovenste {kaart} van de stapel om. Is die denker na ${jaartal(op.na)} geboren? Schuif de kaart onder deze denker. Anders leg je ze af.`;
+      return `Kritiek: draai de bovenste {kaart} van de stapel om. Is die denker voor ${jaartal(op.voor)} geboren? Schuif de kaart onder deze denker. Anders leg je ze af.`;
     case 'gooi': return `Out of the box denken: gooi alle stenen die niet in de Bibliotheek liggen. Valt er minstens 1 ${idee(op.t)}? Bewaar 1 ${idee(op.t)} uit de voorraad op deze denker.`;
-    case 'ruilBoek': return `Je mag 1 {boek} weghalen bij een ${op.ander ? 'andere denker van jou' : 'denker van jou'}. Doe je dat? ${reeks(op.dan)}.`;
+    case 'ruilBoek': return `Je mag 1 {boek} weghalen${op.ander ? ' bij een andere denker' : ''}. Doe je dat, dan volgt: ${klein(reeks(op.dan))}.`;
     case 'ruilIdee':
       if (op.t === '*' && op.dan[0].o === 'idee') return 'Je mag 1 idee ruilen voor een ander idee uit de voorraad.';
-      return `Je mag 1 ${idee(op.t)} afgeven. Doe je dat? ${reeks(op.dan)}.`;
+      return `Je mag 1 ${idee(op.t)} afgeven. Doe je dat, dan volgt: ${klein(reeks(op.dan))}.`;
     case 'verplaats': return 'Ligt deze denker achteraan in de rij? Dan mag je de kaart gratis naar een andere rij verplaatsen.';
     case 'allen': {
       const d = op.doe[0];
