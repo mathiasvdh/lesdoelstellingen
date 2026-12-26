@@ -1,6 +1,6 @@
 // Vensters boven het spel: menu, nieuw spel, spelregels, Denkersgids, logboek, instellingen, eindscherm.
 import { REGELS } from '../data/regels.js';
-import { IDEENAAM, KENMERK, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, platteTekst } from '../data/tekst.js';
+import { IDEENAAM, IDEETEKEN, KENMERK, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, platteTekst } from '../data/tekst.js';
 import { korteNaam } from '../data/namen.js';
 import { MAKERS } from './iconenlijst.js';
 import { NIVEAUS } from '../spel/computer.js';
@@ -253,7 +253,47 @@ export function doelvenster(R, z, ronde, spelers, wie, { uitslag = false } = {})
 }
 
 // --- Doorgeven ---
-export const doorgeven = (speler, straks = false) => venster('Geef het scherm door', el('div.doorgeef', { stijl: { '--kl': `var(--sp${speler.kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(speler.avatar, speler.kleur)), el('p', {}, el('b', {}, speler.naam), ` is ${straks ? 'straks ' : ''}aan de beurt. De anderen kijken even weg.`)), { klas: 'klein.dicht', sluitbaar: false, knoppen: [[`Ik ben ${speler.naam}`, 1, true]] });
+export const doorgeven = (speler, wat = 'is aan de beurt') => venster('Geef het scherm door', el('div.doorgeef', { stijl: { '--kl': `var(--sp${speler.kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(speler.avatar, speler.kleur)), el('p', {}, el('b', {}, speler.naam), ` ${wat}. De anderen kijken even weg.`)), { klas: 'klein.dicht', sluitbaar: false, knoppen: [[`Ik ben ${speler.naam}`, 1, true]] });
+
+// --- Een idee kiezen ---
+// Een rij grote knoppen, een per idee. doelen: [{ i, t }]. kies(i) geeft het antwoord.
+export const ideeknoppen = (doelen, kies) => el('div.ideeknoppen', {}, doelen.map((x) => el('button.ideeknop', { type: 'button', onclick: () => kies(x.i) }, munt(x.t, { stil: true }), IDEENAAM[x.t])));
+
+// Een speler pakt een idee terwijl een ander aan de beurt is. Het kader zegt wie dat veroorzaakt en waarom, en toont de
+// stenen als grote knoppen. De rest van het scherm is gedimd.
+// v: de vraag uit spel/vragen.js, met v.door. bib: de stenen in de Bibliotheek. speler: wie aan de beurt is.
+// terug(): neemt de vorige keuze terug, of null als dat niet kan. Dat kan als twee eigen denkers na elkaar reageren.
+export function ideekader(R, v, { bib, speler, kies, terug = null }) {
+  const k = R.kaarten[v.door.c];
+  const keuze = el('div.gd-keuze');
+  let wild = null; // de steen met het Wilde Idee waarvoor de speler nu een idee kiest
+  const toonStenen = () => {
+    leeg(keuze).append(el('div', {}, el('p.gd-doe', {}, 'Kies een steen.'), v.uitleg ? el('p', {}, v.uitleg) : null),
+      el('div.dobbels', {}, bib.map((z, j) => {
+        const x = v.doelen.filter((y) => y.z === z);
+        return el('button.dobbel', { type: 'button', 'aria-label': z === 5 ? 'Wilde Idee: kies zelf welk idee' : null, onclick: () => (x.length > 1 ? toonIdeeen(x, j) : kies(x[0].i)) }, el(`span.zijde.z${z}`, { 'aria-hidden': 'true' }, ico(z === 5 ? 'idee' : IDEETEKEN[z])), z === 5 ? 'Wilde Idee' : IDEENAAM[z]);
+      })),
+      v.knoppen.length || terug ? el('div.gd-knoppen', {}, v.knoppen.map((x) => el('button.knop', { type: 'button', onclick: () => kies(x.i) }, x.tekst)),
+        terug ? el('button.knop', { type: 'button', onclick: terug }, ico('terug'), 'Terug') : null) : '');
+  };
+  const toonIdeeen = (doelen, j) => {
+    wild = j;
+    leeg(keuze).append(el('p.gd-doe', {}, 'Welk idee wordt het?'), ideeknoppen(doelen, kies), el('div.gd-knoppen', {}, el('button.knop', { type: 'button', onclick: naarStenen }, ico('terug'), 'Andere steen')));
+    $('button', keuze).focus();
+  };
+  const naarStenen = () => { toonStenen(); $$('.dobbel', keuze)[wild].focus(); wild = null; };
+  toonStenen();
+  const uit = venster('Jij krijgt een idee', el('div.gd', {},
+    el(`div.toets-kaart.t${TRADTEKEN[k.trad]}`, { 'aria-hidden': 'true' }, el('div.beeld', {}, portret(k)), el('b', {}, korteNaam(k))),
+    el('div.gd-wie', { id: 'gd-wie', stijl: { '--kl': `var(--sp${speler.kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(speler.avatar, speler.kleur)), el('p', {}, el('b', {}, v.door.wat), ' ', rijk(v.door.waarom))),
+    keuze), { klas: 'gedwongen', sluitbaar: false });
+  uit.dialoog.setAttribute('aria-describedby', 'gd-wie');
+  uit.dialoog.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && wild !== null) { e.preventDefault(); naarStenen(); }
+    if (terug && (e.key === 'z' || e.key === 'Z')) terug();
+  });
+  return uit;
+}
 
 // --- Einde ---
 const POSTEN = [['kaarten', 'Denkers', 'mens'], ['eieren', 'Boeken', 'boek'], ['geciteerd', 'Geciteerde kaarten', 'kaart'], ['opgeslagen', 'Bewaarde ideeën', 'idee'], ['doelen', 'Denkrichtingen', 'vlag'], ['bonus', 'Levenswerk', 'zegel'], ['overig', 'Gele krachten', 'geel']];

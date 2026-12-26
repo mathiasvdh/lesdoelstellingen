@@ -7,6 +7,7 @@ import { korteNaam } from '../data/namen.js';
 import { beschrijf, rijTekst, waaromNiet } from '../spel/vragen.js';
 import { doelkort, doeltegel, grotekaart, handkaart, kosten, levenswerk } from './kaart.js';
 import { portret } from './portret.js';
+import { ideekader, ideeknoppen } from './vensters.js';
 import { dier, prent } from './beelden.js';
 import { $, $$, el, ico, leeg, munt, rijk, voeg } from './basis.js';
 
@@ -258,6 +259,7 @@ export class Scherm {
     return new Promise((ja) => {
       this.kies = { d, v, kaart: null, terug, antwoord: (x) => { this.wis(); ja(x); } };
       this.toonVraag();
+      if (v.door) this.doe.geluid('beurt');
       if (this.metToetsen) this.zetFocus();
     });
   }
@@ -272,6 +274,7 @@ export class Scherm {
     this.wisMerken();
     if (this.grootVak.classList.contains('vast')) this.verbergGroot();
     this.sluitBlad();
+    if (this.kader) { this.kader.dicht(); this.kader = null; }
   }
 
   // Haalt weg wat toonde wat je kon kiezen.
@@ -293,6 +296,8 @@ export class Scherm {
     const antw = (i) => () => this.antwoord(i);
     this.wisMerken();
     leeg(this.vraagKnoppen);
+    // Een idee pakken buiten je beurt: dat gebeurt in een kader in het midden.
+    if (v.door) { this.kader ||= ideekader(this.R, v, { bib: this.z.bib, speler: this.spelers[v.door.p], kies: (i) => this.antwoord(i), terug: terug ? () => this.kies.antwoord({ terug: 1 }) : null }); return; }
     this.kopTekst(v.kop, v.uitleg, v.bron);
     if (v.bron && v.bron[0] === this.bord) this.slotKnop[v.bron[1]][v.bron[2]].classList.add('doelwit');
 
@@ -463,7 +468,7 @@ export class Scherm {
   // Het Wilde Idee: een venstertje bij de steen vraagt welk idee het wordt. Escape of een klik ernaast sluit het.
   openWild(i, doelen) {
     this.wild = i;
-    leeg(this.wildVak).append(el('p', { 'aria-hidden': 'true' }, 'Welk idee wordt het?'), this.ideeknoppen(doelen));
+    leeg(this.wildVak).append(el('p', { 'aria-hidden': 'true' }, 'Welk idee wordt het?'), ideeknoppen(doelen, (n) => this.antwoord(n)));
     this.wildVak.hidden = false;
     this.plaatsWild();
     $('button', this.wildVak).focus({ preventScroll: true });
@@ -486,11 +491,6 @@ export class Scherm {
     e.style.left = `${links}px`;
     e.style.top = `${Math.max(rand, Math.min(eronder ? v.bottom + ruim : v.top - ruim - h, innerHeight - h - rand))}px`;
     e.style.setProperty('--x', `${Math.max(1.2 * r, Math.min(x - links, b - 1.2 * r))}px`);
-  }
-
-  // Een rij grote knoppen, een per idee.
-  ideeknoppen(doelen) {
-    return el('div.ideeknoppen', {}, doelen.map((x) => el('button.ideeknop', { type: 'button', onclick: () => this.antwoord(x.i) }, munt(x.t, { stil: true }), IDEENAAM[x.t])));
   }
 
   zetFocus() { const e = $('.vraag-knoppen button, .slot.kan, .rijbord.kan, .hk.kan, .steen.kan, .open.kan, .blad button', this.laag); if (e) e.focus(); }

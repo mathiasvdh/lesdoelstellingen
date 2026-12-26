@@ -1,14 +1,16 @@
 // Zet een keuze van de motor om in een vraag die de interface kan stellen.
 //
-// Resultaat: { kop, uitleg, bron, doelen, knoppen }
+// Resultaat: { kop, uitleg, bron, doelen, knoppen, door }
 //   kop       korte opdracht
 //   uitleg    een zin extra, of leeg
 //   bron      [speler, rij, plaats] van de denker die de vraag stelt, of null
 //   doelen    wat je op het bord, in de hand of in de Bibliotheek kan aanklikken; `i` is het optienummer
 //   knoppen   keuzes die nergens op tafel liggen (niet ruilen, opnieuw gooien, ...)
+//   door      enkel als een speler buiten de eigen beurt een idee pakt: { p, c, wat, waarom }. Dat is de speler die aan
+//             de beurt is, de kaart die het veroorzaakt en twee zinnen daarover.
 // In teksten staan tekens tussen accolades ({W}, {boek}, {r0}) voor pictogrammen. Zie data/tekst.js.
 import { BOEKKOST, MAX_RIJ, OPBRENGST, RUIL, betaalbaar, boekenOp, tekort } from '../engine/motor.js';
-import { IDEENAAM, IDEETEKEN, RIJNAAM, jaartal } from '../data/tekst.js';
+import { IDEENAAM, IDEETEKEN, RIJNAAM, aanleiding, jaartal } from '../data/tekst.js';
 import { korteNaam } from '../data/namen.js';
 
 export const PLAATS = ['eerste', 'tweede', 'derde', 'vierde', 'vijfde'];
@@ -51,7 +53,7 @@ export function beschrijf(R, z, d) {
   const q = z.sp[d.p];
   const kaart = (c) => korteNaam(R.kaarten[c]);
   const op = (r, i) => kaart(q.rijen[r][i].c);
-  const V = { kop: '', uitleg: '', bron: null, doelen: [], knoppen: [] };
+  const V = { kop: '', uitleg: '', bron: null, doelen: [], knoppen: [], door: null };
   const bron = d.bij || (d.r !== undefined && !['betaal'].includes(d.k) ? [d.p, d.r, d.i] : null);
   if (bron && z.sp[bron[0]].rijen[bron[1]] && z.sp[bron[0]].rijen[bron[1]][bron[2]]) V.bron = bron;
   const doel = (w, i, x, tekst) => V.doelen.push({ w, i, tekst, ...x });
@@ -94,6 +96,7 @@ export function beschrijf(R, z, d) {
         if (o.z !== undefined) doel('steen', i, { z: o.z, t: o.t }, `Pak {${IDEETEKEN[o.t]}} ${IDEENAAM[o.t]}${o.z === 5 ? ' met het Wilde Idee' : ''}`);
         else knop(o.her ? 'Alle stenen opnieuw gooien' : 'Geen idee pakken', i, !kan && !!o.her);
       });
+      if (V.bron && d.p !== z.aan) V.door = door(z.sp[V.bron[0]].rijen[V.bron[1]][V.bron[2]].c);
       break;
     }
     case 'alleOfHer':
@@ -204,6 +207,14 @@ export function beschrijf(R, z, d) {
     default: throw new Error(`Geen vraag voor ${d.k}`);
   }
   return V;
+
+  // Waarom pakt deze speler nu een idee, terwijl een ander aan de beurt is? Door de kracht van die ander, of door een
+  // eigen denker die op die ander reageert.
+  function door(c) {
+    const { bij, op: [o] } = R.kaarten[c].kracht; const wie = z.sp[z.aan].naam;
+    if (V.bron[0] === d.p) return { p: z.aan, c, wat: `Jouw denker ${kaart(c)} reageert op ${wie}.`, waarom: bij ? `${aanleiding(bij)}, pak jij 1 idee uit de Bibliotheek.` : 'Jij pakt 1 idee uit de Bibliotheek.' };
+    return { p: z.aan, c, wat: `${wie} gebruikt de kracht van ${kaart(c)}.`, waarom: `${o.o === 'minste' ? `Wie de minste denkers in {r${o.rij}} heeft,` : 'Elke speler'} pakt 1 idee uit de Bibliotheek.` };
+  }
 
   function aanstellen(o, i) {
     const n = q.rijen[o.r].length;

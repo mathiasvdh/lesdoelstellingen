@@ -215,13 +215,19 @@ class App {
     this.regie.log = T.log || [];
     this.wereld.sfeer(T.s.ronde, false);
     // Samen aan dit scherm: eerst doorgeven, dan pas de hand tonen.
-    if (mensen.length > 1 && T.s.fase === 'spel') { await doorgeven(T.spelers[kijker], zet !== kijker); if (sein !== this.sein) return; }
+    if (mensen.length > 1 && T.s.fase === 'spel') { await this.geefDoor(kijker); if (sein !== this.sein) return; }
     this.toonStand(kijker);
     if (net) for (const z of net.zetels) this.stuurStand(z);
     if (T.s.fase === 'opzet') await this.opzet(sein, rond);
     if (sein !== this.sein) return;
     if (rond) this.rondStraks(sein);
     await this.lus(sein);
+  }
+
+  // Het scherm gaat naar speler p. Die is aan de beurt, komt straks aan de beurt of kiest iets in de beurt van een ander.
+  geefDoor(p) {
+    const { dec, s } = this.T;
+    return doorgeven(this.T.spelers[p], dec.p !== p ? 'is straks aan de beurt' : s.aan !== p ? 'mag nu iets kiezen' : 'is aan de beurt');
   }
 
   // De rondleiding begint zodra de eerste vraag er staat. Zo komt ook de vraagbalk aan bod.
@@ -288,7 +294,7 @@ class App {
         if (!Number.isInteger(a.i) || a.i < 0 || a.i >= d.opt.length) { this.stuurStand(this.net.zetel(p)); continue; }
         stap = T.doe(a.i, null, this.regie.log.length);
       } else {
-        if (this.regie.kijker !== p) { await doorgeven(sp); if (sein !== this.sein) return; this.scherm.meldWeg(); this.toonStand(p); } else if (this.regie.bord !== p) await this.regie.toonBord(p);
+        if (this.regie.kijker !== p) { await this.geefDoor(p); if (sein !== this.sein) return; this.scherm.meldWeg(); this.toonStand(p); } else if (this.regie.bord !== p) await this.regie.toonBord(p);
         const a = await this.scherm.vraag(d, { terug: T.kanTerug(p) });
         if (sein !== this.sein) return;
         this.geluid.speel('klik');
@@ -321,7 +327,11 @@ class App {
     if (sein === this.sein) await this.slot();
   }
 
-  vraagKlaar() { return this.scherm.bevestig('Beurt klaar?', 'Je kan je beurt nog overdoen.', [['Klaar', 1], ['Overdoen', 0, 'terug']]); }
+  // Koos de speler iets terwijl een ander aan de beurt is, dan gaat het enkel om die keuze.
+  vraagKlaar() {
+    const [kop, wat] = this.regie.z.aan === this.regie.kijker ? ['Beurt klaar?', 'beurt'] : ['Klaar met kiezen?', 'keuze'];
+    return this.scherm.bevestig(kop, `Je kan je ${wat} nog overdoen.`, [['Klaar', 1], ['Overdoen', 0, 'terug']]);
+  }
 
   // Een zet is teruggenomen: logboek inkorten en overal de vorige stand tonen.
   herstel(x) {
@@ -398,7 +408,7 @@ class App {
         if (x === 1) { Object.assign(this.T.spelers[p], { soort: 'computer', niveau: 'docent', over: true }); this.T.bots.delete(p); }
         this.scherm.wis();
       } else {
-        if (!gemeld) { gemeld = true; if (soorten[0] !== 'klaar') this.scherm.meld(soorten[0] === 'opzet' ? `${naam} kiest nog.` : `${naam} is aan de beurt.`, { p }); }
+        if (!gemeld) { gemeld = true; if (soorten[0] !== 'klaar') this.scherm.meld(`${naam} ${soorten[0] === 'opzet' ? 'kiest nog' : this.T.s.aan === p ? 'is aan de beurt' : 'mag nu iets kiezen'}.`, { p }); }
         await nieuws;
       }
     }

@@ -6,6 +6,7 @@ import { maakAcademie } from '../src/data/set.js';
 import { platteTekst } from '../src/data/tekst.js';
 import { zichtVan } from '../src/spel/zicht.js';
 import { beschrijf, waaromNiet } from '../src/spel/vragen.js';
+import { korteNaam } from '../src/data/namen.js';
 import { willekeurigeOpzet } from './hulp.mjs';
 import { rng } from '../sim/metrieken.mjs';
 
@@ -51,6 +52,30 @@ for (const n of [1, 2, 3, 5]) {
     }
   });
 }
+
+test('wie buiten de eigen beurt een idee pakt, leest wie en welke denker dat veroorzaakt', () => {
+  const wie = new Set();
+  for (let seed = 1; seed <= 150; seed++) {
+    const r = rng(seed * 97 + 3);
+    const s = nieuwSpel(R, { n: 3, seed: seed + 5000, namen: ['Mila', 'Noor', 'Seppe'] });
+    const M = new Motor(R, s, null);
+    for (let p = 0; p < 3; p++) M.doeOpzet(p, willekeurigeOpzet(M, p, r));
+    while (s.fase === 'spel') {
+      const d = s.dec;
+      const { door } = beschrijf(R, zichtVan(s, d.p), d);
+      if (d.k !== 'steen' || d.p === s.aan) assert.equal(door, null, d.k);
+      else {
+        const naam = korteNaam(R.kaarten[door.c]); wie.add(naam);
+        assert.equal(door.p, s.aan);
+        goedeTekst(door.wat, naam); goedeTekst(door.waarom, naam);
+        assert.ok(door.wat.includes(naam) && door.wat.includes(s.sp[s.aan].naam), door.wat);
+      }
+      M.doe(Math.floor(r() * d.opt.length));
+    }
+  }
+  // Bij de laatste twee reageert een eigen denker op de beurt van een ander.
+  assert.deepEqual([...wie].sort(), ['Amartya Sen', 'Campanella', 'Latour', 'Thomas More', 'Žižek']);
+});
 
 test('alle soorten vragen kwamen voor', () => {
   const soorten = [...gezien.keys()].map((x) => x.split('/')[0]);

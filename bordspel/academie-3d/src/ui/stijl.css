@@ -385,6 +385,25 @@ h1, h2, h3, h4, p { margin: 0; }
 .plekken.wissel button { visibility: hidden; }
 .plekken.wissel .rijbord { visibility: visible; }
 
+/* Een idee pakken buiten je beurt: wie het veroorzaakt en waarom, met de stenen als grote knoppen */
+.venster.gedwongen { width: min(46rem, 94vw); } .gedwongen .venster-in { background: none; }
+.gd { display: grid; grid-template: "kaart wie" auto "kaart keuze" 1fr / auto minmax(0, 1fr); gap: 1rem 1.6rem; padding-bottom: .3rem; }
+.gd .toets-kaart { grid-area: kaart; width: 12rem; align-self: start; }
+.gd .toets-kaart .beeld { height: 7.6rem; }
+.gd-wie { grid-area: wie; display: flex; align-items: center; gap: .8rem; line-height: 1.35; }
+.gd-wie .avatar { width: 3rem; height: 3rem; font-size: 2rem; }
+.gd-keuze { grid-area: keuze; display: grid; gap: .7rem; align-content: start; justify-items: start; }
+.gd-doe { font: 700 calc(1.2rem * var(--tekst))/1.2 Vollkorn, serif; }
+.gd-knoppen { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .3rem; }
+.dobbels { display: flex; flex-wrap: wrap; gap: .4rem; margin-left: -.5rem; }
+.dobbel { display: grid; justify-items: center; gap: .5rem; min-width: 5.6rem; padding: .5rem .2rem .3rem; border: 0; border-radius: .6rem; background: none; font-size: .95rem; font-weight: 650; }
+.zijde { width: 4.2rem; height: 4.2rem; border-radius: .75rem; display: grid; place-items: center; font-size: 2.9rem; color: #fff; box-shadow: 0 0 0 .24rem var(--kan), 0 0 0 .38rem var(--inkt); transition: transform .12s; }
+.dobbel:hover .zijde { transform: translateY(-.25rem); }
+/* Op een gsm staat het kader wat hoger, zodat je ziet wat de kaarten in je hand kosten. */
+@media (max-height: 480px) { .venster.gedwongen { margin-top: 3.4rem; } .gd { row-gap: .6rem; } .gd-keuze { gap: .5rem; } }
+.zijde.z0 { background: var(--W); color: #3b2a00; } .zijde.z1 { background: var(--O); } .zijde.z2 { background: var(--I); } .zijde.z3 { background: var(--L); } .zijde.z4 { background: var(--M); color: #33424d; }
+.zijde.z5 { background: conic-gradient(var(--W) 0 20%, var(--O) 0 40%, var(--I) 0 60%, var(--L) 0 80%, #cdd6da 0); }
+
 /* Startscherm */
 .in-menu #lagen { display: none; }
 .start { position: fixed; left: 0; top: 0; bottom: 0; width: min(30rem, 42vw); padding: 2.6rem 2.4rem 1.4rem; display: flex; flex-direction: column; background: var(--papier); box-shadow: .5rem 0 0 rgba(12, 30, 38, .22); overflow: auto; }
