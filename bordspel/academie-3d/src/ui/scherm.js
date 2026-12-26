@@ -25,7 +25,10 @@ export class Scherm {
     this.laagScherm = matchMedia('(max-height: 480px)');
     this.laagScherm.addEventListener('change', () => { if (this.z) this.toonWerken(); }, { signal: this.stop.signal });
     addEventListener('keydown', (e) => this.toets(e), { signal: this.stop.signal });
-    addEventListener('pointerdown', (e) => { this.metToetsen = false; this.vinger = e.pointerType === 'touch'; }, { capture: true, signal: this.stop.signal });
+    addEventListener('pointerdown', (e) => {
+      this.metToetsen = false; this.vinger = e.pointerType === 'touch';
+      if (!this.wildVak.hidden && ![this.wildVak, this.steenKnop[this.wild]].some((x) => x.contains(e.target))) this.sluitWild();
+    }, { capture: true, signal: this.stop.signal });
   }
 
   // Dit scherm verdwijnt omdat er een nieuw komt: niet meer luisteren naar toetsen en muis.
@@ -57,10 +60,11 @@ export class Scherm {
       this.werkVak = el('div.werken', { role: 'group', 'aria-label': 'Jouw levenswerk' }));
     // Met de vinger blijft de grote kaart staan. Een tik erop opent het venster met de uitleg over de denker.
     this.grootVak = el('aside.groot', { hidden: true, 'aria-live': 'off', onclick: () => { this.verbergGroot(); if (this.groot) d.denker(this.groot.c, this.groot.slot); } });
+    this.wildVak = el('div.wild', { role: 'dialog', 'aria-label': 'Welk idee wordt het?', hidden: true });
     this.meldVak = el('div.melding', { role: 'status', 'aria-live': 'polite' });
     this.vliegVak = el('div.vlieg', { 'aria-hidden': 'true' });
     this.blad = el('div.blad', { hidden: true });
-    voeg(leeg(this.laag), [this.boven, this.plekken, this.vraagVak, this.meldVak, this.onder, this.grootVak, this.vliegVak, this.blad]);
+    voeg(leeg(this.laag), [this.boven, this.plekken, this.wildVak, this.vraagVak, this.meldVak, this.onder, this.grootVak, this.vliegVak, this.blad]);
   }
 
   // Vrije ruimte voor de 3D-wereld, in pixels.
@@ -82,7 +86,8 @@ export class Scherm {
     }
     for (let i = 0; i < 3; i++) zet(this.openKnop[i], w.vakOpen(i), 2);
     zet(this.stapelKnop, w.vakOpen(3), 2);
-    for (let i = 0; i < 5; i++) zet(this.steenKnop[i], w.vakSteen(i), 2);
+    for (let i = 0; i < 5; i++) zet(this.steenKnop[i], w.vakSteen(i));
+    this.plaatsWild();
   }
 
   // --- stand tonen ---
@@ -264,10 +269,16 @@ export class Scherm {
     this.kies = null;
     this.vraagVak.classList.remove('open');
     leeg(this.vraagTekst); leeg(this.vraagKnoppen);
-    for (const e of $$('.kan, .gekozen, .dim, .doelwit', this.laag)) e.classList.remove('kan', 'gekozen', 'dim', 'doelwit');
-    for (const e of $$('.merk', this.plekken)) e.remove();
+    this.wisMerken();
     if (this.grootVak.classList.contains('vast')) this.verbergGroot();
     this.sluitBlad();
+  }
+
+  // Haalt weg wat toonde wat je kon kiezen.
+  wisMerken() {
+    for (const e of $$('.kan, .gekozen, .dim, .doelwit', this.laag)) e.classList.remove('kan', 'gekozen', 'dim', 'doelwit');
+    for (const e of $$('.merk', this.plekken)) e.remove();
+    this.sluitWild(); this.lichtStenen([]);
   }
 
   kopTekst(kop, uitleg, bron) {
@@ -280,8 +291,7 @@ export class Scherm {
   toonVraag() {
     const { d, v, kaart, terug } = this.kies;
     const antw = (i) => () => this.antwoord(i);
-    for (const e of $$('.kan, .gekozen, .dim, .doelwit', this.laag)) e.classList.remove('kan', 'gekozen', 'dim', 'doelwit');
-    for (const e of $$('.merk', this.plekken)) e.remove();
+    this.wisMerken();
     leeg(this.vraagKnoppen);
     this.kopTekst(v.kop, v.uitleg, v.bron);
     if (v.bron && v.bron[0] === this.bord) this.slotKnop[v.bron[1]][v.bron[2]].classList.add('doelwit');
@@ -319,11 +329,11 @@ export class Scherm {
     for (const x of v.doelen) {
       if (x.w === 'open') this.openKnop[x.o].classList.add('kan');
       if (x.w === 'stapel') this.stapelKnop.classList.add('kan');
-      if (x.w === 'steen') this.z.bib.forEach((t, i) => { if (t === x.z) this.steenKnop[i].classList.add('kan'); });
       if (x.w === 'idee') this.knopMet([munt(x.t), IDEENAAM[x.t]], antw(x.i), x.tekst);
       if (x.w === 'betaling') this.knopMet(x.x.flatMap((n, t) => Array.from({ length: n }, () => munt(t))), antw(x.i), x.tekst);
       if (x.w === 'speler') this.knop(x.tekst, antw(x.i));
     }
+    this.lichtStenen(this.z.bib.flatMap((t, i) => (v.doelen.some((x) => x.w === 'steen' && x.z === t) ? [i] : [])));
     if (v.doelen.some((x) => x.w === 'kaart' || x.w === 'levenswerk')) this.toonKeuzeblad(v);
     for (const k of v.knoppen) this.knop(k.tekst, antw(k.i), null, k.hoofd);
     if (!eigen && v.doelen.some((x) => ['rij', 'plek', 'vrij'].includes(x.w))) this.knop('Naar je eigen bord', () => this.doe.bekijk(this.kijker));
@@ -436,16 +446,51 @@ export class Scherm {
 
   klikSteen(i) {
     if (!this.kies) return;
-    const z = this.z.bib[i];
-    const x = this.kies.v.doelen.filter((y) => y.w === 'steen' && y.z === z);
-    if (x.length === 1) { this.antwoord(x[0].i); return; }
-    if (!x.length) return;
-    // Het Wilde Idee: kies welk idee het wordt.
-    this.kopTekst('Welk idee wordt het?', 'Het Wilde Idee telt als elk idee.', null);
-    leeg(this.vraagKnoppen);
-    for (const y of x) this.knopMet([munt(y.t), IDEENAAM[y.t]], () => this.antwoord(y.i), y.tekst);
-    this.knop('Andere steen', () => this.toonVraag(), 'terug');
-    if (this.metToetsen) this.zetFocus();
+    if (!this.wildVak.hidden && this.wild === i) { this.sluitWild(); return; }
+    const x = this.kies.v.doelen.filter((y) => y.w === 'steen' && y.z === this.z.bib[i]);
+    if (x.length === 1) this.antwoord(x[0].i); else if (x.length) this.openWild(i, x);
+  }
+
+  // De stenen die je nu kan kiezen, lichten zelf op in de 3D-wereld. Elke knop ligt precies rond de steen.
+  lichtStenen(kan) {
+    if (!kan.length && !this.licht) return;
+    this.licht = kan.length > 0;
+    for (const i of kan) this.steenKnop[i].classList.add('kan');
+    this.w.bieb.lichtOp(kan); this.w.vuil = true;
+    this.plaats();
+  }
+
+  // Het Wilde Idee: een venstertje bij de steen vraagt welk idee het wordt. Escape of een klik ernaast sluit het.
+  openWild(i, doelen) {
+    this.wild = i;
+    leeg(this.wildVak).append(el('p', { 'aria-hidden': 'true' }, 'Welk idee wordt het?'), this.ideeknoppen(doelen));
+    this.wildVak.hidden = false;
+    this.plaatsWild();
+    $('button', this.wildVak).focus({ preventScroll: true });
+  }
+
+  sluitWild({ focus = false } = {}) {
+    if (this.wildVak.hidden) return;
+    this.wildVak.hidden = true; leeg(this.wildVak);
+    if (focus) this.steenKnop[this.wild].focus();
+  }
+
+  // Boven de steen, met een pijltje ernaar. Is daar geen plaats, dan eronder. Altijd volledig in beeld.
+  plaatsWild() {
+    const e = this.wildVak; if (e.hidden) return;
+    const v = this.steenKnop[this.wild].getBoundingClientRect(); const r = rem(); const rand = 0.6 * r; const ruim = 0.8 * r;
+    const x = (v.left + v.right) / 2; const b = e.offsetWidth; const h = e.offsetHeight;
+    const links = Math.max(rand, Math.min(x - b / 2, innerWidth - b - rand));
+    const eronder = v.top - ruim - h < this.vraagVak.getBoundingClientRect().bottom;
+    e.classList.toggle('eronder', eronder);
+    e.style.left = `${links}px`;
+    e.style.top = `${Math.max(rand, Math.min(eronder ? v.bottom + ruim : v.top - ruim - h, innerHeight - h - rand))}px`;
+    e.style.setProperty('--x', `${Math.max(1.2 * r, Math.min(x - links, b - 1.2 * r))}px`);
+  }
+
+  // Een rij grote knoppen, een per idee.
+  ideeknoppen(doelen) {
+    return el('div.ideeknoppen', {}, doelen.map((x) => el('button.ideeknop', { type: 'button', onclick: () => this.antwoord(x.i) }, munt(x.t, { stil: true }), IDEENAAM[x.t])));
   }
 
   zetFocus() { const e = $('.vraag-knoppen button, .slot.kan, .rijbord.kan, .hk.kan, .steen.kan, .open.kan, .blad button', this.laag); if (e) e.focus(); }
@@ -455,7 +500,7 @@ export class Scherm {
     if (e.target.closest && e.target.closest('dialog, input, select, textarea')) return;
     if (document.querySelector('dialog[open], .rondleiding')) return;
     if (document.body.classList.contains('in-menu')) return;
-    if (e.key === 'Escape') { e.preventDefault(); if (this.kies && this.kies.kaart !== null) { this.kies.kaart = null; this.toonVraag(); } else this.doe.menu(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); if (!this.wildVak.hidden) this.sluitWild({ focus: true }); else if (this.kies && this.kies.kaart !== null) { this.kies.kaart = null; this.toonVraag(); } else this.doe.menu(); return; }
     if ((e.key === 'z' || e.key === 'Z') && this.kies && this.kies.terug) { this.kies.antwoord({ terug: 1 }); return; }
     if ('123'.includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { this.klikRij(+e.key - 1); return; }
     if (e.key === 'l' || e.key === 'L') this.doe.logboek();

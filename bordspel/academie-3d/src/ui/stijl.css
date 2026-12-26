@@ -156,13 +156,17 @@ h1, h2, h3, h4, p { margin: 0; }
 .plekken { position: absolute; inset: 0; }
 .plekken button { position: absolute; background: none; border: 0; padding: 0; border-radius: .4rem; cursor: default; }
 .plekken .kan { cursor: pointer; box-shadow: 0 0 0 .24rem var(--kan), 0 0 0 .38rem var(--inkt); animation: wenk 1.5s ease-in-out infinite; }
-@media (max-height: 480px) { .plekken .steen.kan { box-shadow: 0 0 0 .1rem var(--kan), 0 0 0 .18rem var(--inkt); animation: none; } }
 .plekken .kan.zacht { box-shadow: 0 0 0 .16rem var(--kan), 0 0 0 .26rem var(--inkt); }
 .plekken .kan:hover { background: rgba(255, 212, 59, .22); }
 .plekken .doelwit { box-shadow: 0 0 0 .2rem #fff, 0 0 0 .34rem var(--inkt); }
 .plekken .slot.vol, .plekken .open:not(.stapel) { cursor: pointer; }
 .plekken .open.gekozen { animation: none; box-shadow: 0 0 0 .34rem var(--kan), 0 0 0 .5rem var(--inkt); }
 @keyframes wenk { 50% { box-shadow: 0 0 0 .34rem var(--kan), 0 0 0 .48rem var(--inkt); } }
+/* Een steen die je kan kiezen, licht zelf op in de 3D-wereld. De knop ligt er precies rond en heeft geen eigen rand.
+   Rond de knop is er wat ruimte om de steen ook met de vinger te raken. */
+.plekken .steen.kan { box-shadow: none; animation: none; border-radius: .2rem; }
+.plekken .steen.kan::after { content: ''; position: absolute; inset: -.7rem 0; }
+.plekken .steen.kan:hover { background: none; box-shadow: 0 0 1rem .1rem var(--kan); }
 .plekken .rijbord { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .3rem; padding: 0 .7rem; color: #fff; background: var(--rk); border-radius: .3rem 1.6rem 1.6rem .3rem; box-shadow: var(--schaduw); text-align: left; }
 .plekken .rijbord { container-type: inline-size; }
 .plekken.smal .rb-naam { font-size: 0; } .plekken.smal .rb-naam .i { font-size: 1.35rem; } .plekken.smal .rb-op { font-size: .95rem; gap: .1rem; }
@@ -172,6 +176,17 @@ h1, h2, h3, h4, p { margin: 0; }
 .rb-op { display: flex; gap: .2rem; font-size: 1.15rem; opacity: .95; }
 .plekken .rijbord.kan:hover { background: var(--rk); filter: brightness(1.18); }
 .merk { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 8.6rem; padding: .3rem .6rem .36rem; border-radius: .4rem; background: var(--kan); font-weight: 700; font-size: .95rem; line-height: 1.15; box-shadow: var(--schaduw); }
+
+/* Het Wilde Idee: een venstertje bij de steen, met een pijltje ernaar (--x is de plaats van de steen). */
+.wild { position: absolute; z-index: 16; padding: .5rem .7rem .7rem; background: var(--papier); border-radius: .6rem; box-shadow: 0 0 0 .13rem var(--inkt), 0 .32rem 0 rgba(12, 30, 38, .3); }
+.wild p { font: 700 calc(1.1rem * var(--tekst))/1.2 Vollkorn, serif; margin: 0 .2rem .35rem; }
+.wild::after { content: ''; position: absolute; left: var(--x); bottom: -.5rem; width: .85rem; height: .85rem; transform: translateX(-50%) rotate(45deg); background: var(--papier); box-shadow: .13rem .13rem 0 var(--inkt); }
+.wild.eronder::after { bottom: auto; top: -.5rem; box-shadow: -.13rem -.13rem 0 var(--inkt); }
+.ideeknoppen { display: flex; gap: .35rem; }
+.ideeknop { display: grid; justify-items: center; gap: .2rem; min-width: 4.9rem; padding: .4rem .25rem .35rem; border: 0; border-radius: .5rem; background: #fff; box-shadow: 0 0 0 .1rem #b9b19a; font-size: .86rem; font-weight: 600; }
+.ideeknop .munt { font-size: 1.35rem; }
+.ideeknop:hover { background: #fff3c4; box-shadow: 0 0 0 .16rem var(--inkt); }
+.wild .ideeknop { flex: 1 1 auto; }
 
 /* Onderbalk */
 .onder { position: absolute; left: .6rem; right: .6rem; bottom: .5rem; height: 10.2rem; display: flex; align-items: flex-end; gap: 1rem; }
