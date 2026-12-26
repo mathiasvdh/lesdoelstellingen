@@ -13,6 +13,9 @@ const klein = !arg.includes('--leesbaar');
 const teksten = arg.includes('--teksten') ? path.resolve(arg[arg.indexOf('--teksten') + 1]) : null;
 const andereTeksten = { name: 'teksten', setup: (b) => b.onResolve({ filter: /eigen-teksten\.json$/ }, () => ({ path: teksten })) };
 
+// Uit citaten.json gaat enkel mee wat het spel toont. De herkomst van de Nederlandse tekst is er voor wie de citaten nakijkt.
+const citaten = { name: 'citaten', setup: (b) => b.onLoad({ filter: /citaten\.json$/ }, (x) => ({ loader: 'json', contents: JSON.stringify(JSON.parse(fs.readFileSync(x.path, 'utf8')).map(({ nr, citaat, vraag, aanloop, bron, soort }) => ({ nr, citaat, vraag, aanloop, bron, soort }))) })) };
+
 // De licentietekst van elk pakket dat in de bundel zit, en van het gezichtsmodel achter de tekeningen. Die moet meegaan met de app.
 function licenties(meta) {
   const pakketten = [...new Set(Object.keys(meta.inputs).map((x) => x.match(/.*node_modules\/((?:@[^/]+\/)?[^/]+)/)?.[1]).filter(Boolean))].sort();
@@ -31,7 +34,7 @@ export async function bouw() {
     bundle: true, write: false, format: 'iife', target: ['chrome100', 'firefox100', 'safari15.4'],
     minify: klein, legalComments: 'none', charset: 'utf8', outdir: '/', logLevel: 'warning',
     loader: { '.woff2': 'dataurl', '.svg': 'text', '.bin': 'base64' },
-    metafile: true, plugins: teksten ? [andereTeksten] : [],
+    metafile: true, plugins: teksten ? [citaten, andereTeksten] : [citaten],
   });
   const js = r.outputFiles.find((f) => f.path.endsWith('.js')).text.replaceAll('</script', '<\\/script');
   const css = r.outputFiles.find((f) => f.path.endsWith('.css'))?.text ?? '';

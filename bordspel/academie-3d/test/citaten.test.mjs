@@ -28,3 +28,12 @@ test('een citaat telt minder dan 15 woorden en de tekens « en » staan er niet 
 test('jaren en stad op de kaart zijn die uit het gegevensbestand', () => {
   for (const x of CITATEN) { const k = kaart.get(x.nr); assert.equal(leefjaren(k), x.jaren); assert.equal(stad(k.plaats), x.plaats); }
 });
+
+test('de herkomst van de Nederlandse tekst blijft in het gegevensbestand: een speler of lezer ziet ze nergens', () => {
+  for (const k of R.kaarten) assert.ok(!('herkomst' in k), k.naam);
+  const herkomst = [...new Set(CITATEN.map((x) => x.herkomst))]; assert.ok(herkomst.includes('eigen vertaling'));
+  for (const p of ['app/index.html', 'playtest/handleiding-leerlingen.html', 'denkers.md', 'spelregels.md']) {
+    const t = readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+    for (const h of herkomst) assert.ok(!t.includes(h), `${p}: ${h}`);
+  }
+});
