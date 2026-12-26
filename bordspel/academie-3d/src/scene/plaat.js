@@ -158,7 +158,10 @@ export function tekenKaart(c, b, h, k, beeld) {
   tekenPunten(c, b - r - 42, r + 44, 78, k.vp);
   tekenNaam(c, k, r, r + ph, bb, nh, 42);
   // Rijen en boeken
-  const y = r + ph + nh; const g = sh * 0.72;
+  const y = r + ph + nh; const rechts = b - r - 12 - sh * 0.66;
+  // Drie rijtekens worden wat smaller, zodat het aantal boeken ernaast past.
+  c.font = `700 ${sh * 0.62}px ${TXT}`; const vrij = rechts - c.measureText(String(k.cap)).width - r - 20;
+  const g = Math.min(sh * 0.72, (vrij - 7 * (k.rijen.length - 1)) / k.rijen.length);
   c.fillStyle = '#ece6d6'; c.fillRect(r, y, bb, sh);
   k.rijen.forEach((q, i) => {
     const x = r + 10 + i * (g + 7);
@@ -166,7 +169,7 @@ export function tekenKaart(c, b, h, k, beeld) {
     tekenIcoon(c, `r${q}`, x + g / 2, y + sh / 2, g * 0.74, '#fff');
   });
   c.fillStyle = KLEUR.inkt; c.textAlign = 'right'; c.textBaseline = 'middle'; c.font = `700 ${sh * 0.62}px ${TXT}`;
-  c.fillText(String(k.cap), b - r - 12 - sh * 0.66, y + sh / 2 + 2); tekenIcoon(c, 'boek', b - r - 10 - sh * 0.3, y + sh / 2, sh * 0.6, '#8a5a33');
+  c.fillText(String(k.cap), rechts, y + sh / 2 + 2); tekenIcoon(c, 'boek', b - r - 10 - sh * 0.3, y + sh / 2, sh * 0.6, '#8a5a33');
   tekenKracht(c, k, r, y + sh, bb, kh, false);
 }
 

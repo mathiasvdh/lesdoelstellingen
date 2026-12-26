@@ -5,7 +5,7 @@ const [app, uit, ...g] = process.argv.slice(2); const [x0, y0, x1, y1, sc] = g.m
 (async () => {
   const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await br.newPage({ viewport: { width: 1366, height: 768 } }); p.setDefaultTimeout(20000);
-  await p.goto(`file://${path.resolve(app)}`); await p.waitForFunction(() => window.academie); await p.waitForTimeout(300);
+  await p.goto(`file://${path.resolve(app)}?bord=1`); await p.waitForFunction(() => window.academie); await p.waitForTimeout(300);
   await p.getByRole('button', { name: 'Alleen spelen' }).click(); await p.getByRole('button', { name: 'Start' }).click(); await p.waitForTimeout(500);
   for (let r = 0; r < 4; r++) {
     const url = await p.evaluate(async ([r, x0, y0, x1, y1, sc]) => {

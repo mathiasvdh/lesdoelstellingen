@@ -8,12 +8,19 @@ import { BORDSTIJL } from './bordstijlen.js';
 export { BORDSTIJL };
 
 // Een klein script werkt zowel op de website als in een bestand op je computer. Lukt het niet, dan kan je het later opnieuw proberen.
-const onderweg = {};
+// Ook een antwoord dat geen tekening is, zoals de aanmeldpagina van een schoolnetwerk, telt als mislukt.
+const onderweg = {}; let poging = 0;
 function haal(naam, bestand) {
-  if (window.academieBorden?.[naam]) return Promise.resolve(window.academieBorden[naam]);
+  const er = () => window.academieBorden?.[naam];
+  if (er()) return Promise.resolve(er());
   onderweg[naam] ??= new Promise((ja, nee) => {
     const s = document.createElement('script');
-    s.src = `bord/${bestand}.js`; s.onload = () => ja(window.academieBorden[naam]); s.onerror = () => { s.remove(); delete onderweg[naam]; nee(new Error(`${bestand} is niet gevonden`)); };
+    const klaar = () => {
+      clearTimeout(klok); s.remove(); delete onderweg[naam];
+      if (er()) ja(er()); else { poging++; nee(new Error(`${bestand} is niet gevonden`)); }
+    };
+    const klok = setTimeout(klaar, 15000);
+    s.src = `bord/${bestand}.js${poging ? `?${poging}` : ''}`; s.onload = klaar; s.onerror = klaar;
     document.head.append(s);
   });
   return onderweg[naam];
@@ -58,14 +65,16 @@ export async function laadStijl(nr) {
 // Materiaal dat de tekening toont zoals ze vanuit de camera geschilderd is. Het licht en de schaduw van het spel vallen er
 // zacht overheen, want in de tekening zit al licht.
 // kleur: 1 is de tekening zoals ze is, 0 is potloodgrijs. rust: waar het voorwerp staat als het stilstaat. Beweegt het, dan gaat de
-// verf mee.
+// verf mee. Zet dan userData.los op 1: waar in rust iets anders voor stond, zoals een tempel voor een heuvel, komt de effen kleur
+// van de vorm zelf in de plaats.
 export function prentMateriaal(v, { sterkte = 0.5, gloed = 0.42, kleur = 1, rust = null, ...o } = {}) {
   const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(sterkte, sterkte, sterkte), emissive: new THREE.Color(gloed, gloed, gloed), roughness: 1, ...o });
+  const los = { value: 0 }; m.userData.los = los;
   m.onBeforeCompile = (s) => {
-    s.uniforms.prent = { value: v.prent }; s.uniforms.kijk = { value: v.kijk }; s.uniforms.kleurig = { value: kleur }; if (rust) s.uniforms.rust = { value: rust };
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec4 vPrent;\nuniform mat4 kijk;${rust ? '\nuniform mat4 rust;' : ''}`).replace('#include <project_vertex>', `#include <project_vertex>\nvPrent = kijk * ${rust ? 'rust' : 'modelMatrix'} * vec4(transformed, 1.0);`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPrent;\nuniform sampler2D prent;\nuniform float kleurig;')
-      .replace('#include <map_fragment>', 'vec3 verf = texture2D(prent, vPrent.xy / vPrent.w * 0.5 + 0.5).rgb;\nverf = mix(dot(verf, vec3(0.3, 0.59, 0.11)) * vec3(1.03, 1.0, 0.95), verf, kleurig);\ndiffuseColor.rgb *= verf;')
+    s.uniforms.prent = { value: v.prent }; s.uniforms.kijk = { value: v.kijk }; s.uniforms.kleurig = { value: kleur }; if (rust) { s.uniforms.rust = { value: rust }; s.uniforms.los = los; }
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec4 vPrent;\nuniform mat4 kijk;${rust ? '\nuniform mat4 rust;\nattribute vec3 color;\nvarying vec3 vEigen;' : ''}`).replace('#include <project_vertex>', `#include <project_vertex>\nvPrent = kijk * ${rust ? 'rust' : 'modelMatrix'} * vec4(transformed, 1.0);${rust ? '\nvEigen = color;' : ''}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vPrent;\nuniform sampler2D prent;\nuniform float kleurig;${rust ? '\nuniform float los;\nvarying vec3 vEigen;' : ''}`)
+      .replace('#include <map_fragment>', `vec3 verf = texture2D(prent, vPrent.xy / vPrent.w * 0.5 + 0.5).rgb;${rust ? '\nvec3 af = sqrt(verf) - sqrt(vEigen); float helder = dot(af, vec3(1.0 / 3.0));\nverf = mix(verf, vEigen, los * smoothstep(0.075, 0.12, length(af - helder) + 0.28 * abs(helder)));' : ''}\nverf = mix(dot(verf, vec3(0.3, 0.59, 0.11)) * vec3(1.03, 1.0, 0.95), verf, kleurig);\ndiffuseColor.rgb *= verf;`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= verf;');
   };
   m.customProgramCacheKey = () => (rust ? 'prent-rust' : 'prent');

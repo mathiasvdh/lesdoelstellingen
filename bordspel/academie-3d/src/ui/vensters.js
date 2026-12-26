@@ -195,22 +195,30 @@ export function logboek(log, spelers) {
 
 // --- Instellingen ---
 // `online`: { code, maker } tijdens een online spel. Valt iemand weg, dan heb je de code weer nodig.
+const geenBord = (naam) => `${naam} kon niet opgehaald worden. Ben je online? Probeer het straks opnieuw.`;
+export const bordMislukt = (naam) => venster('Bord', el('p', {}, geenBord(naam)), { klas: 'klein', knoppen: [['Klaar', null, true]] });
+
 export function instellingen(I, wijzig, { inSpel = false, uit = false, online = null } = {}) {
   // Op een gsm neemt de adresbalk plaats in. Vanaf het beginscherm opent het spel zonder die balk.
   const alsApp = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
   const tip = opSite() && !alsApp && matchMedia('(pointer: coarse)').matches;
   const keuze = (naam, sleutel, opties, uitleg = null) => el('fieldset', {}, el('legend', {}, naam), el('div.keuzes', {}, opties.map(([x, tekst]) => el('label', {}, el('input', { type: 'radio', name: sleutel, checked: I[sleutel] === x, onchange: () => wijzig(sleutel, x) }), el('span', {}, tekst)))), uitleg ? el('p', {}, uitleg) : null);
   const vink = (naam, sleutel, uitleg) => el('label.vink', {}, el('input', { type: 'checkbox', checked: I[sleutel], onchange: (e) => wijzig(sleutel, e.target.checked) }), el('span', {}, el('b', {}, naam), el('small', {}, uitleg)));
-  const bordzin = 'Je ziet het nieuwe bord meteen. Je keuze geldt enkel op dit toestel.';
+  const bordzin = 'Je keuze geldt enkel op dit toestel.';
   const bordnieuws = el('p', { role: 'status' }, bordzin);
+  // Het vinkje staat altijd bij het bord dat er echt staat, ook als dat wat later binnenkomt.
   let bordnu = I.bord;
+  const vinkBord = (nr) => { bordnu = nr; const e = $(`[name=bord][value="${nr}"]`, borden); if (e) e.checked = true; };
   const kiesBord = async (nr) => {
-    const lukt = await wijzig('bord', nr);
-    if (lukt) bordnu = nr; else { const e = $(`[name=bord][value="${bordnu}"]`, borden); if (e) e.checked = true; }
-    bordnieuws.textContent = lukt ? bordzin : `${BORDNAAM[nr]} kon niet opgehaald worden. Ben je online? Probeer het straks opnieuw.`;
+    const traag = setTimeout(() => { bordnieuws.textContent = `${BORDNAAM[nr]} wordt opgehaald.`; }, 250);
+    const uitslag = await wijzig('bord', nr);
+    clearTimeout(traag);
+    if (uitslag === 'later') return;
+    if (uitslag === 'nee') { vinkBord(bordnu); bordnieuws.textContent = geenBord(BORDNAAM[nr]); return; }
+    bordnieuws.textContent = bordzin; opzij();
   };
   const borden = el('fieldset', {}, el('legend', {}, 'Bord'), el('div.kaartkeuze.borden', {}, [1, 2, 3, 0].map((nr) => el('label.keuzekaart', {}, el('input', { type: 'radio', name: 'bord', value: nr, checked: I.bord === nr, onchange: () => kiesBord(nr) }), el('span.keuze-in', {}, prent(`bord:${nr}`), el('b', {}, BORDNAAM[nr]))))), bordnieuws);
-  return venster('Instellingen', [
+  const v = venster('Instellingen', [
     online ? el('div.codekaart.klein', {}, el('span', {}, 'Code van dit spel'), el('b', { 'aria-label': online.code.split('').join(' ') }, online.code), el('small', {}, 'Viel iemand weg? Met deze code komt die weer binnen.')) : null,
     borden,
     keuze('Tempo', 'tempo', [['rustig', 'Rustig'], ['gewoon', 'Gewoon'], ['vlot', 'Vlot'], ['meteen', 'Zonder beweging']]),
@@ -223,6 +231,12 @@ export function instellingen(I, wijzig, { inSpel = false, uit = false, online = 
     vink('Bevestig je beurt', 'bevestig', 'Zolang er niets nieuws onthuld is, kan je je beurt overdoen.'),
     inSpel && !uit ? el('p.klein', {}, !online ? 'Ga je naar het startscherm, dan blijft je spel bewaard.' : online.maker ? 'Ga je naar het startscherm, dan stopt het spel voor iedereen. Het blijft bewaard: later spelen jullie met dezelfde code verder.' : 'Ga je naar het startscherm, dan verlaat je het spel. Met de code kan je weer meedoen zolang het loopt.') : null,
   ], { klas: 'instelvenster', knoppen: [inSpel ? ['Naar het startscherm', 'menu', false, 'tempel'] : null, inSpel ? ['Spelregels', 'regels', false, 'r0'] : null, ['Klaar', null, true]].filter(Boolean) });
+  // Het venster gaat even opzij, zodat je het gekozen bord ziet.
+  let klok; const opzij = () => { v.dialoog.classList.add('opzij'); clearTimeout(klok); klok = setTimeout(() => v.dialoog.classList.remove('opzij'), 1600); };
+  const volg = (e) => vinkBord(e.detail);
+  document.addEventListener('bord', volg);
+  v.then(() => { clearTimeout(klok); document.removeEventListener('bord', volg); });
+  return v;
 }
 
 // --- Denkrichting ---

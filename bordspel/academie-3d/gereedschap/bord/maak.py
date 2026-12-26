@@ -26,7 +26,7 @@ def main(werk, wat):
         inpakken.pak(3, w('3.png'), CAM, VAK, 68, {n: w(n + '.png') for n in VORMEN}, doel('stijl-3.js'))
     def samen():
         draai('node', os.path.join(HIER, 'decor.cjs'), os.path.join(APP, 'index.html'), w('decor'), *DECOR, DS)
-        for r in range(4): achtergrond.verf(w(f'decor/decor-{r}.png'), .42, 3 + r, achtergrond.ANDERS.get(r, {})).uit(w(f'decor/verf-{r}.png'))
+        for r in range(4): achtergrond.verf(w(f'decor/decor-{r}.png'), .42, 3 + r).uit(w(f'decor/verf-{r}.png'))
         for n in NAMEN: schilder.bewaar(plekken.naambord(schilder.lees(w(n + '.bin')), .6), w(n + '.png'))
         cv2.imwrite(w('tafel.png'), achtergrond.tafel(1024, 512)); inpakken.pak_samen([w(f'decor/verf-{r}.png') for r in range(4)], CAM, DECOR, 58, [w(n + '.png') for n in NAMEN], w('tafel.png'), doel('achtergrond.js'))
     os.makedirs(os.path.join(APP, 'bord'), exist_ok=True)

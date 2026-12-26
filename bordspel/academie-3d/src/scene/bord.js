@@ -69,18 +69,17 @@ export class Bord {
   // De munten van bewaarde ideeën en de geciteerde kaarten. Op een geschilderd bord krijgen ze een donkere rand, zodat ze overal
   // afsteken: op hout, op steen en op papier.
   losseStukken(v) {
-    const lijst = 'rgba(48,40,38,.82)';
     this.muntMat = IDEETEKEN.map((t, i) => {
       const x = textuur(128, 128, (c, b) => {
-        c.fillStyle = KLEUR.idee[i]; c.fillRect(0, 0, b, b); tekenIdee(c, t, b / 2, b / 2, v ? b * 0.9 : b);
-        if (v) for (const [kl, d, straal] of [['rgba(255,253,247,.9)', 6, 54], [lijst, 9, 61]]) { c.strokeStyle = kl; c.lineWidth = d; c.beginPath(); c.arc(b / 2, b / 2, straal, 0, Math.PI * 2); c.stroke(); }
+        c.fillStyle = KLEUR.idee[i]; c.fillRect(0, 0, b, b); tekenIdee(c, t, b / 2, b / 2, b);
+        if (v) { c.strokeStyle = '#3a3030'; c.lineWidth = 15; c.beginPath(); c.arc(b / 2, b / 2, 58, 0, Math.PI * 2); c.stroke(); }
       });
-      x.center.set(0.5, 0.5);
-      const rand = new THREE.MeshStandardMaterial({ color: v ? new THREE.Color(KLEUR.idee[i]).lerp(new THREE.Color('#30282a'), 0.55) : KLEUR.idee[i], roughness: 0.6 });
+      x.center.set(0.5, 0.5); x.rotation = Math.PI / 2; // zo staat het teken recht op de munt
+      const rand = new THREE.MeshStandardMaterial({ color: v ? '#3a3030' : KLEUR.idee[i], roughness: 0.6 });
       const vlak = new THREE.MeshStandardMaterial({ map: x, roughness: 0.6, emissive: '#ffffff', emissiveMap: x, emissiveIntensity: 0.25 });
       return [rand, vlak, vlak];
     });
-    this.velMat = ['#fffaf0', '#dfe9ea'].map((k) => new THREE.MeshStandardMaterial(v ? { map: textuur(256, 168, (c, b, h) => { c.fillStyle = k; c.fillRect(0, 0, b, h); c.strokeStyle = lijst; c.lineWidth = 7; c.strokeRect(3, 3, b - 6, h - 6); }), roughness: 0.95 } : { color: k, roughness: 0.95 }));
+    this.velMat = ['#fffaf0', '#dfe9ea'].map((k) => new THREE.MeshStandardMaterial(v ? { map: textuur(256, 168, (c, b, h) => { c.fillStyle = k; c.fillRect(0, 0, b, h); c.strokeStyle = 'rgba(84,62,50,.8)'; c.lineWidth = 4; c.strokeRect(2, 2, b - 4, h - 4); }), roughness: 0.95 } : { color: k, roughness: 0.95 }));
   }
 
   // De lege plaatsen: effen, of zoals het gekozen bord ze tekent.
@@ -89,8 +88,8 @@ export class Bord {
     const weg = [...(this.muntMat ?? []).flat(), ...(this.velMat ?? [])]; const boek = this.boekGeo[ROOMWIT];
     this.losseStukken(v); this.boekGeo[ROOMWIT] = this.boekWissel[v ? 1 : 0];
     for (const q of this.plek.flat()) {
-      for (const m of q.munten) m.material = this.muntMat[q.soort];
-      q.vellen.forEach((m, j) => { m.material = this.velMat[j % 2]; });
+      q.munten.forEach((m, j) => { m.material = this.muntMat[q.soort]; this.zetMunt(q, m, j); });
+      q.vellen.forEach((m, j) => { m.material = this.velMat[j % 2]; this.zetVel(q, m, j); });
       for (const m of q.boeken) if (m.geometry === boek) m.geometry = this.boekGeo[ROOMWIT];
     }
     for (const m of weg) { m.map?.dispose(); m.dispose(); }
@@ -172,12 +171,11 @@ export class Bord {
       if (beweeg) p.push(K.loop(420, (t) => { m.position.y = doel.y + (1 - t) * 2.6; m.rotation.x = (1 - t) * 1.4; }, verloop.stuit, 90 * p.length));
     }, beweeg, p);
     this.tel(q.munten, Math.min(x.b, 6), () => { const m = new THREE.Mesh(this.muntGeo, this.muntMat[q.soort]); m.castShadow = true; this.groep.add(m); return m; }, (m) => this.groep.remove(m), (m, j) => {
-      const y = rijY(q.r) + 0.2 + Math.floor(j / 3) * 0.34; const xx = plekX(q.i) + PLAAT.b / 2 - 0.24 - (j % 3) * 0.3;
-      m.position.set(xx, y, rijZ(q.r) + 0.62 - Math.floor(j / 3) * 0.12); m.rotation.set(-0.42, 0, 0);
+      const y = this.zetMunt(q, m, j);
       if (beweeg) p.push(K.loop(460, (t) => { m.position.y = y + (1 - t) * 2.2; m.rotation.y = (1 - t) * 6; }, verloop.uit, 90 * p.length));
     }, beweeg, p);
     this.tel(q.vellen, Math.min(x.g.length, 5), () => { const m = new THREE.Mesh(this.velGeo, this.velMat[q.vellen.length % 2]); m.castShadow = true; q.scharnier.add(m); return m; }, (m) => q.scharnier.remove(m), (m, j) => {
-      const y = 0.2 + j * 0.085; m.position.set(scheef(j + q.i) * 0.08, y, -0.01 - j * 0.024 + 0.02); m.rotation.z = scheef(j * 3 + q.r) * 0.06;
+      const y = this.zetVel(q, m, j);
       if (beweeg) p.push(K.loop(420, (t) => { m.position.y = y + (1 - t) * 1.5; }, verloop.uit, 90 * p.length));
     }, beweeg, p);
     await Promise.all(p);
@@ -187,6 +185,20 @@ export class Bord {
   tel(lijst, n, maak, weg, plaats) {
     while (lijst.length > n) weg(lijst.pop());
     while (lijst.length < n) { const m = maak(); lijst.push(m); plaats(m, lijst.length - 1); }
+  }
+
+  // De plaats van de j-de munt en van de j-de geciteerde kaart. Op een geschilderd bord zijn munten wat groter en steken de kaarten
+  // wat verder uit, want daar is de achtergrond drukker. Geeft de hoogte.
+  zetMunt(q, m, j) {
+    const g = this.stijl ? 1.2 : 1; const rij = Math.floor(j / 3); const y = rijY(q.r) + 0.2 * g + rij * (this.stijl ? 0.25 : 0.34);
+    m.position.set(plekX(q.i) + PLAAT.b / 2 - 0.24 * g - (j % 3) * 0.3, y, rijZ(q.r) + 0.62 - rij * 0.12 - (j % 3) * 0.02); m.rotation.set(-0.42, 0, 0); m.scale.setScalar(g);
+    return y;
+  }
+
+  zetVel(q, m, j) {
+    const y = 0.2 + j * 0.085 + (this.stijl ? 0.045 : 0);
+    m.position.set(scheef(j + q.i) * 0.08, y, 0.01 - j * 0.024); m.rotation.z = scheef(j * 3 + q.r) * 0.06;
+    return y;
   }
 
   nieuwBoek(q) {

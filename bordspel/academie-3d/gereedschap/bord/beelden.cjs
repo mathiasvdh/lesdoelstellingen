@@ -1,7 +1,7 @@
 // Maakt de schermbeelden van de vier borden uit de gebouwde app, telkens met hetzelfde zaad en evenveel beurten.
 // Gebruik: node gereedschap/bord/beelden.cjs [app.html] [zaad] [beurten] [uitmap]   (vraagt Playwright met Chromium)
 // Per bord: leeg in De Oudheid, halverwege in De Oudheid, hetzelfde in De Moderne Tijd, en een liggende gsm. Daarna alles naast
-// elkaar, ook nagebootst zoals iemand met rood-groenblindheid (deuteranopie) het ziet. Een uitsnede van elk leeg bord komt in
+// elkaar, ook nagebootst zoals iemand met rood-groenblindheid (deuteranopie) het ziet. Een klein beeld van elk bord komt in
 // ../../../prenten/bord, voor de keuze bij Instellingen. Voeg die toe aan het spel met gereedschap/beelden.py.
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
 const app = path.resolve(process.argv[2] || path.join(__dirname, '../../../app/index.html')); const zaad = +(process.argv[3] || 37); const beurten = +(process.argv[4] || 26);
@@ -30,10 +30,15 @@ const speel = ([zaad, beurten, ronde]) => {
     await p.goto(`${thuis}?bord=${nr}`); await p.waitForFunction((n_) => window.academie && (n_ === 0 || document.documentElement.dataset.bord === String(n_)), nr); await p.waitForTimeout(400);
     const stand = await p.evaluate(speel, [zaad, n, ronde]); (standen[soort] ??= new Set()).add(stand);
     await p.waitForTimeout(1500); await p.mouse.move(b * 0.5, h * 0.13); await p.waitForTimeout(250);
-    const png = await p.screenshot(); const w = await naarWebp(p, png, 0.8); fs.writeFileSync(path.join(uit, `bord-${nr}-${soort}.webp`), Buffer.from(w.split(',')[1], 'base64')); if (soort === 'oudheid') half[nr] = w; if (soort === 'leeg') await maakKlein(p, png, nr); if (fouten.length) console.log(nr, soort, fouten); await cx.close();
+    const png = await p.screenshot(); const w = await naarWebp(p, png, 0.8); fs.writeFileSync(path.join(uit, `bord-${nr}-${soort}.webp`), Buffer.from(w.split(',')[1], 'base64')); if (soort === 'oudheid') half[nr] = w; if (soort === 'oudheid') await maakKlein(p, nr); if (fouten.length) console.log(nr, soort, fouten); await cx.close();
   };
-  // Knipt de drie rijen uit een schermbeeld en maakt er een klein beeld van.
-  const maakKlein = async (p, png, nr) => { const w = await p.evaluate(async (u) => { const i = new Image(); i.src = u; await i.decode(); const k = i.width / 1366; const c = document.createElement('canvas'); c.width = 480; c.height = 232; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 8 * k, 142 * k, 1026 * k, 496 * k, 0, 0, 480, 232); return c.toDataURL('image/webp', 0.84); }, `data:image/png;base64,${png.toString('base64')}`); fs.writeFileSync(path.join(__dirname, '../../../prenten/bord', `${KLEIN[nr]}.webp`), Buffer.from(w.split(',')[1], 'base64')); };
+  // Een klein beeld van dichtbij: een naambord, een denker en de vloer, zonder gele randen.
+  const maakKlein = async (p, nr) => {
+    await p.evaluate(() => { for (const e of document.querySelectorAll('.kan')) e.classList.remove('kan'); });
+    const png = await p.screenshot({ clip: { x: 40, y: 268, width: 340, height: 164.33 } });
+    const w = await p.evaluate(async (u) => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = 480; c.height = 232; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, 480, 232); return c.toDataURL('image/webp', 0.84); }, `data:image/png;base64,${png.toString('base64')}`);
+    fs.writeFileSync(path.join(__dirname, '../../../prenten/bord', `${KLEIN[nr]}.webp`), Buffer.from(w.split(',')[1], 'base64'));
+  };
   const groot = [1366, 768, 1.4, false]; const rij = [];
   for (const nr of [0, 1, 2, 3]) rij.push([nr, 'leeg', groot, 0, 0], [nr, 'oudheid', groot, beurten, 0], [nr, 'modern', groot, beurten, 3], [nr, 'gsm', [844, 390, 2, true], beurten, 0]);
   await Promise.all([0, 1, 2].map(async () => { while (rij.length) await opname(...rij.shift()); }));

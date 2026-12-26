@@ -8,7 +8,7 @@ import { Tafel } from './spel/tafel.js';
 import { Regie } from './spel/regie.js';
 import { pasToe, schermAf, zichtVan } from './spel/zicht.js';
 import { Gast, Gastheer, foutzin, kanOnline } from './net/online.js';
-import { Wereld } from './scene/wereld.js';
+import { KWALITEIT, Wereld } from './scene/wereld.js';
 import { Geluid } from './audio/geluid.js';
 import { leesVoor } from './audio/stem.js';
 import { plaatsSprite } from './ui/iconen.js';
@@ -21,7 +21,7 @@ import { onlinevenster, wachtenOp, wachtkamer } from './ui/lobby.js';
 import { alleenvenster } from './ui/alleenvenster.js';
 import { eindzin, isAlleen, standVan, telUitslag } from './spel/alleen.js';
 import { winnaars } from './engine/motor.js';
-import { AVATARS, denkervenster, doelvenster, doorgeven, einde, gids, hoofdmenu, instellingen, logboek, nieuwspel, over, regels, venster } from './ui/vensters.js';
+import { AVATARS, bordMislukt, denkervenster, doelvenster, doorgeven, einde, gids, hoofdmenu, instellingen, logboek, nieuwspel, over, regels, venster } from './ui/vensters.js';
 import { laadStijl } from './scene/borden.js';
 import { BORDNAAM, STANDAARDBORD } from './scene/bordstijlen.js';
 import { $, $$, bewaard, el, ico, leeg, opSite } from './ui/basis.js';
@@ -29,12 +29,12 @@ import { $, $$, bewaard, el, ico, leeg, opSite } from './ui/basis.js';
 const BASIS = maakAcademie();
 const R = metTeksten(BASIS);
 const TEMPO = { rustig: 0.65, gewoon: 1, vlot: 1.9, meteen: Infinity };
-const STANDAARD = { tempo: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'meteen' : 'gewoon', geluid: 0.6, tekst: 1, kwaliteit: 'midden', volg: true, bevestig: true, bord: null };
+const STANDAARD = { tempo: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'meteen' : 'gewoon', geluid: 0.6, tekst: 1, kwaliteit: 'midden', volg: true, bevestig: true };
 
 class App {
   constructor(stijl = null) {
     this.stijl = stijl; // het geschilderde bord, of null voor effen kleuren
-    this.I = { ...STANDAARD, ...bewaard.lees('instellingen', {}) };
+    this.I = leesInstellingen();
     this.geluid = new Geluid(this.I.geluid);
     this.sein = 0; // verhoogt telkens als een lopend spel stopt
     this.net = null; // de Gastheer als dit toestel een online spel leidt
@@ -57,21 +57,11 @@ class App {
     let doek = $('#wereld');
     if (this.wereld) { this.scherm.weg(); this.wereld.loopt = false; this.wereld.maler.dispose(); const n = doek.cloneNode(); doek.replaceWith(n); doek = n; }
     this.beeldkwaliteit = this.I.kwaliteit;
-    this.wereld = new Wereld(doek, { R, kwaliteit: this.I.kwaliteit, stijl: this.stijl, beeld: (c, k, x, y, b, h) => tekenPortret(c, k, x, y, b, h, () => this.wereld.ververs(k)) });
+    this.wereld = new Wereld(doek, { R, kwaliteit: this.I.kwaliteit, stijl: this.stijl, metNamen: this.inMenu, beeld: (c, k, x, y, b, h) => tekenPortret(c, k, x, y, b, h, () => this.wereld.ververs(k)) });
     this.scherm = new Scherm(this.lagen, { R, wereld: this.wereld, doe: this.doen() });
     this.regie = new Regie({ R, wereld: this.wereld, scherm: this.scherm, geluid: this.geluid, bijDoel: (e, z) => doelvenster(R, z, e.ronde, this.T.spelers, this.regie.wie, { uitslag: true }) });
-    this.wereld.namen(this.inMenu); this.wereld.begin();
+    this.wereld.begin();
   }
-
-  // Toont een ander bord, ook tijdens een spel. Geeft false als de tekening niet opgehaald kon worden.
-  async kiesBord(nr) {
-    const keer = this.bordkeer = (this.bordkeer ?? 0) + 1;
-    let stijl;
-    try { stijl = await laadStijl(nr); } catch { return false; }
-    if (keer === this.bordkeer) this.zetBord(stijl);
-    return true;
-  }
-  zetBord(stijl) { this.stijl = stijl; this.wereld.zetStijl(stijl); this.scherm.plaats(); }
 
   // Wat de knoppen op het scherm doen.
   doen() {
@@ -100,14 +90,37 @@ class App {
     this.wereld.maat(innerWidth, innerHeight, m);
   }
 
+  // Toont een ander bord, ook tijdens een spel. Geeft 'ja' als het er staat, 'nee' als de tekening niet op te halen was, en 'later'
+  // als de speler intussen al een ander bord koos.
+  async kiesBord(nr) {
+    const keer = this.bordkeer = (this.bordkeer ?? 0) + 1;
+    const stijl = await laadStijl(nr).catch(() => undefined);
+    if (keer !== this.bordkeer) return 'later';
+    if (stijl === undefined) return 'nee';
+    this.zetBord(stijl);
+    return 'ja';
+  }
+  zetBord(stijl) {
+    this.stijl = stijl; this.wereld.zetStijl(stijl); this.scherm.plaats();
+    document.dispatchEvent(new CustomEvent('bord', { detail: stijl?.nr ?? 0 })); // het venster Instellingen toont wat er staat
+  }
+
   async instellen() {
+    let open = true;
     const wijzig = async (k, v) => {
-      if (k === 'bord' && !await this.kiesBord(v)) return false;
+      if (k === 'bord') {
+        const uitslag = await this.kiesBord(v);
+        if (uitslag === 'nee' && !open) bordMislukt(BORDNAAM[v]);
+        if (uitslag !== 'ja') return uitslag;
+        // Een bord in het adres geldt niet meer als de speler zelf kiest.
+        const u = new URL(location.href); if (u.searchParams.has('bord')) { u.searchParams.delete('bord'); try { history.replaceState(null, '', u); } catch { /* in een bestand op je computer kan dat niet */ } }
+      }
       this.I[k] = v; bewaard.zet('instellingen', this.I); this.pasIn();
       if (k === 'geluid') { this.geluid.wek(); this.geluid.speel('idee', 2); }
-      return true;
+      return 'ja';
     };
     const x = await instellingen({ ...this.I, bord: this.stijl?.nr ?? 0 }, wijzig, { inSpel: !this.inMenu, uit: this.regie.z?.fase === 'einde', online: this.net ? { code: this.net.code, maker: true } : this.gast ? { code: this.gast.code } : null });
+    open = false;
     if (x === 'menu') this.menu();
     if (x === 'regels') regels();
   }
@@ -540,18 +553,26 @@ const opzetUit = (k) => ({ kaarten: rij(k.kaarten), idee: rij(k.idee), bonus: Nu
 // Eigen teksten tellen niet mee: het spel werkt dan nog hetzelfde.
 const MERK = [...JSON.stringify([BASIS.kaarten, BASIS.doelen, BASIS.bonussen])].reduce((h, c) => (Math.imul(h, 33) ^ c.codePointAt(0)) >>> 0, 5381);
 
+// De bewaarde instellingen. Een waarde die deze versie niet kent, wordt de standaardwaarde.
+const MAG = { tempo: Object.keys(TEMPO), tekst: [1, 1.15, 1.3], kwaliteit: Object.keys(KWALITEIT), bord: [0, 1, 2, 3] };
+function leesInstellingen() {
+  const b = bewaard.lees('instellingen') ?? {}; const I = { ...STANDAARD, bord: null };
+  for (const k of Object.keys(I)) if (MAG[k] ? MAG[k].includes(b[k]) : typeof b[k] === typeof I[k]) I[k] = b[k];
+  return I;
+}
+
 async function start() {
   // Op de website kan je het spel op het beginscherm van een gsm of tablet zetten. Het opent dan als app.
   if (opSite()) document.head.append(...[['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icoon-180.png'], ['icon', 'icoon-192.png']].map(([rel, href]) => el('link', { rel, href })));
   plaatsSprite();
   document.body.append(el('div', { id: 'vensters' }), el('div.draai', {}, ico('draai'), el('p', {}, 'Draai je toestel een kwartslag. De Academie past het best op een breed scherm.')));
-  // Het bord dat de speler koos. Met ?bord=1, 2 of 3 in het adres toon je er een zonder de keuze te bewaren. Lukt het ophalen niet,
-  // of duurt het te lang, dan begint het spel met het standaardbord, dat in de app zelf zit.
+  // Het bord dat de speler koos. Met ?bord=0, 1, 2 of 3 in het adres toon je er een zonder de keuze te bewaren. Lukt het ophalen niet
+  // of duurt het langer dan een seconde, dan begint het spel met het standaardbord, dat in de app zelf zit.
   const vraag = new URLSearchParams(location.search);
-  const wens = Number(vraag.get('bord') ?? bewaard.lees('instellingen', {}).bord ?? STANDAARDBORD);
-  const standaard = () => laadStijl(STANDAARDBORD).catch(() => null);
-  const bord = BORDNAAM[wens] ? laadStijl(wens).catch(standaard) : standaard();
-  const [stijl] = await Promise.all([Promise.race([bord, new Promise((ja) => { setTimeout(ja, 4000); }).then(standaard)]), laadBeelden(), ...['700 40px Vollkorn', '700 20px "Atkinson Hyperlegible Next"', '400 20px "Atkinson Hyperlegible Next"'].map((f) => document.fonts.load(f, 'aŽë'))]);
+  const wens = BORDNAAM[vraag.get('bord')] ? Number(vraag.get('bord')) : leesInstellingen().bord ?? STANDAARDBORD;
+  const bord = laadStijl(wens).catch(() => undefined);
+  const eerste = Promise.race([bord, new Promise((ja) => { setTimeout(ja, 1000); })]).then((x) => (x !== undefined ? x : laadStijl(STANDAARDBORD).catch(() => null)));
+  const [stijl] = await Promise.all([eerste, laadBeelden(), ...['700 40px Vollkorn', '700 20px "Atkinson Hyperlegible Next"', '400 20px "Atkinson Hyperlegible Next"'].map((f) => document.fonts.load(f, 'aŽë'))]);
   let app;
   try { app = new App(stijl); } catch (e) {
     leeg($('#lagen')).append(el('div.geen3d', {}, ico('stop'), el('h1', {}, 'Het 3D-beeld start niet'), el('p', {}, 'Dit spel heeft WebGL nodig. Zet hardwareversnelling aan in je browser, of probeer Chrome, Edge of Firefox.')));
@@ -559,7 +580,7 @@ async function start() {
   }
   app.menu();
   window.academie = app;
-  bord.then((x) => { if (x !== app.stijl && !app.bordkeer) app.zetBord(x); });
+  bord.then((x) => { if (x !== undefined && x !== app.stijl && !app.bordkeer) app.zetBord(x); });
   const code = vraag.get('spel');
   if (code) app.online(code);
   // Op claude.ai herlaadt de pagina als er een nieuwe versie van de app is. Een lopend spel gaat dan verder waar het was.

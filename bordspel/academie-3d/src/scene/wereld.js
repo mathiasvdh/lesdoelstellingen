@@ -31,8 +31,8 @@ export const KWALITEIT = {
 };
 
 export class Wereld {
-  constructor(doek, { R, beeld, kwaliteit = 'midden', stijl = null }) {
-    this.R = R; this.stijl = stijl;
+  constructor(doek, { R, beeld, kwaliteit = 'midden', stijl = null, metNamen = false }) {
+    this.R = R; this.stijl = stijl; this.metNamen = metNamen;
     this.doek = doek;
     this.klok = new Klok();
     this.q = KWALITEIT[kwaliteit];
@@ -49,7 +49,7 @@ export class Wereld {
     this.kader = KADER.alles.slice();
     this.volgers = new Set();
     this.vuil = true;
-    this.licht = 0; // 0 tot 2: hoeveel het beeld lichter gemaakt werd omdat de computer niet volgt
+    this.licht = 0; // 0 tot 2: hoeveel het beeld lichter gemaakt werd omdat de computer niet volgt. Staat alles stil, dan is het scherp.
     this.beeldnr = 0;
 
     this.hemel = new THREE.HemisphereLight('#dff3f7', '#cdb98a', 1.4);
@@ -128,7 +128,8 @@ export class Wereld {
     const echt = nu - this.vorige; const dt = Math.min(100, echt); this.vorige = nu;
     if (this.klok.tik(dt)) this.vuil = true;
     const druk = this.vuil;
-    if (this.vuil) this.teken();
+    if (druk) this.laatst = nu;
+    if (druk) this.teken(true); else if (this.grof && nu - this.laatst > 160) this.teken(); // alles staat stil: nu scherp
     this.meet(druk, echt);
   }
 
@@ -138,11 +139,25 @@ export class Wereld {
     this.reeks = (this.reeks || 0) + 1; this.som = (this.som || 0) + dt;
     if (this.reeks < 45) return;
     const gem = this.som / this.reeks; this.reeks = 0; this.som = 0;
-    if (gem > 40 && this.licht < 2) { this.licht++; this.maat(this.b, this.h); }
+    if (gem > 40 && this.licht < 2) { this.licht++; this.vuil = true; }
   }
 
-  teken() {
+  // Een klein scherm mag meer beeldpunten per punt tekenen: het zijn er samen nog altijd minder dan op een laptop.
+  scherpte() {
+    const q = this.q.dichtheid; const klein = Math.min(2, Math.sqrt((1366 * 768 * q * q) / (this.b * this.h)));
+    return Math.min(window.devicePixelRatio || 1, q > 1 ? Math.max(q, klein) : q);
+  }
+
+  zetMaat(f) {
+    if (!this.b) return;
+    this.grof = f < 1; const s = this.scherpte() * f; const m = `${this.b} ${this.h} ${s}`;
+    if (m === this.maatNu) return;
+    this.maatNu = m; this.maler.setPixelRatio(s); this.maler.setSize(this.b, this.h, false);
+  }
+
+  teken(beweegt = false) {
     this.vuil = false;
+    this.zetMaat(beweegt && this.licht ? [1, 0.8, 0.65][this.licht] : 1);
     // Op een trage computer schuiven de schaduwen niet bij elk beeld mee.
     this.beeldnr++; this.maler.shadowMap.needsUpdate = this.licht === 0 || !this.klok.bezig || this.beeldnr % (this.licht * 4) === 0;
     this.maler.render(this.scene, this.camera);
@@ -150,8 +165,6 @@ export class Wereld {
 
   maat(b, h, marge = this.marge) {
     this.b = b; this.h = h; this.marge = marge;
-    this.maler.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.q.dichtheid) * [1, 0.8, 0.65][this.licht]);
-    this.maler.setSize(b, h, false);
     this.richt();
   }
 
@@ -219,10 +232,13 @@ export class Wereld {
 
   async sfeer(r, beweeg = true) {
     const ronde = Math.min(r, SFEER.length - 1); // na de laatste ronde blijft de sfeer van die ronde
+    const keer = this.sfeerkeer = (this.sfeerkeer ?? 0) + 1;
     const s = SFEER[ronde];
     const a = { zon: this.zon.color.clone(), kr: this.zon.intensity, h: this.hemel.color.clone(), g: this.hemel.groundColor.clone(), v: this.hemel.intensity, p: this.zon.position.clone(), t: this.tafel.material.color.clone() };
     const b = { zon: new THREE.Color(s.zon), h: new THREE.Color(s.hemel), g: new THREE.Color(s.grond), p: new THREE.Vector3(...s.van), t: this.tafelkleur(ronde) };
     const zet = (t) => {
+      if (keer !== this.sfeerkeer) return; // er kwam al een andere sfeer
+      b.t = this.tafelkleur(ronde); // de speler kan intussen een ander bord kiezen
       this.zon.color.lerpColors(a.zon, b.zon, t); this.zon.intensity = a.kr + (s.kracht - a.kr) * t;
       this.hemel.color.lerpColors(a.h, b.h, t); this.hemel.groundColor.lerpColors(a.g, b.g, t); this.hemel.intensity = a.v + (s.vul - a.v) * t;
       this.zon.position.lerpVectors(a.p, b.p, t); this.tafel.material.color.lerpColors(a.t, b.t, t);

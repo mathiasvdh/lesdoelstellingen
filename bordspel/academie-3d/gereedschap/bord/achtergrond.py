@@ -1,8 +1,6 @@
 # Overschildert de decors van de vier rondes in waterverf. De vormen blijven die van het spel (zie decor.cjs). En de verf op de tafel.
 from schilder import *
-# De burcht van De Middeleeuwen heeft in het spel bijna de kleur van de heuvel. In waterverf valt ze dan weg: ze wordt warme steen.
-ANDERS = {1: {(163, 169, 179): (166, 153, 145), (172, 177, 186): (184, 173, 165), (179, 185, 193): (194, 181, 170), (155, 161, 170): (146, 133, 127)}}
-def verf(pad, f, zaad, anders={}):
+def verf(pad, f, zaad):
     a = cv2.imread(pad)[..., ::-1].astype(np.float32) / 255; H, W = a.shape[:2]; yy = np.mgrid[0:H, 0:W][0].astype(np.float32)
     leeg = cv2.dilate(((a[..., 0] > .97) & (a[..., 1] < .06) & (a[..., 2] > .97)).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0; leeg |= cv2.dilate(leeg.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & (np.minimum(a[..., 0], a[..., 2]) - a[..., 1] > .13)
     q = np.round(a * 255 / 6).astype(int); sl = q[..., 0] * 10000 + q[..., 1] * 100 + q[..., 2]; sl[leeg] = -1; u, inv, n = np.unique(sl, return_inverse=True, return_counts=True); inv = inv.reshape(H, W)
@@ -19,7 +17,7 @@ def verf(pad, f, zaad, anders={}):
     for k in np.flatnonzero(groot):
         m0 = (inv == k) & ~leeg
         if not m0.any(): continue
-        kl = np.median(a[m0], 0); kl = next((RGB(*nw) for oud, nw in anders.items() if np.abs(kl * 255 - oud).max() < 1.5), kl)
+        kl = np.median(a[m0], 0)
         m = np.clip((G((vlak == k).astype(np.float32), .7) - .5) * 2.4 + .82, 0, 1); y = np.flatnonzero(m0.any(1)); t = np.clip((yy - y[0]) / max(1, y[-1] - y[0]), 0, 1); z = 11 + k * 3 % 97; gr = m0.sum() > 9000 * f * f
         licht, don = np.clip(kl * 1.03 + .03, 0, .985), np.clip(kl * .80, 0, 1); d.was(m * (.86 + .20 * t), licht, .96, .30, 3.0, .30 if gr else .16, .20, .7, z); d.was(m * d.rand_(.30 + .75 * (1 - t) + .22 * (d.stuk(d.r2, z) - .5), .52, z + 1, .10, .34), mix(licht, don, .85), .55, .20, 3, .30, .2, .8, z + 1)
     s = d.id; E = np.zeros((H, W), np.float32)
@@ -35,4 +33,4 @@ def tafel(W, H, zaad=5):
     v[:, :o] = v[:, :o] * t + v[:, W:] * (1 - t); v[:o] = v[:o] * t[:, None] + v[H:] * (1 - t[:, None]); v = v[:H, :W]; return np.clip((v - v.mean()) * 255 + 128, 0, 255).astype(np.uint8)
 if __name__ == '__main__':
     import sys
-    for r in range(4): verf(f'{sys.argv[1]}/decor-{r}.png', float(sys.argv[2]), 3 + r, ANDERS.get(r, {})).uit(f'{sys.argv[1]}/verf-{r}.png')
+    for r in range(4): verf(f'{sys.argv[1]}/decor-{r}.png', float(sys.argv[2]), 3 + r).uit(f'{sys.argv[1]}/verf-{r}.png')
