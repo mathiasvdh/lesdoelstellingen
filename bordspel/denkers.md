@@ -1073,7 +1073,7 @@ Geboren in 1956, Cleveland, Ohio (VS). Kernwerk: Gender Trouble (1990).
 
 1920 tot 2010, Owston Ferry (Engeland). Kernwerk: Natural Goodness (2001).
 - Citaat: «In de moraalfilosofie is het nuttig om aan planten te denken.»
-- Bron: Uit haar latere werk over 'natuurlijke goedheid' (Natural Goodness, 2001). De precieze vindplaats kon ik niet nakijken. Licht ingekort. Soort: letterlijk.
+- Bron: Uit haar latere werk over 'natuurlijke goedheid' (Natural Goodness, 2001). De precieze vindplaats kon niet nagekeken worden. Licht ingekort. Soort: letterlijk.
 - Vraag: Mag je er één opofferen om vijf te redden?
 - **Trolleyprobleem**: Iemand kwaad doen weegt zwaarder dan iemand niet helpen.
 - Traditie: normatief. Rij: Schrijven. Kost: Ethiek, Logica. Punten: 4. Boeken: 2.
@@ -1809,7 +1809,7 @@ Geboren in 1934, Smethwick (Engeland). Kernwerk: The Existence of God (1979).
 
 1925 tot 1995, Antwerpen (België). Kernwerk: Gebroken orde (1992).
 - Citaat: «Problemen ontdekken is even belangrijk als problemen oplossen.»
-- Bron: Toegeschreven aan Apostel. De precieze vindplaats vond ik niet terug. Soort: toegeschreven.
+- Bron: Toegeschreven aan Apostel. De precieze vindplaats is niet teruggevonden. Soort: toegeschreven.
 - Vraag: Past alle kennis in één beeld?
 - **Wereldbeelden**: Leg kennis uit alle wetenschappen samen tot een beeld waarin we kunnen leven.
 - Traditie: eclectisch. Rij: Lezen, Schrijven, Spreken. Kost: Waarneming, Metafysica, 1 naar keuze. Punten: 6. Boeken: 3.
@@ -1926,7 +1926,7 @@ ca. 1214 tot 1292, Ilchester (Engeland). Kernwerk: Opus maius (1267).
 
 1568 tot 1639, Stilo (Italië). Kernwerk: De zonnestad (1602).
 - Citaat: «De hele wereld is het levende beeld van God.»
-- Bron: Toegeschreven. De precieze vindplaats vond ik niet terug. Soort: toegeschreven.
+- Bron: Toegeschreven. De precieze vindplaats is niet teruggevonden. Soort: toegeschreven.
 - Vraag: Hoe ziet de ideale stad eruit?
 - **Zonnestad**: In de ideale stad is alles gemeenschappelijk en leren kinderen al spelend.
 - Traditie: normatief. Rij: Lezen, Schrijven, Spreken. Kost: Ethiek of Metafysica. Punten: 4. Boeken: 2.
