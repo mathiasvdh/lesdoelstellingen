@@ -152,7 +152,7 @@ ${tip('Geel omrand', 'Wat een gele rand heeft, kan je nu aanklikken. Ga met de m
 ${stappen([
     'Klik op een kaart in je hand.',
     'De plaatsen waar deze denker past, krijgen een gele rand. Klik op een van die plaatsen.',
-    'Betaal de ideeën op de kaart.',
+    `Betaal de ideeën op de kaart. Klik linksonder op de ideeën die je geeft en daarna op ${knop('Betaal')}.`,
     `Betaal de plaats met boeken die al op je denkers liggen: ${BOEKKOST.join(', ')} boeken voor plaats 1&nbsp;tot&nbsp;5.`,
   ])}
 ${tip('2 voor 1', 'Heb je niet het juiste idee? Dan tellen 2 andere ideeën samen als het idee dat je mist.')}</div>

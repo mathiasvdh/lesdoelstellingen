@@ -152,6 +152,26 @@ h1, h2, h3, h4, p { margin: 0; }
 }
 .knop.munten { padding: .3rem .6rem; gap: .25rem; font-size: 1rem; }
 
+/* Betalen: de kost als vakjes. Leeg toont een vakje wat er gevraagd is. Betaal je met twee andere ideeën, dan staat dat
+   teken klein in de hoek. */
+.kost { display: flex; align-items: center; gap: .45rem; margin: 0 .4rem 0 .3rem; }
+.vraag:has(.kost) .vraag-tekst { width: calc(18.5rem * var(--tekst)); } /* vast, zodat de vakjes op hun plaats blijven als de regel verandert */
+.vakje { position: relative; display: flex; align-items: center; justify-content: center; gap: .2rem; min-width: 4.6rem; height: 2.9rem; padding: 0 .4rem; border: .13rem dashed #8f866c; border-radius: .5rem; background: var(--papier2); font-size: 1.15rem; }
+.vakje.keuze { min-width: 6.8rem; }
+span.vakje .munt { opacity: .42; }
+.vakje .of { font-size: .95rem; font-weight: 700; color: var(--zacht); }
+.vakje.gevuld { border: .13rem solid var(--inkt); background: #fff; box-shadow: var(--schaduw); font-size: .98rem; }
+.vakje.gevuld > .munt:only-child { font-size: 1.25rem; }
+.vakje.gevuld:hover { background: #fff3c4; }
+.vakje .nog { width: 1.6em; height: 1.6em; border: .12rem dashed #8f866c; border-radius: 50%; }
+.vakje .voor { position: absolute; left: -.45rem; top: -.55rem; display: flex; align-items: center; gap: .1rem; padding: .1rem; border-radius: 1rem; background: var(--papier); box-shadow: 0 0 0 .1rem var(--inkt); font-size: .6rem; }
+.vakje .voor .of { font-size: .62rem; line-height: 1; color: var(--inkt); }
+.koers { padding: .1rem .5rem .15rem; border-radius: 1rem; background: var(--papier2); font-weight: 750; font-size: 1.05rem; white-space: nowrap; }
+.vraag-knoppen:has(.kost) { align-items: center; overflow: visible; }
+/* Een idee dat net aangetikt is, verschijnt pas in het vakje als het er aankomt (--duur: zo lang vliegt het). */
+.komt { animation: komt var(--duur); }
+@keyframes komt { 0%, 85% { opacity: 0; } }
+
 /* Plaatsen boven de 3D-wereld */
 .plekken { position: absolute; inset: 0; }
 .plekken button { position: absolute; background: none; border: 0; padding: 0; border-radius: .4rem; cursor: default; }
@@ -190,12 +210,18 @@ h1, h2, h3, h4, p { margin: 0; }
 
 /* Onderbalk */
 .onder { position: absolute; left: .6rem; right: .6rem; bottom: .5rem; height: 10.2rem; display: flex; align-items: flex-end; gap: 1rem; }
-.ideeen { display: grid; grid-template-columns: repeat(5, 1fr); gap: .3rem; padding: .5rem .6rem .5rem; background: var(--papier); border-radius: .6rem; box-shadow: var(--schaduw); flex: none; }
+.ideeen { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: .3rem; padding: .5rem .6rem .5rem; background: var(--papier); border-radius: .6rem; box-shadow: var(--schaduw); flex: none; }
 .idee { display: grid; justify-items: center; gap: .1rem; width: 4.1rem; }
 .idee .munt { font-size: 1.35rem; }
 .idee b { font-size: 1.3rem; line-height: 1.1; font-weight: 750; }
 .idee.nul b { color: #8f9a9b; } .idee.nul .munt { opacity: .45; }
 .idee-naam { font-size: .74rem; color: var(--zacht); line-height: 1; }
+/* Tijdens het betalen tik je je ideeën aan. Het teken is dan iets kleiner, zodat de gele rand het cijfer eronder vrij laat. */
+.ideeen .merk { top: -1.2rem; max-width: none; white-space: nowrap; }
+button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; line-height: inherit; }
+.idee.kan .munt { transform: scale(.9); box-shadow: 0 0 0 .16rem var(--kan), 0 0 0 .26rem var(--inkt); animation: wenk-idee 1.5s ease-in-out infinite; }
+.idee.kan:hover { background: rgba(255, 212, 59, .3); }
+@keyframes wenk-idee { 50% { box-shadow: 0 0 0 .24rem var(--kan), 0 0 0 .34rem var(--inkt); } }
 .hand { flex: 1; min-width: 0; height: 100%; display: flex; justify-content: center; align-items: flex-end; padding: 0 1rem; }
 .hand-leeg { align-self: center; color: #fff; background: rgba(12, 30, 38, .5); padding: .5rem 1rem; border-radius: .5rem; }
 .werken { flex: none; width: 17.5rem; display: flex; flex-direction: column; gap: .4rem; justify-content: flex-end; }

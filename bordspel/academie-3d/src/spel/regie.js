@@ -98,7 +98,8 @@ export class Regie {
       case 'betaal': {
         const naar = hier ? null : s.midden(s.chip(e.p));
         const stuks = e.x.flatMap((n, t) => Array.from({ length: n }, () => t));
-        const van = stuks.map((t) => s.midden(s.ideePlek(e.p, t)));
+        // Tikte de speler de ideeën zelf aan, dan liggen ze al in de vakjes van de kost.
+        const van = stuks.map((t) => (mij && s.uitVakje(t)) || s.midden(s.ideePlek(e.p, t)));
         pas();
         const doel = naar || [innerWidth * 0.42, innerHeight * 0.5];
         await Promise.all(stuks.map((t, j) => this.vlieg(munt(t, { stil: true }), van[j], doel, 380 + j * 60)));

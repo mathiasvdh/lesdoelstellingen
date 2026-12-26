@@ -5,6 +5,7 @@ import { BOEKKOST, MAX_RIJ, OPBRENGST, RUIL, tussenstand } from '../engine/motor
 import { IDEENAAM, IDEETEKEN, RIJNAAM, RONDENAAM, jaartal, platteTekst } from '../data/tekst.js';
 import { korteNaam } from '../data/namen.js';
 import { beschrijf, rijTekst, waaromNiet } from '../spel/vragen.js';
+import { enigeBetaling, gelegd, isVol, leg, maakLeeg, maakVakken, watNog } from '../spel/betaling.js';
 import { doelkort, doeltegel, grotekaart, handkaart, kosten, levenswerk } from './kaart.js';
 import { portret } from './portret.js';
 import { ideekader, ideeknoppen } from './vensters.js';
@@ -13,13 +14,15 @@ import { $, $$, el, ico, leeg, munt, rijk, voeg } from './basis.js';
 
 export const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
 const wacht = (ms) => new Promise((ja) => { setTimeout(ja, ms); });
+const VLUCHT = 340; // zo lang vliegt een idee naar een vakje van de kost, in ms
 
 export class Scherm {
-  // doe: { menu, logboek, bekijk(p), terug(begin), lees(tekst), geluid(naam) }
+  // doe: { menu, logboek, bekijk(p), terug(begin), lees(tekst), geluid(naam, x) }
   constructor(laag, { R, wereld, doe }) {
     this.R = R; this.w = wereld; this.doe = doe; this.laag = laag;
     this.z = null; this.kijker = 0; this.bord = 0; // bord = wiens academie nu te zien is
     this.kies = null; // lopende vraag
+    this.betaald = []; // ideeën die net uit de vakjes van de kost komen: [idee, plaats op het scherm]
     this.bouw();
     this.w.volgers.add(() => this.plaats());
     this.stop = new AbortController();
@@ -131,10 +134,19 @@ export class Scherm {
     if (had !== null) $(`[data-p="${had}"]`, this.spelerVak)?.focus();
   }
 
+  // Tijdens het betalen zijn de ideeën knoppen. Wat al in een vakje van de kost ligt, telt dan niet meer mee.
   toonIdeeen() {
-    const q = this.z.sp[this.kijker];
+    const vakken = this.kies?.vakken; const weg = vakken ? gelegd(vakken) : [0, 0, 0, 0, 0];
+    const tikken = !!vakken && this.bord === this.kijker && !vakken.every(isVol);
     leeg(this.ideeVak);
-    q.idee.forEach((n, t) => this.ideeVak.append(el(`div.idee${n ? '' : '.nul'}`, { 'data-t': t, title: IDEENAAM[t] }, munt(t, { stil: true }), el('b', { 'aria-hidden': 'true' }, n), el('span.idee-naam', { 'aria-hidden': 'true' }, IDEENAAM[t]), el('span.sr', {}, `${n} ${IDEENAAM[t]}`))));
+    this.z.sp[this.kijker].idee.forEach((heb, t) => {
+      const n = heb - weg[t];
+      const inhoud = [munt(t, { stil: true }), el('b', { 'aria-hidden': 'true' }, n), el('span.idee-naam', { 'aria-hidden': 'true' }, IDEENAAM[t])];
+      this.ideeVak.append(tikken && n
+        ? el('button.idee.kan', { type: 'button', 'data-t': t, 'aria-label': `Betaal met ${IDEENAAM[t]}. Je hebt er nog ${n}`, onclick: () => this.tikIdee(t) }, inhoud)
+        : el(`div.idee${n ? '' : '.nul'}`, { 'data-t': t, title: IDEENAAM[t] }, inhoud, el('span.sr', {}, `${n} ${IDEENAAM[t]}`)));
+    });
+    if (tikken) this.ideeVak.append(el('span.merk', { 'aria-hidden': 'true' }, 'Tik je ideeën aan'));
   }
 
   toonHand() {
@@ -264,11 +276,27 @@ export class Scherm {
     });
   }
 
-  antwoord(i) { if (this.kies) this.kies.antwoord({ i }); }
+  antwoord(i) {
+    const K = this.kies; if (!K) return;
+    const o = K.d.opt[i]; const x = o?.a === 'A' && enigeBetaling(this.R.kaarten[o.c], this.z.sp[this.kijker].idee);
+    if (x) this.eerstBetalen(i, o.c, x); else K.antwoord({ i });
+  }
+
+  // Een denker aanstellen die je maar op een manier kan betalen. De motor vraagt dan niets, dus vraagt het scherm het zelf: de
+  // speler ziet altijd de vakjes en tikt zijn ideeën aan. Pas na Betaal gaat keuze i naar de motor. Terug kan altijd nog.
+  eerstBetalen(i, c, x) {
+    const K = this.kies; const d = { k: 'betaal', p: K.d.p, c, opt: [x] };
+    const terug = () => { K.kaart = null; this.kies = K; this.toonIdeeen(); this.toonVraag(); if (this.metToetsen) this.zetFocus(); };
+    this.kies = { d, v: beschrijf(this.R, this.z, d), kaart: null, terug: true, antwoord: (y) => { if (y.terug) { this.doe.geluid('klik'); terug(); } else K.antwoord({ i }); } };
+    this.doe.geluid('klik');
+    this.toonVraag(); if (this.metToetsen) this.zetFocus();
+  }
 
   // Haalt de vraag weg, ook als ze niet beantwoord is (startscherm, verbroken verbinding).
   wis() {
+    const betaling = this.kies?.vakken;
     this.kies = null;
+    if (betaling) this.toonIdeeen();
     this.vraagVak.classList.remove('open');
     leeg(this.vraagTekst); leeg(this.vraagKnoppen);
     this.wisMerken();
@@ -306,8 +334,10 @@ export class Scherm {
       const q = this.z.sp[this.bord]; const n = q.idee.reduce((a, b) => a + b);
       this.kopTekst(`Dit is de academie van ${q.naam}`, `${q.naam} heeft ${n} ${n === 1 ? 'idee' : 'ideeën'} en ${q.hand.length} ${q.hand.length === 1 ? 'kaart' : 'kaarten'} in de hand. Ga terug naar je eigen bord om te kiezen.`, null);
       this.knop('Naar mijn bord', () => this.doe.bekijk(this.kijker), 'terug');
+      if (this.kies.vakken) this.toonIdeeen();
       return;
     }
+    if (d.k === 'betaal') { this.toonBetaling(); return; }
     const vrij = v.doelen.filter((x) => x.w === 'vrij');
     const kanHand = new Set([...v.doelen.filter((x) => x.w === 'hand').map((x) => x.c), ...vrij.filter((x) => x.c !== undefined).map((x) => x.c)]);
     if (kanHand.size || ['hoofd', 'extra', 'weg', 'citeer', 'ruilKaart'].includes(d.k)) {
@@ -335,7 +365,6 @@ export class Scherm {
       if (x.w === 'open') this.openKnop[x.o].classList.add('kan');
       if (x.w === 'stapel') this.stapelKnop.classList.add('kan');
       if (x.w === 'idee') this.knopMet([munt(x.t), IDEENAAM[x.t]], antw(x.i), x.tekst);
-      if (x.w === 'betaling') this.knopMet(x.x.flatMap((n, t) => Array.from({ length: n }, () => munt(t))), antw(x.i), x.tekst);
       if (x.w === 'speler') this.knop(x.tekst, antw(x.i));
     }
     this.lichtStenen(this.z.bib.flatMap((t, i) => (v.doelen.some((x) => x.w === 'steen' && x.z === t) ? [i] : [])));
@@ -344,6 +373,66 @@ export class Scherm {
     if (!eigen && v.doelen.some((x) => ['rij', 'plek', 'vrij'].includes(x.w))) this.knop('Naar je eigen bord', () => this.doe.bekijk(this.kijker));
     if (terug && kaart === null) this.knop('Terug', () => this.kies.antwoord({ terug: 1 }), 'terug');
   }
+
+  // --- betalen ---
+  // De kost staat in lege vakjes en de speler tikt zijn eigen ideeën aan. Betaal werkt zodra die samen een betaling van de
+  // motor zijn. komt: het vakje waar net een idee naartoe vliegt.
+  toonBetaling(komt = -1) {
+    const { d, v, terug } = this.kies; const { idee } = this.z.sp[this.kijker];
+    const vakken = this.kies.vakken ||= maakVakken(this.R.kaarten[d.c], idee);
+    const x = gelegd(vakken); const keuze = v.doelen.find((y) => y.x.every((n, t) => n === x[t]));
+    this.kopTekst(v.kop, watNog(vakken, idee.map((n, t) => n - x[t])), null);
+    leeg(this.vraagKnoppen).append(el('div.kost', { role: 'group', 'aria-label': 'Kost', stijl: { '--duur': `${VLUCHT / this.w.klok.snelheid}ms` } },
+      vakken.map((y, j) => this.vakje(y, j, j === komt)),
+      el('span.koers', { title: 'Twee andere ideeën tellen samen als 1 idee dat je mist' }, el('span', { 'aria-hidden': 'true' }, '2:1'), el('span.sr', {}, 'Twee andere ideeën tellen samen als 1 idee dat je mist.'))));
+    const b = this.knop('Betaal', () => { this.betaald = vakken.flatMap((y, j) => y.in.map((t) => [t, this.vakPunt(j)])); this.antwoord(keuze.i); }, null, true);
+    b.disabled = !keuze;
+    if (keuze) b.setAttribute('aria-label', platteTekst(keuze.tekst));
+    if (terug) this.knop('Terug', () => this.kies.antwoord({ terug: 1 }), 'terug');
+    this.toonIdeeen();
+  }
+
+  // Een vakje van de kost. Leeg toont het wat er gevraagd is. Een tik op een gevuld vakje geeft terug wat erin ligt.
+  vakje(v, j, komt) {
+    const vraagt = v.vrij ? 'idee naar keuze' : v.past.map((t) => IDEENAAM[t]).join(' of ');
+    const teken = v.vrij ? munt('idee', { stil: true }) : v.past.map((t, i) => [i ? el('span.of', {}, 'of') : null, munt(t, { stil: true })]);
+    const klas = v.past.length > 1 ? 'vakje.keuze' : 'vakje';
+    if (!v.in.length) return el(`span.${klas}`, { role: 'img', 'aria-label': `Leeg vakje: ${vraagt}` }, teken);
+    const ligt = v.in.map((t, i) => munt(t, { stil: true, klas: komt && i === v.in.length - 1 ? 'komt' : '' }));
+    return el(`button.${klas}.gevuld`, { type: 'button', 'aria-label': `${vraagt}, betaald met ${v.in.map((t) => IDEENAAM[t]).join(' en ')}${isVol(v) ? '' : ', nog 1 idee erbij'}. Tik om terug te nemen`, onclick: () => this.tikVakje(j) },
+      v.vrij || v.past.includes(v.in[0]) ? null : el('span.voor', {}, teken), ligt, isVol(v) ? null : el('i.nog'));
+  }
+
+  vakPunt(j) { return this.midden($$('.vakje', this.vraagKnoppen)[j]); }
+
+  vliegIdee(t, van, naar) { this.vlieg(munt(t, { stil: true }), van, naar, { duur: VLUCHT, snelheid: this.w.klok.snelheid, recht: true }); }
+
+  // De speler tikt een idee aan. Het vliegt naar het vakje waar het past.
+  // De knoppen van de betaling worden telkens opnieuw gemaakt. Stond de focus op de knop, dan gaat hij naar de knop waar je
+  // verder kan. Ook wie een schermlezer gebruikt, moet zo niet telkens opnieuw zoeken.
+  tikIdee(t) {
+    const focus = this.ideeVak.contains(document.activeElement);
+    const van = this.midden(this.ideePlek(this.kijker, t)); const oud = this.kies.vakken; const nu = leg(oud, t);
+    const tel = (v) => v.in.filter((x) => x === t).length; const j = nu.findIndex((v, i) => tel(v) > tel(oud[i]));
+    this.kies.vakken = nu;
+    this.doe.geluid('idee', t);
+    this.toonBetaling(j);
+    this.vliegIdee(t, van, this.vakPunt(j));
+    if (focus) ($(`.idee.kan[data-t="${t}"]`, this.ideeVak) || $('.idee.kan', this.ideeVak) || $('.hoofd', this.vraagKnoppen)).focus();
+  }
+
+  tikVakje(j) {
+    const focus = this.vraagKnoppen.contains(document.activeElement);
+    const van = this.vakPunt(j); const weg = this.kies.vakken[j].in;
+    this.kies.vakken = maakLeeg(this.kies.vakken, j);
+    this.doe.geluid('klik');
+    this.toonBetaling();
+    for (const t of weg) this.vliegIdee(t, van, this.midden(this.ideePlek(this.kijker, t)));
+    if (focus) $(`.idee.kan[data-t="${weg[0]}"]`, this.ideeVak).focus();
+  }
+
+  // Waar idee t lag toen de speler op Betaal klikte. Daarvandaan vliegt het naar de tafel.
+  uitVakje(t) { const j = this.betaald.findIndex(([x]) => x === t); return j < 0 ? null : this.betaald.splice(j, 1)[0][1]; }
 
   knop(tekst, doen, icoon = null, hoofd = false) {
     const b = el(`button.knop${hoofd ? '.hoofd' : ''}`, { type: 'button', onclick: doen }, icoon ? ico(icoon) : null, rijk(tekst));
@@ -493,7 +582,7 @@ export class Scherm {
     e.style.setProperty('--x', `${Math.max(1.2 * r, Math.min(x - links, b - 1.2 * r))}px`);
   }
 
-  zetFocus() { const e = $('.vraag-knoppen button, .slot.kan, .rijbord.kan, .hk.kan, .steen.kan, .open.kan, .blad button', this.laag); if (e) e.focus(); }
+  zetFocus() { const e = $('.idee.kan', this.ideeVak) || $('.vraag-knoppen button, .slot.kan, .rijbord.kan, .hk.kan, .steen.kan, .open.kan, .blad button', this.laag); if (e) e.focus(); }
 
   toets(e) {
     if (e.key === 'Tab' || e.key.startsWith('Arrow')) this.metToetsen = true;
@@ -563,12 +652,12 @@ export class Scherm {
 
   handPlek(p) { return p === this.kijker ? this.handVak : this.chip(p); }
 
-  // Laat een stuk van a naar b vliegen ([x, y] in pixels).
-  async vlieg(stuk, a, b, { duur = 520, snelheid = 1 } = {}) {
+  // Laat een stuk van a naar b vliegen ([x, y] in pixels), met een boog of recht.
+  async vlieg(stuk, a, b, { duur = 520, snelheid = 1, recht = false } = {}) {
     if (snelheid === Infinity || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const e = el('div.vlieger', {}, stuk);
     this.vliegVak.append(e);
-    const m = [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - Math.abs(a[0] - b[0]) * 0.12 - 40];
+    const m = [(a[0] + b[0]) / 2, recht ? (a[1] + b[1]) / 2 : Math.min(a[1], b[1]) - Math.abs(a[0] - b[0]) * 0.12 - 40];
     const anim = e.animate([
       { transform: `translate(${a[0]}px, ${a[1]}px) translate(-50%, -50%) scale(1.1)`, opacity: 1 },
       { transform: `translate(${m[0]}px, ${m[1]}px) translate(-50%, -50%) scale(1.25)`, opacity: 1, offset: 0.5 },

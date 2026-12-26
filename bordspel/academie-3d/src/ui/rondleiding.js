@@ -6,7 +6,7 @@ const STAPPEN = [
   { bij: null, kop: 'Welkom in je academie', tekst: 'Je bouwt een school van denkers. Elke denker brengt punten en een kracht mee. Deze rondleiding duurt ongeveer een minuut.' },
   { bij: ['.plekken .rijbord', '.plekken .slot'], kop: 'Drie rijen', tekst: 'In {r0} verzamel je ideeën, in {r1} schrijf je boeken en in {r2} trek je kaarten. In elke rij passen vijf denkers. De eerste lege plaats in een rij toont wat die rij nu opbrengt.' },
   { bij: ['.hand'], kop: 'Je hand', tekst: 'Linksboven op een kaart staat de prijs in ideeën, rechtsboven de punten. De tekens onderaan zeggen in welke rij de denker past en hoeveel boeken erop kunnen. Ga over een kaart of tik erop om ze groot te lezen. Klik je op een denker op tafel, dan lees je er meer over.' },
-  { bij: ['.ideeen'], kop: 'Je ideeën', tekst: 'Hiermee betaal je denkers. Mis je een idee, dan tellen twee andere samen als het idee dat je mist.' },
+  { bij: ['.ideeen'], kop: 'Je ideeën', tekst: 'Hiermee betaal je denkers. Je tikt hier de ideeën aan die je geeft. Mis je een idee, dan tellen twee andere samen als het idee dat je mist.' },
   { bij: ['.plekken .steen'], kop: 'De Bibliotheek', tekst: 'De stenen tonen welke ideeën er nu zijn. Je pakt ze met {r0}. De ster is het Wilde Idee: dat telt als elk idee.' },
   { bij: ['.plekken .open'], kop: 'Open kaarten en stapel', tekst: 'Met {r2} neem je een open kaart of de bovenste van de stapel.' },
   { bij: ['.doelen'], kop: 'Denkrichtingen', tekst: 'Er is er een per ronde. Die met de donkere rand telt op het einde van deze ronde. Wie er dan het meest van heeft, krijgt de meeste punten. Het getal toont hoeveel jij er nu hebt.' },

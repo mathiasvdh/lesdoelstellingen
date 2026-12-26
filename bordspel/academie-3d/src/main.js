@@ -71,7 +71,7 @@ class App {
       uitleg: () => rondleiding(this.lagen, { lees: leesVoor }),
       doel: (r) => doelvenster(R, this.regie.z, r, this.T.spelers, this.regie.wie),
       bekijk: (p) => this.bekijk(p),
-      geluid: (n) => this.geluid.speel(n),
+      geluid: (n, x) => this.geluid.speel(n, x),
       denker: (c, slot = null) => denkervenster(R, c, { slot, werken: this.scherm.werken() }),
     };
   }

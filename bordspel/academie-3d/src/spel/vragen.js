@@ -80,7 +80,7 @@ export function beschrijf(R, z, d) {
       break;
     case 'betaal':
       V.kop = `Betaal voor ${kaart(d.c)}`;
-      V.uitleg = 'Twee ideeën naar keuze tellen samen als 1 idee dat je mist.';
+      // De regel eronder zegt wat er nog ontbreekt en verandert met elk idee dat de speler aantikt: zie betaling.js.
       d.opt.forEach((x, i) => doel('betaling', i, { x }, `Betaal ${lijst(x.map((n, t) => (n ? `${n} {${IDEETEKEN[t]}}` : '')).filter(Boolean))}`));
       break;
     case 'boekkost':
