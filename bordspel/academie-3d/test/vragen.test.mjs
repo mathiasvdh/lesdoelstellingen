@@ -5,7 +5,7 @@ import { Motor, nieuwSpel } from '../src/engine/motor.js';
 import { maakAcademie } from '../src/data/set.js';
 import { platteTekst } from '../src/data/tekst.js';
 import { zichtVan } from '../src/spel/zicht.js';
-import { beschrijf, waaromNiet } from '../src/spel/vragen.js';
+import { beschrijf, startregel, waaromNiet } from '../src/spel/vragen.js';
 import { korteNaam } from '../src/data/namen.js';
 import { willekeurigeOpzet } from './hulp.mjs';
 import { rng } from '../sim/metrieken.mjs';
@@ -18,6 +18,19 @@ const goedeTekst = (t, waar) => {
   for (const x of t.match(/\{[^}]*\}/g) || []) assert.match(x, TEKENS, `${waar}: ${t}`);
   assert.ok(!/[{}]/.test(platteTekst(t)), `${waar}: ${platteTekst(t)}`);
 };
+
+test('de startkeuze telt mee, en is klaar als de motor ze aanvaardt', () => {
+  const M = new Motor(R, nieuwSpel(R, { n: 2, seed: 9 }), null); const { kaarten, bonus } = M.s.sp[0].opzet;
+  for (let k = 0; k <= 5; k++) for (let i = 0; i <= 5; i++) for (const werk of [null, bonus[1]]) {
+    const n = k + i; const waar = `${k} kaarten en ${i} ideeën`; const v = startregel(k, i, werk !== null);
+    assert.equal(v.klaar, M.opzetGeldig(0, { kaarten: kaarten.slice(0, k), idee: [0, 1, 2, 3, 4].map((t) => +(t < i)), bonus: werk }), waar);
+    assert.equal(v.kop, n < 5 ? `Nog ${5 - n} kiezen.` : n > 5 ? `${n - 5} te veel.` : v.klaar ? 'Klaar.' : 'Kies nog een levenswerk.', waar);
+    goedeTekst(v.uitleg, waar);
+    if (n <= 5) assert.equal(/levenswerk/.test(v.kop + v.uitleg), werk === null, waar);
+  }
+  assert.equal(startregel(1, 1, true).uitleg, 'Je houdt 1 kaart en 1 idee.');
+  assert.equal(startregel(2, 0, false).uitleg, 'Je houdt 2 kaarten. Kies ook een levenswerk.');
+});
 
 const gezien = new Map();
 for (const n of [1, 2, 3, 5]) {

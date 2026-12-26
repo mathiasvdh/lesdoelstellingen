@@ -1,16 +1,16 @@
 // De startkeuze: samen vijf kaarten en ideeën houden, en een levenswerk kiezen.
 import { IDEENAAM, RONDENAAM } from '../data/tekst.js';
+import { startregel } from '../spel/vragen.js';
 import { grotekaart, levenswerk } from './kaart.js';
 import { denkervenster, venster } from './vensters.js';
 import { prent } from './beelden.js';
-import { el, ico, munt, rijk } from './basis.js';
+import { el, ico, leeg, munt, rijk } from './basis.js';
 
 // opzet = { kaarten: [5], bonus: [2] }. Geeft { kaarten, idee: [0/1 x 5], bonus }.
+// Alles staat eerst uit: de speler tikt aan wat hij houdt. De regel onderaan telt mee.
 export function opzetvenster(R, opzet, { naam, doelen, alleen, rond = false }) {
-  const kaarten = new Set(); const idee = [1, 1, 1, 1, 1]; let bonus = null;
+  const kaarten = new Set(); const idee = [0, 0, 0, 0, 0]; let bonus = null;
   const status = el('p.opzet-status', { role: 'status', 'aria-live': 'polite' });
-  const aantal = () => kaarten.size + idee.reduce((a, b) => a + b);
-  const veel = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
   const kaartknop = opzet.kaarten.map((c) => {
     const b = el('button.kies-kaart', { type: 'button', 'aria-pressed': 'false', 'data-c': c, 'aria-label': `${R.kaarten[c].naam} houden` }, grotekaart(R, c, { werken: opzet.bonus }), el('span.vinkje', { 'aria-hidden': 'true' }, ico('ja')));
     b.addEventListener('click', () => { kaarten.has(c) ? kaarten.delete(c) : kaarten.add(c); teken(); });
@@ -19,7 +19,7 @@ export function opzetvenster(R, opzet, { naam, doelen, alleen, rond = false }) {
   // De knop op de tekening toont de volledige kaart met de uitleg.
   const kaartvak = kaartknop.map((b, i) => el('div.kies-vak', {}, b, el('button.knop.rondje.meer', { type: 'button', title: 'Lees meer', 'aria-label': `Lees meer over ${R.kaarten[opzet.kaarten[i]].naam}`, onclick: () => denkervenster(R, opzet.kaarten[i], { werken: opzet.bonus }) }, ico('zoek'))));
   const ideeknop = idee.map((_, t) => {
-    const b = el('button.kies-idee', { type: 'button', 'aria-pressed': 'true', 'aria-label': `${IDEENAAM[t]} houden` }, munt(t, { stil: true }), IDEENAAM[t]);
+    const b = el('button.kies-idee', { type: 'button', 'aria-pressed': 'false', 'aria-label': `${IDEENAAM[t]} houden` }, munt(t, { stil: true }), IDEENAAM[t], el('span.vinkje', { 'aria-hidden': 'true' }, ico('ja')));
     b.addEventListener('click', () => { idee[t] = 1 - idee[t]; teken(); });
     return b;
   });
@@ -43,10 +43,9 @@ export function opzetvenster(R, opzet, { naam, doelen, alleen, rond = false }) {
     kaartknop.forEach((b) => b.setAttribute('aria-pressed', kaarten.has(+b.dataset.c)));
     ideeknop.forEach((b, t) => b.setAttribute('aria-pressed', !!idee[t]));
     werkknop.forEach((b, j) => b.setAttribute('aria-pressed', opzet.bonus[j] === bonus));
-    const n = aantal();
-    const nu = `Je houdt ${veel(kaarten.size, 'kaart', 'kaarten')} en ${veel(n - kaarten.size, 'idee', 'ideeën')}.`;
-    status.textContent = !kaarten.size ? 'Je houdt nog geen denker. Tik op de denkers die je wil houden en leg even veel ideeën weg.' : n > 5 ? `${nu} Leg er nog ${n - 5} weg.` : n < 5 ? `${nu} Kies er nog ${5 - n} bij.` : bonus === null ? `${nu} Kies nog een levenswerk.` : nu;
-    begin.disabled = n !== 5 || bonus === null;
+    const { kop, uitleg, klaar } = startregel(kaarten.size, idee.reduce((a, b) => a + b), bonus !== null);
+    leeg(status).append(el('b', {}, kop), ` ${uitleg}`);
+    begin.disabled = !klaar;
   }
   teken();
   v.dialoog.querySelector('.kies-kaart').focus({ preventScroll: true });

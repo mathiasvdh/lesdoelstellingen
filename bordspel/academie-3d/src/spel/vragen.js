@@ -49,6 +49,16 @@ export function waaromNiet(R, q, c) {
   return redenen.length ? `${redenen.join('. ')}.` : '';
 }
 
+// De regel onderaan bij de startkeuze. De speler houdt samen 5 kaarten en ideeën, en 1 levenswerk. De kop telt mee, de
+// uitleg zegt wat hij nu houdt. werk: is er al een levenswerk gekozen? klaar: het spel kan beginnen.
+export function startregel(kaarten, ideeen, werk) {
+  const n = kaarten + ideeen; const ook = werk ? '' : ' Kies ook een levenswerk.';
+  const houdt = `Je houdt ${[kaarten && veel(kaarten, 'kaart', 'kaarten'), ideeen && veel(ideeen, 'idee', 'ideeën')].filter(Boolean).join(' en ')}.`;
+  if (n > 5) return { kop: `${n - 5} te veel.`, uitleg: `${houdt} Leg er nog ${n - 5} weg.`, klaar: false };
+  if (n < 5) return { kop: `Nog ${5 - n} kiezen.`, uitleg: `${n ? houdt : 'Tik op de kaarten en ideeën die je wil houden.'}${ook}`, klaar: false };
+  return { kop: werk ? 'Klaar.' : 'Kies nog een levenswerk.', uitleg: `${houdt}${kaarten ? '' : ' Zonder kaarten kan je nog geen denker aanstellen.'}`, klaar: werk };
+}
+
 export function beschrijf(R, z, d) {
   const q = z.sp[d.p];
   const kaart = (c) => korteNaam(R.kaarten[c]);

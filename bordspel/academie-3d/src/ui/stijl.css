@@ -539,13 +539,16 @@ input[type=text], input[type=search], select { min-height: 2.6rem; border: .13re
 .opzet-onder h3 { font-size: 1.1rem; margin-bottom: .4rem; }
 .opzet-idee, .opzet-werk { display: flex; gap: .7rem; }
 .opzet-onder > :last-child { flex: 1 1 35rem; }
-.kies-idee { display: grid; justify-items: center; gap: .25rem; width: 5.6rem; padding: .5rem .2rem .4rem; border: 0; border-radius: .5rem; background: #fff; box-shadow: 0 0 0 .1rem #b9b19a; font-size: .84rem; }
+.kies-idee { position: relative; display: grid; justify-items: center; gap: .25rem; width: 5.6rem; padding: .5rem .2rem .4rem; border: 0; border-radius: .5rem; background: #fff; box-shadow: 0 0 0 .1rem #b9b19a; font-size: .84rem; }
 .kies-idee .munt { font-size: 1.35rem; }
+.kies-idee .vinkje { right: .25rem; top: .25rem; width: 1.35rem; height: 1.35rem; font-size: .85rem; box-shadow: 0 0 0 .1rem var(--inkt); }
+@media (hover: hover) { .kies-idee:hover { box-shadow: 0 0 0 .16rem var(--inkt); } }
 .kies-idee[aria-pressed=true] { box-shadow: 0 0 0 .22rem var(--kan), 0 0 0 .34rem var(--inkt); }
-.kies-idee[aria-pressed=false] .munt { opacity: .4; }
-.opzet-werk .lw { flex: 0 1 22rem; font-size: .95rem; box-shadow: none; }
+.opzet-werk .lw { flex: 0 1 22rem; background: #fff; font-size: .95rem; box-shadow: 0 0 0 .1rem #b9b19a; }
+@media (hover: hover) { .opzet-werk .lw:hover { box-shadow: 0 0 0 .16rem var(--inkt); } }
 .opzet-werk .lw[aria-pressed=true] { box-shadow: 0 0 0 .22rem var(--kan), 0 0 0 .36rem var(--inkt); }
-.opzet-status { margin-right: auto; font-weight: 650; }
+.opzet-status { margin-right: auto; color: var(--zacht); }
+.opzet-status b { margin-right: .3rem; color: var(--inkt); font: 700 1.2rem/1.2 Vollkorn, serif; }
 /* Op een gsm staan de kaarten vooraan en zijn ze groot genoeg om te lezen. Je schuift er met je vinger doorheen. */
 @media (max-width: 900px), (max-height: 480px) {
   .opzetvenster > header { gap: 1rem; padding: .55rem 1.5rem .25rem; }

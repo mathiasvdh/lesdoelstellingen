@@ -114,7 +114,7 @@ ${tip('Jouw bord', `Bij ${knop('Instellingen')} kies je uit vier borden. De rege
 ${beeld('opzet', 'Startscherm van een spel: bovenaan de vier doelen van het spel, daaronder vijf denkers, vijf ideeën en twee levenswerken.', [[1, 'kaarten', 'lb', 2.4, 6.4], [2, 'idee', 'lb', 7.8, -1.8], [3, 'werk', 'lb', 17.8, -1.8], [4, 'begin', 'l', -2.6, 0]])}
 ${legende([
     ['Denkers.', 'Klik op de kaarten die je wil houden.'],
-    ['Ideeën.', 'Hiermee betaal je denkers. Hou <b>samen 5</b> kaarten en ideeën. Hou je 2 kaarten, dan hou je dus 3 ideeën.'],
+    ['Ideeën.', 'Klik aan waarmee je denkers wil betalen. Hou <b>samen 5</b> kaarten en ideeën. Bij 2 kaarten hou je dus 3 ideeën.'],
     ['Levenswerk.', 'Kies 1 persoonlijk doel. Je krijgt er punten voor op het einde van het spel.'],
     ['Begin.', 'Klaar? Klik hier.'],
   ])}
