@@ -95,7 +95,7 @@ Wingspan heeft ook ${kW.geen} vogels zonder kracht. In De Academie heeft elke de
 
 ## 7. Terminologie
 
-${tabel(['Eerdere versie', 'Nu'], [['Tijdens Onderzoek', 'Tijdens de beurt'], ['Tussen beurten', 'Tijdgeest'], ['Bij Aanstelling', 'Bij aanstelling'], ['Paradigmaverschuiving', 'Denkrichting'], ['n.v.t.', 'Einde van de ronde'], ['n.v.t.', 'Einde van het spel'], ['Referentie', 'geciteerde kaart'], ['Opgeslagen idee', 'bewaard idee'], ['Invloed', 'geboortejaar']])}
+${tabel(['Eerdere versie', 'Nu'], [['Tijdens Onderzoek', 'Tijdens de beurt'], ['Tussen beurten', 'Tijdgeest'], ['Bij Aanstelling', 'Bij aanstelling'], ['n.v.t.', 'Einde van de ronde'], ['n.v.t.', 'Einde van het spel'], ['Referentie', 'geciteerde kaart'], ['Opgeslagen idee', 'bewaard idee'], ['Invloed', 'geboortejaar']])}
 
 ---
 

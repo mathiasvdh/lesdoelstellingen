@@ -57,7 +57,7 @@ export const REGELS = [
   { k: 'krachten', kop: 'Krachten', blokken: [
     'De kleur zegt wanneer een kracht werkt.',
     { tabel: { kop: ['Kleur', 'Wanneer'], rijen: [['bruin', 'Bruin'], ['wit', 'Wit'], ['roze', 'Roze'], ['blauw', 'Groenblauw'], ['geel', 'Geel']].map(([k, naam]) => [`{${k}} ${naam}: ${KLEUR[k].naam}`, KLEUR[k].uitleg]) } },
-    'Kiest een andere speler een rij, dan werkt je Tijdgeest na de opbrengst en het ruilen, en voor de bruine krachten van die speler. Een idee uit een bruine kracht telt dus niet mee. Stelt een andere speler een denker aan, dan werkt je Tijdgeest na de witte kracht. Reageert je Tijdgeest op Out of the box denken, Kritiek of Navolging, dan werkt die meteen als het lukt.',
+    'Kiest een andere speler een rij, dan werkt je Tijdgeest na de opbrengst en het ruilen, en voor de bruine krachten van die speler. Een idee uit een bruine kracht telt dus niet mee. Stelt een andere speler een denker aan, dan werkt je Tijdgeest na de witte kracht. Reageert je Tijdgeest op out of the box denken, kritiek of navolging, dan werkt die meteen als het lukt.',
     'Werkt de Tijdgeest van meer spelers tegelijk, dan begint de speler links van wie aan de beurt is.',
     'Enkele woorden komen vaak terug:',
     { lijst: [

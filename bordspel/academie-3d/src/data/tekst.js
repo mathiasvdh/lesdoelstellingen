@@ -125,7 +125,7 @@ function punt(op) {
 export function aanleiding(bij) {
   if (bij === 'S') return 'Als een andere speler {r1} kiest';
   if (bij === 'P') return 'Als een andere speler {r2} kiest';
-  if (bij === 'jaag') return 'Als Out of the box denken, Kritiek of Navolging bij een andere speler lukt';
+  if (bij === 'jaag') return 'Als out of the box denken, kritiek of navolging van een andere speler lukt';
   if (bij[0] === 'A') return `Als een andere speler een denker aanstelt in {r${bij[1]}}`;
   if (bij[0] === 'L') return `Als een andere speler {r0} kiest en minstens 1 {${IDEETEKEN[+bij[1]]}} pakt`;
   throw new Error(`Onbekende aanleiding ${bij}`);
