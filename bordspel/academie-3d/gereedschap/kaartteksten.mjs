@@ -86,7 +86,7 @@ export const BLADEN = [
     { kop: 'Denker', info: (id, t) => t.naam, breed: 27 },
     { kop: 'Wanneer', info: (id) => KLEUR[kaart(id).kracht.kl].naam, breed: 21, kleuren: 'kracht' },
     { k: 'kracht', kop: 'Tekst van de kracht', waar: KAART, max: 180, moet: true, tekens: true, breed: 74 },
-    { k: 'waarom', kop: 'Waarom deze kracht?', waar: KAART, max: 120, breed: 52 },
+    { k: 'waarom', kop: 'Waarom deze kracht?', waar: GIDS, max: 120, breed: 52 },
   ] },
   { naam: 'Levenswerken', soort: 'levenswerken', kleur: '#4A3B7C', kolommen: [
     { k: 'naam', kop: 'Naam', waar: KAART, max: 24, moet: true, breed: 27 },

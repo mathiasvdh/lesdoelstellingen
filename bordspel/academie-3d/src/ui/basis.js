@@ -44,7 +44,7 @@ export function rijk(tekst, { woorden = false, kort = false } = {}) {
   const zicht = el('span', { 'aria-hidden': 'true' });
   for (const d of tekst.split(/(\{\w+\})/)) {
     if (!d) continue;
-    if (d[0] !== '{') { zicht.append(d); continue; }
+    if (d[0] !== '{') { zicht.append(d.replace(/(\d) /g, '$1\u00a0')); continue; } // '2 ideeën' blijft samen op een regel
     const t = d.slice(1, -1);
     if (IDEETEKEN.includes(t) || t === 'idee') zicht.append(munt(t, { klas: 'inl', stil: true }));
     else if (t[0] === 'r' && t.length === 2) zicht.append(el(`span.rijw.r${t[1]}`, {}, ico(t), RIJNAAM[+t[1]]));

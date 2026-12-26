@@ -71,6 +71,8 @@ export const telt = (R, b, c) => !!(R.bonussen[b].past && R.bonussen[b].past[c])
 
 // De rijen waarin een denker kan staan. Is dat er maar een, dan staat de naam erbij.
 const rijkeuze = (k) => el('span.rijen', { role: 'img', 'aria-label': `kan in ${lijst(k.rijen.map((r) => RIJNAAM[r]))}` }, k.rijen.map((r) => el(`span.rij.r${r}${k.rijen.length === 1 ? '.met' : ''}`, {}, ico(`r${r}`), k.rijen.length === 1 ? el('span', {}, RIJNAAM[r]) : null)));
+// Een kort citaat staat groter dan een lang.
+const citaatmaat = (t) => (t.length <= 24 ? '.kort' : t.length <= 46 ? '' : '.lang');
 // Op de kaart staat enkel de stad. De volledige plaats staat in de Denkersgids.
 const stad = (plaats) => plaats.replace(/\s*\([^)]*\)/g, '').replace(/,.*$/, '');
 
@@ -100,20 +102,28 @@ export function grotekaart(R, c, { slot = null, extra = null, lees = null, werke
       el('span', {}, el('small', {}, 'Rij'), rijkeuze(k)),
       el('span', {}, el('small', {}, 'Boeken'), !k.cap ? el('b.geen', {}, 'geen') : slot ? boekjes(k.cap, slot.e) : boekjes(k.cap)),
       el('span', {}, el('small', {}, 'Punten'), punten(k.vp))),
-    k.citaat ? el('div.gk-idee', {},
-      el('blockquote', {}, el('i', { 'aria-hidden': 'true' }, '\u00ab'), k.citaat, el('i', { 'aria-hidden': 'true' }, '\u00bb')),
-      k.vraag ? el('p.vraag-op-kaart', {}, k.vraag) : null,
-      el('p.kern', {}, el('b', {}, `${k.begrip}: `), klein(k.kernidee)))
-      : el('div.gk-idee', {}, el('p.begrip', {}, k.begrip), el('p.stelling', {}, k.kernidee), k.vraag ? el('p.vraag-op-kaart', {}, k.vraag) : null),
+    el('div.gk-idee', {},
+      el(`blockquote${citaatmaat(k.citaat)}`, {}, el('i', { 'aria-hidden': 'true' }, '\u00ab'), k.citaat, el('i', { 'aria-hidden': 'true' }, '\u00bb')),
+      el('p.vraag-op-kaart', {}, k.vraag),
+      el('p.kern', {}, el('b', {}, `${k.begrip}: `), klein(k.kernidee))),
     kr ? el(`div.gk-kracht.k${kr.kl}`, {},
       el('div.kr-kop', {}, el('b', {}, ico(kr.kl), KRACHT[kr.kl].naam), picto(kr)),
       krachtnaam ? el('h4', {}, krachtnaam) : null,
-      k.waarom ? el('p.waarom', {}, k.waarom) : null,
+      el('p.aanloop', {}, k.aanloop),
       el('p.regel', {}, rijk(regel))) : el('div.gk-kracht.kgeen', {}, el('p.regel', {}, 'Deze denker heeft geen kracht.')),
     bij.length ? el('div.gk-bij', {}, bij) : null,
     lees ? el('button.knop.klein.voorlezen', { type: 'button', onclick: () => lees(leestekst(k)) }, ico('geluid'), 'Lees voor') : null);
 }
-export const leestekst = (k) => `${k.naam}. ${k.begrip}. ${k.kernidee} ${k.uitleg}`;
+// Een grote kaart is hoogstens zo hoog als een speelkaart van 420 op 720. Is de tekst langer, dan wordt eerst de tekening
+// minder hoog, zolang het hele gezicht erop blijft. Helpt dat niet genoeg, dan worden de letters iets kleiner. Er valt
+// nooit tekst weg. Roep dit op als de kaart op het scherm staat.
+export function pasKaart(g) {
+  if (!g || !g.offsetWidth) return;
+  const teHoog = () => g.offsetHeight > (g.offsetWidth * 720) / 420 + 0.5;
+  for (let h = 205; h >= 160; h -= 5) { g.style.setProperty('--bh', h); if (!teHoog()) return; }
+  for (let m = 0.98; m >= 0.8; m -= 0.02) { g.style.setProperty('--letter', m.toFixed(2)); if (!teHoog()) return; }
+}
+export const leestekst = (k) => `${k.naam}. ${k.citaat} ${k.vraag} ${k.begrip}. ${k.kernidee} ${k.uitleg}`;
 
 // Zachte koppeltekens, zodat het langste woord in een smalle tegel netjes afbreekt.
 const breekbaar = (t) => t.replace('natuurwetenschapper', 'natuur\u00ADweten\u00ADschapper');

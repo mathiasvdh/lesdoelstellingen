@@ -5,7 +5,7 @@ import { korteNaam } from '../data/namen.js';
 import { MAKERS } from './iconenlijst.js';
 import { NIVEAUS } from '../spel/computer.js';
 import { eindscore, winnaars } from '../engine/motor.js';
-import { doeltegel, grotekaart, leestekst, levenswerk } from './kaart.js';
+import { doeltegel, grotekaart, leestekst, levenswerk, pasKaart } from './kaart.js';
 import { portret } from './portret.js';
 import { dier, prent } from './beelden.js';
 import { kanVoorlezen, leesVoor, zwijg } from '../audio/stem.js';
@@ -137,6 +137,7 @@ export function gids(R, eerst = null) {
         meester >= 0 ? [el('dt', {}, 'Leerling van'), el('dd', {}, naar(meester))] : null,
         leerling.length ? [el('dt', {}, 'Leerlingen'), el('dd', {}, leerling.flatMap((i, j) => (j ? [', ', naar(i)] : [naar(i)])))] : null),
       kanVoorlezen() ? el('button.knop', { type: 'button', onclick: () => leesVoor(leestekst(k)) }, ico('geluid'), 'Lees voor') : null));
+    pasKaart($('.gk', detail));
     for (const e of $$('[role=option]', lijst)) e.setAttribute('aria-selected', +e.dataset.c === c);
   };
   const teken = () => {
@@ -151,7 +152,9 @@ export function gids(R, eerst = null) {
     el('label', {}, ico('zoek'), el('input', { type: 'search', placeholder: 'Zoek op naam, idee of plaats', 'aria-label': 'Zoek een denker', oninput: (e) => { vraag = e.target.value; teken(); } })),
     el('div.filters', { role: 'group', 'aria-label': 'Traditie' }, [-1, 0, 1, 2, 3, 4].map((t) => el('button', { type: 'button', 'aria-pressed': t === trad, onclick: (e) => { trad = t; for (const b of $$('.filters button', balk)) b.setAttribute('aria-pressed', b === e.currentTarget); teken(); } }, t < 0 ? 'Alle' : [ico(`t${TRADTEKEN[t]}`), TRADNAAM[t]]))), teller);
   teken(); toon(gekozen < 0 ? orde[0] : gekozen);
-  return venster('Denkersgids', [balk, el('div.gids', {}, lijst, detail)], { klas: 'gidsvenster', breed: true });
+  const v = venster('Denkersgids', [balk, el('div.gids', {}, lijst, detail)], { klas: 'gidsvenster', breed: true });
+  pasKaart($('.gk', detail));
+  return v;
 }
 
 // --- Logboek ---
