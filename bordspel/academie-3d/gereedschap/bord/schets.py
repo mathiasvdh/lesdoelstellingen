@@ -1,4 +1,5 @@
-# Bord 2, Schetsboek: het bord is een gevouwen blad papier met potloodlijnen. Enkel de denkers, de ideeën en de boeken hebben kleur.
+# Bord 2, Schetsboek: het bord is een gevouwen blad papier met potloodlijnen en per rij een bleke tint. De kleur zit in de denkers, de
+# ideeën en de boeken.
 from schilder import *
 POT = RGB(92,78,70); WAS = [RGB(226,220,208), RGB(190,182,170), RGB(140,130,120)]
 def potlood(d, m, kracht=.5, kleur=POT): # lijn met wisselende druk
@@ -10,6 +11,7 @@ def arceer(d, T, van, tot, hoek=52, stap=4.6, kracht=.5):
 def schilder(b, f):
     d = Doek(b, f); T = d.T; x = d.pos[..., 0]; al = (d.id > 0).astype(np.float32)
     papier = d.m(1, 2, 3, 4, 5, 6, 34, 35, 32, 46, r=.6); d.was(papier, RGB(246,239,223), .85, .30, 4, .30, .16, .5, 1)
+    for r, kl in enumerate((RGB(190,206,216), RGB(236,212,180), RGB(202,216,186))): d.was(d.m(4 + r, r=.6), kl, .62, .35, 4, .34, .18, .6, 40 + r) # een bleke tint per rij
     for n, (dr, kl, st) in enumerate(((.80, WAS[0], .75), (.58, WAS[1], .55), (.34, WAS[2], .55))): d.was(al * d.rand_(T, dr, 20 + n, .06, .20), kl, st, .22, 3, .34, .18, .8, 5 + n)
     for i, kl, st in ((41, RGB(196,188,178), .8), (45, RGB(146,138,130), .95), (43, RGB(118,108,100), .95), (9, RGB(150,140,132), .8), (42, RGB(206,192,180), .7), (47, RGB(214,202,188), .7), (44, RGB(200,188,172), .7), (7, RGB(206,192,174), .6), (8, RGB(180,166,150), .6)): d.was(d.m(i), kl, st, .4, 3, .3, .2, .7, 60 + i)
     boeken = d.m(*range(10, 18)); d.was(boeken * h1(d.deel, 3), RGB(178,170,160), .8, .3, 2, .2, .2, .4, 71)

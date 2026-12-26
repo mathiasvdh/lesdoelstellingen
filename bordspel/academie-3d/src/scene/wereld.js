@@ -5,9 +5,9 @@ import { Bord } from './bord.js';
 import { Bieb } from './bieb.js';
 import { Pion } from './pion.js';
 import { wolkTextuur } from './papier.js';
-import { Decor, SFEER, maakTerrassen } from './toneel.js';
-import { prentMateriaal, zetRijkleuren } from './borden.js';
-import { BAK, DIEP, HELLING, KAART, KLEUR, LINKS, OPEN, PLAAT, RECHTS, TOREN, kaartX, plekX, rijY, rijZ } from './maten.js';
+import { Decor, SFEER, maakTerrassen, naamhoeken } from './toneel.js';
+import { prentMateriaal } from './borden.js';
+import { BAK, DIEP, HELLING, KAART, LINKS, OPEN, PLAAT, RECHTS, TOREN, kaartX, plekX, rijY, rijZ } from './maten.js';
 
 const S = Math.sin(HELLING);
 const C = Math.cos(HELLING);
@@ -31,8 +31,8 @@ export const KWALITEIT = {
 };
 
 export class Wereld {
-  constructor(doek, { R, beeld, kwaliteit = 'midden' }) {
-    this.R = R;
+  constructor(doek, { R, beeld, kwaliteit = 'midden', stijl = null }) {
+    this.R = R; this.stijl = stijl;
     this.doek = doek;
     this.klok = new Klok();
     this.q = KWALITEIT[kwaliteit];
@@ -67,19 +67,17 @@ export class Wereld {
     this.tafel = new THREE.Mesh(new THREE.PlaneGeometry(120, 60), new THREE.MeshStandardMaterial({ color: '#2c6a72', roughness: 1 }));
     this.tafel.rotation.x = -Math.PI / 2; this.tafel.position.y = -0.34; this.tafel.receiveShadow = true;
     this.scene.add(this.tafel);
-    const golven = wolkTextuur({ golf: [2, 9], fijn: [5, 23], zaad: 23 }); golven.repeat.set(120 / 16, 60 / 8);
-    this.tafelGolf = new THREE.Mesh(new THREE.PlaneGeometry(120, 60), new THREE.MeshBasicMaterial({ map: golven, transparent: true, opacity: 0.2, depthWrite: false }));
+    this.golven = wolkTextuur({ golf: [2, 9], fijn: [5, 23], zaad: 23 }); this.golven.repeat.set(120 / 16, 60 / 8);
+    this.tafelGolf = new THREE.Mesh(new THREE.PlaneGeometry(120, 60), new THREE.MeshBasicMaterial({ map: this.golven, transparent: true, opacity: 0.2, depthWrite: false }));
     this.tafelGolf.rotation.x = -Math.PI / 2; this.tafelGolf.position.y = -0.33;
     this.scene.add(this.tafelGolf);
     this.plein = new THREE.Mesh(new THREE.PlaneGeometry(4.75, DIEP * 3 + 1.5), new THREE.MeshStandardMaterial({ color: '#d9c69c', roughness: 1 }));
     this.plein.rotation.x = -Math.PI / 2; this.plein.position.set(RECHTS + 2.3, -0.005, 0.0); this.plein.receiveShadow = true;
     this.scene.add(this.plein);
 
-    this.treden = maakTerrassen();
-    this.scene.add(this.treden);
-    this.decor = new Decor(this.klok);
+    this.decor = new Decor(this.klok, stijl);
     this.scene.add(this.decor.groep);
-    this.bord = new Bord({ klok: this.klok, R, beeld });
+    this.bord = new Bord({ klok: this.klok, R, beeld, stijl });
     this.scene.add(this.bord.groep);
     this.bieb = new Bieb({ klok: this.klok, R, beeld });
     this.scene.add(this.bieb.groep);
@@ -91,6 +89,7 @@ export class Wereld {
     doek.addEventListener('webglcontextrestored', () => { this.vuil = true; });
     this.lus = this.lus.bind(this);
     this.sfeer(0, false);
+    this.schilder();
   }
 
   // Een portret is binnen: teken de plaquette en de open kaart van die denker opnieuw.
@@ -98,15 +97,28 @@ export class Wereld {
 
   // Toont een ander bord, of het effen bord (null). Het lopende spel gaat gewoon verder.
   zetStijl(v) {
-    zetRijkleuren(KLEUR, v);
-    this.scene.remove(this.treden); this.treden.traverse((m) => { m.geometry?.dispose(); if (m.material && !m.material.vertexColors) { m.material.map?.dispose(); m.material.dispose(); } });
-    this.treden = maakTerrassen(v);
-    this.scene.add(this.treden);
+    this.stijl = v;
+    this.bord.zetStijl(v); this.decor.zetStijl(v); this.schilder();
+    this.tafel.material.color.copy(this.tafelkleur(this.decor.nu));
+  }
+
+  // Alles wat stilstaat: de treden, het plein, de Bibliotheek en de tafel.
+  schilder() {
+    const v = this.stijl; const s = document.documentElement;
+    if (v) s.dataset.bord = v.nr; else delete s.dataset.bord;
+    if (this.treden) { this.scene.remove(this.treden); this.treden.traverse((m) => { m.geometry?.dispose(); if (m.material && !m.material.vertexColors) { m.material.map?.dispose(); m.material.dispose(); } }); }
+    this.treden = maakTerrassen(v); this.scene.add(this.treden); this.namen(this.metNamen);
     this.plein.userData.eigen ??= this.plein.material; this.plein.material = v ? prentMateriaal(v) : this.plein.userData.eigen;
-    this.bord.zetStijl(v); this.bieb.zetStijl(v); this.decor.zetStijl(v);
-    this.bord.verversAlles(); this.bieb.verversAlles();
+    this.bieb.zetStijl(v);
+    const golf = this.tafelGolf.material; golf.map = v ? v.decor.tafel : this.golven; golf.opacity = v ? 0.4 : 0.2;
     this.vuil = true;
   }
+
+  // Zet de namen van de rijen op de naamborden zelf, voor een scherm zonder rijknoppen.
+  namen(aan) { this.metNamen = aan; this.treden.userData.namen?.(aan); this.vuil = true; }
+
+  // Een grijzer bord krijgt ook een grijzere tafel, behalve als die al donker is.
+  tafelkleur(ronde) { const s = SFEER[ronde]; const k = new THREE.Color(s.tafel); return this.stijl?.grijs && !s.ui ? k.lerp(new THREE.Color('#cdc6b8'), this.stijl.grijs) : k; }
 
   begin() { this.loopt = true; requestAnimationFrame(this.lus); }
 
@@ -188,7 +200,9 @@ export class Wereld {
 
   vakPlek(r, i) { return this.vak(this.bord.hoeken(r, i)); }
 
+  // Op een geschilderd bord ligt de knop van een rij precies op het naambord.
   vakRij(r) {
+    if (this.stijl) return this.vak(naamhoeken(r));
     const y = rijY(r); const z = rijZ(r);
     return this.vak([new THREE.Vector3(LINKS + 0.12, y + 0.02, z + 0.9), new THREE.Vector3(plekX(0) - PLAAT.b / 2 - 0.12, y + 1.3, z - 0.55)]);
   }
@@ -207,7 +221,7 @@ export class Wereld {
     const ronde = Math.min(r, SFEER.length - 1); // na de laatste ronde blijft de sfeer van die ronde
     const s = SFEER[ronde];
     const a = { zon: this.zon.color.clone(), kr: this.zon.intensity, h: this.hemel.color.clone(), g: this.hemel.groundColor.clone(), v: this.hemel.intensity, p: this.zon.position.clone(), t: this.tafel.material.color.clone() };
-    const b = { zon: new THREE.Color(s.zon), h: new THREE.Color(s.hemel), g: new THREE.Color(s.grond), p: new THREE.Vector3(...s.van), t: new THREE.Color(s.tafel) };
+    const b = { zon: new THREE.Color(s.zon), h: new THREE.Color(s.hemel), g: new THREE.Color(s.grond), p: new THREE.Vector3(...s.van), t: this.tafelkleur(ronde) };
     const zet = (t) => {
       this.zon.color.lerpColors(a.zon, b.zon, t); this.zon.intensity = a.kr + (s.kracht - a.kr) * t;
       this.hemel.color.lerpColors(a.h, b.h, t); this.hemel.groundColor.lerpColors(a.g, b.g, t); this.hemel.intensity = a.v + (s.vul - a.v) * t;

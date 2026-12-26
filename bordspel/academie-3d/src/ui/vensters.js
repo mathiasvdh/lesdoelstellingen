@@ -209,7 +209,7 @@ export function instellingen(I, wijzig, { inSpel = false, uit = false, online = 
     if (lukt) bordnu = nr; else { const e = $(`[name=bord][value="${bordnu}"]`, borden); if (e) e.checked = true; }
     bordnieuws.textContent = lukt ? bordzin : `${BORDNAAM[nr]} kon niet opgehaald worden. Ben je online? Probeer het straks opnieuw.`;
   };
-  const borden = el('fieldset', {}, el('legend', {}, 'Bord'), el('div.kaartkeuze.borden', {}, BORDNAAM.map((naam, nr) => el('label.keuzekaart', {}, el('input', { type: 'radio', name: 'bord', value: nr, checked: I.bord === nr, onchange: () => kiesBord(nr) }), el('span.keuze-in', {}, prent(`bord:${nr}`), el('b', {}, naam))))), bordnieuws);
+  const borden = el('fieldset', {}, el('legend', {}, 'Bord'), el('div.kaartkeuze.borden', {}, [1, 2, 3, 0].map((nr) => el('label.keuzekaart', {}, el('input', { type: 'radio', name: 'bord', value: nr, checked: I.bord === nr, onchange: () => kiesBord(nr) }), el('span.keuze-in', {}, prent(`bord:${nr}`), el('b', {}, BORDNAAM[nr]))))), bordnieuws);
   return venster('Instellingen', [
     online ? el('div.codekaart.klein', {}, el('span', {}, 'Code van dit spel'), el('b', { 'aria-label': online.code.split('').join(' ') }, online.code), el('small', {}, 'Viel iemand weg? Met deze code komt die weer binnen.')) : null,
     borden,

@@ -172,17 +172,16 @@ h1, h2, h3, h4, p { margin: 0; }
 .plekken .rijbord.kan:hover { background: var(--rk); filter: brightness(1.18); }
 .merk { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 8.6rem; padding: .3rem .6rem .36rem; border-radius: .4rem; background: var(--kan); font-weight: 700; font-size: .95rem; line-height: 1.15; box-shadow: var(--schaduw); }
 
-/* Rijblokken op een geschilderd bord: de naam staat op het bord zelf, op een boek, een vel of een tekstballon */
-:root[data-bord] .plekken .rijbord { background: none; color: var(--inkt); box-shadow: none; align-items: center; padding: 0; border-radius: .5rem; }
-:root[data-bord] .rb-naam { font-size: 1.05rem; gap: .32rem; }
-:root[data-bord] .rb-op { font-size: 1.08rem; }
-@container (max-width: 5.4rem) { :root[data-bord] .rijbord .rb-naam { font-size: 0; } :root[data-bord] .rijbord .rb-naam .i { font-size: 1.2rem; } :root[data-bord] .rijbord .rb-op { font-size: .86rem; } }
+/* Rijblokken op een geschilderd bord: de knop ligt op het naambord (een boek, een vel of een tekstballon). Het teken staat in een
+   vakje in de kleur van de rij, zoals op de kaarten. Past de naam er niet leesbaar op, dan blijft het teken over. */
+:root[data-bord] .plekken .rijbord { background: none; color: var(--inkt); box-shadow: none; align-items: center; gap: min(.32rem, 5cqh); padding: 0; border-radius: .4rem; container-type: size; }
+:root[data-bord] .plekken .rijbord.r2 { border-radius: 1.5rem; }
+:root[data-bord] .plekken .rijbord::before { content: ''; position: absolute; inset: -.5rem -.25rem -.7rem -.6rem; }
+:root[data-bord] .rb-naam { font-size: min(1.12rem, 13.6cqi); gap: .32em; }
+:root[data-bord] .rb-naam .i { width: 1.42em; height: 1.42em; padding: .2em; border-radius: .28em; background: var(--rk); color: #fff; }
+:root[data-bord] .rb-op { font-size: 1.1rem; }
+@container (max-width: 6.6rem) { :root[data-bord] .rijbord .rb-naam { font-size: 0; } :root[data-bord] .rijbord .rb-naam .i { font-size: min(1.12rem, 38cqh); } :root[data-bord] .rijbord .rb-op { font-size: min(1rem, 31cqh); gap: .12rem; } }
 :root[data-bord] .plekken .rijbord.kan { box-shadow: 0 0 0 .24rem var(--kan), 0 0 0 .38rem var(--inkt); }
-:root[data-bord="2"] { --r0: #4b423c; --r1: #4b423c; --r2: #4b423c; }
-:root[data-bord="3"] { --r0: #525d74; --r1: #7b6a60; --r2: #69683f; }
-:root:is([data-bord="2"], [data-bord="3"]) .rijw.r1 { color: var(--r1); }
-:root:is([data-bord="2"], [data-bord="3"]) .rijw.r2 { color: var(--r2); }
-:root:is([data-bord="2"], [data-bord="3"]) .boekjes .vol { color: #8a5a33; }
 :root[data-bord] .plekken .rijbord.kan:hover { background: rgba(255, 212, 59, .22); filter: none; }
 
 /* Onderbalk */

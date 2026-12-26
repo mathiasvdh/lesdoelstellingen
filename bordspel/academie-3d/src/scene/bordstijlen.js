@@ -1,4 +1,5 @@
-// De borden waaruit een speler kan kiezen: namen, rijkleuren en hoe een lege plaats eruitziet.
+// De borden waaruit een speler kan kiezen: hun namen en hoe een lege plaats eruitziet. De kleur van een rij blijft op elk bord
+// dezelfde, want ze staat ook op de kaarten, in de Denkersgids en in de uitleg.
 import { tekenIcoon } from '../ui/iconen.js';
 
 const TXT = '"Atkinson Hyperlegible Next", "Segoe UI", sans-serif';
@@ -33,37 +34,31 @@ function losseRand(c, x, y, b, h, zaad) {
 
 export const BORDNAAM = ['Effen', 'Drie plekken', 'Schetsboek', 'Stof en papier'];
 // Het bord voor wie zelf niets koos: 0, 1, 2 of 3.
-export const STANDAARDBORD = 0;
+export const STANDAARDBORD = 1;
 
 export const BORDSTIJL = {
   1: {
     nr: 1, naam: BORDNAAM[1],
-    // Een vel kalkpapier over de tekening: je ziet de plek erdoor, en de tekens blijven leesbaar.
+    // Een vel kalkpapier voor de tekening: je ziet de plek er nog net door, en de denkers blijven het eerste wat je ziet.
+    glas: true,
     plek(c, b, h, r, i, x) {
       c.clearRect(0, 0, b, h);
-      c.fillStyle = 'rgba(253,250,241,.16)'; vak(c, 5, 5, b - 10, h - 10, 12); c.fill();
-      const br = Math.max(150, x.opbrengst * 53 + 70);
-      const g = c.createRadialGradient(0, 0, 10, 0, 0, 100); g.addColorStop(0, 'rgba(253,250,241,.84)'); g.addColorStop(0.55, 'rgba(253,250,241,.66)'); g.addColorStop(1, 'rgba(253,250,241,0)');
-      c.save(); c.translate(b / 2, h * 0.42); c.scale(br / 100, 1.02); c.fillStyle = g; c.fillRect(-100, -100, 200, 200); c.restore();
-      c.strokeStyle = PAPIER; c.lineWidth = 9; vak(c, 8, 8, b - 16, h - 16, 10); c.stroke();
-      c.strokeStyle = 'rgba(74,54,46,.5)'; c.lineWidth = 2.5; vak(c, 14, 14, b - 28, h - 28, 7); c.stroke();
-      tekens(c, b, h, r, x, { inkt: ['#1f4d57', '#83371f', '#465a1d'][r] });
+      c.fillStyle = 'rgba(253,250,241,.66)'; losseRand(c, 8, 8, b - 16, h - 16, r * 5 + i); c.fill();
+      c.strokeStyle = 'rgba(84,62,50,.72)'; c.lineWidth = 6; losseRand(c, 8, 8, b - 16, h - 16, r * 5 + i); c.stroke();
+      c.strokeStyle = 'rgba(253,250,241,.9)'; c.lineWidth = 5; losseRand(c, 15, 15, b - 30, h - 30, r * 5 + i); c.stroke();
+      tekens(c, b, h, r, x, { inkt: ['#1a4450', '#732b16', '#3a4a17'][r] });
     },
   },
   2: {
     nr: 2, naam: BORDNAAM[2],
-    // Een rij heeft hier geen kleur. Je herkent ze aan het teken, de naam en de lijnen: staand, liggend of rond.
-    kleur: { rij: ['#4b423c', '#4b423c', '#4b423c'], rijDonker: ['#3a332e', '#3a332e', '#3a332e'], rijLicht: ['#efe8d9', '#efe8d9', '#efe8d9'] },
-    dicht: true, decorkleur: 0.3, lucht: 0.5,
-    // Een blad uit het schetsboek, met op elk blad een andere schets.
+    // De lijnen verschillen per rij: staand, liggend of rond. Het decor, de lucht en de tafel zijn hier grijzer.
+    dicht: true, decorkleur: 0.3, grijs: 0.5,
+    // Een blad uit het schetsboek, met in de hoek van elk blad een andere schets.
     plek(c, b, h, r, i, x) {
       c.fillStyle = '#f3ecdd'; c.fillRect(0, 0, b, h);
       c.fillStyle = PAPIER; losseRand(c, 9, 9, b - 18, h - 18, r * 5 + i); c.fill();
-      const s = this.los.schetsen; const sb = s.width / 5; const sh = s.height / 3; const m = 1.0;
-      c.globalAlpha = 0.86; c.drawImage(s, i * sb, r * sh, sb, sh, (b - b * m) / 2, (h - b * m * (sh / sb)) / 2, b * m, b * m * (sh / sb)); c.globalAlpha = 1;
-      const br = Math.max(96, x.opbrengst * 53 + 34);
-      const g = c.createRadialGradient(0, 0, 10, 0, 0, 100); g.addColorStop(0, 'rgba(253,250,241,.86)'); g.addColorStop(0.66, 'rgba(253,250,241,.55)'); g.addColorStop(1, 'rgba(253,250,241,0)');
-      c.save(); c.translate(b / 2, h * 0.42); c.scale(br / 100, 0.8); c.fillStyle = g; c.fillRect(-100, -100, 200, 200); c.restore();
+      const s = this.los.schetsen; const sb = s.width / 5; const sh = s.height / 3; const m = 176;
+      c.globalAlpha = 0.8; c.drawImage(s, i * sb, r * sh, sb, sh, b - m - 10, h - m * (sh / sb) - 14, m, m * (sh / sb)); c.globalAlpha = 1;
       c.strokeStyle = 'rgba(92,78,70,.62)'; c.lineWidth = 3; losseRand(c, 10, 10, b - 20, h - 20, r * 5 + i); c.stroke();
       c.strokeStyle = 'rgba(92,78,70,.26)'; c.lineWidth = 2; losseRand(c, 17, 17, b - 34, h - 34, r * 3 + i + 40); c.stroke();
       tekens(c, b, h, r, x, { inkt: '#3a332e' });
@@ -72,13 +67,14 @@ export const BORDSTIJL = {
   3: {
     nr: 3, naam: BORDNAAM[3],
     // Diepe, gedempte kleuren uit de kledij van de denkers. De gronden van de portretten zijn allemaal licht, dus een denker steekt af.
-    kleur: { rij: ['#525d74', '#7b6a60', '#69683f'], rijDonker: ['#3c465b', '#5b4b43', '#4d4c2c'], rijLicht: ['#cfd5de', '#ddd3ca', '#dddcc0'] },
     vorm: true,
     // Elke lege plaats is een voorwerp van papier: een open boek, een vel of een tekstballon.
     plek(c, b, h, r, i, x) {
       c.clearRect(0, 0, b, h);
       c.drawImage(this.los[['boek', 'blad', 'ballon'][r]], 0, 0, b, h);
-      tekens(c, b, h, r, x, { inkt: ['#3c465b', '#5b4b43', '#4d4c2c'][r], kx: [42, 118, 42][r], ky: [36, 34, 30][r], yr: [h - 88, h - 85, h - 96][r], y: [0.44, 0.44, 0.39][r] });
+      // Een zweem van het kleed, zodat de lege plaatsen minder licht zijn dan de denkers.
+      c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.42; c.fillStyle = ['#a9b4c3', '#bfae9d', '#b9b78f'][r]; c.fillRect(0, 0, b, h); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+      tekens(c, b, h, r, x, { inkt: ['#303a4e', '#483a33', '#36361c'][r], kx: [42, 118, 42][r], ky: [36, 34, 30][r], yr: [h - 88, h - 85, h - 96][r], y: [0.44, 0.44, 0.39][r] });
     },
   },
 };

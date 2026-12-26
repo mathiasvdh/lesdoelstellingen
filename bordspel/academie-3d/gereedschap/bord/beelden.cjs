@@ -1,12 +1,13 @@
 // Maakt de schermbeelden van de vier borden uit de gebouwde app, telkens met hetzelfde zaad en evenveel beurten.
 // Gebruik: node gereedschap/bord/beelden.cjs [app.html] [zaad] [beurten] [uitmap]   (vraagt Playwright met Chromium)
 // Per bord: leeg in De Oudheid, halverwege in De Oudheid, hetzelfde in De Moderne Tijd, en een liggende gsm. Daarna alles naast
-// elkaar, nagebootst zoals iemand met rood-groenblindheid (deuteranopie) het ziet, en een mengvorm: de plekken van bord 1 met de
-// lege plaatsen van bord 3.
+// elkaar, ook nagebootst zoals iemand met rood-groenblindheid (deuteranopie) het ziet. Een uitsnede van elk leeg bord komt in
+// ../../../prenten/bord, voor de keuze bij Instellingen. Voeg die toe aan het spel met gereedschap/beelden.py.
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
 const app = path.resolve(process.argv[2] || path.join(__dirname, '../../../app/index.html')); const zaad = +(process.argv[3] || 37); const beurten = +(process.argv[4] || 26);
 const uit = path.resolve(process.argv[5] || path.join(__dirname, '../../../voorstellen-bord')); fs.mkdirSync(uit, { recursive: true });
-const NAAM = ['Effen (nu)', '1. Drie plekken', '2. Schetsboek', '3. Stof en papier'];
+const NAAM = ['Effen', 'Drie plekken (standaard)', 'Schetsboek', 'Stof en papier'];
+const KLEIN = ['effen', 'drie-plekken', 'schetsboek', 'stof-en-papier'];
 const server = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]); const p = u === '/' ? app : path.join(path.dirname(app), path.normalize(u));
   fs.readFile(p, (f, d) => { if (f) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': { '.html': 'text/html', '.webp': 'image/webp', '.js': 'text/javascript' }[path.extname(p)] || 'application/octet-stream' }); r.end(d); });
@@ -28,13 +29,13 @@ const speel = ([zaad, beurten, ronde]) => {
     const cx = await br.newContext({ viewport: { width: b, height: h }, deviceScaleFactor: dpr, isMobile: gsm, hasTouch: gsm }); const p = await cx.newPage(); p.setDefaultTimeout(20000); const fouten = []; p.on('pageerror', (e) => fouten.push(e.message));
     await p.goto(`${thuis}?bord=${nr}`); await p.waitForFunction((n_) => window.academie && (n_ === 0 || document.documentElement.dataset.bord === String(n_)), nr); await p.waitForTimeout(400);
     const stand = await p.evaluate(speel, [zaad, n, ronde]); (standen[soort] ??= new Set()).add(stand);
-    if (soort === 'meng') await p.evaluate(async () => { const a = window.academie; const v = a.stijl; await a.kiesBord(3); a.wereld.zetStijl({ ...v, vorm: true, plek: a.stijl.plek, los: a.stijl.los }); });
     await p.waitForTimeout(1500); await p.mouse.move(b * 0.5, h * 0.13); await p.waitForTimeout(250);
-    const png = await p.screenshot(); const w = await naarWebp(p, png, 0.8); fs.writeFileSync(path.join(uit, soort === 'meng' ? 'mengvorm.webp' : `bord-${nr}-${soort}.webp`), Buffer.from(w.split(',')[1], 'base64')); if (soort === 'oudheid') half[nr] = w; if (fouten.length) console.log(nr, soort, fouten); await cx.close();
+    const png = await p.screenshot(); const w = await naarWebp(p, png, 0.8); fs.writeFileSync(path.join(uit, `bord-${nr}-${soort}.webp`), Buffer.from(w.split(',')[1], 'base64')); if (soort === 'oudheid') half[nr] = w; if (soort === 'leeg') await maakKlein(p, png, nr); if (fouten.length) console.log(nr, soort, fouten); await cx.close();
   };
+  // Knipt de drie rijen uit een schermbeeld en maakt er een klein beeld van.
+  const maakKlein = async (p, png, nr) => { const w = await p.evaluate(async (u) => { const i = new Image(); i.src = u; await i.decode(); const k = i.width / 1366; const c = document.createElement('canvas'); c.width = 480; c.height = 232; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 8 * k, 142 * k, 1026 * k, 496 * k, 0, 0, 480, 232); return c.toDataURL('image/webp', 0.84); }, `data:image/png;base64,${png.toString('base64')}`); fs.writeFileSync(path.join(__dirname, '../../../prenten/bord', `${KLEIN[nr]}.webp`), Buffer.from(w.split(',')[1], 'base64')); };
   const groot = [1366, 768, 1.4, false]; const rij = [];
   for (const nr of [0, 1, 2, 3]) rij.push([nr, 'leeg', groot, 0, 0], [nr, 'oudheid', groot, beurten, 0], [nr, 'modern', groot, beurten, 3], [nr, 'gsm', [844, 390, 2, true], beurten, 0]);
-  rij.push([1, 'meng', groot, beurten, 0]);
   await Promise.all([0, 1, 2].map(async () => { while (rij.length) await opname(...rij.shift()); }));
   const p = await br.newPage({ viewport: { width: 1600, height: 1010 }, deviceScaleFactor: 1.4 }); await p.goto(thuis); await p.waitForFunction(() => window.academie);
   await p.evaluate(([b, n]) => { document.body.innerHTML = `<div style="position:fixed;inset:0;background:#fbfaf5;display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;padding:18px 20px;box-sizing:border-box;align-content:center">${b.map((u, i) => `<figure style="margin:0"><figcaption style="font:700 24px Vollkorn;color:#17303a;margin:0 0 6px">${n[i]}</figcaption><img src="${u}" style="width:100%;display:block;border-radius:8px"></figure>`).join('')}</div>`; }, [half, NAAM]); await p.waitForTimeout(500);

@@ -29,7 +29,7 @@ static inline void mn(R&a,F d,int id,F u=0,F v=0,int deel=0){if(d<a.d){a.d=d;a.i
 static int SOORT=1;
 // soorten: 1-3 vloer per rij, 4-6 muur per rij, 7 hout, 8 donker hout, 9 binnenkant van een kast, 10-17 boekruggen, 20 lucht, 21 papier, 22 lichte steen,
 // 23 loof, 24 licht loof, 25 inkt, 26 messing, 27 loper, 29 pot, 30 zee, 31 land, 32 lijst, 33 bord met de naam, 34 zijwand, 35 plint, 36 kussen, 37 veer, 38 zegel
-// 40 torenmuur, 41 koepel, 42 dakje, 43 donkere poort, 44 rand van de bak, 45 bak, 46 plein, 47 glijbaan, 48 voet van de toren
+// 50-52 rand van een naambord per rij, 40 torenmuur, 41 koepel, 42 dakje, 43 donkere poort, 44 rand van de bak, 45 bak, 46 plein, 47 glijbaan, 48 voet van de toren
 static void boekenrij(R&a,V q,F half,F hoog,F zv,int zaad){ // q: x van -half tot half, y vanaf de plank, zv = voorkant
  F w=.054f;int i=floorf((q.x+half)/w);int n=(int)floorf(2*half/w);if(i<0||i>=n)i=klem(i,0,n-1);
  for(int k=max(0,i-1);k<=min(n-1,i+1);k++){uint32_t h=hs(k,zaad,7);F r1=(h&255)/255.f,r2=((h>>8)&255)/255.f,r3=((h>>16)&255)/255.f;if(r3<.07f)continue;F hh=hoog*(.70f+.26f*r1),x=-half+(k+.5f)*w;F sch=(r3>.90f&&k>0&&k<n-1)?.13f:0;V p=q-V{x,0,0};if(sch)p=dZ(p,sch);
@@ -45,16 +45,17 @@ static void struik(R&a,V q,F s,int zaad,F hoog=1){ // bolle struik of kroon van 
  F d=9;for(int i=0;i<7;i++){V c{s*.55f*(h1(i,zaad,2)-.5f)*2*.75f,s*hoog*(.35f+.62f*h1(i,zaad,3)),s*.30f*(h1(i,zaad,4)-.5f)};d=smin(d,ell(q,c,{s*(.36f+.14f*h1(i,zaad,5)),s*(.32f+.12f*h1(i,zaad,6)),s*.34f}),s*.10f);}F n=ruis(q*(9/s*.22f)+V{(F)zaad,0,0});d+=.030f*s*ruis(q*(26*.22f/s)+V{(F)zaad,3,1});mn(a,d*.8f,n+.6f*(q.y/s-.6f)>.10f?24:23,0,0,500+zaad);}
 static void pot(R&a,V q,F s,int zaad){F r=mix(.62f,.95f,klem(q.y/(.9f*s),0,1))*s*.62f;mn(a,smax((sqrtf(q.x*q.x+q.z*q.z)-r)*.9f,max(-q.y,q.y-.82f*s),.01f),29,0,0,520+zaad);mn(a,cil(q,.72f*s,.90f*s,.64f*s),29,0,0,540+zaad);}
 static void cipres(R&a,V q,F h){F t=klem(q.y/h,0,1);F r=h*.155f*powf(sinf(3.1416f*powf(klem(t*.93f+.05f,0,1),.62f)),.9f);F d=(sqrtf(q.x*q.x+q.z*q.z)-r)*.55f;d=max(d,max(-q.y,q.y-h));d+=.012f*ruis(q*14.f);mn(a,d,ruis(q*7.f)+1.2f*q.x/h>.12f?24:23,0,0,560);}
-// ---- bord met de naam van de rij, even schuin als de plaatsen
-const F BX=-6.99f,BB=.90f,BH=1.10f; static inline V opbord(V q){V p=q-V{BX,.10f,.46f};return dX(p,.52f);} // p.y langs het bord omhoog
-static void naambord(R&a,V q,int r){V p=opbord(q);if(fabsf(p.x)>1.3f||p.y>1.6f||p.y<-.5f||fabsf(p.z)>.7f){F d=doos(p,{0,.5f,0},{BB+.1f,.65f,.2f});if(d<a.d&&d>.15f){a.d=d;a.id=33;}return;}
+// ---- bord met de naam van de rij: een open boek, een vel op een schrijfplank of een tekstballon. p.y loopt langs het bord omhoog.
+// Het wordt los getekend (naam0 tot naam2), want in het spel staat het voor de tekening.
+const F BB=.865f,BH=1.28f;
+static void naambord(R&a,V p,int r){
  F y=p.y-BH*.5f;F rand=.030f;
  if(r==0){ // open boek: twee bladzijden die naar de rug toe buigen
-  F x=fabsf(p.x);F bol=.045f*sinf(3.1416f*klem(1-x/BB,0,1)*.9f)-.02f*(1-klem(x/.10f,0,1));F top=BH*.5f-.025f*sinf(3.1416f*klem(x/BB,0,1));F d2=max(x-BB,max(y-top,-BH*.5f+.012f-y+0*x));mn(a,smax(d2,fabsf(p.z-bol)-.022f,.006f)*.85f,33,p.x/BB,y/(BH*.5f),600);mn(a,doos(p,{0,BH*.5f-.01f,-.035f},{BB+.045f,BH*.5f+.03f,.020f},.02f),11,0,0,601);}
+  F x=fabsf(p.x);F bol=.045f*sinf(3.1416f*klem(1-x/BB,0,1)*.9f)-.02f*(1-klem(x/.10f,0,1));F top=BH*.5f-.025f*sinf(3.1416f*klem(x/BB,0,1));F d2=max(x-BB,max(y-top,-BH*.5f+.012f-y+0*x));mn(a,smax(d2,fabsf(p.z-bol)-.022f,.006f)*.85f,33,p.x/BB,y/(BH*.5f),600);mn(a,doos(p,{0,BH*.5f-.01f,-.035f},{BB+.055f,BH*.5f+.04f,.020f},.03f),50,0,0,601);}
  else if(r==1){ // vel papier met een omgekrulde hoek op een schrijfplank
-  F hk=(p.x-BB+.22f)+(BH*.5f-.22f-y)*-1.f;F bol=.018f*sinf(p.x*3.f)+.10f*powf(max(0.f,(p.x-BB+.30f)+(y-BH*.5f+.30f)),2)*1.6f;mn(a,smax(max(fabsf(p.x)-BB+.05f,fabsf(y)-BH*.5f+.045f),fabsf(p.z-.034f-bol)-.010f,.004f)*.8f,33,p.x/BB,y/(BH*.5f),610);mn(a,doos(p,{0,BH*.5f,0},{BB+.02f,BH*.5f+.02f,.022f},.03f),7,0,0,611);(void)hk;}
+  F hk=(p.x-BB+.22f)+(BH*.5f-.22f-y)*-1.f;F bol=.018f*sinf(p.x*3.f)+.10f*powf(max(0.f,(p.x-BB+.30f)+(y-BH*.5f+.30f)),2)*1.6f;mn(a,smax(max(fabsf(p.x)-BB+.015f,fabsf(y)-BH*.5f+.03f),fabsf(p.z-.034f-bol)-.010f,.004f)*.8f,33,p.x/BB,y/(BH*.5f),610);mn(a,doos(p,{0,BH*.5f,0},{BB+.055f,BH*.5f+.04f,.022f},.03f),51,0,0,611);(void)hk;}
  else{ // tekstballon, uitgesneden uit papier, op een standaard
-  V b{p.x,y-.03f,0};F d2=len(V{max(fabsf(b.x)-BB+.26f,0.f),max(fabsf(b.y)-BH*.5f+.28f,0.f),0})-.23f;F st=max(max((p.x+.44f)-.30f*(y+BH*.5f+.10f)-.10f,-(p.x+.56f)-.02f*(y)),-(y+BH*.5f+.07f));st=max(st,y+.30f);d2=smin(d2,st,.03f);mn(a,smax(d2,fabsf(p.z)-.022f,.008f),33,p.x/BB,y/(BH*.5f),620);}
+  V b{p.x,y-.03f,0};F d2=len(V{max(fabsf(b.x)-BB+.26f,0.f),max(fabsf(b.y)-BH*.5f+.28f,0.f),0})-.23f;F st=max(max((p.x+.44f)-.30f*(y+BH*.5f+.10f)-.10f,-(p.x+.56f)-.02f*(y)),-(y+BH*.5f+.07f));st=max(st,y+.30f);d2=smin(d2,st,.03f);mn(a,smax(d2,fabsf(p.z)-.022f,.008f),33,p.x/BB,y/(BH*.5f),620);mn(a,smax(d2-.052f,fabsf(p.z+.03f)-.018f,.008f),52,0,0,621);}
  (void)rand;}
 // ---- Lezen: leeszaal met hoge vensters tussen boekenkasten
 static inline F boog(F u,F y,F b,F voet,F top){F c=top-b;return y<c?max(fabsf(u)-b,voet-y):sqrtf(u*u+(y-c)*(y-c))-b;}
@@ -66,7 +67,7 @@ static void lezen(R&a,V q,int zaad){
   F y=p.y-.05f;int k=klem(floorf(y/.248f),0,3);F yy=y-k*.248f;F in=max(max(fabsf(p.x)-bh+.030f,fabsf(yy-.126f)-.110f),-(p.z+HD-.022f));mn(a,max(D,-in),7,p.x,p.y,70+j);if(in<.02f)mn(a,max(D,p.z+HD-.030f),9,0,0,80+j);R b;boekenrij(b,{p.x,yy-.016f,p.z},bh-.034f,.205f,-HD+.205f,40+j*4+k);if(b.d<a.d){b.d*=.75f;a=b;}
   mn(a,doos(p,{0,1.075f,-HD+.13f},{bh+.035f,.022f,.145f},.008f),7,0,0,90+j);}
  kastklaar:;
- if(bay>=-2){V p=q-V{bay*TUSSEN,0,0};F B=doos(p,{0,.13f,-HD+.12f},{.86f,.13f,.13f},.01f);mn(a,B,7,p.x,p.y,100+bay);mn(a,doos(p,{0,.268f,-HD+.125f},{.88f,.013f,.145f},.006f),7,0,0,110+bay);if(B<.5f){mn(a,doos(p,{0,.295f,-HD+.13f},{.50f,.022f,.105f},.02f),36,0,0,120+bay);uint32_t h=hs(bay,zaad,1);F s=h&1?1:-1;stapel(a,p-V{s*.68f,.281f,-HD+.13f},2+(h>>3)%3,bay+10,.13f);if((bay+4)%2)lamp(a,p-V{-s*.70f,.281f,-HD+.12f});else stapel(a,p-V{-s*.70f,.281f,-HD+.13f},2,bay+20,.12f);}}
+ if(bay>=-2){V p=q-V{bay*TUSSEN,0,0};F B=doos(p,{0,.13f,-HD+.12f},{.86f,.13f,.13f},.01f);mn(a,B,7,p.x,p.y,100+bay);mn(a,doos(p,{0,.268f,-HD+.125f},{.88f,.013f,.145f},.006f),7,0,0,110+bay);if(B<.5f){mn(a,doos(p,{0,.295f,-HD+.13f},{.50f,.022f,.105f},.02f),36,0,0,120+bay);F s=hs(bay,zaad,1)&1?1:-1;if((bay+4)%2)lamp(a,p-V{-s*.70f,.281f,-HD+.12f});else globe(a,p-V{s*.70f,.281f,-HD+.13f},.092f);}}
  if(q.x<-6.35f){V p=q-V{-7.15f,0,-HD+.12f};F y=p.y-.05f;int k=klem(floorf(y/.248f),0,3);F yy=y-k*.248f;F D=doos(p,{0,.53f,0},{.80f,.53f,.12f},.008f);F in=max(max(fabsf(p.x)-.77f,fabsf(yy-.126f)-.110f),-(p.z+.098f));mn(a,max(D,-in),7,0,0,130);if(in<.02f)mn(a,max(D,p.z+.09f),9,0,0,131);R b;boekenrij(b,{p.x,yy-.016f,p.z},.76f,.205f,.085f,140+k);if(b.d<a.d){b.d*=.75f;a=b;}}
  // loper op de vloer, waar de denkers voor staan
  mn(a,doos(q,{.03f,.004f,.62f},{5.86f,.010f,.34f},.006f),27,q.x-.03f,q.z-.62f,27);
@@ -78,11 +79,9 @@ static void schrijven(R&a,V q){
  for(int k=-1;k<2;k++){F c=k*.86f,b=k?.205f:.49f,o=k?.60f+.05f*h1(bay,k,1):.415f;F sch=.045f*(h1(bay,k,2)-.5f);V p=dZ(q-V{bay*TUSSEN+c,yl-.01f,-HD+.075f},sch);F golf=.016f*sinf(p.x*7+bay*2+k)*klem(-p.y*2,0,1)+.03f*powf(klem((-p.y-(yl-o)+.10f)*6,0,1),2);F H_=yl-o;mn(a,smax(max(fabsf(p.x)-b,fabsf(p.y+H_*.5f)-H_*.5f),fabsf(p.z-golf)-.005f,.003f)*.8f,21,p.x/b,-p.y/H_,210+(bay+3)*4+k);
   for(F s:{-1.f,1.f})mn(a,doos(p,{s*b*.72f,-.005f,.0f},{.011f,.030f,.013f},.004f),7,0,0,250);}
  F D=doos(q,{.03f,.325f,-HD+.17f},{6.12f,.018f,.175f},.008f);mn(a,D,7,q.x,q.z,260);mn(a,doos(q,{.03f,.262f,-HD+.13f},{6.05f,.045f,.125f},.004f),8,q.x,q.y,261);{F s=fabsf(fmodf(q.x+TUSSEN*10+.605f,1.21f)-.605f);mn(a,max(max(s-.026f,q.y-.23f),fabsf(q.z+HD-.27f)-.028f)*.9f,7,0,0,262);mn(a,max(max(s-.026f,q.y-.23f),fabsf(q.z+HD-.05f)-.028f)*.9f,8,0,0,263);}
- if(q.y<.95f&&q.z<-.55f){V p=q-V{bay*TUSSEN,.343f,-HD+.16f};uint32_t h=hs(bay,5,1);mn(a,doos(dY(p-V{.0f,.004f,.03f},.06f),{0,0,0},{.27f,.004f,.10f}),21,.2f+p.x,.5f+p.z,270);veer(a,p-V{.63f,0,.01f},.92f);stapel(a,p-V{-.62f,0,.0f},2+h%2,bay+30,.14f);}
+ if(q.y<.95f&&q.z<-.55f){V p=q-V{bay*TUSSEN,.343f,-HD+.16f};mn(a,doos(dY(p-V{.0f,.004f,.03f},.06f),{0,0,0},{.27f,.004f,.10f}),21,.2f+p.x,.5f+p.z,270);veer(a,p-V{.63f,0,.01f},.92f);if((bay+4)%2){V w=dY(p-V{-.62f,.036f,.01f},.12f);mn(a,kap(w,{-.15f,0,0},{.15f,0,0},.034f,.034f),21,0,0,274);mn(a,max(sqrtf(w.y*w.y+w.z*w.z)-.038f,fabsf(w.x)-.016f),38,0,0,275);}else kaars(a,p-V{-.62f,0,0});}
  {int j=klem(roundf((q.x+1.21f)/TUSSEN),-2,3);V p=q-V{j*TUSSEN-1.21f,.343f,-HD+.16f};if(len(p)<1.f){if((j+4)%3==0)kaars(a,p-V{.05f,0,0});else if((j+4)%3==1){mn(a,doos(p,{0,.05f,0},{.12f,.05f,.085f},.01f),21,0,0,280);mn(a,doos(p,{0,.052f,.0f},{.028f,.054f,.090f},.006f),38,0,0,281);}else veer(a,p-V{-.03f,0,.02f},1.05f);}}
- if(q.x<-6.2f){V p=q-V{-7.55f,0,-.72f};mn(a,doos(p,{0,.36f,0},{.34f,.022f,.24f},.01f),7,0,0,290);for(F s:{-1.f,1.f})for(F t:{-1.f,1.f})mn(a,kap(p,{s*.28f,0,t*.18f},{s*.28f,.35f,t*.18f},.020f,.020f),7,0,0,291);veer(a,p-V{.02f,.382f,.02f},1.75f);stapel(a,p-V{-.20f,.382f,.05f},3,51,.12f);}
- // losse vellen op de vloer
- for(int i=0;i<6;i++){F x=-5.3f+2.05f*i+.5f*(h1(i,4,1)-.5f),z=.52f+.36f*(h1(i,4,2)-.3f);V p=dY(q-V{x,.004f,z},1.1f*(h1(i,4,3)-.5f));mn(a,doos(p,{0,0,0},{.21f,.004f,.145f}),21,p.x/.21f,.5f+p.z/.29f,300+i);}
+ if(q.x<-6.2f){V p=q-V{-7.55f,0,-.72f};mn(a,doos(p,{0,.36f,0},{.34f,.022f,.24f},.01f),7,0,0,290);for(F s:{-1.f,1.f})for(F t:{-1.f,1.f})mn(a,kap(p,{s*.28f,0,t*.18f},{s*.28f,.35f,t*.18f},.020f,.020f),7,0,0,291);veer(a,p-V{.02f,.382f,.02f},1.75f);}
 }
 // ---- Spreken: zuilengang met treden, uitkijkend op een tuin
 static void spreken(R&a,V q){
@@ -112,11 +111,12 @@ static void toren(R&a,V w){V q=w-TOREN;F r=sqrtf(q.x*q.x+q.z*q.z);F grens=doos(w
  {F t=klem(q.y/.16f,0,1);mn(a,max((r-mix(1.72f,1.62f,t))*.95f,q.y-.16f),48,th,r,480);mn(a,max(r-1.45f,q.y-.24f),48,th,r,481);}
  const int N=14;F bt=6.2832f/N;int k=roundf(th/bt);F u=(th-k*bt)*1.28f;F ab=boog(u,q.y,.185f,.52f,1.52f);bool poort=abs(k)<=0;if(poort)ab=9;F muur=max((r-1.28f)*.95f,q.y-1.90f);mn(a,max(muur,-max(ab,1.17f-r)),40,u,q.y,400);
  if(!poort&&r<1.40f&&r>1.0f){mn(a,max(max(fabsf(ab-.010f)-.024f,r-1.305f),q.y-1.9f),32,0,0,403);F yy=q.y-.56f;int pl=klem(floorf(yy/.235f),0,3);R b;F y2=yy-pl*.235f;boekenrij(b,{u,y2-.012f,r-1.28f},.165f,.195f,-.035f,300+(k+20)*5+pl);if(ab<.02f){if(b.d<a.d){b.d*=.7f;a=b;}mn(a,max(max(ab,fabsf(y2-.226f)-.010f),r-1.245f),7,0,0,404);mn(a,max(ab,r-1.175f),9,0,0,405);}}
- {F v=fabsf(fabsf(u)-bt*1.28f*.5f);mn(a,max(max(v-.038f,r-1.318f),q.y-1.9f),22,0,0,406);}
- mn(a,max((r-1.40f)*.95f,fabsf(q.y-1.95f)-.065f),32,0,0,410);mn(a,max(r-1.345f,fabsf(q.y-1.845f)-.022f),42,0,0,411);mn(a,max(r-1.32f,fabsf(q.y-.40f)-.020f),32,0,0,412);
+ F weg=(q.z>0&&q.y<1.30f)?.52f-fabsf(q.x):-9.f; // niet door de poort
+ {F v=fabsf(fabsf(u)-bt*1.28f*.5f);mn(a,max(max(max(v-.038f,r-1.318f),q.y-1.9f),weg),22,0,0,406);}
+ mn(a,max((r-1.40f)*.95f,fabsf(q.y-1.95f)-.065f),32,0,0,410);mn(a,max(r-1.335f,fabsf(q.y-1.775f)-.030f),42,0,0,411);mn(a,max(max(r-1.32f,fabsf(q.y-.40f)-.020f),weg),32,0,0,412);
  {V d{q.x/1.24f,(q.y-2.0f)/(1.24f*.72f),q.z/1.24f};F l=len(d);F rib=.012f*powf(fabsf(cosf(th*7)),14);mn(a,max((l-1-rib)*.86f,2.0f-q.y),41,th,(q.y-2.0f)/.893f,415);}
  mn(a,max(r-.28f,fabsf(q.y-3.0f)-.17f),32,0,0,416);{F t=fabsf(fmodf(th+6.2832f+.3f,.785f)-.39f);mn(a,max(max(t*.28f-.050f,r-.292f),fabsf(q.y-2.99f)-.085f),43,0,0,417);}
- mn(a,max((r-mix(.36f,.0f,klem((q.y-3.16f)/.36f,0,1)))*.7f,3.16f-q.y),42,0,0,418);mn(a,len(q-V{0,3.55f,0})-.045f,26,0,0,419);
+ mn(a,max((r-mix(.36f,.0f,klem((q.y-3.16f)/.36f,0,1)))*.7f,max(3.16f-q.y,q.y-3.54f)),42,0,0,418);mn(a,len(q-V{0,3.55f,0})-.045f,26,0,0,419);
  {V p=q-V{0,0,1.22f};F g=boog(p.x,p.y,.50f,.0f,1.26f),g2=boog(p.x,p.y,.375f,.0f,1.10f);mn(a,max(max(g,-g2),p.z-.085f),32,p.x,p.y,420);mn(a,max(g2-.01f,p.z-.070f),43,p.x,p.y,421);F st=fabsf(fmodf(atan2f(p.x,p.y-.76f)+3.14f+.11f,.224f)-.112f);(void)st;}
  {V p=dX(q-V{0,.2f,1.62f},-.3f);p=dX(q-V{0,.2f,1.62f},-.3f);mn(a,doos(p,{0,0,0},{.41f,.025f,.375f},.008f),47,p.x,p.z,470);}
 }
@@ -148,7 +148,7 @@ static void schets(R&a,V q){const string&k=LOS;
  else if(k=="s24"){for(F s:{-1.f,1.f}){V p=dZ(q-V{s*.36f,.62f+.10f*s,-.12f*s},s*.18f);F e=max(ell(p,{0,0,0},{.33f,.45f,.26f}),-p.z-.02f);for(F t:{-1.f,1.f})e=smax(e,-ell(p,{t*.13f,.10f,.2f},{.080f,.042f,.20f}),.02f);F my=(s>0?-.24f+.9f*p.x*p.x:-.16f-1.1f*p.x*p.x);e=smax(e,-ell(p,{0,my,.18f},{.155f,.050f,.20f}),.02f);mn(a,e*.8f,s>0?32:14,0,0,s>0?1:2);mn(a,kap(p,{0,.08f,.24f},{0,-.06f,.29f},.028f,.044f),s>0?32:14,0,0,s>0?1:2);}}
  mn(a,9,0);}
 static R veld(V w){R a;
- if(!LOS.empty()){if(LOS[0]=='s'){schets(a,w*(1/.84f)-V{0,.0f,0});a.d*=.84f;}else vorm3(a,w);return a;}
+ if(!LOS.empty()){if(LOS[0]=='s'){schets(a,w*(1/.84f)-V{0,.0f,0});a.d*=.84f;}else if(LOS[0]=='n')naambord(a,w,LOS[4]-'0');else vorm3(a,w);return a;}
  // treden
  F xd=max(LI-w.x,w.x-RE);
  if(w.x<7.5f)for(int r=0;r<3;r++){V q=w-V{0,rijY(r),rijZ(r)};F bx=doos(q,{(LI+RE)/2,SOORT==3?.45f:.55f,0},{(RE-LI)/2,SOORT==3?.74f:.62f,HD+.62f});if(bx>a.d)continue;
@@ -156,8 +156,8 @@ static R veld(V w){R a;
   if(SOORT==1)mn(a,max(max(xd,max(q.y,-q.y-.10f)),max(q.z-HD,-q.z-HD)),1+r,q.x,q.z,1+r);
   if(bx>.35f){mn(a,bx,SOORT==1?1+r:4+r);continue;}
   if(SOORT!=3)mn(a,doos(q,{(LI+RE)/2,.005f,HD+.01f},{(RE-LI)/2,.035f,.03f},.01f),32,0,0,30+r);
-  R b;if(SOORT==1){if(r==0)lezen(b,q,1);else if(r==1)schrijven(b,q);else spreken(b,q);naambord(b,q,r);}
-  else{if(SOORT==3)kleed(b,q,r);else papierblad(b,q,r);naambord(b,q,r);}
+  R b;if(SOORT==1){if(r==0)lezen(b,q,1);else if(r==1)schrijven(b,q);else spreken(b,q);}
+  else{if(SOORT==3)kleed(b,q,r);else papierblad(b,q,r);}
   if(q.y>1.15f&&r>0)b.d=max(b.d,q.y-1.15f);if(xd>-.001f)b.d=max(b.d,xd);if(b.d<a.d)a=b;}
  // muur achter de bovenste rij, plint vooraan, zijwanden
  {F y=w.y-rijY(0),z=w.z-rijZ(0)+HD;if(SOORT==2)mn(a,doos(w,{(LI+RE)/2,rijY(0)+1.15f,rijZ(0)-HD},{(RE-LI)/2,.035f,.04f},.01f),32,0,0,33);}

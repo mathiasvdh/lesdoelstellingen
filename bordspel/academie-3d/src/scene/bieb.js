@@ -94,8 +94,6 @@ export class Bieb {
     this.toren.traverse(zet); zet(this.bak);
   }
 
-  verversAlles() { for (const c of this.kaartMat.keys()) this.ververs(c); }
-
   // Materialen van een steen met zijde t boven; de andere zijden zijn sier.
   materialen(t, i) {
     const rest = [0, 1, 2, 3, 4, 5].filter((x) => x !== t);

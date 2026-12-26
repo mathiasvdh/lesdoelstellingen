@@ -43,5 +43,4 @@ def los(b, f, naam):
     elif naam == 'blad':
         for yy in np.arange(-.54, .60, .135): d.teken(M * streep(y - yy, .005, .010) * (np.abs(x) < .93) * .17, RGB(90,104,130))
         d.teken(M * streep(x + .80, .005, .010) * .26, RGB(150,82,74))
-    d.lijnen(.85, zwak=(21, 22), zwakker=.8); al = np.clip((G((d.id > 0).astype(np.float32), .9) - .5) * 1.8 + .5, 0, 1); return np.dstack([np.clip(d.img, 0, 1), al])
-def bewaar(im, pad): cv2.imwrite(pad, (np.clip(im[..., [2, 1, 0, 3]] * 255 + .5, 0, 255)).astype(np.uint8))
+    d.lijnen(.85, zwak=(21, 22), zwakker=.8); return dekking(d)

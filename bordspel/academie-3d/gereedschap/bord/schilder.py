@@ -72,5 +72,7 @@ class Doek:
         dx, dy = (wolk(s.H, s.W, maat * s.f, 41, 2) - .5) * 2 * uit * s.f, (wolk(s.H, s.W, maat * s.f, 42, 2) - .5) * 2 * uit * s.f; yy, xx = np.mgrid[0:s.H, 0:s.W].astype(np.float32); s.img = cv2.remap(s.img, xx + dx, yy + dy, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
     def uit(s, pad): cv2.imwrite(pad, np.clip(s.img[..., ::-1] * 255 + .5, 0, 255).astype(np.uint8))
 
+def dekking(d): "kleur en dekking: buiten de vorm is het doorzichtig"; return np.dstack([np.clip(d.img, 0, 1), np.clip((G((d.id > 0).astype(np.float32), .9) - .5) * 1.8 + .5, 0, 1)])
+def bewaar(im, pad): cv2.imwrite(pad, (np.clip(im[..., [2, 1, 0, 3]] * 255 + .5, 0, 255)).astype(np.uint8))
 streep = lambda v, br, zacht: np.clip((br - np.abs(v)) / zacht + .5, 0, 1)
 def tegel(a, stap): "afstand tot de dichtste grens tussen vakjes, en het nummer van het vakje"; i = np.floor(a / stap); r = a - i * stap; return np.minimum(r, stap - r), i

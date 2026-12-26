@@ -23,7 +23,7 @@ import { eindzin, isAlleen, standVan, telUitslag } from './spel/alleen.js';
 import { winnaars } from './engine/motor.js';
 import { AVATARS, denkervenster, doelvenster, doorgeven, einde, gids, hoofdmenu, instellingen, logboek, nieuwspel, over, regels, venster } from './ui/vensters.js';
 import { laadStijl } from './scene/borden.js';
-import { STANDAARDBORD } from './scene/bordstijlen.js';
+import { BORDNAAM, STANDAARDBORD } from './scene/bordstijlen.js';
 import { $, $$, bewaard, el, ico, leeg, opSite } from './ui/basis.js';
 
 const BASIS = maakAcademie();
@@ -57,11 +57,10 @@ class App {
     let doek = $('#wereld');
     if (this.wereld) { this.scherm.weg(); this.wereld.loopt = false; this.wereld.maler.dispose(); const n = doek.cloneNode(); doek.replaceWith(n); doek = n; }
     this.beeldkwaliteit = this.I.kwaliteit;
-    this.wereld = new Wereld(doek, { R, kwaliteit: this.I.kwaliteit, beeld: (c, k, x, y, b, h) => tekenPortret(c, k, x, y, b, h, () => this.wereld.ververs(k)) });
+    this.wereld = new Wereld(doek, { R, kwaliteit: this.I.kwaliteit, stijl: this.stijl, beeld: (c, k, x, y, b, h) => tekenPortret(c, k, x, y, b, h, () => this.wereld.ververs(k)) });
     this.scherm = new Scherm(this.lagen, { R, wereld: this.wereld, doe: this.doen() });
     this.regie = new Regie({ R, wereld: this.wereld, scherm: this.scherm, geluid: this.geluid, bijDoel: (e, z) => doelvenster(R, z, e.ronde, this.T.spelers, this.regie.wie, { uitslag: true }) });
-    this.wereld.begin();
-    if (this.stijl) this.wereld.zetStijl(this.stijl);
+    this.wereld.namen(this.inMenu); this.wereld.begin();
   }
 
   // Toont een ander bord, ook tijdens een spel. Geeft false als de tekening niet opgehaald kon worden.
@@ -69,9 +68,10 @@ class App {
     const keer = this.bordkeer = (this.bordkeer ?? 0) + 1;
     let stijl;
     try { stijl = await laadStijl(nr); } catch { return false; }
-    if (keer === this.bordkeer) { this.stijl = stijl; this.wereld.zetStijl(stijl); }
+    if (keer === this.bordkeer) this.zetBord(stijl);
     return true;
   }
+  zetBord(stijl) { this.stijl = stijl; this.wereld.zetStijl(stijl); this.scherm.plaats(); }
 
   // Wat de knoppen op het scherm doen.
   doen() {
@@ -130,7 +130,7 @@ class App {
     this.inMenu = true;
     document.body.classList.add('in-menu');
     if (this.beeldkwaliteit !== this.I.kwaliteit) { this.maakWereld(); this.pasIn(); }
-    this.toonbord();
+    this.toonbord(); this.wereld.namen(true);
     const oud = this.lopend();
     const tekst = oud ? `${RONDENAAM[oud.s.ronde]}, ${oud.spelers.map((x) => x.naam).join(', ')}` : null;
     $('.start')?.remove();
@@ -175,7 +175,7 @@ class App {
 
   // --- een spel ---
   verlaatMenu() {
-    this.inMenu = false;
+    this.inMenu = false; this.wereld.namen(false);
     document.body.classList.remove('in-menu');
     $('.start')?.remove();
     if (this.beeldkwaliteit !== this.I.kwaliteit) { this.maakWereld(); this.pasIn(); }
@@ -545,11 +545,13 @@ async function start() {
   if (opSite()) document.head.append(...[['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icoon-180.png'], ['icon', 'icoon-192.png']].map(([rel, href]) => el('link', { rel, href })));
   plaatsSprite();
   document.body.append(el('div', { id: 'vensters' }), el('div.draai', {}, ico('draai'), el('p', {}, 'Draai je toestel een kwartslag. De Academie past het best op een breed scherm.')));
-  // Het bord dat de speler koos. Met ?bord=1, 2 of 3 in het adres toon je er een zonder de keuze te bewaren. Duurt het ophalen
-  // te lang, dan begint het spel met effen kleuren en komt het bord wat later.
+  // Het bord dat de speler koos. Met ?bord=1, 2 of 3 in het adres toon je er een zonder de keuze te bewaren. Lukt het ophalen niet,
+  // of duurt het te lang, dan begint het spel met het standaardbord, dat in de app zelf zit.
   const vraag = new URLSearchParams(location.search);
-  const bord = laadStijl(vraag.has('bord') ? Number(vraag.get('bord')) : bewaard.lees('instellingen', {}).bord ?? STANDAARDBORD).catch(() => null);
-  const [stijl] = await Promise.all([Promise.race([bord, new Promise((ja) => { setTimeout(ja, 4000); })]), laadBeelden(), ...['700 40px Vollkorn', '700 20px "Atkinson Hyperlegible Next"', '400 20px "Atkinson Hyperlegible Next"'].map((f) => document.fonts.load(f, 'aŽë'))]);
+  const wens = Number(vraag.get('bord') ?? bewaard.lees('instellingen', {}).bord ?? STANDAARDBORD);
+  const standaard = () => laadStijl(STANDAARDBORD).catch(() => null);
+  const bord = BORDNAAM[wens] ? laadStijl(wens).catch(standaard) : standaard();
+  const [stijl] = await Promise.all([Promise.race([bord, new Promise((ja) => { setTimeout(ja, 4000); }).then(standaard)]), laadBeelden(), ...['700 40px Vollkorn', '700 20px "Atkinson Hyperlegible Next"', '400 20px "Atkinson Hyperlegible Next"'].map((f) => document.fonts.load(f, 'aŽë'))]);
   let app;
   try { app = new App(stijl); } catch (e) {
     leeg($('#lagen')).append(el('div.geen3d', {}, ico('stop'), el('h1', {}, 'Het 3D-beeld start niet'), el('p', {}, 'Dit spel heeft WebGL nodig. Zet hardwareversnelling aan in je browser, of probeer Chrome, Edge of Firefox.')));
@@ -557,7 +559,7 @@ async function start() {
   }
   app.menu();
   window.academie = app;
-  if (!stijl) bord.then((x) => { if (x && !app.stijl && !app.bordkeer) { app.stijl = x; app.wereld.zetStijl(x); } });
+  bord.then((x) => { if (x !== app.stijl && !app.bordkeer) app.zetBord(x); });
   const code = vraag.get('spel');
   if (code) app.online(code);
   // Op claude.ai herlaadt de pagina als er een nieuwe versie van de app is. Een lopend spel gaat dan verder waar het was.
