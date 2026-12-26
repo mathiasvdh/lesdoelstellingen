@@ -3,10 +3,10 @@
 // met de spelgegevens, het idee van de denker en onderaan de kracht.
 import { BOEKKOST, bonusPunten, telBonus, telDoel } from '../engine/motor.js';
 import { IDEETEKEN, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, krachtDelen, krachtPicto, krachtTekst, platteTekst } from '../data/tekst.js';
-import { korteNaam } from '../data/namen.js';
+import { korteNaam, leefjaren, stad } from '../data/namen.js';
 import { portret } from './portret.js';
 import { prent } from './beelden.js';
-import { el, ico, leefjaren, munt, rijk } from './basis.js';
+import { el, ico, munt, rijk } from './basis.js';
 
 // Een zin na een dubbelepunt begint met een kleine letter, tenzij er een naam vooraan staat.
 const klein = (z) => (/^(God|Afrika)\b/.test(z) ? z : z.charAt(0).toLowerCase() + z.slice(1));
@@ -73,8 +73,6 @@ export const telt = (R, b, c) => !!(R.bonussen[b].past && R.bonussen[b].past[c])
 const rijkeuze = (k) => el('span.rijen', { role: 'img', 'aria-label': `kan in ${lijst(k.rijen.map((r) => RIJNAAM[r]))}` }, k.rijen.map((r) => el(`span.rij.r${r}${k.rijen.length === 1 ? '.met' : ''}`, {}, ico(`r${r}`), k.rijen.length === 1 ? el('span', {}, RIJNAAM[r]) : null)));
 // Een kort citaat staat groter dan een lang.
 const citaatmaat = (t) => (t.length <= 24 ? '.kort' : t.length <= 46 ? '' : '.lang');
-// Op de kaart staat enkel de stad. De volledige plaats staat in de Denkersgids.
-const stad = (plaats) => plaats.replace(/\s*\([^)]*\)/g, '').replace(/,.*$/, '');
 
 // Grote kaart om te lezen. slot: toestand op het bord ({e,b,g}) als de denker al aangesteld is.
 // werken: de levenswerken van de speler, om te tonen voor welk ervan deze denker meetelt.

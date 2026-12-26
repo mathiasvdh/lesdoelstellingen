@@ -20,3 +20,15 @@ export function kortUit(naam) {
 }
 // Heeft de kaart een eigen korte naam (zie teksten.js), dan geldt die.
 export const korteNaam = (k) => k.kort || kortUit(k.naam);
+
+// Jaren zoals op de kaart: "(1533-1592)", "(ca. 469-399 v.Chr.)", "(ca. 4 v.Chr.-65 n.Chr.)" en "(°1942)" voor wie nog
+// leeft of van wie het sterfjaar onbekend is.
+export function leefjaren(k) {
+  const voor = k.ca === 'ca' ? 'ca. ' : ''; const geboren = Math.abs(k.geboren); const oud = k.geboren < 0;
+  if (k.overleden === null) return `(°${geboren}${oud ? ' v.Chr.' : ''})`;
+  const overleden = Math.abs(k.overleden);
+  if (oud && k.overleden > 0) return `(${voor}${geboren} v.Chr.-${overleden} n.Chr.)`;
+  return `(${voor}${geboren}-${overleden}${oud ? ' v.Chr.' : ''})`;
+}
+// Op de kaart staat enkel de stad, zonder land. De volledige geboorteplaats staat in het venster bij de kaart.
+export const stad = (plaats) => plaats.replace(/\s*\([^)]*\)/g, '').replace(/,.*$/, '');

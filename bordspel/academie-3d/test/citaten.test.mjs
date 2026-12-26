@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { leefjaren, stad } from '../src/data/namen.js';
 import { maakAcademie } from '../src/data/set.js';
 
 const CITATEN = JSON.parse(readFileSync(new URL('../src/data/citaten.json', import.meta.url), 'utf8'));
@@ -22,4 +23,8 @@ test('elke denker heeft een citaat, een vraag, een aanloop en een bron', () => {
 test('een citaat telt minder dan 15 woorden en de tekens « en » staan er niet in', () => {
   for (const x of CITATEN) { assert.ok(x.citaat.split(/\s+/).length < 15, x.naam); assert.doesNotMatch(x.citaat, /[«»]/); }
   assert.deepEqual([...new Set(CITATEN.map((x) => x.soort))].sort(), ['letterlijk', 'naar de denker (vrij of ingekort)', 'over de denker', 'toegeschreven']);
+});
+
+test('jaren en stad op de kaart zijn die uit het gegevensbestand', () => {
+  for (const x of CITATEN) { const k = kaart.get(x.nr); assert.equal(leefjaren(k), x.jaren); assert.equal(stad(k.plaats), x.plaats); }
 });
