@@ -104,7 +104,8 @@ ${stappen([
     `Klik op ${knop('Samen aan dit scherm')} en vul de namen in.`,
     `Klik op ${knop('Start')}. Je speelt om beurten op dezelfde computer.`,
     'Voor elke beurt vraagt het spel om het scherm door te geven. Zo zie je elkaars kaarten niet.',
-  ])}</div>
+  ])}
+${tip('Jouw bord', `Bij ${knop('Instellingen')} kies je uit vier borden. De regels blijven dezelfde.`)}</div>
 </div></section>
 
 <section class="blad"><h2>2. Je startpakket kiezen</h2>
@@ -122,7 +123,7 @@ ${tip('Strategie', 'Meer kaarten: meer keuze, maar minder ideeën om ze te betal
 </section>
 
 <section><h2>3. Wat staat er op het scherm?</h2>
-${beeld('scherm', 'Het spel tijdens een beurt, met genummerde onderdelen. De legende onder het beeld legt elk nummer uit.', [[1, 'ronde', 'o', 0, 2.9], [2, 'doelen', 'lo', 6, 2.9], [3, 'spelers', 'lo', 6, 2.9], [4, 'rij0', 'lb', 0.6, 1], [4, 'rij1', 'lb', 0.6, 1], [4, 'rij2', 'lb', 0.6, 1], [5, 'bieb', 'lb', 0.6, 5], [6, 'open', 'lb', 0.3, -0.6], [7, 'ideeen', 'lb', 0.4, -0.2], [8, 'hand', 'lb', 5.8, 4], [9, 'werken', 'lb', 0.2, 0], [10, 'vraagteken', 'o', 0, 2.9]])}
+${beeld('scherm', 'Het spel tijdens een beurt, met genummerde onderdelen. De legende onder het beeld legt elk nummer uit.', [[1, 'ronde', 'o', 0, 2.9], [2, 'doelen', 'lo', 6, 2.9], [3, 'spelers', 'lo', 6, 2.9], [4, 'rij0', 'lb', -1.4, -0.4], [4, 'rij1', 'lb', -1.4, -0.4], [4, 'rij2', 'lb', -1.4, -0.4], [5, 'bieb', 'lb', 0.6, 5], [6, 'open', 'lb', 0.3, -0.6], [7, 'ideeen', 'lb', 0.4, -0.2], [8, 'hand', 'lb', 5.8, 4], [9, 'werken', 'lb', 0.2, 0], [10, 'vraagteken', 'o', 0, 2.9]])}
 ${legende([
     ['Ronde en beurten.', 'Elk vol blokje is een beurt die je nog hebt.'],
     ['Vier denkrichtingen.', 'De doelen van de vier rondes.'],

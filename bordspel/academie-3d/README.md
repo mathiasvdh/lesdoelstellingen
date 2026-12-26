@@ -42,11 +42,11 @@ Verander je spelwaarden, dan kloppen de metingen in `sim/uitslagen/` niet meer. 
 
 ## Het bord
 
-Bij Instellingen kiest elke speler een bord: Effen, Drie plekken, Schetsboek of Stof en papier. Welk bord iemand ziet die niets koos, staat bij `STANDAARDBORD` in `src/scene/bordstijlen.js`. Daar staan ook de rijkleuren en hoe een lege plaats eruitziet. Met `?bord=1`, `?bord=2` of `?bord=3` achter het adres toon je een bord zonder de keuze te bewaren.
+Bij Instellingen kiest elke speler een bord: Drie plekken, Schetsboek, Stof en papier of Effen. Welk bord iemand ziet die niets koos, staat bij `STANDAARDBORD` in `src/scene/bordstijlen.js`. Daar staat ook hoe een lege plaats eruitziet. Met `?bord=0`, `1`, `2` of `3` achter het adres toon je een bord zonder de keuze te bewaren. De beelden en de uitleg staan in `../voorstellen-bord/`.
 
-De geschilderde borden zitten in `../app/bord/` en worden pas opgehaald als iemand ze kiest. Je maakt ze opnieuw met `python3 gereedschap/bord/maak.py werkmap` (vraagt `g++` en Python 3 met `numpy`, `scipy`, `opencv-python` en `Pillow`, en voor de achtergronden Playwright). De vormen staan in `motor.cpp`, de kleuren en patronen in `plekken.py`, `schets.py` en `kleden.py`, de verf in `schilder.py`. De schermbeelden in `../voorstellen-bord/` maak je met `node gereedschap/bord/beelden.cjs`.
+De geschilderde borden zitten in `../app/bord/`. `npm run build` zet het standaardbord in de app zelf. De andere worden pas opgehaald als iemand ze kiest. Met `npm run build -- --met-borden --uit proef.html` krijg je een los bestand waar alle borden in zitten.
 
-Met `npm run build -- --met-borden --uit proef.html` krijg je een los bestand waar alle borden in zitten.
+Je maakt de tekeningen opnieuw met `python3 gereedschap/bord/maak.py werkmap` (vraagt `g++` en Python 3 met `numpy`, `scipy`, `opencv-python` en `Pillow`, en voor de achtergronden Playwright). De vormen staan in `motor.cpp`, de kleuren en patronen in `plekken.py`, `schets.py`, `kleden.py` en `achtergrond.py`, de verf in `schilder.py`. De schermbeelden en de kleine beelden bij Instellingen maak je daarna met `node gereedschap/bord/beelden.cjs`. Veranderde er een klein beeld, voeg het dan toe met `python3 gereedschap/beelden.py` en bouw opnieuw.
 
 ## Handleiding
 
