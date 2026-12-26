@@ -117,6 +117,34 @@ export function regels(naar = null) {
   return v;
 }
 
+// --- Venster bij een kaart ---
+// De tekst naast de grote kaart, hier en in de Denkersgids: de uitleg, waarom de denker deze kracht heeft, waar het citaat
+// vandaan komt en de volledige geboorteplaats. naar(c): toon een leermeester of leerling.
+function denkertekst(R, c, naar) {
+  const k = R.kaarten[c];
+  const meester = k.meester ? R.kaarten.findIndex((x) => x.id === k.meester) : -1;
+  const leerling = R.kaarten.map((x, i) => (x.meester === k.id ? i : -1)).filter((i) => i >= 0);
+  const link = (i) => el('button.link', { type: 'button', onclick: () => naar(i) }, korteNaam(R.kaarten[i]));
+  const regel = (kop, ...tekst) => [el('dt', {}, kop), el('dd', {}, tekst)];
+  return el('div.gids-tekst', {},
+    el('p', {}, k.uitleg),
+    k.waarom ? el('div', {}, el('h4', {}, 'Waarom deze kracht?'), el('p', {}, k.waarom)) : null,
+    el('dl', {}, regel('Citaat uit', k.bron), regel('Soort citaat', k.soort), k.plaats ? regel('Geboren in', k.plaats) : null,
+      k.kenmerk.length ? regel('Kenmerken', k.kenmerk.map((x) => KENMERK[x]).join('; ')) : null,
+      k.stroming ? regel('Stroming', k.stroming) : null, k.werk ? regel('Werk', k.werk, k.werkjaar ? ` (${k.werkjaar})` : '') : null,
+      meester >= 0 ? regel('Leerling van', link(meester)) : null,
+      leerling.length ? regel('Leerlingen', leerling.flatMap((i, j) => (j ? [', ', link(i)] : [link(i)]))) : null),
+    kanVoorlezen() ? el('button.knop', { type: 'button', onclick: () => leesVoor(leestekst(k)) }, ico('geluid'), 'Lees voor') : null);
+}
+// Opent bij een klik op een kaart in het spel. slot: toestand op het bord, werken: de levenswerken van de speler.
+export function denkervenster(R, c, { slot = null, werken = [] } = {}) {
+  const detail = el('div.gids-detail');
+  const v = venster('Over deze denker', detail, { klas: 'denkervenster', breed: true });
+  const toon = (i) => { leeg(detail).append(grotekaart(R, i, { slot: i === c ? slot : null, werken }), denkertekst(R, i, toon)); pasKaart($('.gk', detail)); $('.venster-in', v.dialoog).scrollTop = 0; };
+  toon(c);
+  return v;
+}
+
 // --- Denkersgids ---
 const zoekvorm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 export function gids(R, eerst = null) {
@@ -127,16 +155,7 @@ export function gids(R, eerst = null) {
   const orde = R.kaarten.map((_, i) => i).sort((a, b) => R.kaarten[a].geboren - R.kaarten[b].geboren);
   const toon = (c) => {
     gekozen = c;
-    const k = R.kaarten[c];
-    const meester = k.meester ? R.kaarten.findIndex((x) => x.id === k.meester) : -1;
-    const leerling = R.kaarten.map((x, i) => (x.meester === k.id ? i : -1)).filter((i) => i >= 0);
-    const naar = (i) => el('button.link', { type: 'button', onclick: () => { toon(i); $(`[data-c="${i}"]`, lijst)?.scrollIntoView({ block: 'nearest' }); } }, korteNaam(R.kaarten[i]));
-    leeg(detail).append(grotekaart(R, c), el('div.gids-tekst', {},
-      el('p', {}, k.uitleg),
-      el('dl', {}, k.bron ? [el('dt', {}, 'Citaat uit'), el('dd', {}, k.bron)] : null, k.plaats ? [el('dt', {}, 'Geboren in'), el('dd', {}, k.plaats)] : null, k.kenmerk.length ? [el('dt', {}, 'Kenmerken'), el('dd', {}, k.kenmerk.map((x) => KENMERK[x]).join('; '))] : null, k.stroming ? [el('dt', {}, 'Stroming'), el('dd', {}, k.stroming)] : null, k.werk ? [el('dt', {}, 'Werk'), el('dd', {}, k.werk, k.werkjaar ? ` (${k.werkjaar})` : '')] : null,
-        meester >= 0 ? [el('dt', {}, 'Leerling van'), el('dd', {}, naar(meester))] : null,
-        leerling.length ? [el('dt', {}, 'Leerlingen'), el('dd', {}, leerling.flatMap((i, j) => (j ? [', ', naar(i)] : [naar(i)])))] : null),
-      kanVoorlezen() ? el('button.knop', { type: 'button', onclick: () => leesVoor(leestekst(k)) }, ico('geluid'), 'Lees voor') : null));
+    leeg(detail).append(grotekaart(R, c), denkertekst(R, c, (i) => { toon(i); $(`[data-c="${i}"]`, lijst)?.scrollIntoView({ block: 'nearest' }); }));
     pasKaart($('.gk', detail));
     for (const e of $$('[role=option]', lijst)) e.setAttribute('aria-selected', +e.dataset.c === c);
   };

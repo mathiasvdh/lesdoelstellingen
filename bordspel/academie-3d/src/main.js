@@ -21,7 +21,7 @@ import { onlinevenster, wachtenOp, wachtkamer } from './ui/lobby.js';
 import { alleenvenster } from './ui/alleenvenster.js';
 import { eindzin, isAlleen, standVan, telUitslag } from './spel/alleen.js';
 import { winnaars } from './engine/motor.js';
-import { AVATARS, doelvenster, doorgeven, einde, gids, hoofdmenu, instellingen, logboek, nieuwspel, over, regels, venster } from './ui/vensters.js';
+import { AVATARS, denkervenster, doelvenster, doorgeven, einde, gids, hoofdmenu, instellingen, logboek, nieuwspel, over, regels, venster } from './ui/vensters.js';
 import { $, $$, bewaard, el, ico, leeg, opSite } from './ui/basis.js';
 
 const BASIS = maakAcademie();
@@ -69,6 +69,7 @@ class App {
       doel: (r) => doelvenster(R, this.regie.z, r, this.T.spelers, this.regie.wie),
       bekijk: (p) => this.bekijk(p),
       geluid: (n) => this.geluid.speel(n),
+      denker: (c, slot = null) => denkervenster(R, c, { slot, werken: this.scherm.werken() }),
     };
   }
 

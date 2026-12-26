@@ -1,7 +1,7 @@
 // De startkeuze: samen vijf kaarten en ideeën houden, en een levenswerk kiezen.
 import { IDEENAAM, RONDENAAM } from '../data/tekst.js';
 import { grotekaart, levenswerk } from './kaart.js';
-import { venster } from './vensters.js';
+import { denkervenster, venster } from './vensters.js';
 import { prent } from './beelden.js';
 import { el, ico, munt, rijk } from './basis.js';
 
@@ -16,6 +16,8 @@ export function opzetvenster(R, opzet, { naam, doelen, alleen, rond = false }) {
     b.addEventListener('click', () => { kaarten.has(c) ? kaarten.delete(c) : kaarten.add(c); teken(); });
     return b;
   });
+  // De knop op de tekening toont de volledige kaart met de uitleg.
+  const kaartvak = kaartknop.map((b, i) => el('div.kies-vak', {}, b, el('button.knop.rondje.meer', { type: 'button', title: 'Lees meer', 'aria-label': `Lees meer over ${R.kaarten[opzet.kaarten[i]].naam}`, onclick: () => denkervenster(R, opzet.kaarten[i], { werken: opzet.bonus }) }, ico('zoek'))));
   const ideeknop = idee.map((_, t) => {
     const b = el('button.kies-idee', { type: 'button', 'aria-pressed': 'true', 'aria-label': `${IDEENAAM[t]} houden` }, munt(t, { stil: true }), IDEENAAM[t]);
     b.addEventListener('click', () => { idee[t] = 1 - idee[t]; teken(); });
@@ -29,7 +31,7 @@ export function opzetvenster(R, opzet, { naam, doelen, alleen, rond = false }) {
   });
   const inhoud = el('div.opzet', {},
     el('div.opzet-doelen', {}, el('b', {}, 'De denkrichtingen van dit spel'), doelen.map((d, r) => el('span.opzet-doel', {}, prent(`pv:${R.doelen[d].sleutel}`), el('span', {}, el('small', {}, RONDENAAM[r]), rijk(R.doelen[d].tekst))))),
-    el('div.opzet-kaarten', { role: 'group', 'aria-label': 'Denkers' }, kaartknop),
+    el('div.opzet-kaarten', { role: 'group', 'aria-label': 'Denkers' }, kaartvak),
     el('div.opzet-onder', {},
       el('div', {}, el('h3', {}, 'Ideeën'), el('div.opzet-idee', { role: 'group', 'aria-label': 'Ideeën' }, ideeknop)),
       el('div', {}, el('h3', {}, 'Kies 1 levenswerk'), el('div.opzet-werk', { role: 'group', 'aria-label': 'Levenswerk' }, werkknop))));

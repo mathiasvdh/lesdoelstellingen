@@ -55,7 +55,8 @@ export class Scherm {
       this.ideeVak = el('div.ideeen', { role: 'group', 'aria-label': 'Jouw ideeën' }),
       this.handVak = el('div.hand', { role: 'group', 'aria-label': 'Jouw hand' }),
       this.werkVak = el('div.werken', { role: 'group', 'aria-label': 'Jouw levenswerk' }));
-    this.grootVak = el('aside.groot', { hidden: true, 'aria-live': 'off', onclick: () => this.verbergGroot() });
+    // Met de vinger blijft de grote kaart staan. Een tik erop opent het venster met de uitleg over de denker.
+    this.grootVak = el('aside.groot', { hidden: true, 'aria-live': 'off', onclick: () => { this.verbergGroot(); if (this.groot) d.denker(this.groot.c, this.groot.slot); } });
     this.meldVak = el('div.melding', { role: 'status', 'aria-live': 'polite' });
     this.vliegVak = el('div.vlieg', { 'aria-hidden': 'true' });
     this.blad = el('div.blad', { hidden: true });
@@ -222,6 +223,7 @@ export class Scherm {
   toonGroot(bij, { c, slot = null, lw = null }, { vast = false, rechts = false } = {}) {
     const v = bij.getBoundingClientRect();
     clearTimeout(this.grootKlok);
+    this.groot = lw === null ? { c, slot } : null;
     this.grootVak.classList.toggle('vast', !!vast);
     this.grootVak.classList.toggle('bijwerk', lw !== null);
     if (lw !== null) { leeg(this.grootVak).append(levenswerk(this.R, lw, { z: this.z, p: this.kijker })); this.grootVak.classList.remove('links'); this.grootVak.hidden = false; return; }
@@ -309,6 +311,7 @@ export class Scherm {
       const plaatsen = vrij.filter((x) => x.c === kaart);
       this.kopTekst(plaatsen.length ? `Waar stel je ${korteNaam(this.R.kaarten[kaart])} aan?` : `${korteNaam(this.R.kaarten[kaart])} kan nu niet`, plaatsen.length ? 'Kies een gemarkeerde plaats op je bord.' : waaromNiet(this.R, this.z.sp[this.kijker], kaart), null);
       this.knop('Andere kaart', () => { this.kies.kaart = null; this.verbergGroot(); this.toonVraag(); }, 'terug');
+      this.knop(`Over ${korteNaam(this.R.kaarten[kaart])}`, () => this.doe.denker(kaart), 'zoek');
     }
     for (const x of v.doelen) {
       if (x.w === 'open') this.openKnop[x.o].classList.add('kan');
@@ -380,7 +383,14 @@ export class Scherm {
       if (K.kaart === null && this.z.sp[this.bord].rijen[r].length === i) { this.klikRij(r); return; }
     }
     const x = this.opBord(r, i);
-    if (x) { this.toonGroot(this.slotKnop[r][i], { c: x.c, slot: x }, { vast: this.vinger }); }
+    if (x) this.leesKaart(this.slotKnop[r][i], x.c, x);
+  }
+
+  // Een klik op een kaart die nu niets te kiezen geeft, opent het venster met de uitleg over de denker. Met de vinger
+  // toont de eerste tik de kaart groot. Een tik op die grote kaart opent dan het venster.
+  leesKaart(e, c, slot = null) {
+    if (this.vinger) { this.toonGroot(e, { c, slot }, { vast: true }); return; }
+    this.verbergGroot(); this.doe.denker(c, slot);
   }
 
   // Met de vinger kan je een kaart niet aanwijzen. De eerste tik toont ze groot, daarna kies je ze met de
@@ -402,15 +412,15 @@ export class Scherm {
     const c = this.z.open[i];
     const x = this.kies && this.kies.v.doelen.find((y) => y.w === 'open' && y.o === i);
     if (this.vinger && c >= 0 && !(x && this.kies.bekeken === c)) { this.bekijk(this.openKnop[i], c, x); return; }
-    if (x) this.antwoord(x.i);
+    if (x) this.antwoord(x.i); else if (c >= 0) this.leesKaart(this.openKnop[i], c);
   }
 
   klikHand(c, e) {
     const K = this.kies;
-    if (!K) { if (this.vinger) this.bekijk(e, c, null); return; }
+    if (!K) { this.leesKaart(e, c); return; }
     const direct = K.v.doelen.find((x) => x.w === 'hand' && x.c === c);
     if (direct) { if (this.vinger && K.bekeken !== c) this.bekijk(e, c, direct); else this.antwoord(direct.i); return; }
-    if (!['hoofd', 'extra'].includes(K.d.k)) { if (this.vinger) this.bekijk(e, c, null); return; }
+    if (!['hoofd', 'extra'].includes(K.d.k)) { this.leesKaart(e, c); return; }
     const mag = K.v.doelen.filter((x) => x.w === 'vrij' && x.c === c);
     K.kaart = K.kaart === c ? null : c;
     this.doe.geluid(mag.length ? 'kaart' : 'nee');
