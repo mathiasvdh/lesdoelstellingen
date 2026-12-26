@@ -34,7 +34,7 @@ function losseRand(c, x, y, b, h, zaad) {
 
 export const BORDNAAM = ['Effen', 'Drie plekken', 'Schetsboek', 'Stof en papier'];
 // Het bord voor wie zelf niets koos: 0, 1, 2 of 3.
-export const STANDAARDBORD = 1;
+export const STANDAARDBORD = 2;
 
 export const BORDSTIJL = {
   1: {
@@ -57,8 +57,9 @@ export const BORDSTIJL = {
     plek(c, b, h, r, i, x) {
       c.fillStyle = '#f3ecdd'; c.fillRect(0, 0, b, h);
       c.fillStyle = PAPIER; losseRand(c, 9, 9, b - 18, h - 18, r * 5 + i); c.fill();
-      const s = this.los.schetsen; const sb = s.width / 5; const sh = s.height / 3; const m = 176;
-      c.globalAlpha = 0.8; c.drawImage(s, i * sb, r * sh, sb, sh, b - m - 10, h - m * (sh / sb) - 14, m, m * (sh / sb)); c.globalAlpha = 1;
+      // Naast een ruilbalk is er enkel plaats voor een smalle schets: die staat dan meer naar rechts.
+      const s = this.los.schetsen; const sb = s.width / 5; const sh = s.height / 3;
+      c.globalAlpha = 0.9; c.drawImage(s, i * sb, r * sh, sb, sh, (i % 2 ? 463 : 424) - 124.5, 190, 249, 164); c.globalAlpha = 1;
       c.strokeStyle = 'rgba(92,78,70,.62)'; c.lineWidth = 3; losseRand(c, 10, 10, b - 20, h - 20, r * 5 + i); c.stroke();
       c.strokeStyle = 'rgba(92,78,70,.26)'; c.lineWidth = 2; losseRand(c, 17, 17, b - 34, h - 34, r * 3 + i + 40); c.stroke();
       tekens(c, b, h, r, x, { inkt: '#3a332e' });

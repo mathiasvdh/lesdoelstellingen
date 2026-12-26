@@ -52,7 +52,7 @@ test('de kleur van een rij blijft op elk bord dezelfde, want ze staat ook op de 
 });
 
 test('het standaardbord zit in de app zelf, de andere borden niet', () => {
-  assert.equal(BORDNAAM[STANDAARDBORD], 'Drie plekken');
+  assert.equal(BORDNAAM[STANDAARDBORD], 'Schetsboek');
   const html = readFileSync(new URL('index.html', app), 'utf8');
   for (const nr of [1, 2, 3]) assert.equal(html.includes(`(window.academieBorden ??= {})[${nr}] = `), nr === STANDAARDBORD, `bord ${nr}`);
   assert.ok(html.includes('(window.academieBorden ??= {}).decor = '));

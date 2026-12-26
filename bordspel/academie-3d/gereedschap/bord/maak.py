@@ -14,12 +14,12 @@ def main(werk, wat):
     for nr in (1, 2, 3):
         if str(nr) in wat: draai(motor, CAM, w(f'{nr}.bin'), nr, *VAK, SCHAAL, env=om)
     for n in VORMEN * ('3' in wat): draai(motor, CAM, w(n + '.bin'), 3, -1.08, -.71, 1.08, .71, 250, n, env=om, stderr=subprocess.DEVNULL)
-    for n in SCHETSEN * ('2' in wat): draai(motor, CAM, w(n + '.bin'), 2, -1.08, -.71, 1.08, .71, 160, n, env=om, stderr=subprocess.DEVNULL)
+    for n in SCHETSEN * ('2' in wat): draai(motor, CAM, w(n + '.bin'), 2, -1.08, -.71, 1.08, .71, 131, n, env=om, stderr=subprocess.DEVNULL)
     for n in NAMEN * ('samen' in wat): draai(motor, CAM, w(n + '.bin'), 1, -1.02, -1.42, 1.02, .12, 170, n, env=om, stderr=subprocess.DEVNULL)
     def een(): plekken.schilder(schilder.lees(w('1.bin')), F).uit(w('1.png')); inpakken.pak(1, w('1.png'), CAM, VAK, 68, {}, doel('stijl-1.js'))
     def twee():
-        schets.schilder(schilder.lees(w('2.bin')), F).uit(w('2.png')); a = np.vstack([np.hstack([schets.schets(schilder.lees(w(f's{r}{i}.bin')), .55) for i in range(5)]) for r in range(3)])
-        cv2.imwrite(w('schetsen.png'), np.dstack([np.full(a.shape, k, np.uint8) for k in (70, 78, 92)] + [(np.clip(a, 0, 1) * 255).astype(np.uint8)])); inpakken.pak(2, w('2.png'), CAM, VAK, 62, {'schetsen': w('schetsen.png')}, doel('stijl-2.js'))
+        schets.schilder(schilder.lees(w('2.bin')), F).uit(w('2.png')); a = np.vstack([np.hstack([schets.schets(schilder.lees(w(f's{r}{i}.bin')), .6, r) for i in range(5)]) for r in range(3)])
+        schilder.bewaar(a, w('schetsen.png')); inpakken.pak(2, w('2.png'), CAM, VAK, 62, {'schetsen': w('schetsen.png')}, doel('stijl-2.js'))
     def drie():
         kleden.schilder(schilder.lees(w('3.bin')), F).uit(w('3.png'))
         for n in VORMEN: schilder.bewaar(kleden.los(schilder.lees(w(n + '.bin')), .8, n), w(n + '.png'))

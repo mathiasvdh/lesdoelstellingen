@@ -6,7 +6,7 @@
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
 const app = path.resolve(process.argv[2] || path.join(__dirname, '../../../app/index.html')); const zaad = +(process.argv[3] || 37); const beurten = +(process.argv[4] || 26);
 const uit = path.resolve(process.argv[5] || path.join(__dirname, '../../../voorstellen-bord')); fs.mkdirSync(uit, { recursive: true });
-const NAAM = ['Effen', 'Drie plekken (standaard)', 'Schetsboek', 'Stof en papier'];
+const NAAM = ['Effen', 'Drie plekken', 'Schetsboek (standaard)', 'Stof en papier'];
 const KLEIN = ['effen', 'drie-plekken', 'schetsboek', 'stof-en-papier'];
 const server = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]); const p = u === '/' ? app : path.join(path.dirname(app), path.normalize(u));
