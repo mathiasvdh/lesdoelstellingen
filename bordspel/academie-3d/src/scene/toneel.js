@@ -345,7 +345,7 @@ export const SFEER = [
   { lucht: ['#93c8dc', '#c8e4e8', '#fbeccb'], zon: '#fff3dc', kracht: 2.2, hemel: '#eaf6f7', grond: '#d8c8a2', vul: 2.2, van: [-6, 11, 9], tafel: '#6ba3ab' },
   { lucht: ['#7787b4', '#aab5d6', '#f0cdb6'], zon: '#e6e6fa', kracht: 1.85, hemel: '#d3dcf0', grond: '#9a8b96', vul: 2.15, van: [6, 11, 7], tafel: '#7185a8' },
   { lucht: ['#aed8ea', '#dff0f3', '#fffaea'], zon: '#fffdf2', kracht: 2.45, hemel: '#eff8fa', grond: '#d8e0bd', vul: 2.15, van: [-3, 13, 8], tafel: '#7fb096' },
-  { lucht: ['#8ebccc', '#f2d6bf', '#fbe6cc'], zon: '#ffe3c2', kracht: 2.1, hemel: '#f8e8dc', grond: '#a69a9c', vul: 2.15, van: [-9, 9, 7], tafel: '#b8867a' },
+  { lucht: ['#8ebccc', '#f2d6bf', '#fbe6cc'], zon: '#ffe3c2', kracht: 2.1, hemel: '#f8e8dc', grond: '#a69a9c', vul: 2.15, van: [-9, 9, 7], tafel: '#3b3e46', ui: '#454954' },
 ];
 
 export class Decor {
