@@ -335,6 +335,7 @@ class App {
 
   // Een zet is teruggenomen: logboek inkorten en overal de vorige stand tonen.
   herstel(x) {
+    this.scherm.meldWeg(); // de melding gaat misschien nog over die zet
     this.regie.log.length = Math.min(this.regie.log.length, x.log);
     this.toonStand(this.mensen.length > 1 ? this.T.dec.p : this.regie.kijker, this.regie.bord);
     if (this.net) { this.stapnr++; for (const z of this.net.zetels) this.stuurStand(z); }

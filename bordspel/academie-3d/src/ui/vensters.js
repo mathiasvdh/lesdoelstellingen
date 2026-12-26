@@ -4,6 +4,7 @@ import { IDEENAAM, IDEETEKEN, KENMERK, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRAD
 import { korteNaam } from '../data/namen.js';
 import { MAKERS } from './iconenlijst.js';
 import { NIVEAUS } from '../spel/computer.js';
+import { wieCiteert } from '../spel/verhaal.js';
 import { eindscore, winnaars } from '../engine/motor.js';
 import { doeltegel, grotekaart, leestekst, levenswerk, pasKaart } from './kaart.js';
 import { BORDNAAM, STANDAARDBORD } from '../scene/bordstijlen.js';
@@ -321,7 +322,7 @@ export function napraten(R, z, p) {
   const paar = kiesPaar(op);
   if (paar) vragen.push(`${paar[0].naam} en ${paar[1].naam} zitten in dezelfde academie. Waarover zouden ze het oneens zijn?`);
   const citaat = z.sp[p].rijen.flat().find((x) => x.g.length);
-  if (citaat) vragen.push(`${R.kaarten[citaat.c].naam} citeert ${R.kaarten[citaat.g[0]].naam}. Wat zou de ene van de andere kunnen leren?`);
+  if (citaat) vragen.push(`${wieCiteert(R.kaarten[citaat.c], R.kaarten[citaat.g[0]]).map((k) => k.naam).join(' citeert ')}. Wat zou de ene van de andere kunnen leren?`);
   if (op.length) { const k = op.reduce((a, b) => (b.uitleg.length > a.uitleg.length ? b : a)); vragen.push(`“${k.begrip}” hoort bij ${k.naam}. Leg het uit met een voorbeeld uit je eigen leven.`); }
   vragen.push('Welke denker op je bord zou je vandaag om raad vragen, en waarover?');
   return el('div.napraten', {}, el('h4', {}, 'Om over na te praten'), el('ol', {}, vragen.map((x) => el('li', {}, x))));

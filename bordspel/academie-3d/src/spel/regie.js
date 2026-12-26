@@ -9,7 +9,7 @@ import { portret, warmPortret } from '../ui/portret.js';
 import { prent } from '../ui/beelden.js';
 
 // Deze gebeurtenissen vertellen niets nieuws voor wie zelf speelt: de speler zag zijn eigen keuze al.
-const STIL_VOOR_MIJ = new Set(['actie', 'stelAan', 'plaats', 'betaal', 'idee', 'ideeWeg', 'boek', 'boekWeg', 'bewaar', 'trek', 'weg', 'bonus', 'herrol', 'citeer', 'verplaats']);
+const STIL_VOOR_MIJ = new Set(['actie', 'stelAan', 'plaats', 'betaal', 'idee', 'ideeWeg', 'boek', 'boekWeg', 'bewaar', 'trek', 'weg', 'bonus', 'herrol', 'verplaats']);
 
 export class Regie {
   constructor({ R, wereld, scherm, geluid, bijDoel }) {
@@ -61,8 +61,12 @@ export class Regie {
 
   stop() { this.nr++; }
 
+  // Laat een bericht zo lang staan dat je het kan lezen. Zonder beweging speelt het spel meteen verder, maar lezen vraagt ook dan
+  // tijd. In een verborgen tabblad leest er niemand.
+  leestijd(ms) { return this.snel === Infinity && !document.hidden ? new Promise((ja) => { setTimeout(ja, Math.max(ms, 1500)); }) : this.w.klok.wacht(ms); }
+
   async een(e) {
-    const { z, w, s, g, R } = this;
+    const { z, w, s, g, R, nr } = this;
     const K = w.klok;
     const mij = e.p === this.kijker;
     const hier = e.p === this.bord;
@@ -140,6 +144,7 @@ export class Regie {
         g.speel('citeer');
         await weg;
         if (hier) await w.bord.toon(z.sp[this.bord].rijen);
+        if (zin) await this.leestijd(1000); // wie citeert wie?
         break;
       }
       case 'trek': {
@@ -176,8 +181,14 @@ export class Regie {
         if (!mij) await K.wacht(500);
         break;
       }
-      case 'toets': pas(); g.speel('kaart'); await s.toonToets(R.kaarten[e.c], e.lukt, zin, K); g.speel(e.lukt ? 'lukt' : 'nee'); break;
-      case 'worp': pas(); g.speel('rol'); s.meld(zin, { p: e.p }); await K.wacht(1100); g.speel(e.lukt ? 'lukt' : 'nee'); await K.wacht(300); break;
+      case 'toets':
+        pas(); g.speel('kaart');
+        s.toonToets(R.kaarten[e.c], e.lukt);
+        await this.leestijd(e.lukt ? 1500 : 2200); // lukt het niet, dan is de zin langer
+        if (nr === this.nr) s.sluitBlad();
+        g.speel(e.lukt ? 'lukt' : 'nee');
+        break;
+      case 'worp': pas(); g.speel('rol'); await this.leestijd(1500); g.speel(e.lukt ? 'lukt' : 'nee'); await K.wacht(300); break;
       case 'schud': pas(); s.meld(zin, { duur: 1800 }); break;
       case 'verdeel': pas(); await K.wacht(500); break;
       case 'doel':

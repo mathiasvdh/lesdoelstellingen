@@ -634,14 +634,10 @@ export class Scherm {
     a.finished.catch(() => {}).then(() => e.remove());
   }
 
-  // De omgedraaide kaart bij Navolging of Kritiek.
-  async toonToets(k, lukt, zin, klok) {
-    if (klok.snelheid === Infinity) return;
+  // De omgedraaide kaart bij Navolging of Kritiek. De melding zegt erbij wie wie navolgt of bekritiseert.
+  toonToets(k, lukt) {
     leeg(this.blad).append(el(`div.toets${lukt ? '.lukt' : '.mis'}`, {}, el(`div.toets-kaart.t${'CEDNX'[k.trad]}`, {}, el('div.beeld', { 'aria-hidden': 'true' }, portret(k)), el('b', {}, korteNaam(k)), el('span', {}, jaartal(k.maat))), el('span.toets-uit', {}, ico(lukt ? 'ja' : 'nee'), lukt ? 'Gelukt' : 'Niet gelukt')));
     this.blad.hidden = false;
-    this.meld(zin, {});
-    await klok.wacht(1500);
-    this.sluitBlad();
   }
 
   midden(e) { const v = e.getBoundingClientRect(); return [v.left + v.width / 2, v.top + v.height / 2]; }

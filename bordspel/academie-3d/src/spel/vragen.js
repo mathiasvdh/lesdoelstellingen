@@ -155,7 +155,7 @@ export function beschrijf(R, z, d) {
     case 'citeer':
       V.kop = 'Kies een kaart om te citeren';
       V.uitleg = `Schuif een kaart uit je hand onder ${op(d.r, d.i)}. Een geciteerde kaart is 1 punt waard.`;
-      uitHand((c) => `Citeer ${kaart(c)}`);
+      uitHand((c) => `Kies ${kaart(c)}`); // wie van de twee citeert, zegt het bericht: zie verhaal.js
       niet('Niet citeren');
       break;
     case 'kostBoek':
