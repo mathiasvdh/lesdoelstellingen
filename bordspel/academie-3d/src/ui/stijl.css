@@ -172,12 +172,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .plekken .rijbord.kan:hover { background: var(--rk); filter: brightness(1.18); }
 .merk { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 8.6rem; padding: .3rem .6rem .36rem; border-radius: .4rem; background: var(--kan); font-weight: 700; font-size: .95rem; line-height: 1.15; box-shadow: var(--schaduw); }
 
-/* Voorstellen voor een nieuw bord, enkel met ?bord= in het adres */
-.bordkeuze { position: fixed; left: .5rem; bottom: 6.85rem; z-index: 15; display: flex; align-items: center; gap: .15rem; padding: .2rem .25rem .2rem .55rem; border-radius: 2rem; background: rgba(251, 250, 245, .94); box-shadow: 0 0 0 .1rem var(--inkt); font-size: .86rem; font-weight: 700; }
-.bordkeuze button { min-width: 1.9rem; height: 1.9rem; border: 0; border-radius: 1rem; background: none; color: inherit; font: inherit; cursor: pointer; }
-.bordkeuze button[aria-pressed=true] { background: var(--inkt); color: #fff; }
-.in-menu .bordkeuze { bottom: .6rem; left: auto; right: .6rem; }
-@media (max-height: 480px) { .bordkeuze { bottom: 5.7rem; } }
+/* Rijblokken op een geschilderd bord: de naam staat op het bord zelf, op een boek, een vel of een tekstballon */
 :root[data-bord] .plekken .rijbord { background: none; color: var(--inkt); box-shadow: none; align-items: center; padding: 0; border-radius: .5rem; }
 :root[data-bord] .rb-naam { font-size: 1.05rem; gap: .32rem; }
 :root[data-bord] .rb-op { font-size: 1.08rem; }
@@ -645,6 +640,11 @@ input[type=range] { width: 16rem; accent-color: var(--inkt); }
 .keuzekaart input:checked + .keuze-in { box-shadow: 0 0 0 .26rem var(--kan), 0 0 0 .4rem var(--inkt); }
 .keuzekaart input:focus-visible + .keuze-in { outline: .2rem solid var(--inkt); outline-offset: .55rem; }
 .keuzekaart b { font-size: 1.12rem; }
+.kaartkeuze.borden { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; padding: .3rem; }
+.borden .keuze-in { padding: .4rem .4rem .5rem; justify-items: center; text-align: center; }
+.borden .keuzekaart b { font-size: .98rem; line-height: 1.15; }
+.borden .prent { aspect-ratio: 240 / 116; object-fit: cover; margin-bottom: .1rem; }
+@media (max-width: 560px) { .kaartkeuze.borden { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .keuzekaart b i { font-style: normal; font-weight: 400; color: var(--zacht); margin-left: .5rem; font-size: .95rem; }
 .keuzekaart small { color: var(--zacht); font-size: .86rem; line-height: 1.3; }
 .keuzekaart .prent { width: 100%; aspect-ratio: 2 / 1; border-radius: .35rem; margin-bottom: .25rem; }

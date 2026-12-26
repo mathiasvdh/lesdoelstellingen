@@ -11,7 +11,7 @@ hier = os.path.dirname(os.path.abspath(__file__))
 bron = os.path.join(hier, '../../prenten')
 app = os.path.join(hier, '../../app')
 lijst = json.load(open(os.path.join(bron, 'prenten.json'), encoding='utf-8'))
-MAAT = {'levenswerken': 300, 'denkrichtingen': 300, 'dieren': 160}
+MAAT = {'levenswerken': 300, 'denkrichtingen': 300, 'dieren': 160, 'bord': 260}
 
 
 def klein(bestand, breed, kwaliteit, map_=bron):

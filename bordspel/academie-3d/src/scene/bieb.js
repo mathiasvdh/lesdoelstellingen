@@ -87,8 +87,8 @@ export class Bieb {
     this.bak = bm;
   }
 
-  // De toren en de bak: zoals ze zijn, of geschilderd zoals in een voorstel voor een nieuw bord.
-  zetVoorstel(v) {
+  // De toren en de bak: zoals ze zijn, of geschilderd zoals het gekozen bord.
+  zetStijl(v) {
     const verf = v && prentMateriaal(v);
     const zet = (m) => { if (!m.isMesh) return; m.userData.eigen ??= m.material; m.material = verf || m.userData.eigen; };
     this.toren.traverse(zet); zet(this.bak);

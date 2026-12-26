@@ -1,4 +1,4 @@
-# Voorstel 2, Schetsboek: het bord is een gevouwen blad papier met potloodlijnen. Enkel de denkers, de ideeën en de boeken hebben kleur.
+# Bord 2, Schetsboek: het bord is een gevouwen blad papier met potloodlijnen. Enkel de denkers, de ideeën en de boeken hebben kleur.
 from schilder import *
 POT = RGB(92,78,70); WAS = [RGB(226,220,208), RGB(190,182,170), RGB(140,130,120)]
 def potlood(d, m, kracht=.5, kleur=POT): # lijn met wisselende druk

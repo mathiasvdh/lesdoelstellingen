@@ -70,12 +70,12 @@ export class Bord {
       }
       this.plek.push(rij);
     }
-    this.zetVoorstel(null);
+    this.zetStijl(null);
   }
 
-  // De lege plaatsen: zoals ze zijn, of zoals in een voorstel voor een nieuw bord.
-  zetVoorstel(v) {
-    this.voorstel = v;
+  // De lege plaatsen: effen, of zoals het gekozen bord ze tekent.
+  zetStijl(v) {
+    this.stijl = v;
     const verf = v && !v.dicht ? prentMateriaal(v) : null;
     for (const { r, i, leeg } of this.plek.flat()) {
       for (const m of leeg.children.slice()) { m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); leeg.remove(m); }

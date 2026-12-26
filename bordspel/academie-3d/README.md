@@ -40,13 +40,13 @@ Pas je iets aan in `src/`, draai dan `npm test`, `npm run build`, `npm run docum
 
 Verander je spelwaarden, dan kloppen de metingen in `sim/uitslagen/` niet meer. Draai dan `npm run meten` en daarna `npm run documenten`. Verander je de spelmotor, meet dan ook Wingspan opnieuw: `npm run meten -- wingspan`.
 
-## Voorstellen voor een nieuw bord
+## Het bord
 
-Zet `?bord=1`, `?bord=2` of `?bord=3` achter het adres om een voorstel te zien. Er staat dan ook een schakelaar in beeld om tijdens het spel te wisselen. Zonder `?bord` toont het spel het huidige bord en haalt het niets extra op. De beelden en de uitleg staan in `../voorstellen-bord/`.
+Bij Instellingen kiest elke speler een bord: Effen, Drie plekken, Schetsboek of Stof en papier. Welk bord iemand ziet die niets koos, staat bij `STANDAARDBORD` in `src/scene/bordstijlen.js`. Daar staan ook de rijkleuren en hoe een lege plaats eruitziet. Met `?bord=1`, `?bord=2` of `?bord=3` achter het adres toon je een bord zonder de keuze te bewaren.
 
-De tekeningen zitten in `../app/bord/`. Je maakt ze opnieuw met `python3 gereedschap/bord/maak.py werkmap` (vraagt `g++` en Python 3 met `numpy`, `scipy`, `opencv-python` en `Pillow`, en voor de decors Playwright). De vormen staan in `motor.cpp`, de kleuren en patronen in `plekken.py`, `schets.py` en `kleden.py`, de verf in `schilder.py`. Hoe een lege plaats eruitziet, staat in `src/scene/voorstellen.js`. De schermbeelden maak je met `node gereedschap/bord/beelden.cjs`.
+De geschilderde borden zitten in `../app/bord/` en worden pas opgehaald als iemand ze kiest. Je maakt ze opnieuw met `python3 gereedschap/bord/maak.py werkmap` (vraagt `g++` en Python 3 met `numpy`, `scipy`, `opencv-python` en `Pillow`, en voor de achtergronden Playwright). De vormen staan in `motor.cpp`, de kleuren en patronen in `plekken.py`, `schets.py` en `kleden.py`, de verf in `schilder.py`. De schermbeelden in `../voorstellen-bord/` maak je met `node gereedschap/bord/beelden.cjs`.
 
-Met `npm run build -- --met-borden --uit proef.html` krijg je een los bestand waar de voorstellen in zitten.
+Met `npm run build -- --met-borden --uit proef.html` krijg je een los bestand waar alle borden in zitten.
 
 ## Handleiding
 
@@ -60,7 +60,7 @@ De schermbeelden in de handleiding maak je met `node gereedschap/handleiding/bee
 | `src/data` | denkers, krachten, doelen en spelregels |
 | `src/bots` | de computerspelers |
 | `src/spel` | een partij: beurten, wat een speler mag zien, alleen spelen |
-| `src/scene` | de 3D-tafel, met de voorstellen voor een nieuw bord |
+| `src/scene` | de 3D-tafel en de borden |
 | `src/ui` | kaarten, knoppen en vensters |
 | `src/net` | samen online spelen |
 | `src/audio` | geluid en voorlezen |

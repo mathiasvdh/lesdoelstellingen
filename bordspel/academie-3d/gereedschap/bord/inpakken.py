@@ -1,4 +1,4 @@
-# Zet een geschilderd bord klaar voor het spel: app/bord/voorstel-N.js, met de tekening en de camera waaruit ze geschilderd is.
+# Zet een geschilderd bord klaar voor het spel: app/bord/stijl-N.js, met de tekening en de camera waaruit ze geschilderd is.
 #   python3 inpakken.py nr tekening.png camera.json x0 y0 x1 y1 kwaliteit [naam=bestand.png ...]
 import sys, json, io, os, base64
 import numpy as np
@@ -7,7 +7,7 @@ def web(pad, q): b = io.BytesIO(); Image.open(pad).save(b, 'webp', quality=q, me
 def pak(nr, prent, camera, vak, q, los, uit):
     url = lambda x: 'data:image/webp;base64,' + base64.b64encode(x).decode(); p = web(prent, q); l = {k: web(v, 82) for k, v in los.items()}
     d = {'kijk': kijkmatrix(camera, vak), 'prent': url(p), 'los': {k: url(v) for k, v in l.items()}}; os.makedirs(os.path.dirname(uit), exist_ok=True)
-    open(uit, 'w').write(f'(window.academieBorden ??= {{}})[{nr}] = {json.dumps(d, separators=(",", ":"))};\n'); print(f'voorstel {nr}: tekening {len(p) / 1024:.0f} kB, losse stukken {sum(map(len, l.values())) / 1024:.0f} kB, bestand {os.path.getsize(uit) / 1024:.0f} kB')
+    open(uit, 'w').write(f'(window.academieBorden ??= {{}})[{nr}] = {json.dumps(d, separators=(",", ":"))};\n'); print(f'bord {nr}: tekening {len(p) / 1024:.0f} kB, losse stukken {sum(map(len, l.values())) / 1024:.0f} kB, bestand {os.path.getsize(uit) / 1024:.0f} kB')
 def kijkmatrix(camera, vak):
     "van de wereld naar de tekening: de camera van het spel, bijgesneden tot het vak dat geschilderd is"
     c = json.load(open(camera)); x0, y0, x1, y1 = vak; P = np.array(c['proj']).reshape(4, 4).T; V = np.array(c['inv']).reshape(4, 4).T; b, h = c['b'], c['h']

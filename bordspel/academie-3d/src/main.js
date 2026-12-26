@@ -22,16 +22,18 @@ import { alleenvenster } from './ui/alleenvenster.js';
 import { eindzin, isAlleen, standVan, telUitslag } from './spel/alleen.js';
 import { winnaars } from './engine/motor.js';
 import { AVATARS, denkervenster, doelvenster, doorgeven, einde, gids, hoofdmenu, instellingen, logboek, nieuwspel, over, regels, venster } from './ui/vensters.js';
-import { laadVoorstel, VOORSTEL } from './scene/borden.js';
+import { laadStijl } from './scene/borden.js';
+import { STANDAARDBORD } from './scene/bordstijlen.js';
 import { $, $$, bewaard, el, ico, leeg, opSite } from './ui/basis.js';
 
 const BASIS = maakAcademie();
 const R = metTeksten(BASIS);
 const TEMPO = { rustig: 0.65, gewoon: 1, vlot: 1.9, meteen: Infinity };
-const STANDAARD = { tempo: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'meteen' : 'gewoon', geluid: 0.6, tekst: 1, kwaliteit: 'midden', volg: true, bevestig: true };
+const STANDAARD = { tempo: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'meteen' : 'gewoon', geluid: 0.6, tekst: 1, kwaliteit: 'midden', volg: true, bevestig: true, bord: null };
 
 class App {
-  constructor() {
+  constructor(stijl = null) {
+    this.stijl = stijl; // het geschilderde bord, of null voor effen kleuren
     this.I = { ...STANDAARD, ...bewaard.lees('instellingen', {}) };
     this.geluid = new Geluid(this.I.geluid);
     this.sein = 0; // verhoogt telkens als een lopend spel stopt
@@ -59,14 +61,16 @@ class App {
     this.scherm = new Scherm(this.lagen, { R, wereld: this.wereld, doe: this.doen() });
     this.regie = new Regie({ R, wereld: this.wereld, scherm: this.scherm, geluid: this.geluid, bijDoel: (e, z) => doelvenster(R, z, e.ronde, this.T.spelers, this.regie.wie, { uitslag: true }) });
     this.wereld.begin();
-    if (this.voorstel) this.wereld.zetVoorstel(this.voorstel);
+    if (this.stijl) this.wereld.zetStijl(this.stijl);
   }
 
-  // Een voorstel voor een nieuw bord tonen (1, 2 of 3), of het huidige bord (0). Kan ook tijdens een spel.
-  async toonVoorstel(nr) {
-    this.voorstel = await laadVoorstel(nr);
-    this.wereld.zetVoorstel(this.voorstel);
-    for (const b of $$('.bordkeuze button')) b.setAttribute('aria-pressed', +b.dataset.nr === (this.voorstel?.nr ?? 0));
+  // Toont een ander bord, ook tijdens een spel. Geeft false als de tekening niet opgehaald kon worden.
+  async kiesBord(nr) {
+    const keer = this.bordkeer = (this.bordkeer ?? 0) + 1;
+    let stijl;
+    try { stijl = await laadStijl(nr); } catch { return false; }
+    if (keer === this.bordkeer) { this.stijl = stijl; this.wereld.zetStijl(stijl); }
+    return true;
   }
 
   // Wat de knoppen op het scherm doen.
@@ -97,7 +101,13 @@ class App {
   }
 
   async instellen() {
-    const x = await instellingen(this.I, (k, v) => { this.I[k] = v; bewaard.zet('instellingen', this.I); this.pasIn(); if (k === 'geluid') { this.geluid.wek(); this.geluid.speel('idee', 2); } }, { inSpel: !this.inMenu, uit: this.regie.z?.fase === 'einde', online: this.net ? { code: this.net.code, maker: true } : this.gast ? { code: this.gast.code } : null });
+    const wijzig = async (k, v) => {
+      if (k === 'bord' && !await this.kiesBord(v)) return false;
+      this.I[k] = v; bewaard.zet('instellingen', this.I); this.pasIn();
+      if (k === 'geluid') { this.geluid.wek(); this.geluid.speel('idee', 2); }
+      return true;
+    };
+    const x = await instellingen({ ...this.I, bord: this.stijl?.nr ?? 0 }, wijzig, { inSpel: !this.inMenu, uit: this.regie.z?.fase === 'einde', online: this.net ? { code: this.net.code, maker: true } : this.gast ? { code: this.gast.code } : null });
     if (x === 'menu') this.menu();
     if (x === 'regels') regels();
   }
@@ -535,22 +545,21 @@ async function start() {
   if (opSite()) document.head.append(...[['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icoon-180.png'], ['icon', 'icoon-192.png']].map(([rel, href]) => el('link', { rel, href })));
   plaatsSprite();
   document.body.append(el('div', { id: 'vensters' }), el('div.draai', {}, ico('draai'), el('p', {}, 'Draai je toestel een kwartslag. De Academie past het best op een breed scherm.')));
-  await Promise.all([laadBeelden(), ...['700 40px Vollkorn', '700 20px "Atkinson Hyperlegible Next"', '400 20px "Atkinson Hyperlegible Next"'].map((f) => document.fonts.load(f, 'aŽë'))]);
+  // Het bord dat de speler koos. Met ?bord=1, 2 of 3 in het adres toon je er een zonder de keuze te bewaren. Duurt het ophalen
+  // te lang, dan begint het spel met effen kleuren en komt het bord wat later.
+  const vraag = new URLSearchParams(location.search);
+  const bord = laadStijl(vraag.has('bord') ? Number(vraag.get('bord')) : bewaard.lees('instellingen', {}).bord ?? STANDAARDBORD).catch(() => null);
+  const [stijl] = await Promise.all([Promise.race([bord, new Promise((ja) => { setTimeout(ja, 4000); })]), laadBeelden(), ...['700 40px Vollkorn', '700 20px "Atkinson Hyperlegible Next"', '400 20px "Atkinson Hyperlegible Next"'].map((f) => document.fonts.load(f, 'aŽë'))]);
   let app;
-  try { app = new App(); } catch (e) {
+  try { app = new App(stijl); } catch (e) {
     leeg($('#lagen')).append(el('div.geen3d', {}, ico('stop'), el('h1', {}, 'Het 3D-beeld start niet'), el('p', {}, 'Dit spel heeft WebGL nodig. Zet hardwareversnelling aan in je browser, of probeer Chrome, Edge of Firefox.')));
     throw e;
   }
   app.menu();
   window.academie = app;
-  const vraag = new URLSearchParams(location.search);
+  if (!stijl) bord.then((x) => { if (x && !app.stijl && !app.bordkeer) { app.stijl = x; app.wereld.zetStijl(x); } });
   const code = vraag.get('spel');
   if (code) app.online(code);
-  // Met ?bord=1, 2 of 3 in het adres kan je de voorstellen voor een nieuw bord bekijken en ertussen wisselen.
-  if (vraag.has('bord') || window.academieBorden) {
-    if (!vraag.has('stil')) document.body.append(el('div.bordkeuze', { role: 'group', 'aria-label': 'Bord' }, el('span', { 'aria-hidden': 'true' }, 'Bord'), [0, ...Object.keys(VOORSTEL)].map((n) => el('button', { type: 'button', 'data-nr': n, 'aria-pressed': +n === 0, title: VOORSTEL[n]?.naam ?? 'Het huidige bord', onclick: () => app.toonVoorstel(+n) }, +n ? n : 'nu'))));
-    await app.toonVoorstel(+vraag.get('bord') || 0);
-  }
   // Op claude.ai herlaadt de pagina als er een nieuwe versie van de app is. Een lopend spel gaat dan verder waar het was.
   const hot = window.claude?.hot;
   hot?.snapshot?.(() => (app.T?.s?.fase === 'spel' && !app.inMenu && !app.gast ? { spel: bewaard.lees('spel') } : {}));

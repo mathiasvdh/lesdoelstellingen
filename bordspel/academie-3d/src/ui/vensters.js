@@ -6,6 +6,7 @@ import { MAKERS } from './iconenlijst.js';
 import { NIVEAUS } from '../spel/computer.js';
 import { eindscore, winnaars } from '../engine/motor.js';
 import { doeltegel, grotekaart, leestekst, levenswerk, pasKaart } from './kaart.js';
+import { BORDNAAM } from '../scene/bordstijlen.js';
 import { portret } from './portret.js';
 import { dier, prent } from './beelden.js';
 import { kanVoorlezen, leesVoor, zwijg } from '../audio/stem.js';
@@ -200,8 +201,18 @@ export function instellingen(I, wijzig, { inSpel = false, uit = false, online = 
   const tip = opSite() && !alsApp && matchMedia('(pointer: coarse)').matches;
   const keuze = (naam, sleutel, opties, uitleg = null) => el('fieldset', {}, el('legend', {}, naam), el('div.keuzes', {}, opties.map(([x, tekst]) => el('label', {}, el('input', { type: 'radio', name: sleutel, checked: I[sleutel] === x, onchange: () => wijzig(sleutel, x) }), el('span', {}, tekst)))), uitleg ? el('p', {}, uitleg) : null);
   const vink = (naam, sleutel, uitleg) => el('label.vink', {}, el('input', { type: 'checkbox', checked: I[sleutel], onchange: (e) => wijzig(sleutel, e.target.checked) }), el('span', {}, el('b', {}, naam), el('small', {}, uitleg)));
+  const bordzin = 'Je ziet het nieuwe bord meteen. Je keuze geldt enkel op dit toestel.';
+  const bordnieuws = el('p', { role: 'status' }, bordzin);
+  let bordnu = I.bord;
+  const kiesBord = async (nr) => {
+    const lukt = await wijzig('bord', nr);
+    if (lukt) bordnu = nr; else { const e = $(`[name=bord][value="${bordnu}"]`, borden); if (e) e.checked = true; }
+    bordnieuws.textContent = lukt ? bordzin : `${BORDNAAM[nr]} kon niet opgehaald worden. Ben je online? Probeer het straks opnieuw.`;
+  };
+  const borden = el('fieldset', {}, el('legend', {}, 'Bord'), el('div.kaartkeuze.borden', {}, BORDNAAM.map((naam, nr) => el('label.keuzekaart', {}, el('input', { type: 'radio', name: 'bord', value: nr, checked: I.bord === nr, onchange: () => kiesBord(nr) }), el('span.keuze-in', {}, prent(`bord:${nr}`), el('b', {}, naam))))), bordnieuws);
   return venster('Instellingen', [
     online ? el('div.codekaart.klein', {}, el('span', {}, 'Code van dit spel'), el('b', { 'aria-label': online.code.split('').join(' ') }, online.code), el('small', {}, 'Viel iemand weg? Met deze code komt die weer binnen.')) : null,
+    borden,
     keuze('Tempo', 'tempo', [['rustig', 'Rustig'], ['gewoon', 'Gewoon'], ['vlot', 'Vlot'], ['meteen', 'Zonder beweging']]),
     el('fieldset', {}, el('legend', {}, 'Geluid'), el('input', { type: 'range', min: 0, max: 1, step: 0.05, value: I.geluid, 'aria-label': 'Geluidssterkte', oninput: (e) => wijzig('geluid', +e.target.value) })),
     keuze('Tekst op de kaarten', 'tekst', [[1, 'Gewoon'], [1.15, 'Groter'], [1.3, 'Grootst']]),

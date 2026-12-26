@@ -1,27 +1,27 @@
-// Voorstellen voor een nieuw bord. Je ziet ze met ?bord=1, ?bord=2 of ?bord=3 in het adres. Zonder dat verandert er niets
-// en wordt er ook niets extra opgehaald. Elk voorstel is een tekening van het hele bord in waterverf, gemaakt met
-// gereedschap/bord. Ze wordt vanuit de vaste camera op de treden, het plein en de Bibliotheek gelegd. De vormen en de
-// maten blijven dus dezelfde: enkel wat erop geschilderd staat, is anders.
+// Hoe het bord eruitziet. Elke speler kiest dat zelf bij Instellingen. Bord 0 heeft effen kleuren en zit in het spel. De andere
+// zijn waterverf van het hele bord, gemaakt met gereedschap/bord, en worden pas opgehaald als iemand ze kiest. De tekening wordt
+// vanuit de vaste camera op de treden, het plein en de Bibliotheek gelegd. De vormen en de maten zijn dus voor elk bord
+// dezelfde: enkel wat erop geschilderd staat, is anders.
 import * as THREE from 'three';
-import { VOORSTEL } from './voorstellen.js';
+import { BORDSTIJL } from './bordstijlen.js';
 
-export { VOORSTEL };
+export { BORDSTIJL };
 
-// Een klein script werkt zowel op de website als in een bestand op je computer.
-async function haal(naam, bestand) {
-  if (!window.academieBorden?.[naam]) {
-    await new Promise((ja, nee) => {
-      const s = document.createElement('script');
-      s.src = `bord/${bestand}.js`; s.onload = ja; s.onerror = () => nee(new Error(`${bestand} is niet gevonden`));
-      document.head.append(s);
-    });
-  }
-  return window.academieBorden[naam];
+// Een klein script werkt zowel op de website als in een bestand op je computer. Lukt het niet, dan kan je het later opnieuw proberen.
+const onderweg = {};
+function haal(naam, bestand) {
+  if (window.academieBorden?.[naam]) return Promise.resolve(window.academieBorden[naam]);
+  onderweg[naam] ??= new Promise((ja, nee) => {
+    const s = document.createElement('script');
+    s.src = `bord/${bestand}.js`; s.onload = () => ja(window.academieBorden[naam]); s.onerror = () => { s.remove(); delete onderweg[naam]; nee(new Error(`${bestand} is niet gevonden`)); };
+    document.head.append(s);
+  });
+  return onderweg[naam];
 }
 const lees = async (bron) => { const i = new Image(); i.src = bron; await i.decode(); return i; };
 function textuur(beeld) { const t = new THREE.Texture(beeld); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; }
 
-// De decors van de vier rondes, overschilderd in waterverf. Elk voorstel gebruikt dezelfde.
+// De decors van de vier rondes, overschilderd in waterverf. Elk geschilderd bord gebruikt dezelfde.
 let decor = null;
 async function laadDecor() {
   if (decor) return decor;
@@ -30,12 +30,12 @@ async function laadDecor() {
   return decor;
 }
 
-// Haalt de tekeningen van een voorstel op.
-export async function laadVoorstel(nr) {
-  const v = VOORSTEL[nr];
+// Haalt de tekeningen van een bord op. Geeft null voor bord 0 en voor een nummer dat niet bestaat.
+export async function laadStijl(nr) {
+  const v = BORDSTIJL[nr];
   if (!v) return null;
   if (v.prent) return v;
-  const [d, achter] = await Promise.all([haal(nr, `voorstel-${nr}`), laadDecor()]);
+  const [d, achter] = await Promise.all([haal(nr, `stijl-${nr}`), laadDecor()]);
   const [prent, ...los] = await Promise.all([d.prent, ...Object.values(d.los ?? {})].map(lees));
   v.los = Object.fromEntries(Object.keys(d.los ?? {}).map((k, i) => [k, los[i]]));
   v.prent = textuur(prent); v.kijk = new THREE.Matrix4().fromArray(d.kijk); v.decor = achter;

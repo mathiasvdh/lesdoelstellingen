@@ -1,4 +1,4 @@
-# Voorstel 3, Stof en papier: elke rij is een kleed in een kleur uit de kledij van de denkers. Op het kleed ligt per plaats een
+# Bord 3, Stof en papier: elke rij is een kleed in een kleur uit de kledij van de denkers. Op het kleed ligt per plaats een
 # geschilderd voorwerp van papier: een open boek, een vel of een tekstballon.
 from schilder import *
 from plekken import K as K1

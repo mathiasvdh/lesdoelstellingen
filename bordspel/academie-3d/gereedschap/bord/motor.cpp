@@ -102,7 +102,7 @@ static void spreken(R&a,V q){
 static void kleed(R&a,V q,int r){F x=q.x+r*7.3f;F X=x*2.9f+1.3f*ruis({x*.62f,(F)r,0})+.25f*ruis({x*1.8f,q.y*.7f,1.f*r});F pl=1-powf(fabsf(cosf(X)),1.7f);F A=(.105f+.035f*ruis({x*.9f,2.f*r,3}))*(.72f+.28f*klem(1.15f-q.y,0,1))*(r?1-.94f*glad_(.62f,.98f,q.y):1);F w=(q.z+HD-A*pl)*.50f;w=max(w,q.y-(r?1.11f:1.15f));
  F vl=q.y-.010f-.008f*ruis({x*.7f,q.z*.9f,1})-.010f*powf(max(0.f,1-fabsf(ruis({x*.50f+q.z*.35f,q.z*.45f-x*.10f,9})*3.4f)),5);F d=smin(w,vl*.85f,.15f);d=smax(d,q.z-HD-.010f,.02f);mn(a,d,4+r,q.x,q.z<-HD+.30f?q.y:-q.z,4+r);
  F gz=.020f*sinf(x*2.6f+r)+.008f*sinf(x*6.1f+2*r);F zo=smax(fabsf(q.z-HD-.022f-gz*klem(-q.y*6,0,1))-.013f,max(q.y-.012f,-(q.y+.20f+.012f*sinf(x*1.7f+r))),.012f);mn(a,zo*.8f,4+r,q.x,-HD+q.y,50+r);}
-// ---- voorstel 2: een gevouwen blad papier, met een zachte vouw onderaan de muur
+// ---- Schetsboek: een gevouwen blad papier, met een zachte vouw onderaan de muur
 static void papierblad(R&a,V q,int r){F w=q.z+HD-.006f*ruis({q.x*.7f,q.y*1.5f,(F)r});w=max(w,q.y-(r?1.11f:1.15f));F vl=q.y-.004f*ruis({q.x*.6f,q.z*.9f,(F)r+4});F d=smin(w,vl,.10f);mn(a,max(d*.95f,q.z-HD-.012f),4+r,q.x,q.z<-HD+.16f?q.y:-q.z,4+r);}
 // ---- de Bibliotheek, het plein en de bak
 static void toren(R&a,V w){V q=w-TOREN;F r=sqrtf(q.x*q.x+q.z*q.z);F grens=doos(w,{8.55f,1.7f,-.3f},{2.5f,2.0f,4.2f});if(grens>a.d)return;
@@ -121,14 +121,14 @@ static void toren(R&a,V w){V q=w-TOREN;F r=sqrtf(q.x*q.x+q.z*q.z);F grens=doos(w
  {V p=dX(q-V{0,.2f,1.62f},-.3f);p=dX(q-V{0,.2f,1.62f},-.3f);mn(a,doos(p,{0,0,0},{.41f,.025f,.375f},.008f),47,p.x,p.z,470);}
 }
 static string LOS="";
-// een lege plaats als voorwerp (voorstel 3): p.x van -1.08 tot 1.08, p.y van -.71 tot .71
+// een lege plaats als voorwerp, voor Stof en papier: p.x van -1.08 tot 1.08, p.y van -.71 tot .71
 static void vorm3(R&a,V p){
  if(LOS=="boek"){F x=fabsf(p.x);F bol=.085f*sinf(3.1416f*powf(klem(1-x/.99f,0,1),.62f))-.05f*(1-glad_(0,.13f,x));F top=.625f+.030f*sinf(3.1416f*klem(x/.99f,0,1)*.9f)-.012f*(1-klem(x/.08f,0,1)),ond=-.640f+.020f*sinf(3.1416f*klem(x/.99f,0,1));
   for(int i=0;i<4;i++){F u=i*.012f;mn(a,smax(max(x-.985f-u*.8f,max(p.y-top,ond-u*.9f-p.y)),fabsf(p.z-bol+.016f*i)-.007f,.004f)*.8f,i?22:21,p.x,p.y,700+i);}mn(a,doos(p,{0,-.008f,-.075f},{1.055f,.690f,.018f},.03f),11,0,0,710);}
  else if(LOS=="blad"){F hk=max(0.f,(p.x-.50f)+(-p.y-.20f));F bol=.012f*sinf(p.x*2.6f+.4f)+.55f*powf(max(0.f,hk-.30f),2);F d2=max(fabsf(p.x-.0f)-1.0f,fabsf(p.y)-.655f);d2+=.004f*ruis(p*14);mn(a,smax(d2,fabsf(p.z-bol-.02f)-.006f,.003f)*.75f,21,p.x,p.y,720);
   V q=dZ(p-V{.02f,-.035f,-.035f},.022f);mn(a,smax(max(fabsf(q.x)-1.02f,fabsf(q.y)-.655f)+.004f*ruis(q*13+V{3,1,2}),fabsf(q.z)-.006f,.003f),22,0,0,721);}
  else{V b{fabsf(p.x),fabsf(p.y-.06f),0};F d2=len(V{max(b.x-.80f,0.f),max(b.y-.36f,0.f),0})+min(max(b.x-.80f,b.y-.36f),0.f)-.255f;F st=max(max((p.x+.52f)-.42f*(p.y+.70f)-.06f,-(p.x+.72f)-.05f*(p.y+.7f)),-(p.y+.695f));st=max(st,p.y+.30f);d2=smin(d2,st,.05f);F bol=.030f*(1-powf(klem(len(V{p.x/1.1f,(p.y-.06f)/.66f,0}),0,1),2));mn(a,smax(d2,fabsf(p.z-bol)-.012f,.006f)*.85f,21,p.x,p.y,730);mn(a,smax(d2+.0f,fabsf(p.z+.03f)-.014f,.006f),22,0,0,731);}}
-// schetsen voor voorstel 2: q staat met zijn voet op y=0 en is ongeveer 1 hoog
+// schetsen voor het Schetsboek: q staat met zijn voet op y=0 en is ongeveer 1 hoog
 static F balon(V q,V m,V h,F r,F sx){V p=q-m;F d2=len(V{max(fabsf(p.x)-h.x+r,0.f),max(fabsf(p.y)-h.y+r,0.f),0})-r;F st=max(max(sx*(p.x)+.10f+.55f*(p.y+h.y),-sx*p.x-.34f-.10f*(p.y+h.y)),-(p.y+h.y+.20f));st=max(st,p.y+h.y*.4f);return smin(d2,st,.03f);}
 static void schets(R&a,V q){const string&k=LOS;
  if(k=="s00"){F x=fabsf(q.x);V p=dX(q-V{0,.10f,0},.75f);F bol=.10f*sinf(3.1416f*powf(klem(1-x/.80f,0,1),.6f));for(int i=0;i<3;i++)mn(a,smax(max(x-.80f-.01f*i,fabsf(p.y-.42f)-.46f),fabsf(p.z-bol+.03f*i)-.010f,.004f)*.7f,21,q.x/.8f,(p.y-.42f)/.46f,1+i);mn(a,doos(p,{0,.42f,-.10f},{.86f,.51f,.02f},.02f),11,0,0,5);}

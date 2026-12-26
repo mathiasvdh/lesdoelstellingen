@@ -102,11 +102,11 @@ const stootbord = [
   }),
 ];
 
-// voorstel: een tekening van het hele bord in plaats van de eigen kleuren, zie borden.js.
-export function maakTerrassen(voorstel = null) {
+// stijl: een geschilderd bord in plaats van de effen kleuren, zie borden.js.
+export function maakTerrassen(stijl = null) {
   const g = new THREE.Group();
   const breed = RECHTS - LINKS;
-  const verf = voorstel && prentMateriaal(voorstel);
+  const verf = stijl && prentMateriaal(stijl);
   for (let r = 0; r < 3; r++) {
     const y = rijY(r);
     const vl = verf ? null : vloer[r]();
@@ -125,14 +125,14 @@ export function maakTerrassen(voorstel = null) {
     voor.receiveShadow = true;
     g.add(voor);
   }
-  // In een voorstel loopt de tekening achter de bovenste rij door op een lage muur.
+  // Bij een geschilderd bord loopt de tekening achter de bovenste rij door op een lage muur.
   if (verf) {
     const muur = new THREE.Mesh(new THREE.PlaneGeometry(breed, STAP), verf);
     muur.position.set((LINKS + RECHTS) / 2, rijY(0) + STAP / 2, rijZ(0) - DIEP / 2);
     muur.receiveShadow = true;
     g.add(muur);
     // De naamborden staan links op elke trede, even schuin als de plaatsen. Er valt geen schaduw op, zodat de naam leesbaar blijft.
-    const effen = prentMateriaal(voorstel, { sterkte: 0.4, gloed: 0.56 });
+    const effen = prentMateriaal(stijl, { sterkte: 0.4, gloed: 0.56 });
     for (let r = 0; r < 3; r++) {
       const s = new THREE.Shape(); const b = 0.9; const h = 1.1;
       if (r < 2) { s.moveTo(-b, 0); s.lineTo(b, 0); s.lineTo(b, h); s.lineTo(-b, h); } else {
@@ -397,20 +397,20 @@ export class Decor {
     this.groep.add(this.hoog);
   }
 
-  // In een voorstel voor een nieuw bord zijn de decors overschilderd in waterverf. De vormen zijn dezelfde.
-  zetVoorstel(v) {
-    this.voorstel = v;
+  // Bij een geschilderd bord zijn ook de decors in waterverf. De vormen zijn dezelfde.
+  zetStijl(v) {
+    this.stijl = v;
     for (const m of this.flats) m.material = this.verfVan(this.nu);
     if (this.nu >= 0) this.verf(SFEER[this.nu].lucht);
   }
 
   verfVan(ronde) {
-    const v = this.voorstel;
+    const v = this.stijl;
     return v ? prentMateriaal({ prent: v.decor.prenten[ronde], kijk: v.decor.kijk }, { kleur: v.decorkleur ?? 1, sterkte: 0.5, gloed: 0.46 }) : this.mat;
   }
 
   verf(tinten) {
-    const a = tinten.map((k) => (this.voorstel?.lucht ? `#${new THREE.Color(k).lerp(new THREE.Color('#ebe5d8'), this.voorstel.lucht).getHexString()}` : k));
+    const a = tinten.map((k) => (this.stijl?.lucht ? `#${new THREE.Color(k).lerp(new THREE.Color('#ebe5d8'), this.stijl.lucht).getHexString()}` : k));
     const x = this.luchtDoek.getContext('2d');
     const g = x.createLinearGradient(0, 0, 0, 256);
     g.addColorStop(0.42, a[0]); g.addColorStop(0.64, a[1]); g.addColorStop(0.82, a[2]);

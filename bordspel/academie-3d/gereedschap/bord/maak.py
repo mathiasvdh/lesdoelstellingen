@@ -1,4 +1,4 @@
-# Maakt de tekeningen voor de voorstellen van het bord opnieuw en zet ze klaar in ../../../app/bord.
+# Maakt de tekeningen van de geschilderde borden opnieuw en zet ze klaar in ../../../app/bord.
 #   python3 maak.py werkmap [1 2 3 decor]      vraagt g++, Python 3 met numpy, scipy, opencv en Pillow, en voor de decors Playwright
 # camera.json is de vaste camera van het spel op 1366 bij 768. Veranderen de maten in src/scene/maten.js, haal ze dan opnieuw op.
 import os, subprocess, sys
@@ -15,14 +15,14 @@ def main(werk, wat):
         if str(nr) in wat: draai(motor, CAM, w(f'{nr}.bin'), nr, *VAK, SCHAAL, env=om)
     for n in VORMEN * ('3' in wat): draai(motor, CAM, w(n + '.bin'), 3, -1.08, -.71, 1.08, .71, 250, n, env=om, stderr=subprocess.DEVNULL)
     for n in SCHETSEN * ('2' in wat): draai(motor, CAM, w(n + '.bin'), 2, -1.08, -.71, 1.08, .71, 160, n, env=om, stderr=subprocess.DEVNULL)
-    def een(): plekken.schilder(schilder.lees(w('1.bin')), F).uit(w('1.png')); inpakken.pak(1, w('1.png'), CAM, VAK, 68, {}, doel('voorstel-1.js'))
+    def een(): plekken.schilder(schilder.lees(w('1.bin')), F).uit(w('1.png')); inpakken.pak(1, w('1.png'), CAM, VAK, 68, {}, doel('stijl-1.js'))
     def twee():
         schets.schilder(schilder.lees(w('2.bin')), F).uit(w('2.png')); a = np.vstack([np.hstack([schets.schets(schilder.lees(w(f's{r}{i}.bin')), .55) for i in range(5)]) for r in range(3)])
-        cv2.imwrite(w('schetsen.png'), np.dstack([np.full(a.shape, k, np.uint8) for k in (70, 78, 92)] + [(np.clip(a, 0, 1) * 255).astype(np.uint8)])); inpakken.pak(2, w('2.png'), CAM, VAK, 62, {'schetsen': w('schetsen.png')}, doel('voorstel-2.js'))
+        cv2.imwrite(w('schetsen.png'), np.dstack([np.full(a.shape, k, np.uint8) for k in (70, 78, 92)] + [(np.clip(a, 0, 1) * 255).astype(np.uint8)])); inpakken.pak(2, w('2.png'), CAM, VAK, 62, {'schetsen': w('schetsen.png')}, doel('stijl-2.js'))
     def drie():
         kleden.schilder(schilder.lees(w('3.bin')), F).uit(w('3.png'))
         for n in VORMEN: kleden.bewaar(kleden.los(schilder.lees(w(n + '.bin')), .8, n), w(n + '.png'))
-        inpakken.pak(3, w('3.png'), CAM, VAK, 68, {n: w(n + '.png') for n in VORMEN}, doel('voorstel-3.js'))
+        inpakken.pak(3, w('3.png'), CAM, VAK, 68, {n: w(n + '.png') for n in VORMEN}, doel('stijl-3.js'))
     def decor():
         draai('node', os.path.join(HIER, 'decor.cjs'), os.path.join(APP, 'index.html'), w('decor'), *DECOR, DS)
         for r in range(4): achtergrond.verf(w(f'decor/decor-{r}.png'), .42, 3 + r).uit(w(f'decor/verf-{r}.png'))

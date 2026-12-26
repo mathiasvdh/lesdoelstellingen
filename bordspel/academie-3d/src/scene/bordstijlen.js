@@ -1,4 +1,4 @@
-// De drie voorstellen: namen, rijkleuren en hoe een lege plaats eruitziet.
+// De borden waaruit een speler kan kiezen: namen, rijkleuren en hoe een lege plaats eruitziet.
 import { tekenIcoon } from '../ui/iconen.js';
 
 const TXT = '"Atkinson Hyperlegible Next", "Segoe UI", sans-serif';
@@ -31,9 +31,13 @@ function losseRand(c, x, y, b, h, zaad) {
   c.closePath();
 }
 
-export const VOORSTEL = {
+export const BORDNAAM = ['Effen', 'Drie plekken', 'Schetsboek', 'Stof en papier'];
+// Het bord voor wie zelf niets koos: 0, 1, 2 of 3.
+export const STANDAARDBORD = 0;
+
+export const BORDSTIJL = {
   1: {
-    nr: 1, naam: 'Drie plekken',
+    nr: 1, naam: BORDNAAM[1],
     // Een vel kalkpapier over de tekening: je ziet de plek erdoor, en de tekens blijven leesbaar.
     plek(c, b, h, r, i, x) {
       c.clearRect(0, 0, b, h);
@@ -47,7 +51,7 @@ export const VOORSTEL = {
     },
   },
   2: {
-    nr: 2, naam: 'Schetsboek',
+    nr: 2, naam: BORDNAAM[2],
     // Een rij heeft hier geen kleur. Je herkent ze aan het teken, de naam en de lijnen: staand, liggend of rond.
     kleur: { rij: ['#4b423c', '#4b423c', '#4b423c'], rijDonker: ['#3a332e', '#3a332e', '#3a332e'], rijLicht: ['#efe8d9', '#efe8d9', '#efe8d9'] },
     dicht: true, decorkleur: 0.3, lucht: 0.5,
@@ -66,7 +70,7 @@ export const VOORSTEL = {
     },
   },
   3: {
-    nr: 3, naam: 'Stof en papier',
+    nr: 3, naam: BORDNAAM[3],
     // Diepe, gedempte kleuren uit de kledij van de denkers. De gronden van de portretten zijn allemaal licht, dus een denker steekt af.
     kleur: { rij: ['#525d74', '#7b6a60', '#69683f'], rijDonker: ['#3c465b', '#5b4b43', '#4d4c2c'], rijLicht: ['#cfd5de', '#ddd3ca', '#dddcc0'] },
     vorm: true,

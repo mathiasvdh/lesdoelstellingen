@@ -10,7 +10,7 @@ const hier = path.dirname(fileURLToPath(import.meta.url));
 const arg = process.argv.slice(2);
 const uit = arg.includes('--uit') ? path.resolve(arg[arg.indexOf('--uit') + 1]) : path.join(hier, '../app/index.html');
 const klein = !arg.includes('--leesbaar');
-// Met --met-borden zitten de voorstellen voor een nieuw bord mee in het bestand, om ze zonder website te proberen.
+// Met --met-borden zitten de geschilderde borden mee in het bestand, om het spel zonder website te proberen.
 const metBorden = arg.includes('--met-borden');
 const teksten = arg.includes('--teksten') ? path.resolve(arg[arg.indexOf('--teksten') + 1]) : null;
 const andereTeksten = { name: 'teksten', setup: (b) => b.onResolve({ filter: /eigen-teksten\.json$/ }, () => ({ path: teksten })) };
@@ -41,7 +41,7 @@ export async function bouw() {
   const js = r.outputFiles.find((f) => f.path.endsWith('.js')).text.replaceAll('</script', '<\\/script');
   const css = r.outputFiles.find((f) => f.path.endsWith('.css'))?.text ?? '';
   const sjabloon = fs.readFileSync(path.join(hier, 'src/index.html'), 'utf8');
-  const borden = metBorden ? ['voorstel-1', 'voorstel-2', 'voorstel-3', 'achtergrond'].map((n) => fs.readFileSync(path.join(hier, '../app/bord', `${n}.js`), 'utf8')).join('') : '';
+  const borden = metBorden ? ['stijl-1', 'stijl-2', 'stijl-3', 'achtergrond'].map((n) => fs.readFileSync(path.join(hier, '../app/bord', `${n}.js`), 'utf8')).join('') : '';
   const html = sjabloon.replace('/*STIJL*/', () => css).replace('/*LICENTIES*/', () => licenties(r.metafile).replaceAll('</', '<\\/')).replace('/*CODE*/', () => borden + js);
   fs.mkdirSync(path.dirname(uit), { recursive: true });
   fs.writeFileSync(uit, html);

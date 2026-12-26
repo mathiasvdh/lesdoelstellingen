@@ -1,4 +1,4 @@
-# Voorstel 1, Drie plekken: leeszaal, schrijfatelier en zuilengang als een doorlopende waterverf over het hele bord.
+# Bord 1, Drie plekken: leeszaal, schrijfatelier en zuilengang als een doorlopende waterverf over het hele bord.
 from schilder import *
 K = {  # per soort: licht, midden, donker
  1: [RGB(206,168,130), RGB(168,126,94), RGB(108,78,62)], 2: [RGB(242,230,206), RGB(220,200,170), RGB(160,134,110)], 3: [RGB(232,226,208), RGB(204,194,172), RGB(148,136,118)],

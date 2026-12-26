@@ -96,14 +96,14 @@ export class Wereld {
   // Een portret is binnen: teken de plaquette en de open kaart van die denker opnieuw.
   ververs(k) { const c = this.R.kaarten.indexOf(k); this.bord.ververs(c); this.bieb.ververs(c); this.vuil = true; }
 
-  // Toont een voorstel voor een nieuw bord, of het huidige bord (null). Het lopende spel gaat gewoon verder.
-  zetVoorstel(v) {
+  // Toont een ander bord, of het effen bord (null). Het lopende spel gaat gewoon verder.
+  zetStijl(v) {
     zetRijkleuren(KLEUR, v);
     this.scene.remove(this.treden); this.treden.traverse((m) => { m.geometry?.dispose(); if (m.material && !m.material.vertexColors) { m.material.map?.dispose(); m.material.dispose(); } });
     this.treden = maakTerrassen(v);
     this.scene.add(this.treden);
     this.plein.userData.eigen ??= this.plein.material; this.plein.material = v ? prentMateriaal(v) : this.plein.userData.eigen;
-    this.bord.zetVoorstel(v); this.bieb.zetVoorstel(v); this.decor.zetVoorstel(v);
+    this.bord.zetStijl(v); this.bieb.zetStijl(v); this.decor.zetStijl(v);
     this.bord.verversAlles(); this.bieb.verversAlles();
     this.vuil = true;
   }
