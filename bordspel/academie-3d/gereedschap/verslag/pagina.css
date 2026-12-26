@@ -16,7 +16,7 @@ a { color: var(--link); text-underline-offset: .15em; }
 .kop { background: var(--band); color: #fff; padding-top: clamp(2rem, 6vw, 4.2rem); overflow: hidden; }
 .kop p { font-size: clamp(1.1rem, 1.7vw, 1.32rem); max-width: 46ch; margin-top: 1rem; }
 .fries { display: grid; grid-template-columns: repeat(8, 1fr); gap: .5rem; margin-top: clamp(1.8rem, 4vw, 3rem); }
-.fries figure { margin: 0; } .fries svg { display: block; width: 100%; height: auto; }
+.fries figure { margin: 0; } .fries img { display: block; width: 100%; aspect-ratio: 5 / 6; object-fit: cover; object-position: clamp(0%, calc((var(--gx, .5) - .227) / .546 * 100%), 100%) 0; border-radius: .3rem; }
 .fries figcaption { font-size: .82rem; padding: .35rem 0 1rem; line-height: 1.25; }
 @media (max-width: 720px) { .fries { grid-template-columns: repeat(4, 1fr); } .fries figcaption { padding-bottom: .5rem; } }
 section { padding-top: clamp(2.6rem, 5vw, 4rem); }

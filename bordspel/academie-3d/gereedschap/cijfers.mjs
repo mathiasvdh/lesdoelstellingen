@@ -2,10 +2,11 @@
 // sim/uitslagen en de vergelijking van alle mechanieken. Zo staat overal hetzelfde cijfer.
 import { existsSync, readFileSync } from 'node:fs';
 import { maakAcademie } from '../src/data/set.js';
+import { metTeksten } from '../src/data/teksten.js';
 import { RIJNAAM, TRADNAAM } from '../src/data/tekst.js';
 import { maakWingspan } from '../sim/wingspan/set.mjs';
 
-export const A = maakAcademie();
+export const A = metTeksten(maakAcademie());
 export const W = maakWingspan();
 
 const UIT = process.env.UITSLAGEN ? new URL(`file://${process.env.UITSLAGEN}/`) : new URL('../sim/uitslagen/', import.meta.url);
@@ -59,14 +60,14 @@ export const MECHANIEKEN = [
     { m: 'Voedsel bewaren op een kaart', w: '1 punt per stuk', o: 'de app kon het, maar geen enkele kaart gebruikte het', ok: 'nee', n: 'ideeën bewaren, 1 punt per stuk' },
     { m: 'Kaarten onder een vogel', w: 'uit de hand of van de stapel', o: 'altijd de bovenste van de stapel', ok: 'deels', n: 'citeren, uit de hand of van de stapel' },
     { m: 'Jagen op vleugelwijdte', w: 'bovenste kaart omdraaien: kleiner dan de grens?', o: 'bestond niet', ok: 'nee', n: 'Navolging en Kritiek: later of vroeger geboren dan de grens?', eigen: true },
-    { m: 'Jagen met dobbelstenen', w: 'gooi de stenen buiten het voederhuisje', o: 'bestond niet', ok: 'nee', n: 'Onderzoek: gooi de stenen buiten de Bibliotheek' },
+    { m: 'Jagen met dobbelstenen', w: 'gooi de stenen buiten het voederhuisje', o: 'bestond niet', ok: 'nee', n: 'Out of the box denken: gooi de stenen buiten de Bibliotheek' },
     { m: 'Kracht herhalen', w: 'op 3 vogels', o: 'bestond niet', ok: 'nee', n: 'op 4 denkers' },
     { m: 'Tweede kaart spelen', w: 'op 10 vogels', o: 'bestond niet', ok: 'nee', n: '' },
     { m: 'Krachten voor alle spelers', w: 'op 14 vogels', o: 'stond op 3 kaarten, de app deed er niets mee', ok: 'nee', n: '' },
   ]],
   ['Doelen en punten', [
     { m: 'Nestsoorten', w: 'kom, holte, grond, platform en ster', o: 'tradities, met eclectisch als ster', ok: 'ja', n: 'hetzelfde: vier tradities, eclectisch telt overal mee' },
-    { m: 'Doel per ronde', w: 'vergelijken met de anderen, van 4 punten in ronde 1 tot 7 in ronde 4', o: 'het aantal zelf waren de punten, zonder vergelijken', ok: 'nee', n: 'paradigmaverschuivingen, geteld zoals in Wingspan' },
+    { m: 'Doel per ronde', w: 'vergelijken met de anderen, van 4 punten in ronde 1 tot 7 in ronde 4', o: 'het aantal zelf waren de punten, zonder vergelijken', ok: 'nee', n: 'denkrichtingen, geteld zoals in Wingspan' },
     { m: 'Bonuskaarten', w: '26, elk een keer, met trappen of punten per stuk', o: '14, met een vaste bonus; twee spelers konden dezelfde hebben', ok: 'deels', n: '26 levenswerken, elk een keer, met trappen of punten per stuk' },
     { m: 'Overgebleven voedsel', w: 'enkel bij gelijke stand', o: '1 punt volgens de documenten, 0 in de app', ok: 'deels', n: 'enkel bij gelijke stand' },
     { m: 'Alleen spelen', w: 'Automa met eigen kaarten', o: 'Automaat in de spelregels, in de app geen tegenstander', ok: 'deels', n: 'Automaat aan tafel; op de computer 1, 2 of 3 computerspelers op drie niveaus', eigen: true },

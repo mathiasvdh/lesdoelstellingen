@@ -4,11 +4,11 @@
 import { writeFileSync } from 'node:fs';
 import { bonusPunten } from '../src/engine/motor.js';
 import { REGELS } from '../src/data/regels.js';
-import { TEGELS, maakAcademie } from '../src/data/set.js';
+import { TEGELS } from '../src/data/set.js';
 import { IDEENAAM, IDEESYMBOOL, KENMERK, KLEUR, RIJNAAM, TRADNAAM, jaartal, krachtTekst, platteTekst } from '../src/data/tekst.js';
-import { AUTOMAAT, gem } from './cijfers.mjs';
+import { korteNaam } from '../src/data/namen.js';
+import { A as R, AUTOMAAT, gem } from './cijfers.mjs';
 
-const R = maakAcademie();
 const p = (t) => platteTekst(String(t));
 const begin = (t) => { const s = p(t.replace(/^\{boek\}/, 'boeken')); return s.charAt(0).toUpperCase() + s.slice(1); };
 const cel = (t) => p(t).replace(/\|/g, '/');
@@ -30,7 +30,7 @@ const DOOS = tabel(['Wat', 'Aantal', 'Waarvoor'], [
   ['Bibliotheek', 1, 'toren om de stenen in te gooien, met een bak'],
   ['Idee-fiches', 75, '15 van elke soort'],
   ['Boek-fiches', 120, 'om op denkers te leggen'],
-  ['Paradigmaverschuivingen', TEGELS.length, 'tegels met twee kanten, dus 16 doelen'],
+  ['Denkrichtingen', TEGELS.length, 'tegels met twee kanten, dus 16 doelen'],
   ['Levenswerken', R.bonussen.length, 'eigen doelen voor het einde van het spel'],
   ['Blokjes', 40, '8 per speler, om je beurten bij te houden'],
   ['Startspelerteken', 1, 'voor wie de ronde begint'],
@@ -42,13 +42,13 @@ ${[
     'Zet de Bibliotheek in het midden en gooi de vijf stenen erin.',
     'Leg de idee-fiches per soort en de boeken klaar. Raken fiches op, gebruik dan iets anders: de voorraad is onbeperkt.',
     'Schud de denkerskaarten. Leg er 3 open naast de Bibliotheek. De rest is de stapel. Kaarten die je aflegt, komen ernaast op een aflegstapel. Is de stapel leeg, schud dan de aflegstapel. Dat is de nieuwe stapel.',
-    'Schud de tegels met paradigmaverschuivingen, draai ze willekeurig om en leg er 4 op een rij, een per ronde.',
+    'Schud de tegels met denkrichtingen, draai ze willekeurig om en leg er 4 op een rij, een per ronde.',
     'Schud de levenswerken en leg ze gedekt op een stapel.',
     'Elke speler neemt een bord en 8 blokjes van een kleur.',
     'Kies willekeurig wie begint. Die krijgt het startspelerteken.',
   ].map((x, i) => `${i + 1}. ${x}`).join('\n')}
 
-Met de blokjes tel je je beurten. Kies je een rij, zet dan een blokje op de eerste lege plaats van die rij en schuif het naar links langs je denkers. Is de rij vol, begin dan bij de vijfde denker. Het blokje blijft links van de rij staan tot de ronde voorbij is. Stel je een denker aan, zet dan een blokje boven je bord. Na elke ronde leg je een blokje op de paradigmaverschuiving, op de plaats die je haalde. Haalde je geen plaats, leg het blokje dan naast de tegel. Daardoor heb je elke ronde een beurt minder.`;
+Met de blokjes tel je je beurten. Kies je een rij, zet dan een blokje op de eerste lege plaats van die rij en schuif het naar links langs je denkers. Is de rij vol, begin dan bij de vijfde denker. Het blokje blijft links van de rij staan tot de ronde voorbij is. Stel je een denker aan, zet dan een blokje boven je bord. Na elke ronde leg je een blokje op de denkrichting, op de plaats die je haalde. Haalde je geen plaats, leg het blokje dan naast de tegel. Daardoor heb je elke ronde een beurt minder.`;
 
 // Alleen spelen aan tafel. De punten per niveau komen uit sim/automaat.mjs.
 const ALLEEN = `## Alleen spelen aan tafel
@@ -70,11 +70,11 @@ ${[
     'Het Wilde Idee telt voor hem niet als een idee uit de kost. Hij gooit de stenen enkel opnieuw als de Bibliotheek leeg is.',
     'De krachten van zijn denkers werken niet.',
     'Jouw roze krachten werken tijdens zijn beurt zoals bij een gewone speler.',
-    'Geeft een van jouw krachten iets aan andere spelers, dan krijgt hij niets. Bij Montesquieu trek je 3 kaarten: jij houdt er 2 en legt er 1 af. Kijkt een kracht wie de minste denkers in een rij heeft, dan tel je hem wel mee.',
-    'De paradigmaverschuivingen tel je zoals bij twee spelers.',
+    `Geeft een van jouw krachten iets aan andere spelers, dan krijgt hij niets. Bij ${korteNaam(R.kaarten.find((k) => k.kracht.op[0].o === 'verdeel'))} trek je 3 kaarten: jij houdt er 2 en legt er 1 af. Kijkt een kracht wie de minste denkers in een rij heeft, dan tel je hem wel mee.`,
+    'De denkrichtingen tel je zoals bij twee spelers.',
   ].map((x) => `- ${x}`).join('\n')}
 
-Op het einde krijgt de Automaat de punten op zijn denkers, 1 punt per boek, 1 punt per gedekte kaart en zijn punten voor de paradigmaverschuivingen. Dan volgt het niveau.
+Op het einde krijgt de Automaat de punten op zijn denkers, 1 punt per boek, 1 punt per gedekte kaart en zijn punten voor de denkrichtingen. Dan volgt het niveau.
 
 ${tabel(['Niveau', 'De Automaat krijgt'], [['Student', '20 punten minder'], ['Docent', 'wat hij heeft'], ['Professor', '20 punten meer'], ['Decaan', '30 punten meer']])}
 
@@ -96,7 +96,7 @@ const WOORDEN = [
   ['Dialoog', 'wat je voert als je Spreken kiest: je trekt nieuwe kaarten'],
   ['Aflegstapel', 'de stapel met kaarten die afgelegd zijn'],
   ['Voorraad', 'fiches en boeken die van niemand zijn'],
-  ['Paradigmaverschuiving', 'het doel van een ronde, voor alle spelers'],
+  ['Denkrichting', 'het doel van een ronde, voor alle spelers'],
   ['Levenswerk', 'je eigen doel, voor het einde van het spel'],
   ['Traditie', `de manier van denken: ${TRADNAAM.slice(0, 4).join(', ')}. Een ${TRADNAAM[4]}e denker telt bij alle vier mee`],
 ];
@@ -131,7 +131,7 @@ ${['start', 'beurt', 'aanstellen', 'rijen', 'bibliotheek', 'krachten', 'traditie
 
 ${ALLEEN}
 
-## De paradigmaverschuivingen
+## De denkrichtingen
 
 Elke tegel heeft twee kanten. Er komen er vier in het spel, een per ronde.
 
@@ -167,12 +167,15 @@ const lijst = `# De Academie - De 170 denkers
 
 > Dit document komt rechtstreeks uit het spel (\`node gereedschap/regels.mjs\` in de map \`academie-3d\`). Pas het niet met de hand aan.
 
-De punten op een kaart zeggen niets over hoe belangrijk een denker is. Het kernidee is een samenvatting in eigen woorden en geen citaat.
+De punten op een kaart zeggen niets over hoe belangrijk een denker is. Het kernidee is een samenvatting in eigen woorden. Het citaat staat tussen «», met de bron en de soort erbij.
 
 ${R.kaarten.map((k) => `## ${k.naam}
 
 ${[
-    `${jaren(k)}, ${k.plaats}. Kernwerk: ${k.werk}${k.werkjaar ? ` (${k.werkjaar})` : ''}.`,
+    `${`${jaren(k)}${k.plaats ? `, ${k.plaats}` : ''}`.replace(/\.$/, '')}.${k.werk ? ` Kernwerk: ${k.werk}${k.werkjaar ? ` (${k.werkjaar})` : ''}.` : ''}`,
+    `- Citaat: «${k.citaat}»`,
+    `- Bron: ${k.bron} Soort: ${k.soort}.`,
+    `- Vraag: ${k.vraag}`,
     `- **${k.begrip}**: ${k.kernidee}`,
     `- Traditie: ${TRADNAAM[k.trad]}. Rij: ${k.rijen.map((r) => RIJNAAM[r]).join(', ')}. Kost: ${kost(k)}. Punten: ${k.vp}. Boeken: ${k.cap}.`,
     k.kracht ? `- ${KLEUR[k.kracht.kl].naam}: ${p(krachtTekst(k.kracht))}` : '- Geen kracht.',

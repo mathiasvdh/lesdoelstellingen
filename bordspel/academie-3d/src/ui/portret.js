@@ -1,29 +1,31 @@
-// Beeld van een denker: de linosnede, of het teken van de traditie als die er niet is.
-// De steunkleur van de prent is de kleur van de traditie, zodat kleur overal hetzelfde betekent.
+// Beeld van een denker: de tekening, of het teken van de traditie als die er niet is.
 import { TRADTEKEN } from '../data/tekst.js';
-import { beeldUrl, canvasBeeld, heeftBeeld } from './beelden.js';
+import { beeldUrl, canvasBeeld, gezichtX, heeftBeeld, scherpBeeld } from './beelden.js';
 import { el, ico } from './basis.js';
 
-export const TRADINKT = ['#9187c0', '#639bc1', '#d2625a', '#67a077', '#dd9644'];
 export const heeftPortret = (k) => heeftBeeld(k.id);
-export function portret(k) {
-  const u = beeldUrl(k.id, TRADINKT[k.trad]);
-  return u ? el('img', { src: u, alt: '', draggable: false, loading: 'lazy', decoding: 'async' }) : el('span.embleem', {}, ico(`t${TRADTEKEN[k.trad]}`));
+// --gx zegt waar het gezicht zit. In een smal vak schuift de tekening daarmee tot het hoofd in het midden staat.
+// groot: vervang de kleine tekening door de scherpe zodra die er is.
+export function portret(k, { groot = false } = {}) {
+  const u = beeldUrl(k.id);
+  if (!u) return el('span.embleem', {}, ico(`t${TRADTEKEN[k.trad]}`));
+  const i = el('img', { src: u, alt: '', draggable: false, decoding: 'async', stijl: { '--gx': gezichtX(k.id) } });
+  if (groot) scherpBeeld(k.id).then((s) => { if (s) i.src = s; });
+  return i;
 }
 
 // Zet een portret al klaar, zodat het er meteen staat als de kaart op tafel komt.
-export const warmPortret = (k) => { canvasBeeld(k.id, TRADINKT[k.trad]); };
+export const warmPortret = (k) => { canvasBeeld(k.id); };
 
-// Vult het vak (x, y, b, h) met het gezicht. Een portret is 400 x 480, met de ogen rond hoogte 195.
-// Op een bord is weinig plaats: daar is drie kwart van de breedte te zien, zodat het gezicht groot blijft.
-const BREED = 304;
+// Vult het vak (x, y, b, h) met de tekening. Een tekening is 420 op 228. Is het vak smaller, dan schuift het gezicht
+// naar het midden. Is het breder, dan valt er onderaan een strook weg: het hoofd blijft heel.
 export function tekenPortret(c, k, x, y, b, h, later) {
-  const i = canvasBeeld(k.id, TRADINKT[k.trad], later);
+  const i = canvasBeeld(k.id, later);
   if (!i) return false;
-  const f = i.width / 400;
-  const s = Math.max(b / BREED, h / 470);
+  const s = Math.max(b / i.width, h / i.height);
   const sb = b / s; const sh = h / s;
-  const sy = Math.min(480 - sh, Math.max(0, 200 - sh / 2));
-  c.drawImage(i, (200 - sb / 2) * f, sy * f, sb * f, sh * f, x, y, b, h);
+  const sx = Math.min(i.width - sb, Math.max(0, gezichtX(k.id) * i.width - sb / 2));
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(i, sx, 0, sb, sh, x, y, b, h);
   return true;
 }

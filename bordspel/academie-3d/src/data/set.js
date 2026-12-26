@@ -1,8 +1,13 @@
-// Regelset van De Academie: 170 denkers, 26 levenswerken, 16 paradigmaverschuivingen op 8 tegels.
+// Regelset van De Academie: 170 denkers, 26 levenswerken, 16 denkrichtingen op 8 tegels.
 import { maakSet } from '../engine/motor.js';
+import CITATEN from './citaten.json' with { type: 'json' };
 import { DENKERS } from './denkers.js';
 import { SPELWAARDEN } from './spelwaarden.js';
 import { IDEE, RIJ, TRAD, leesKracht } from './krachten.js';
+
+// Per denker een citaat, een vraag en een aanloop bij de kracht, met de bron en het soort citaat. In het bestand staat ook
+// de herkomst van de Nederlandse tekst. Die is enkel voor wie de citaten nakijkt en gaat niet mee naar het spel.
+const BIJ = new Map(CITATEN.map(({ nr, citaat, vraag, aanloop, bron, soort }) => [nr, { citaat, vraag, aanloop, bron, soort }]));
 
 export function leesDenkers() {
   const spel = new Map(SPELWAARDEN.trim().split('\n').map((l) => l.split('|')).map((x) => [x[0], x]));
@@ -10,6 +15,7 @@ export function leesDenkers() {
     const [id, naam, geb, ovl, ca, plaats, werk, werkjaar, begrip, kernidee, uitleg, kenmerk, meester, stroming] = regel.split('|');
     const g = spel.get(id);
     if (!g) throw new Error(`Geen spelwaarden voor ${naam}`);
+    if (!BIJ.has(Number(id))) throw new Error(`Geen citaat voor ${naam}`);
     const [, trad, rijen, kosten, vp, cap, code, waarom] = g;
     const kost = [0, 0, 0, 0, 0];
     let wild = 0;
@@ -30,7 +36,7 @@ export function leesDenkers() {
       id: Number(id), naam, vp: Number(vp), cap: Number(cap), trad: TRAD.indexOf(trad), maat: jaar,
       rijen: [...rijen].map((c) => RIJ.indexOf(c)), kost, wild, of, kracht: leesKracht(code, jaar), code, waarom,
       geboren: jaar, overleden: ovl === '' ? null : Number(ovl), ca, plaats, werk, werkjaar, begrip, kernidee, uitleg,
-      kenmerk: kenmerk ? kenmerk.split(' ') : [], meester: meester ? Number(meester) : null, stroming,
+      kenmerk: kenmerk ? kenmerk.split(' ') : [], meester: meester ? Number(meester) : null, stroming, ...BIJ.get(Number(id)),
     };
   });
 }
@@ -48,6 +54,7 @@ const onderzoekt = (k) => ['jaag', 'gooi'].includes(eerste(k).o);
 const alle = (q) => q.rijen[0].concat(q.rijen[1], q.rijen[2]);
 
 // trap: [aantal, punten]. per: punten per denker die meetelt.
+// Verander de volgorde en de namen hier niet zomaar: de Excel met kaartteksten telt op de volgorde, de prenten hangen aan de naam.
 export const LEVENSWERKEN = [
   { naam: 'Diep Denken', tekst: 'Denkers uit de {tC} traditie', kaart: traditie(0), trap: [[4, 4], [6, 7]], beeld: 'tC' },
   { naam: 'De Empirist', tekst: 'Denkers uit de {tE} traditie', kaart: traditie(1), trap: [[4, 4], [6, 7]], beeld: 'tE' },
@@ -63,7 +70,7 @@ export const LEVENSWERKEN = [
   { naam: 'De Metafysicus', tekst: 'Denkers met {M} in hun kosten', kaart: kost(4), trap: [[4, 3], [6, 6]], beeld: 'M' },
   { naam: 'De Stem van het Volk', tekst: 'Denkers met minder dan 4 punten', kaart: (k) => k.vp < 4, trap: [[5, 3], [7, 6]], beeld: 'punt' },
   { naam: 'Kroniekschrijver', tekst: 'Denkers met Citeer in hun kracht', kaart: citeert, per: 2, beeld: 'citaat' },
-  { naam: 'Vrij Onderzoek', tekst: 'Denkers met Onderzoek, Kritiek of Navolging als kracht', kaart: onderzoekt, per: 2, beeld: 'onderzoek' },
+  { naam: 'Vrij Onderzoek', tekst: 'Denkers met Out of the box denken, Kritiek of Navolging als kracht', kaart: onderzoekt, per: 2, beeld: 'onderzoek' },
   { naam: 'De Boekenplank', tekst: 'Denkers met minstens 4 {boek}', tel: (q) => alle(q).filter((x) => x.e >= 4).length, per: 1, beeld: 'boek' },
   { naam: 'Bibliothecaris', tekst: 'Denkers met minstens 1 {boek}', tel: (q) => alle(q).filter((x) => x.e > 0).length, trap: [[7, 3], [9, 6]], beeld: 'boek' },
   { naam: 'Universeel Genie', tekst: 'Denkers in je kortste rij', tel: (q) => Math.min(q.rijen[0].length, q.rijen[1].length, q.rijen[2].length), per: 2, beeld: 'rijen' },
@@ -77,7 +84,7 @@ export const LEVENSWERKEN = [
   { naam: 'Tijdgenoten', tekst: 'Denkers geboren in 1900 of later', kaart: (k) => k.maat >= 1900, trap: [[4, 3], [6, 6]], beeld: 'nieuw' },
 ];
 
-// Paradigmaverschuivingen: twee per tegel (voorkant en achterkant).
+// Denkrichtingen: twee per tegel (voorkant en achterkant).
 export const DOELEN = [
   { naam: 'De Leeskring', tekst: 'Denkers in {r0}', tel: 'rij', x: 0 },
   { naam: 'De Leeszaal', tekst: '{boek} in {r0}', tel: 'boekenRij', x: 0 },
@@ -98,12 +105,16 @@ export const DOELEN = [
 ];
 export const TEGELS = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [2 * i, 2 * i + 1]);
 
+// De prent van een levenswerk of een doel hangt aan de sleutel. Zo mag de naam op de kaart veranderen.
+const metSleutel = (x) => ({ ...x, sleutel: x.naam });
+
+// De set met de basisteksten. Voor de teksten die spelers zien: metTeksten(maakAcademie()), zie teksten.js.
 export function maakAcademie(opties = {}) {
   return maakSet({
     naam: 'academie',
     kaarten: leesDenkers(),
-    bonussen: LEVENSWERKEN,
-    doelen: DOELEN,
+    bonussen: LEVENSWERKEN.map(metSleutel),
+    doelen: DOELEN.map(metSleutel),
     tegels: TEGELS,
     // Vijf ideeën en een joker (de Wilde Idee).
     zijden: [[0], [1], [2], [3], [4], [0, 1, 2, 3, 4]],

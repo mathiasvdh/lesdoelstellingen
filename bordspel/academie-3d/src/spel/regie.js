@@ -190,6 +190,6 @@ export class Regie {
   kaartje(c) {
     const k = c >= 0 ? this.R.kaarten[c] : null;
     if (!k) return el('div.mini.dicht', {}, prent('rug') || ico('tempel'));
-    return el('div.mini', { stijl: { '--tk': `var(--t${'CEDNX'[k.trad]})` } }, el('div.beeld', {}, portret(k)), el('b', {}, korteNaam(k.naam)));
+    return el('div.mini', { stijl: { '--tk': `var(--t${'CEDNX'[k.trad]})` } }, el('div.beeld', {}, portret(k)), el('b', korteNaam(k).length > 10 ? { stijl: { fontSize: '.66rem' } } : {}, korteNaam(k)));
   }
 }

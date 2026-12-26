@@ -17,11 +17,11 @@ export const KLEUR = {
   bruin: { naam: 'Tijdens de beurt', uitleg: 'Werkt telkens als je de actie van deze rij kiest, van rechts naar links.' },
   wit: { naam: 'Bij aanstelling', uitleg: 'Werkt een keer, op het moment dat je deze denker aanstelt.' },
   roze: { naam: 'Tijdgeest', uitleg: 'Werkt tijdens de beurt van een ander, hoogstens een keer tussen twee van jouw beurten.' },
-  blauw: { naam: 'Einde van de ronde', uitleg: 'Werkt na de laatste beurt van elke ronde, voor de paradigmaverschuiving geteld wordt.' },
+  blauw: { naam: 'Einde van de ronde', uitleg: 'Werkt na de laatste beurt van elke ronde, voor de denkrichting geteld wordt.' },
   geel: { naam: 'Einde van het spel', uitleg: 'Levert op het einde van het spel extra punten op.' },
 };
 
-// Kenmerken uit denkers.js. Vijf levenswerken tellen ermee, daarom staan ze op de grote kaart en in denkers.md.
+// Kenmerken uit denkers.js. Vijf levenswerken tellen ermee. Ze staan in de Denkersgids en in denkers.md.
 export const KENMERK = {
   v: 'vrouw',
   u: 'geboren buiten Europa, de VS en Canada',
@@ -76,7 +76,7 @@ function volzin(op) {
     case 'jaag':
       if (op.na !== undefined) return `Navolging: draai de bovenste {kaart} van de stapel om. Is die denker na ${jaartal(op.na)} geboren? Schuif de kaart onder deze denker. Anders leg je ze af.`;
       return `Kritiek: draai de bovenste {kaart} van de stapel om. Is die denker voor ${jaartal(op.voor)} geboren? Schuif de kaart onder deze denker. Anders leg je ze af.`;
-    case 'gooi': return `Onderzoek: gooi alle stenen die niet in de Bibliotheek liggen. Valt er minstens 1 ${idee(op.t)}? Bewaar 1 ${idee(op.t)} uit de voorraad op deze denker.`;
+    case 'gooi': return `Out of the box denken: gooi alle stenen die niet in de Bibliotheek liggen. Valt er minstens 1 ${idee(op.t)}? Bewaar 1 ${idee(op.t)} uit de voorraad op deze denker.`;
     case 'ruilBoek': return `Je mag 1 {boek} weghalen${op.ander ? ' bij een andere denker' : ''}. Doe je dat, dan volgt: ${klein(reeks(op.dan))}.`;
     case 'ruilIdee':
       if (op.t === '*' && op.dan[0].o === 'idee') return 'Je mag 1 idee ruilen voor een ander idee uit de voorraad.';
@@ -125,15 +125,24 @@ function punt(op) {
 export function aanleiding(bij) {
   if (bij === 'S') return 'Als een andere speler {r1} kiest';
   if (bij === 'P') return 'Als een andere speler {r2} kiest';
-  if (bij === 'jaag') return 'Als een onderzoek, kritiek of navolging van een andere speler lukt';
+  if (bij === 'jaag') return 'Als out of the box denken, kritiek of navolging van een andere speler lukt';
   if (bij[0] === 'A') return `Als een andere speler een denker aanstelt in {r${bij[1]}}`;
   if (bij[0] === 'L') return `Als een andere speler {r0} kiest en minstens 1 {${IDEETEKEN[+bij[1]]}} pakt`;
   throw new Error(`Onbekende aanleiding ${bij}`);
 }
 
-// Volledige tekst van een kracht.
+// Een paar krachten hebben een eigen naam. Die staat vooraan in de tekst en op de kaart als titel boven de regel.
+export const KRACHTNAMEN = ['Citeer', 'Navolging', 'Kritiek', 'Out of the box denken'];
+export function krachtDelen(kracht) {
+  const t = krachtTekst(kracht); const naam = KRACHTNAMEN.find((n) => t.startsWith(`${n}: `));
+  if (!naam) return { naam: null, tekst: t };
+  const rest = t.slice(naam.length + 2); return { naam, tekst: rest.charAt(0).toUpperCase() + rest.slice(1) };
+}
+
+// Volledige tekst van een kracht. Staat er een eigen tekst op de kaart (zie teksten.js), dan geldt die.
 export function krachtTekst(kracht) {
   if (!kracht) return '';
+  if (kracht.tekst) return kracht.tekst;
   const ops = kracht.op;
   const eenvoudig = ['hergooi', 'ververs'].includes(ops[0].o);
   const t = eenvoudig ? `${zin(ops[0])}. ${volzin(ops[1])}` : ops.map(volzin).join(' ');

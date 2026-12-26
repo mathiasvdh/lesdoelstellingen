@@ -3,7 +3,7 @@
 // Bruin (tijdens de beurt) heeft geen voorvoegsel. De andere kleuren beginnen met hun naam:
 //   wit ...     bij aanstelling
 //   roze X ...  tijdgeest: als een ander iets doet. X = S, P (kiest die rij), A0 A1 A2 (stelt aan in rij
-//               Lezen, Schrijven, Spreken), L0-L4 (kiest Lezen en neemt dat idee) of jaag (onderzoek lukt)
+//               Lezen, Schrijven, Spreken), L0-L4 (kiest Lezen en neemt dat idee) of jaag (Out of the box denken, Kritiek of Navolging lukt)
 //   blauw ...   einde van de ronde
 //   geel ...    einde van het spel
 export const IDEE = 'WOILM';

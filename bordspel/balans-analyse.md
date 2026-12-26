@@ -214,7 +214,7 @@ Speel je aan tafel in je eentje, dan speel je tegen de Automaat (zie de spelrege
 | Spelers | Aanpassing |
 |---|---|
 | 1 | tegen de Automaat aan tafel, of tegen 1, 2 of 3 computerspelers op de computer |
-| 2 | geen: ook de tweede plaats van een paradigmaverschuiving krijgt punten |
+| 2 | geen: ook de tweede plaats van een denkrichting krijgt punten |
 | 3 | geen |
 | 4 | geen |
 | 5 | geen extra open kaart meer; dat hoeft in Wingspan ook niet |

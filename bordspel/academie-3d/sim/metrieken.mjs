@@ -8,7 +8,7 @@
 //   eind: [ per stoel { totaal, kaarten, bonus, doelen, eieren, opgeslagen, geciteerd, overig } ],
 //        kaarten    = gedrukte punten op de denkers (vogels)
 //        bonus      = levenswerk (bonuskaarten)
-//        doelen     = paradigmaverschuivingen (doelen einde ronde)
+//        doelen     = denkrichtingen (doelen einde ronde)
 //        eieren     = boeken (eieren)
 //        opgeslagen = bewaarde ideeën op kaarten (voedsel op vogels)
 //        geciteerd  = kaarten onder kaarten (tucked)

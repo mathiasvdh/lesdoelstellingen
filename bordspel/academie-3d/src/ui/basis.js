@@ -38,16 +38,17 @@ export function munt(t, { klas = '', stil = false } = {}) {
 
 const LOS = { boek: 'boek', kaart: 'kaart', steen: 'steen', punt: 'punt' };
 // Tekst met {tekens} omzetten naar een stukje pagina: pictogram en, waar het helpt, het woord erbij.
-export function rijk(tekst, { woorden = false } = {}) {
+// woorden: zet bij een boek of kaart ook het woord. kort: een traditie enkel als teken, voor plaatsen met weinig ruimte.
+export function rijk(tekst, { woorden = false, kort = false } = {}) {
   const f = document.createDocumentFragment();
   const zicht = el('span', { 'aria-hidden': 'true' });
   for (const d of tekst.split(/(\{\w+\})/)) {
     if (!d) continue;
-    if (d[0] !== '{') { zicht.append(d); continue; }
+    if (d[0] !== '{') { zicht.append(d.replace(/(\d) /g, '$1\u00a0')); continue; } // '2 ideeën' blijft samen op een regel
     const t = d.slice(1, -1);
     if (IDEETEKEN.includes(t) || t === 'idee') zicht.append(munt(t, { klas: 'inl', stil: true }));
     else if (t[0] === 'r' && t.length === 2) zicht.append(el(`span.rijw.r${t[1]}`, {}, ico(t), RIJNAAM[+t[1]]));
-    else if (t[0] === 't' && t.length === 2) zicht.append(el(`span.tradw.${t}`, {}, ico(t), TRADBIJ[TRADTEKEN.indexOf(t[1])]));
+    else if (t[0] === 't' && t.length === 2) zicht.append(el(`span.tradw.${t}`, {}, ico(t), kort ? '' : TRADBIJ[TRADTEKEN.indexOf(t[1])]));
     else zicht.append(el('span.ding', {}, ico(t), woorden ? (t === 'boek' && tekst.startsWith('{boek}') ? 'boeken' : LOS[t]) : ''));
   }
   f.append(zicht, el('span.sr', {}, platteTekst(tekst)));
@@ -57,15 +58,6 @@ export const plat = platteTekst;
 
 // Staat de app op haar eigen website, en dus niet in een los bestand of een ingebed venster?
 export const opSite = () => location.protocol.startsWith('http') && window.self === window.top;
-
-// Jaartallen: "ca. 469 tot 399 v.Chr.", "geboren in 1938", "volgens de overlevering 551 tot 479 v.Chr."
-export function leefjaren(k) {
-  const voor = { ca: 'ca. ', trad: 'volgens de overlevering ' }[k.ca] || '';
-  const vc = (x) => (x < 0 ? ' v.Chr.' : '');
-  if (k.overleden === null) return `${voor}geboren in ${Math.abs(k.geboren)}${vc(k.geboren)}`;
-  const zelfde = (k.geboren < 0) === (k.overleden < 0);
-  return `${voor}${Math.abs(k.geboren)}${zelfde ? '' : vc(k.geboren)} tot ${Math.abs(k.overleden)}${vc(k.overleden)}`;
-}
 
 // Instellingen die blijven tussen twee bezoeken. Werkt ook als de browser niets mag bewaren.
 const geheugen = {};

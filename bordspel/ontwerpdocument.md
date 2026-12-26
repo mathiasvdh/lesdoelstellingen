@@ -34,7 +34,7 @@ Spelers bouwen een **Academie** op. Ze stellen denkers aan, verzamelen ideeën, 
 | Vleugelwijdte | **Geboortejaar** | voor Navolging en Kritiek |
 | Kaarten onder een vogel | **Citeren** | 1 punt per kaart |
 | Voedsel op een vogel | **Bewaren** | 1 punt per idee |
-| Doel per ronde | **Paradigmaverschuiving** | gemeenschappelijk doel |
+| Doel per ronde | **Denkrichting** | gemeenschappelijk doel |
 | Bonuskaart | **Levenswerk** | eigen doel |
 | Automa | **Automaat** | alleen spelen |
 
@@ -91,19 +91,15 @@ De volledige vergelijking staat in `analyse-wingspan-mapping.md`.
 
 ### Wat er op een kaart staat
 
-- de ideeën die de denker kost
-- de punten
-- het portret, als linosnede
-- de naam en de jaartallen
-- de rijen waar de denker past
-- de traditie
-- hoeveel boeken erop passen
-- de kracht, met een kleur en een zin
-- het kernidee in eigen woorden (geen citaat)
-- waarom deze denker deze kracht heeft
-- de kenmerken die meetellen voor een levenswerk, bijvoorbeeld "vrouw" of "schreef ook literair werk"
+- bovenaan de tekening van de denker, over de volle breedte
+- een band in de kleur van de traditie, met de naam, de jaartallen, de geboorteplaats en het teken van de traditie
+- een strook met de kost in ideeën, de rijen waar de denker past, het aantal boeken dat erop past en de punten
+- een citaat, een vraag en het kernidee
+- onderaan de kracht in haar eigen kleur: wanneer ze werkt, haar naam als ze er een heeft, een korte aanloop en wat je doet
 
-De eerste versie had citaten. Veel daarvan waren verdacht of niet te controleren. Ze zijn vervangen door een samenvatting in eigen woorden.
+Klik je op de kaart, dan lees je de uitleg, waarom de denker deze kracht heeft, waar het citaat vandaan komt en de volledige geboorteplaats. Daar staan ook de kenmerken die meetellen voor een levenswerk, bijvoorbeeld "vrouw" of "schreef ook literair werk". Een kaart die meetelt voor jouw levenswerk, krijgt tijdens het spel een zegel.
+
+De eerste versie had citaten. Veel daarvan waren verdacht of niet te controleren. Nu heeft elke kaart een nieuw citaat, met de bron erbij: 127 letterlijk, 34 naar de denker, 8 toegeschreven en 1 over de denker.
 
 ### Krachten
 
@@ -112,7 +108,7 @@ De eerste versie had citaten. Veel daarvan waren verdacht of niet te controleren
 | bruin | Tijdens de beurt | 110 | Werkt telkens als je de actie van deze rij kiest, van rechts naar links. |
 | wit | Bij aanstelling | 34 | Werkt een keer, op het moment dat je deze denker aanstelt. |
 | roze | Tijdgeest | 10 | Werkt tijdens de beurt van een ander, hoogstens een keer tussen twee van jouw beurten. |
-| groenblauw | Einde van de ronde | 8 | Werkt na de laatste beurt van elke ronde, voor de paradigmaverschuiving geteld wordt. |
+| groenblauw | Einde van de ronde | 8 | Werkt na de laatste beurt van elke ronde, voor de denkrichting geteld wordt. |
 | geel | Einde van het spel | 8 | Levert op het einde van het spel extra punten op. |
 
 ---
@@ -136,7 +132,7 @@ Een speler doet per beurt een van vier acties: een denker aanstellen, Lezen, Sch
 |---|---|---|
 | Denkers | waarde op de kaart | 43,8% |
 | Boeken | 1 per boek | 24,9% |
-| Paradigmaverschuivingen | volgens je plaats | 10,3% |
+| Denkrichtingen | volgens je plaats | 10,3% |
 | Citeren | 1 per kaart | 10,7% |
 | Levenswerk | volgens de kaart | 6,7% |
 | Bewaarde ideeën | 1 per idee | 3,0% |
@@ -144,7 +140,7 @@ Een speler doet per beurt een van vier acties: een denker aanstellen, Lezen, Sch
 
 ---
 
-## 8. Paradigmaverschuivingen
+## 8. Denkrichtingen
 
 Er zijn 8 tegels met twee kanten. Per spel gebruik je er 4.
 
@@ -187,7 +183,7 @@ Er zijn 8 tegels met twee kanten. Per spel gebruik je er 4.
 | De Metafysicus | Denkers met Metafysica in hun kosten |
 | De Stem van het Volk | Denkers met minder dan 4 punten |
 | Kroniekschrijver | Denkers met Citeer in hun kracht |
-| Vrij Onderzoek | Denkers met Onderzoek, Kritiek of Navolging als kracht |
+| Vrij Onderzoek | Denkers met Out of the box denken, Kritiek of Navolging als kracht |
 | De Boekenplank | Denkers met minstens 4 boeken |
 | Bibliothecaris | Denkers met minstens 1 boek |
 | Universeel Genie | Denkers in je kortste rij |

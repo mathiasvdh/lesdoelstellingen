@@ -16,6 +16,7 @@ const kleur = (R) => tel(R, (k) => k.kracht?.kl ?? 'geen');
 const kA = kleur(A); const kW = kleur(W);
 const naam = (id) => { const k = A.kaarten.find((x) => x.id === id); if (!k) throw new Error(`geen denker ${id}`); return k.naam; };
 const N = [2, 3, 4, 5];
+const SOORT = (soort) => A.kaarten.filter((k) => k.soort === soort).length;
 
 // ------------------------------------------------------------------ analyse-wingspan-mapping.md
 const WOORD = { ja: 'zoals Wingspan', deels: 'deels', nee: 'ontbrak of week af' };
@@ -66,7 +67,7 @@ ${tabel(['Traditie', 'Betekenis', 'Aantal denkers', 'Voorbeelden'], [
     [0, 'innerlijke reflectie en metafysica'], [1, 'observatie, wetenschap en ervaring'], [2, 'dialoog, synthese en tegenstelling'], [3, 'ethiek en politiek, hoe het moet zijn'], [4, 'over de grenzen heen'],
   ].map(([t, b]) => [TRADNAAM[t], b, A.kaarten.filter((k) => k.trad === t).length, A.kaarten.filter((k) => k.trad === t).filter((_, i, a) => i % Math.ceil(a.length / 5) === 0).slice(0, 5).map((k) => k.naam).join(', ')]))}
 
-Een eclectische denker telt bij elke traditie mee, zoals een sternest in Wingspan. Tradities tellen voor paradigmaverschuivingen, levenswerken en sommige krachten.
+Een eclectische denker telt bij elke traditie mee, zoals een sternest in Wingspan. Tradities tellen voor denkrichtingen, levenswerken en sommige krachten.
 
 ---
 
@@ -75,7 +76,7 @@ Een eclectische denker telt bij elke traditie mee, zoals een sternest in Wingspa
 In een eerdere versie had elke filosoof een invloed van 1 tot 9. Dat getal is weg. Het rangschikte denkers op belang en daar bestaat geen eerlijke meetlat voor. Het geboortejaar is een feit, is op te zoeken en geeft de jacht een betekenis:
 
 ${lijst([
-    '**Navolging**: draai de bovenste kaart om. Is die denker later geboren dan het jaartal op de kaart? Dan schuif je de kaart eronder. Zo wordt Plato gelezen door wie na hem kwam.',
+    `**Navolging**: draai de bovenste kaart om. Is die denker later geboren dan het jaartal op de kaart? Dan schuif je de kaart eronder. Zo wordt ${naam(7)} gelezen door wie na hem kwam.`,
     '**Kritiek**: hetzelfde, maar dan voor wie vroeger geboren is. Een denker geeft kritiek op voorgangers.',
   ])}
 
@@ -101,11 +102,11 @@ ${tabel(['Eerdere versie', 'Nu'], [['Tijdens Onderzoek', 'Tijdens de beurt'], ['
 
 ${lijst([
     '**Bewaren** (Wingspan: cache). Een idee op een denker is 1 punt waard, maar je kan er niet meer mee betalen.',
-    '**Navolging, Kritiek en Onderzoek** (Wingspan: roofvogels). Je hebt geluk nodig: de bovenste kaart of de stenen beslissen.',
+    '**Navolging, Kritiek en Out of the box denken** (Wingspan: roofvogels). Je hebt geluk nodig: de bovenste kaart of de stenen beslissen.',
     '**Ruilen** bij 1, 3 en 5 denkers in een rij.',
     '**Herhalen**: een denker gebruikt de bruine kracht van een andere denker.',
     '**Een extra denker aanstellen** met een witte kracht.',
-    `**Krachten voor iedereen**: op ${ALLEN.a} denkers (Wingspan: ${ALLEN.w}). Peter Singer geeft alle spelers een idee Ethiek.`,
+    `**Krachten voor iedereen**: op ${ALLEN.a} denkers (Wingspan: ${ALLEN.w}). ${naam(89)} geeft alle spelers een idee Ethiek.`,
     '**Roze krachten die werken**: ze letten op wat een ander doet, bijvoorbeeld een denker aanstellen in Lezen.',
   ])}
 
@@ -119,7 +120,7 @@ ${lijst(['Er liggen altijd 3 kaarten open.', 'Neem je er een, dan wordt de plaat
 
 ## 10. Eindscore
 
-${tabel(['Bron', 'Punten'], [['Denkers', 'waarde op de kaart'], ['Boeken', '1 per boek'], ['Geciteerde kaarten', '1 per kaart'], ['Bewaarde ideeën', '1 per idee op een denker'], ['Paradigmaverschuivingen', 'volgens je plaats, per ronde'], ['Levenswerk', 'volgens de trap op de kaart'], ['Gele krachten', 'volgens de kaart'], ['Overgebleven ideeën', 'enkel bij een gelijke stand']])}
+${tabel(['Bron', 'Punten'], [['Denkers', 'waarde op de kaart'], ['Boeken', '1 per boek'], ['Geciteerde kaarten', '1 per kaart'], ['Bewaarde ideeën', '1 per idee op een denker'], ['Denkrichtingen', 'volgens je plaats, per ronde'], ['Levenswerk', 'volgens de trap op de kaart'], ['Gele krachten', 'volgens de kaart'], ['Overgebleven ideeën', 'enkel bij een gelijke stand']])}
 
 ---
 
@@ -251,7 +252,7 @@ ${lijst([
 
 ${marge()}
 
-Bij een eerste meting sprongen enkele denkers eruit. De waarden van 23 denkers zijn daarna bijgesteld. Daniel Dennett bijvoorbeeld paste in twee rijen en won te vaak: hij hoort nu enkel nog in Spreken.
+Bij een eerste meting sprongen enkele denkers eruit. De waarden van 23 denkers zijn daarna bijgesteld. ${naam(138)} bijvoorbeeld paste in twee rijen en won te vaak: hij hoort nu enkel nog in Spreken.
 
 Voor Wingspan bestaat een [analyse van 4500 partijen op Board Game Arena](https://boardgamegeek.com/thread/3447665/more-stats-from-analysing-4500-wingspan-games-on-b). Die noemt ${en(VIER)} de sterkste vogels. In deze meting staan ze op plaats ${en(plaats)} van de ${vogels.length} vogels die minstens 60 keer gespeeld zijn.
 
@@ -298,7 +299,7 @@ ${tabel(['Niveau van de Automaat', 'Beginner (zoals Student)', 'Geoefend (zoals 
 
 ## 10. Aanpassingen per spelersaantal
 
-${tabel(['Spelers', 'Aanpassing'], [[1, 'tegen de Automaat aan tafel, of tegen 1, 2 of 3 computerspelers op de computer'], [2, 'geen: ook de tweede plaats van een paradigmaverschuiving krijgt punten'], [3, 'geen'], [4, 'geen'], [5, 'geen extra open kaart meer; dat hoeft in Wingspan ook niet']])}
+${tabel(['Spelers', 'Aanpassing'], [[1, 'tegen de Automaat aan tafel, of tegen 1, 2 of 3 computerspelers op de computer'], [2, 'geen: ook de tweede plaats van een denkrichting krijgt punten'], [3, 'geen'], [4, 'geen'], [5, 'geen extra open kaart meer; dat hoeft in Wingspan ook niet']])}
 
 ${VR(5, 'docent', 'boeken') ? `Met 5 geoefende spelers (zoals Docent) liggen er in 95% van de partijen hoogstens ${VR(5, 'docent', 'boeken').p95} boeken tegelijk op tafel. Met 5 heel sterke spelers (zoals Professor) is dat ${VR(5, 'professor', 'boeken')?.p95 ?? ''}. In de doos zitten er 120. Raken ze toch op, dan gebruik je iets anders als boek, want de voorraad is onbeperkt. Voor de ideeën volstaan 75 fiches meestal, 15 van elke soort. Met 5 spelers is een soort in ongeveer ${nl(VR(5, 'docent', 'soort op').deel, 0)}% van de partijen even op.` : ''}
 
@@ -338,7 +339,7 @@ ${tabel(['Wingspan', 'De Academie', 'Functie'], [
     ['Voedsel', '**Ideeën**', 'waarmee je denkers betaalt'], ['Eieren', '**Boeken**', 'punten, en nodig om verder in een rij te komen'], ['Biotopen', '**Vaardigheden** (Lezen, Schrijven, Spreken)', 'de drie rijen van het bord'],
     ['Vogels', '**Denkers**', 'kaarten met een eigen kracht'], ['Voederhuisje', '**De Bibliotheek**', 'waar de ideeën vandaan komen'], ['Kaarten trekken', '**Dialoog**', 'nieuwe denkers leren kennen'],
     ['Nestsoort', '**Traditie**', 'voor doelen en levenswerken'], ['Vleugelwijdte', '**Geboortejaar**', 'voor Navolging en Kritiek'], ['Kaarten onder een vogel', '**Citeren**', '1 punt per kaart'], ['Voedsel op een vogel', '**Bewaren**', '1 punt per idee'],
-    ['Doel per ronde', '**Paradigmaverschuiving**', 'gemeenschappelijk doel'], ['Bonuskaart', '**Levenswerk**', 'eigen doel'], ['Automa', '**Automaat**', 'alleen spelen'],
+    ['Doel per ronde', '**Denkrichting**', 'gemeenschappelijk doel'], ['Bonuskaart', '**Levenswerk**', 'eigen doel'], ['Automa', '**Automaat**', 'alleen spelen'],
   ])}
 
 De volledige vergelijking staat in \`analyse-wingspan-mapping.md\`.
@@ -369,9 +370,11 @@ ${[
 
 ### Wat er op een kaart staat
 
-${lijst(['de ideeën die de denker kost', 'de punten', 'het portret, als linosnede', 'de naam en de jaartallen', 'de rijen waar de denker past', 'de traditie', 'hoeveel boeken erop passen', 'de kracht, met een kleur en een zin', 'het kernidee in eigen woorden (geen citaat)', 'waarom deze denker deze kracht heeft', 'de kenmerken die meetellen voor een levenswerk, bijvoorbeeld "vrouw" of "schreef ook literair werk"'])}
+${lijst(['bovenaan de tekening van de denker, over de volle breedte', 'een band in de kleur van de traditie, met de naam, de jaartallen, de geboorteplaats en het teken van de traditie', 'een strook met de kost in ideeën, de rijen waar de denker past, het aantal boeken dat erop past en de punten', 'een citaat, een vraag en het kernidee', 'onderaan de kracht in haar eigen kleur: wanneer ze werkt, haar naam als ze er een heeft, een korte aanloop en wat je doet'])}
 
-De eerste versie had citaten. Veel daarvan waren verdacht of niet te controleren. Ze zijn vervangen door een samenvatting in eigen woorden.
+Klik je op de kaart, dan lees je de uitleg, waarom de denker deze kracht heeft, waar het citaat vandaan komt en de volledige geboorteplaats. Daar staan ook de kenmerken die meetellen voor een levenswerk, bijvoorbeeld "vrouw" of "schreef ook literair werk". Een kaart die meetelt voor jouw levenswerk, krijgt tijdens het spel een zegel.
+
+De eerste versie had citaten. Veel daarvan waren verdacht of niet te controleren. Nu heeft elke kaart een nieuw citaat, met de bron erbij: ${SOORT('letterlijk')} letterlijk, ${SOORT('naar de denker (vrij of ingekort)')} naar de denker, ${SOORT('toegeschreven')} toegeschreven en ${SOORT('over de denker')} over de denker.
 
 ### Krachten
 
@@ -389,11 +392,11 @@ Een speler doet per beurt een van vier acties: een denker aanstellen, Lezen, Sch
 
 ## 7. Punten
 
-${tabel(['Bron', 'Punten', 'Aandeel bij 4 computerspelers'], [['Denkers', 'waarde op de kaart', 'kaarten'], ['Boeken', '1 per boek', 'eieren'], ['Paradigmaverschuivingen', 'volgens je plaats', 'doelen'], ['Citeren', '1 per kaart', 'geciteerd'], ['Levenswerk', 'volgens de kaart', 'bonus'], ['Bewaarde ideeën', '1 per idee', 'opgeslagen'], ['Gele krachten', 'volgens de kaart', 'overig']].map(([a, b, c]) => [a, b, `${nl(METING[4].a.aandeel[c])}%`]))}
+${tabel(['Bron', 'Punten', 'Aandeel bij 4 computerspelers'], [['Denkers', 'waarde op de kaart', 'kaarten'], ['Boeken', '1 per boek', 'eieren'], ['Denkrichtingen', 'volgens je plaats', 'doelen'], ['Citeren', '1 per kaart', 'geciteerd'], ['Levenswerk', 'volgens de kaart', 'bonus'], ['Bewaarde ideeën', '1 per idee', 'opgeslagen'], ['Gele krachten', 'volgens de kaart', 'overig']].map(([a, b, c]) => [a, b, `${nl(METING[4].a.aandeel[c])}%`]))}
 
 ---
 
-## 8. Paradigmaverschuivingen
+## 8. Denkrichtingen
 
 Er zijn ${TEGELS.length} tegels met twee kanten. Per spel gebruik je er 4.
 

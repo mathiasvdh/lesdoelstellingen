@@ -1,7 +1,7 @@
 // Het papieren theater: drie terrassen (Lezen, Schrijven, Spreken) en een decor dat bij elke ronde wisselt.
 import * as THREE from 'three';
-import { Knipsel, boogVorm, gat, papierMateriaal, rechtVorm, snedeTextuur, spitsVorm } from './papier.js';
-import { DIEP, KLEUR, LINKS, RECHTS, STAP, TUSSEN, plekX, rijY, rijZ } from './maten.js';
+import { Knipsel, boogVorm, papierMateriaal, wolkTextuur } from './papier.js';
+import { DIEP, KLEUR, LINKS, RECHTS, STAP, rijY, rijZ } from './maten.js';
 
 const lijst = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 
@@ -25,16 +25,18 @@ function tint(hex, f) {
 let zaad = 11;
 const kans = () => { zaad = (zaad * 48271) % 2147483647; return zaad / 2147483647; };
 
+// De kleur van een rij, bleker voor grote vlakken. Zo blijven de denkers op de vloer het eerste wat je ziet.
+const bleek = [0.34, 0.36, 0.32].map((f, r) => tint(KLEUR.rij[r], f));
 const vloer = [
   // Lezen: visgraatparket
   () => doek(512, 512, (c, b) => {
-    c.fillStyle = KLEUR.rij[0]; c.fillRect(0, 0, b, b);
+    c.fillStyle = bleek[0]; c.fillRect(0, 0, b, b);
     const u = 64;
     for (let y = -2; y < 10; y++) for (let x = -2; x < 10; x++) {
       c.save();
       c.translate(x * u, y * u);
       const om = (x + y) % 2 === 0;
-      c.fillStyle = tint(KLEUR.rij[0], (kans() - 0.5) * 0.16);
+      c.fillStyle = tint(bleek[0], (kans() - 0.5) * 0.12);
       if (om) c.fillRect(1, 1, 2 * u - 2, u / 2 - 2); else c.fillRect(1, 1, u / 2 - 2, 2 * u - 2);
       c.restore();
     }
@@ -42,38 +44,38 @@ const vloer = [
   // Schrijven: planken
   () => doek(512, 512, (c, b) => {
     for (let i = 0; i < 8; i++) {
-      c.fillStyle = tint(KLEUR.rij[1], (kans() - 0.5) * 0.14); c.fillRect(0, i * 64, b, 64);
-      c.fillStyle = tint(KLEUR.rij[1], -0.28); c.fillRect(0, i * 64, b, 2);
+      c.fillStyle = tint(bleek[1], (kans() - 0.5) * 0.1); c.fillRect(0, i * 64, b, 64);
+      c.fillStyle = tint(bleek[1], -0.12); c.fillRect(0, i * 64, b, 2);
       const x = kans() * b; c.fillRect(x, i * 64, 2, 64); c.fillRect((x + 260) % b, i * 64, 2, 64);
     }
   }),
-  // Spreken: gras met stapstenen
+  // Spreken: gras
   () => doek(512, 512, (c, b) => {
-    c.fillStyle = KLEUR.rij[2]; c.fillRect(0, 0, b, b);
-    for (let i = 0; i < 520; i++) {
-      c.strokeStyle = tint(KLEUR.rij[2], (kans() - 0.45) * 0.34); c.lineWidth = 2;
+    c.fillStyle = bleek[2]; c.fillRect(0, 0, b, b);
+    for (let i = 0; i < 260; i++) {
+      c.strokeStyle = tint(bleek[2], (kans() - 0.45) * 0.24); c.lineWidth = 2.5; c.lineCap = 'round';
       const x = kans() * b; const y = kans() * b;
-      c.beginPath(); c.moveTo(x, y); c.lineTo(x + (kans() - 0.5) * 7, y - 9 - kans() * 8); c.stroke();
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + (kans() - 0.5) * 6, y - 7 - kans() * 6); c.stroke();
     }
   }),
 ];
 const stootbord = [
   // Boekenruggen
   () => doek(2048, 128, (c, b, h) => {
-    c.fillStyle = tint(KLEUR.rij[0], -0.55); c.fillRect(0, 0, b, h);
-    const kl = ['#d9694a', '#e9b44c', '#f1ead8', '#3e8e8a', '#7a4f7c', '#4d6fa3', '#a8b95e', '#c98b5a'];
+    c.fillStyle = tint(KLEUR.rij[0], -0.24); c.fillRect(0, 0, b, h);
+    const kl = ['#d98d78', '#e6c583', '#f1ead8', '#7fb0ac', '#a38aa6', '#8a9fc0', '#bcc890', '#d3aa88'];
     let x = 4;
     while (x < b - 26) {
       const w = 13 + kans() * 20; const g = h * (0.62 + kans() * 0.3);
       c.fillStyle = kl[Math.floor(kans() * kl.length)]; c.fillRect(x, h - g, w, g);
-      c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(x + 2, h - g + 10, w - 4, 3); c.fillRect(x + 2, h - 18, w - 4, 3);
+      c.fillStyle = 'rgba(255,255,255,.34)'; c.fillRect(x + 2, h - g + 10, w - 4, 3); c.fillRect(x + 2, h - 18, w - 4, 3);
       x += w + 2; if (kans() < 0.06) x += 16;
     }
   }),
   // Handschrift
   () => doek(2048, 128, (c, b, h) => {
     c.fillStyle = '#f4e6cf'; c.fillRect(0, 0, b, h);
-    c.strokeStyle = 'rgba(147,64,42,.75)'; c.lineWidth = 3; c.lineCap = 'round';
+    c.strokeStyle = 'rgba(147,64,42,.4)'; c.lineWidth = 3; c.lineCap = 'round';
     for (let r = 0; r < 3; r++) {
       let x = 20; const y = 34 + r * 34;
       while (x < b - 60) {
@@ -88,14 +90,14 @@ const stootbord = [
   // Meander
   () => doek(2048, 128, (c, b, h) => {
     c.fillStyle = '#efe6cf'; c.fillRect(0, 0, b, h);
-    c.strokeStyle = KLEUR.rijDonker[2]; c.lineWidth = 9; c.lineJoin = 'miter';
+    c.strokeStyle = tint(KLEUR.rijDonker[2], 0.42); c.lineWidth = 8; c.lineJoin = 'miter';
     const u = 64;
     c.beginPath(); c.moveTo(0, 104);
     for (let x = 0; x < b; x += u) {
       c.lineTo(x + 4, 104); c.lineTo(x + 4, 28); c.lineTo(x + 50, 28); c.lineTo(x + 50, 82); c.lineTo(x + 27, 82); c.lineTo(x + 27, 56); c.moveTo(x + 4, 104); c.lineTo(x + u + 4, 104);
     }
     c.stroke();
-    c.fillStyle = KLEUR.rijDonker[2]; c.fillRect(0, 8, b, 6); c.fillRect(0, 116, b, 6);
+    c.fillStyle = tint(KLEUR.rijDonker[2], 0.42); c.fillRect(0, 8, b, 6); c.fillRect(0, 116, b, 6);
   }),
 ];
 
@@ -164,7 +166,7 @@ function zuilen(k, x, y, b, h, n, kl, schaduw, z) {
     k.recht(q - st * 0.09, y, st * 0.7, 0.07, kl, z + 0.02);
   }
 }
-// Zon met stralen als gutssneden.
+// Zon met korte stralen.
 function zon(k, x, y, r, kl, z, n = 22) {
   k.cirkel(x, y, r, kl, z);
   for (let i = 0; i < n; i++) {
@@ -225,15 +227,15 @@ const DECOR = [
   (L) => {
     const [ver, midden, voor] = L;
     ver.cirkel(4.9, Y + 2.3, 0.56, '#fff1c4', -0.2);
-    ver.cirkel(5.18, Y + 2.42, 0.47, '#3d5686', -0.17);
+    ver.cirkel(5.18, Y + 2.42, 0.47, '#8b99c2', -0.17);
     for (const [x, y] of [[-7.2, 2.2], [-5.9, 2.7], [-0.6, 2.75], [2.9, 2.6], [6.9, 2.5], [8.1, 3.1], [10.8, 2.8], [12.2, 2.2]]) {
       const s = new THREE.Shape();
       for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5 - Math.PI / 2; const r = i % 2 ? 0.05 : 0.13; const p = [x + r * Math.cos(a), Y + y + r * Math.sin(a)]; if (i) s.lineTo(...p); else s.moveTo(...p); }
       s.closePath(); ver.vorm(s, '#fff1c4', -0.1, 0.03);
       ver.recht(x - 0.006, Y + y + 0.1, 0.012, 3, '#8fa3c4', -0.12, 0.008);
     }
-    ver.heuvel([[-22, Y + 1.2], [-9, Y + 1.7], [-5, Y + 0.8], [0, Y + 1.2], [5, Y + 0.7], [9, Y + 1.5], [14, Y + 0.8], [22, Y + 1.4]], -0.4, '#41668a', 0);
-    const st = '#d5cbb8'; const sd = '#a79c8a'; const dk = '#5b6f86'; const li = '#ffc65c';
+    ver.heuvel([[-22, Y + 1.2], [-9, Y + 1.7], [-5, Y + 0.8], [0, Y + 1.2], [5, Y + 0.7], [9, Y + 1.5], [14, Y + 0.8], [22, Y + 1.4]], -0.4, '#7c90b4', 0);
+    const st = '#dcd3c3'; const sd = '#b8ae9d'; const dk = '#7488a2'; const li = '#ffd58a';
     // Abdijkerk
     const x = -6.2; const y = Y - 0.1;
     midden.recht(x + 0.9, y, 2.2, 1.55, st, 0.05);
@@ -266,9 +268,9 @@ const DECOR = [
       voor.recht(a, y0, b, h, kl, 0);
       for (let i = 0; i < b / 0.42; i++) voor.recht(a + i * 0.42, y0 + h, 0.24, 0.2, kl, 0);
     };
-    muur(-22, 15.3, 0.7, Y - 0.1, '#7d8794'); muur(4.9, 1.4, 0.7, Y - 0.1, '#7d8794');
-    muur(6.4, 16, 1.9, -0.2, '#6d7886');
-    voor.recht(11.2, -0.2, 1.3, 3.3, '#8a94a0', 0.06); lijst(3, (i) => voor.recht(11.2 + i * 0.48, 3.1, 0.3, 0.22, '#8a94a0', 0.06));
+    muur(-22, 15.3, 0.7, Y - 0.1, '#98a2b2'); muur(4.9, 1.4, 0.7, Y - 0.1, '#98a2b2');
+    muur(6.4, 16, 1.9, -0.2, '#8b96a8');
+    voor.recht(11.2, -0.2, 1.3, 3.3, '#a2acba', 0.06); lijst(3, (i) => voor.recht(11.2 + i * 0.48, 3.1, 0.3, 0.22, '#a2acba', 0.06));
     voor.spits(11.65, 1.8, 0.36, 0.7, li, 0.12, 0.02);
   },
   // 2 De Verlichting: paleis, sterrenwacht, luchtballon en gesnoeide tuinen
@@ -338,11 +340,12 @@ const DECOR = [
   },
 ];
 
+// Per ronde: de lucht (boven, midden, onder), het licht en de kleur van de tafel. Zacht gehouden, zodat de kaarten opvallen.
 export const SFEER = [
-  { lucht: ['#5db9d8', '#a9dfe6', '#fdeac0'], zon: '#fff0d2', kracht: 2.35, hemel: '#dff3f7', grond: '#cdb98a', vul: 2.1, van: [-6, 11, 9], tafel: '#2c6a72', ui: '#2c6a72' },
-  { lucht: ['#22345f', '#3f5f92', '#e0a585'], zon: '#cfdcff', kracht: 1.55, hemel: '#a9bfe6', grond: '#6b5a66', vul: 1.9, van: [6, 11, 7], tafel: '#263f5c', ui: '#2c466b' },
-  { lucht: ['#8fd0ec', '#cfeef6', '#fffbe9'], zon: '#fffdf2', kracht: 2.75, hemel: '#eaf7fb', grond: '#cfdcae', vul: 2.1, van: [-3, 13, 8], tafel: '#3a7a63', ui: '#3a7a63' },
-  { lucht: ['#5aa3bd', '#f4c7a4', '#ffdcb8'], zon: '#ffd9ae', kracht: 2.3, hemel: '#f6e0d2', grond: '#8a7f86', vul: 2.0, van: [-9, 9, 7], tafel: '#7d3f38', ui: '#8a4337' },
+  { lucht: ['#93c8dc', '#c8e4e8', '#fbeccb'], zon: '#fff3dc', kracht: 2.2, hemel: '#eaf6f7', grond: '#d8c8a2', vul: 2.2, van: [-6, 11, 9], tafel: '#6ba3ab' },
+  { lucht: ['#7787b4', '#aab5d6', '#f0cdb6'], zon: '#e6e6fa', kracht: 1.85, hemel: '#d3dcf0', grond: '#9a8b96', vul: 2.15, van: [6, 11, 7], tafel: '#7185a8' },
+  { lucht: ['#aed8ea', '#dff0f3', '#fffaea'], zon: '#fffdf2', kracht: 2.45, hemel: '#eff8fa', grond: '#d8e0bd', vul: 2.15, van: [-3, 13, 8], tafel: '#7fb096' },
+  { lucht: ['#8ebccc', '#f2d6bf', '#fbe6cc'], zon: '#ffe3c2', kracht: 2.1, hemel: '#f8e8dc', grond: '#a69a9c', vul: 2.15, van: [-9, 9, 7], tafel: '#3b3e46', ui: '#454954' },
 ];
 
 export class Decor {
@@ -360,11 +363,11 @@ export class Decor {
     this.luchtVlak = new THREE.Mesh(new THREE.PlaneGeometry(90, 13), new THREE.MeshBasicMaterial({ map: this.lucht, toneMapped: false }));
     this.luchtVlak.position.set(0, 5.6, -6.4);
     this.groep.add(this.luchtVlak);
-    // Lange sneden in de lucht, zoals in de achtergrond van de portretten.
-    const t = snedeTextuur({ rijen: 8, ruimte: 210, lang: [60, 190], dik: [6, 10] }); t.repeat.set(90 / 13, 13 / 6.5);
-    this.luchtSnede = new THREE.Mesh(new THREE.PlaneGeometry(90, 13), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.5, toneMapped: false, depthWrite: false }));
-    this.luchtSnede.position.set(0, 5.6, -6.38);
-    this.groep.add(this.luchtSnede);
+    // Zachte wolken in de lucht, zoals in de achtergrond van de portretten.
+    const t = wolkTextuur({ golf: [3, 4], fijn: [7, 11] }); t.repeat.set(90 / 22, 13 / 13);
+    this.luchtWolk = new THREE.Mesh(new THREE.PlaneGeometry(90, 13), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.42, toneMapped: false, depthWrite: false }));
+    this.luchtWolk.position.set(0, 5.6, -6.38);
+    this.groep.add(this.luchtWolk);
     // Boven de prent loopt de lucht effen door, voor schermen die hoger dan breed zijn.
     this.hoog = new THREE.Mesh(new THREE.PlaneGeometry(90, 60), new THREE.MeshBasicMaterial({ toneMapped: false }));
     this.hoog.position.set(0, 42.05, -6.42);
@@ -381,7 +384,7 @@ export class Decor {
   }
 
   bouw(ronde) {
-    const lagen = [0, 1, 2].map(() => new Knipsel(0.05));
+    const lagen = [0.34, 0.24, 0.16].map((zacht) => new Knipsel(0.05, zacht)); // wat verder weg is, is bleker
     DECOR[ronde](lagen);
     return lagen.map((k, i) => {
       const m = k.mesh(this.mat);

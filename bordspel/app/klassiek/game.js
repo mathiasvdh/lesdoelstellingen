@@ -996,7 +996,7 @@ const HELP_DATA = {
 <tr><td>Boeken</td><td>1 per boek op het bord</td></tr>
 <tr><td>Referenties</td><td>1 per geciteerde kaart</td></tr>
 <tr><td>Opgeslagen ideeen</td><td>1 per idee op een filosoof</td></tr>
-<tr><td>Rondedoelen</td><td>Punten uit Paradigmaverschuivingen</td></tr>
+<tr><td>Rondedoelen</td><td>Punten uit Denkrichtingen</td></tr>
 <tr><td>Levenswerk</td><td>Bonus bij het behalen van je doel</td></tr>
 <tr><td>Gele krachten</td><td>Bonus VP bij eindtelling</td></tr></table>`
   }

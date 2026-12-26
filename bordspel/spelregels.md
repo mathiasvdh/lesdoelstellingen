@@ -33,7 +33,7 @@ Een ster in de kost van een denker is een idee naar keuze.
 | Bibliotheek | 1 | toren om de stenen in te gooien, met een bak |
 | Idee-fiches | 75 | 15 van elke soort |
 | Boek-fiches | 120 | om op denkers te leggen |
-| Paradigmaverschuivingen | 8 | tegels met twee kanten, dus 16 doelen |
+| Denkrichtingen | 8 | tegels met twee kanten, dus 16 doelen |
 | Levenswerken | 26 | eigen doelen voor het einde van het spel |
 | Blokjes | 40 | 8 per speler, om je beurten bij te houden |
 | Startspelerteken | 1 | voor wie de ronde begint |
@@ -43,18 +43,18 @@ Een ster in de kost van een denker is een idee naar keuze.
 1. Zet de Bibliotheek in het midden en gooi de vijf stenen erin.
 2. Leg de idee-fiches per soort en de boeken klaar. Raken fiches op, gebruik dan iets anders: de voorraad is onbeperkt.
 3. Schud de denkerskaarten. Leg er 3 open naast de Bibliotheek. De rest is de stapel. Kaarten die je aflegt, komen ernaast op een aflegstapel. Is de stapel leeg, schud dan de aflegstapel. Dat is de nieuwe stapel.
-4. Schud de tegels met paradigmaverschuivingen, draai ze willekeurig om en leg er 4 op een rij, een per ronde.
+4. Schud de tegels met denkrichtingen, draai ze willekeurig om en leg er 4 op een rij, een per ronde.
 5. Schud de levenswerken en leg ze gedekt op een stapel.
 6. Elke speler neemt een bord en 8 blokjes van een kleur.
 7. Kies willekeurig wie begint. Die krijgt het startspelerteken.
 
-Met de blokjes tel je je beurten. Kies je een rij, zet dan een blokje op de eerste lege plaats van die rij en schuif het naar links langs je denkers. Is de rij vol, begin dan bij de vijfde denker. Het blokje blijft links van de rij staan tot de ronde voorbij is. Stel je een denker aan, zet dan een blokje boven je bord. Na elke ronde leg je een blokje op de paradigmaverschuiving, op de plaats die je haalde. Haalde je geen plaats, leg het blokje dan naast de tegel. Daardoor heb je elke ronde een beurt minder.
+Met de blokjes tel je je beurten. Kies je een rij, zet dan een blokje op de eerste lege plaats van die rij en schuif het naar links langs je denkers. Is de rij vol, begin dan bij de vijfde denker. Het blokje blijft links van de rij staan tot de ronde voorbij is. Stel je een denker aan, zet dan een blokje boven je bord. Na elke ronde leg je een blokje op de denkrichting, op de plaats die je haalde. Haalde je geen plaats, leg het blokje dan naast de tegel. Daardoor heb je elke ronde een beurt minder.
 
 ## Zo begin je
 
 1. Je krijgt 5 denkers en 5 ideeën, van elke soort 1. Daarvan hou je er samen 5. Hou je 3 kaarten, dan hou je dus 2 ideeën. De andere denkers leg je af, de andere ideeën gaan terug naar de voorraad.
 2. Je krijgt 2 levenswerken en houdt er 1. Dat is je eigen doel voor het einde van het spel. De andere spelers zien het niet.
-3. Er zijn vier paradigmaverschuivingen, een per ronde. Die doelen gelden voor iedereen en liggen van bij het begin open.
+3. Er zijn vier denkrichtingen, een per ronde. Die doelen gelden voor iedereen en liggen van bij het begin open.
 4. Het toeval kiest wie begint. Elke ronde schuift de eerste beurt een speler op.
 
 ## Jouw beurt
@@ -119,10 +119,10 @@ De kleur zegt wanneer een kracht werkt.
 | Bruin: Tijdens de beurt | Werkt telkens als je de actie van deze rij kiest, van rechts naar links. |
 | Wit: Bij aanstelling | Werkt een keer, op het moment dat je deze denker aanstelt. |
 | Roze: Tijdgeest | Werkt tijdens de beurt van een ander, hoogstens een keer tussen twee van jouw beurten. |
-| Groenblauw: Einde van de ronde | Werkt na de laatste beurt van elke ronde, voor de paradigmaverschuiving geteld wordt. |
+| Groenblauw: Einde van de ronde | Werkt na de laatste beurt van elke ronde, voor de denkrichting geteld wordt. |
 | Geel: Einde van het spel | Levert op het einde van het spel extra punten op. |
 
-Kiest een andere speler een rij, dan werkt je Tijdgeest na de opbrengst en het ruilen, en voor de bruine krachten van die speler. Een idee uit een bruine kracht telt dus niet mee. Stelt een andere speler een denker aan, dan werkt je Tijdgeest na de witte kracht. Reageert je Tijdgeest op een onderzoek, kritiek of navolging, dan werkt die meteen als het lukt.
+Kiest een andere speler een rij, dan werkt je Tijdgeest na de opbrengst en het ruilen, en voor de bruine krachten van die speler. Een idee uit een bruine kracht telt dus niet mee. Stelt een andere speler een denker aan, dan werkt je Tijdgeest na de witte kracht. Reageert je Tijdgeest op out of the box denken, kritiek of navolging, dan werkt die meteen als het lukt.
 
 Werkt de Tijdgeest van meer spelers tegelijk, dan begint de speler links van wie aan de beurt is.
 
@@ -132,12 +132,12 @@ Enkele woorden komen vaak terug:
 - Voorraad: ideeën en boeken die van niemand zijn. Er zijn er altijd genoeg.
 - Bewaren: leg een idee op een denker. Een bewaard idee is 1 punt waard. Je kan er niet meer mee betalen.
 - Navolging en Kritiek: draai de bovenste kaart van de stapel om. Navolging zoekt een denker die later geboren is, Kritiek een denker die vroeger geboren is. Lukt het, dan citeert je denker die kaart. Lukt het niet, dan leg je ze af.
-- Onderzoek: gooi de stenen die niet in de Bibliotheek liggen. Valt het gezochte idee of het Wilde Idee, dan bewaar je 1 keer het gezochte idee. De stenen blijven daarna naast de Bibliotheek. Liggen alle stenen in de Bibliotheek, dan lukt het onderzoek niet.
+- Out of the box denken: gooi de stenen die niet in de Bibliotheek liggen. Valt het gezochte idee of het Wilde Idee, dan bewaar je 1 keer het gezochte idee. De stenen blijven daarna naast de Bibliotheek. Liggen alle stenen in de Bibliotheek, dan lukt het niet.
 - Herhalen: kies een andere denker in deze rij met een bruine kracht en voer die kracht uit. Een kracht die zelf herhaalt, mag je niet kiezen. Staat er "deze denker" in de kracht, dan is dat de denker van wie je de kracht herhaalt: boeken, ideeën en kaarten komen bij die denker.
 
 ## Tradities
 
-Een traditie is een manier van denken. Elke denker hoort bij een traditie. Paradigmaverschuivingen, levenswerken en sommige krachten letten daarop.
+Een traditie is een manier van denken. Elke denker hoort bij een traditie. Denkrichtingen, levenswerken en sommige krachten letten daarop.
 
 | Wie | Wat ze doen |
 |---|---|
@@ -150,7 +150,7 @@ Een traditie is een manier van denken. Elke denker hoort bij een traditie. Parad
 ## Einde van een ronde
 
 1. De groenblauwe krachten werken.
-2. De paradigmaverschuiving van deze ronde wordt geteld. Wie er het meest van heeft, krijgt de meeste punten. Wie er geen heeft, krijgt niets.
+2. De denkrichting van deze ronde wordt geteld. Wie er het meest van heeft, krijgt de meeste punten. Wie er geen heeft, krijgt niets.
 3. De drie open kaarten worden vervangen en de volgende speler begint de nieuwe ronde.
 
 | Ronde | Eerste | Tweede | Derde |
@@ -166,7 +166,7 @@ De vierde en de vijfde krijgen niets. Zijn spelers gelijk, dan nemen ze samen zo
 
 - De punten op je denkers.
 - 1 punt per boek, per geciteerde kaart en per bewaard idee.
-- De punten van de vier paradigmaverschuivingen.
+- De punten van de vier denkrichtingen.
 - De punten van je levenswerken. Door een kracht kan je er meer dan een hebben.
 - De punten van gele krachten.
 
@@ -191,9 +191,9 @@ Is de Automaat aan de beurt, leg dan een van zijn blokjes weg en draai de bovens
 - De krachten van zijn denkers werken niet.
 - Jouw roze krachten werken tijdens zijn beurt zoals bij een gewone speler.
 - Geeft een van jouw krachten iets aan andere spelers, dan krijgt hij niets. Bij Montesquieu trek je 3 kaarten: jij houdt er 2 en legt er 1 af. Kijkt een kracht wie de minste denkers in een rij heeft, dan tel je hem wel mee.
-- De paradigmaverschuivingen tel je zoals bij twee spelers.
+- De denkrichtingen tel je zoals bij twee spelers.
 
-Op het einde krijgt de Automaat de punten op zijn denkers, 1 punt per boek, 1 punt per gedekte kaart en zijn punten voor de paradigmaverschuivingen. Dan volgt het niveau.
+Op het einde krijgt de Automaat de punten op zijn denkers, 1 punt per boek, 1 punt per gedekte kaart en zijn punten voor de denkrichtingen. Dan volgt het niveau.
 
 | Niveau | De Automaat krijgt |
 |---|---|
@@ -204,7 +204,7 @@ Op het einde krijgt de Automaat de punten op zijn denkers, 1 punt per boek, 1 pu
 
 Ter vergelijking: op niveau Docent haalt de Automaat gemiddeld ongeveer 62 punten. In de computerversie speel je in je eentje tegen 1, 2 of 3 computerspelers.
 
-## De paradigmaverschuivingen
+## De denkrichtingen
 
 Elke tegel heeft twee kanten. Er komen er vier in het spel, een per ronde.
 
@@ -237,7 +237,7 @@ Elke tegel heeft twee kanten. Er komen er vier in het spel, een per ronde.
 | De Metafysicus | Denkers met Metafysica in hun kosten | 4 tot 5: 3 punten, 6 of meer: 6 punten |
 | De Stem van het Volk | Denkers met minder dan 4 punten | 5 tot 6: 3 punten, 7 of meer: 6 punten |
 | Kroniekschrijver | Denkers met Citeer in hun kracht | 2 punten per stuk |
-| Vrij Onderzoek | Denkers met Onderzoek, Kritiek of Navolging als kracht | 2 punten per stuk |
+| Vrij Onderzoek | Denkers met Out of the box denken, Kritiek of Navolging als kracht | 2 punten per stuk |
 | De Boekenplank | Denkers met minstens 4 boeken | 1 punt per stuk |
 | Bibliothecaris | Denkers met minstens 1 boek | 7 tot 8: 3 punten, 9 of meer: 6 punten |
 | Universeel Genie | Denkers in je kortste rij | 2 punten per stuk |
@@ -274,7 +274,7 @@ Vijf levenswerken kijken naar het leven van een denker. Enkel wat bij Kenmerken 
 | Dialoog | wat je voert als je Spreken kiest: je trekt nieuwe kaarten |
 | Aflegstapel | de stapel met kaarten die afgelegd zijn |
 | Voorraad | fiches en boeken die van niemand zijn |
-| Paradigmaverschuiving | het doel van een ronde, voor alle spelers |
+| Denkrichting | het doel van een ronde, voor alle spelers |
 | Levenswerk | je eigen doel, voor het einde van het spel |
 | Traditie | de manier van denken: contemplatief, empirisch, dialectisch, normatief. Een eclectische denker telt bij alle vier mee |
 
@@ -282,6 +282,6 @@ Vijf levenswerken kijken naar het leven van een denker. Enkel wat bij Kenmerken 
 
 De punten op een kaart zeggen niets over hoe belangrijk een denker is. Ze houden het spel in evenwicht.
 
-De zin over het kernidee is een samenvatting in eigen woorden en geen citaat. Bij elke denker staat waarom die net deze kracht heeft.
+Op elke kaart staat een citaat tussen «». Waar het vandaan komt, lees je als je op de kaart klikt, en achteraan in de leerlingenhandleiding. Het kernidee is een samenvatting in eigen woorden. De schuine zin bij de kracht zegt wat die met de denker te maken heeft.
 
 Van veel denkers uit de oudheid en de middeleeuwen bestaat geen portret dat tijdens hun leven gemaakt is. Hun beeld is dan een verbeelding.

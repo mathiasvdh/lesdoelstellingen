@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BOEKKOST, OPBRENGST, RUIL } from '../engine/motor.js';
 import { KLEUR, PLAAT, plekX, rijY, rijZ } from './maten.js';
+import { drukMateriaal } from './papier.js';
 import { PLAAT_PX, tekenIdee, tekenPlaat, tekenPlek, textuur } from './plaat.js';
 import { IDEETEKEN } from '../data/tekst.js';
 import { verloop } from './tijd.js';
@@ -60,7 +61,7 @@ export class Bord {
         scharnier.position.set(plekX(i), rijY(r) + 0.05, rijZ(r) + 0.05);
         scharnier.rotation.x = -PLAAT.helling;
         const t = textuur(...PLAAT_PX, (c, b, h) => tekenPlek(c, b, h, r, i, { opbrengst: OPBRENGST[r][i], ruil: RUIL[i], kost: BOEKKOST[i] }));
-        const leeg = new THREE.Mesh(this.geo, this.materialen(t, 0.18));
+        const leeg = new THREE.Mesh(this.geo, this.materialen(t, { sterkte: 0.76, gloed: 0.06 }));
         leeg.receiveShadow = true; leeg.castShadow = true;
         scharnier.add(leeg);
         this.groep.add(scharnier);
@@ -70,16 +71,15 @@ export class Bord {
     }
   }
 
-  materialen(t, gloed) {
-    const v = new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: gloed });
-    return [this.zij, this.zij, this.zij, this.zij, v, this.zij];
+  materialen(t, licht) {
+    return [this.zij, this.zij, this.zij, this.zij, drukMateriaal(t, licht), this.zij];
   }
 
   plaatVoor(c) {
     if (!this.plaatMat.has(c)) {
       const k = this.R.kaarten[c];
       const t = textuur(...PLAAT_PX, (x, b, h) => tekenPlaat(x, b, h, k, this.beeld ? (cc, a, d, e, f) => this.beeld(cc, k, a, d, e, f) : null));
-      this.plaatMat.set(c, this.materialen(t, 0.34));
+      this.plaatMat.set(c, this.materialen(t));
     }
     return this.plaatMat.get(c);
   }

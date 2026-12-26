@@ -15,7 +15,7 @@ export const REGELS = [
     { stappen: [
       'Je krijgt 5 denkers en 5 ideeën, van elke soort 1. Daarvan hou je er samen 5. Hou je 3 kaarten, dan hou je dus 2 ideeën. De andere denkers leg je af, de andere ideeën gaan terug naar de voorraad.',
       'Je krijgt 2 levenswerken en houdt er 1. Dat is je eigen doel voor het einde van het spel. De andere spelers zien het niet.',
-      'Er zijn vier paradigmaverschuivingen, een per ronde. Die doelen gelden voor iedereen en liggen van bij het begin open.',
+      'Er zijn vier denkrichtingen, een per ronde. Die doelen gelden voor iedereen en liggen van bij het begin open.',
       'Het toeval kiest wie begint. Elke ronde schuift de eerste beurt een speler op.',
     ] },
   ] },
@@ -57,7 +57,7 @@ export const REGELS = [
   { k: 'krachten', kop: 'Krachten', blokken: [
     'De kleur zegt wanneer een kracht werkt.',
     { tabel: { kop: ['Kleur', 'Wanneer'], rijen: [['bruin', 'Bruin'], ['wit', 'Wit'], ['roze', 'Roze'], ['blauw', 'Groenblauw'], ['geel', 'Geel']].map(([k, naam]) => [`{${k}} ${naam}: ${KLEUR[k].naam}`, KLEUR[k].uitleg]) } },
-    'Kiest een andere speler een rij, dan werkt je Tijdgeest na de opbrengst en het ruilen, en voor de bruine krachten van die speler. Een idee uit een bruine kracht telt dus niet mee. Stelt een andere speler een denker aan, dan werkt je Tijdgeest na de witte kracht. Reageert je Tijdgeest op een onderzoek, kritiek of navolging, dan werkt die meteen als het lukt.',
+    'Kiest een andere speler een rij, dan werkt je Tijdgeest na de opbrengst en het ruilen, en voor de bruine krachten van die speler. Een idee uit een bruine kracht telt dus niet mee. Stelt een andere speler een denker aan, dan werkt je Tijdgeest na de witte kracht. Reageert je Tijdgeest op out of the box denken, kritiek of navolging, dan werkt die meteen als het lukt.',
     'Werkt de Tijdgeest van meer spelers tegelijk, dan begint de speler links van wie aan de beurt is.',
     'Enkele woorden komen vaak terug:',
     { lijst: [
@@ -65,18 +65,18 @@ export const REGELS = [
       'Voorraad: ideeën en boeken die van niemand zijn. Er zijn er altijd genoeg.',
       'Bewaren: leg een idee op een denker. Een bewaard idee is 1 punt waard. Je kan er niet meer mee betalen.',
       'Navolging en Kritiek: draai de bovenste kaart van de stapel om. Navolging zoekt een denker die later geboren is, Kritiek een denker die vroeger geboren is. Lukt het, dan citeert je denker die kaart. Lukt het niet, dan leg je ze af.',
-      'Onderzoek: gooi de stenen die niet in de Bibliotheek liggen. Valt het gezochte idee of het Wilde Idee, dan bewaar je 1 keer het gezochte idee. De stenen blijven daarna naast de Bibliotheek. Liggen alle stenen in de Bibliotheek, dan lukt het onderzoek niet.',
+      'Out of the box denken: gooi de stenen die niet in de Bibliotheek liggen. Valt het gezochte idee of het Wilde Idee, dan bewaar je 1 keer het gezochte idee. De stenen blijven daarna naast de Bibliotheek. Liggen alle stenen in de Bibliotheek, dan lukt het niet.',
       'Herhalen: kies een andere denker in deze rij met een bruine kracht en voer die kracht uit. Een kracht die zelf herhaalt, mag je niet kiezen. Staat er "deze denker" in de kracht, dan is dat de denker van wie je de kracht herhaalt: boeken, ideeën en kaarten komen bij die denker.',
     ] },
   ] },
   { k: 'tradities', kop: 'Tradities', blokken: [
-    'Een traditie is een manier van denken. Elke denker hoort bij een traditie. Paradigmaverschuivingen, levenswerken en sommige krachten letten daarop.',
+    'Een traditie is een manier van denken. Elke denker hoort bij een traditie. Denkrichtingen, levenswerken en sommige krachten letten daarop.',
     { tabel: { kop: ['Wie', 'Wat ze doen'], rijen: TRADTEKEN.map((t, i) => [`{t${t}} denkers`, TRADUITLEG[i]]) } },
   ] },
   { k: 'ronde', kop: 'Einde van een ronde', blokken: [
     { stappen: [
       'De groenblauwe krachten werken.',
-      'De paradigmaverschuiving van deze ronde wordt geteld. Wie er het meest van heeft, krijgt de meeste punten. Wie er geen heeft, krijgt niets.',
+      'De denkrichting van deze ronde wordt geteld. Wie er het meest van heeft, krijgt de meeste punten. Wie er geen heeft, krijgt niets.',
       'De drie open kaarten worden vervangen en de volgende speler begint de nieuwe ronde.',
     ] },
     { tabel: { kop: ['Ronde', 'Eerste', 'Tweede', 'Derde'], rijen: DOELPUNTEN.map((d, i) => [RONDENAAM[i], ...d]) } },
@@ -86,7 +86,7 @@ export const REGELS = [
     { lijst: [
       'De punten op je denkers.',
       '1 punt per boek, per geciteerde kaart en per bewaard idee.',
-      'De punten van de vier paradigmaverschuivingen.',
+      'De punten van de vier denkrichtingen.',
       'De punten van je levenswerken. Door een kracht kan je er meer dan een hebben.',
       'De punten van gele krachten.',
     ] },
@@ -94,7 +94,7 @@ export const REGELS = [
   ] },
   { k: 'denkers', kop: 'Over de denkers', blokken: [
     'De punten op een kaart zeggen niets over hoe belangrijk een denker is. Ze houden het spel in evenwicht.',
-    'De zin over het kernidee is een samenvatting in eigen woorden en geen citaat. Bij elke denker staat waarom die net deze kracht heeft.',
+    'Op elke kaart staat een citaat tussen «». Waar het vandaan komt, lees je als je op de kaart klikt, en achteraan in de leerlingenhandleiding. Het kernidee is een samenvatting in eigen woorden. De schuine zin bij de kracht zegt wat die met de denker te maken heeft.',
     'Van veel denkers uit de oudheid en de middeleeuwen bestaat geen portret dat tijdens hun leven gemaakt is. Hun beeld is dan een verbeelding.',
   ] },
 ];

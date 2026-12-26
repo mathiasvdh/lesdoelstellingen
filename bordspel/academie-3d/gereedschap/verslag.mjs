@@ -1,7 +1,7 @@
 // Maakt ../vergelijking-wingspan.html: het leesbare verslag over De Academie en Wingspan.
 //   node gereedschap/verslag.mjs
-// Cijfers: sim/uitslagen. Prenten: ../prenten/denkers. Opmaak en grafieken: gereedschap/verslag/.
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+// Cijfers: sim/uitslagen. Tekeningen: src/ui/beelden.bin. Opmaak en grafieken: gereedschap/verslag/.
+import { readFileSync, writeFileSync } from 'node:fs';
 import { A, AUTOMAAT, MECHANIEKEN, METING, NIVEAUS, OUD, W, ZOEKER, gem, nl, plus, protocol } from './cijfers.mjs';
 
 const hier = (p) => new URL(p, import.meta.url);
@@ -49,12 +49,12 @@ const VIER = ['Common Raven', 'Chihuahuan Raven', 'Killdeer', 'Franklin\u2019s G
 if (plaats.some((x) => !x)) throw new Error(`Vogel niet gevonden: ${plaats}`);
 
 // ---- prenten in de kop
-const PRENTEN = (process.env.PRENTEN || hier('../../prenten/denkers/').pathname).replace(/\/?$/, '/');
+const PAK = readFileSync(hier('../src/ui/beelden.bin')); const PAKKOP = PAK.readUInt32LE(0); const PLAATS = JSON.parse(PAK.subarray(4, 4 + PAKKOP));
 const FRIES = (process.env.FRIES || '98,17,22,119,43,61,64,94').split(',').map(Number);
-const fries = existsSync(PRENTEN) ? FRIES.map((id) => {
-  const f = readdirSync(PRENTEN).find((x) => parseInt(x, 10) === id && x.endsWith('.svg')); if (!f) throw new Error(`geen prent ${id}`);
-  const k = A.kaarten.find((x) => x.id === id); return `<figure>${readFileSync(PRENTEN + f, 'utf8').replace('<svg ', `<svg role="img" aria-label="${esc(k.naam)}, linosnede" `)}<figcaption>${esc(k.naam)}</figcaption></figure>`;
-}).join('') : '';
+const fries = FRIES.map((id) => {
+  const k = A.kaarten.find((x) => x.id === id); const [van, lang, , , x] = PLAATS[id]; const beeld = PAK.subarray(4 + PAKKOP + van, 4 + PAKKOP + van + lang).toString('base64');
+  return `<figure><img src="data:image/webp;base64,${beeld}" alt="Tekening van ${esc(k.naam)}" style="--gx:${x}"><figcaption>${esc(k.naam)}</figcaption></figure>`;
+}).join('');
 
 const P = protocol();
 const html = `<!DOCTYPE html>

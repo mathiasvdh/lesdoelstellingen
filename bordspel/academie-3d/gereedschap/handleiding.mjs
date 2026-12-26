@@ -1,5 +1,6 @@
 // Maakt ../playtest/handleiding-leerlingen.html: de speelhandleiding voor leerlingen, op scherm en als afdruk op A4.
-// Getallen, krachten en ronden komen uit het spel, de schermbeelden uit handleiding/beelden.cjs.
+// Getallen, krachten en ronden komen uit het spel, de schermbeelden uit handleiding/beelden.cjs, de bronnen van de
+// citaten uit src/data/citaten.json.
 // Gebruik: node gereedschap/handleiding.mjs   (UIT=<bestand> voor een proefversie)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -7,6 +8,9 @@ import { PAD } from '../src/ui/iconen.js';
 import { BEURTEN, BOEKKOST, DOELPUNTEN, OPBRENGST, RUIL } from '../src/engine/motor.js';
 import { IDEENAAM, IDEESYMBOOL, IDEETEKEN, KLEUR, RIJNAAM, RONDENAAM, TRADBIJ, TRADTEKEN, TRADUITLEG } from '../src/data/tekst.js';
 import { NIVEAUS } from '../src/spel/computer.js';
+import { korteNaam } from '../src/data/namen.js';
+import { maakAcademie } from '../src/data/set.js';
+import { metTeksten } from '../src/data/teksten.js';
 
 const hier = (p) => new URL(p, import.meta.url);
 const vraag = createRequire(import.meta.url);
@@ -42,8 +46,13 @@ const legende = (xs) => `<ol class="legende">${xs.map(([kop, t]) => `<li><b>${ko
 const niveaus = NIVEAUS.map((n) => `${n.naam} (${n.graad})`).join(', ').replace(/, ([^,]*)$/, ' of $1');
 const wanneer = { bruin: 'Bruin', wit: 'Wit', roze: 'Roze', blauw: 'Groenblauw', geel: 'Geel' };
 
+// Waar elk citaat vandaan komt, alfabetisch op de korte naam die op de kaarten staat.
+const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const bronnen = metTeksten(maakAcademie()).kaarten.map((k) => [korteNaam(k), k]).sort((a, b) => a[0].localeCompare(b[0], 'nl'))
+  .map(([naam, k]) => `<li><b>${esc(naam)}</b> ${esc(k.bron)}${k.soort === 'letterlijk' ? '' : ` <small>${esc(k.soort)}</small>`}</li>`);
+
 const css = readFileSync(hier('./handleiding/pagina.css'), 'utf8');
-const titelprent = readFileSync(hier('../../prenten/titel.svg'), 'utf8').replace('<svg ', '<svg aria-hidden="true" preserveAspectRatio="xMidYMid slice" ');
+const titelprent = `<img src="data:image/webp;base64,${b64(hier('../../prenten/titel.webp'))}" alt="">`;
 
 const html = `<!DOCTYPE html>
 <html lang="nl">
@@ -116,7 +125,7 @@ ${tip('Strategie', 'Meer kaarten: meer keuze, maar minder ideeën om ze te betal
 ${beeld('scherm', 'Het spel tijdens een beurt, met genummerde onderdelen. De legende onder het beeld legt elk nummer uit.', [[1, 'ronde', 'o', 0, 2.9], [2, 'doelen', 'lo', 6, 2.9], [3, 'spelers', 'lo', 6, 2.9], [4, 'rij0', 'lb', 0.6, 1], [4, 'rij1', 'lb', 0.6, 1], [4, 'rij2', 'lb', 0.6, 1], [5, 'bieb', 'lb', 0.6, 5], [6, 'open', 'lb', 0.3, -0.6], [7, 'ideeen', 'lb', 0.4, -0.2], [8, 'hand', 'lb', 5.8, 4], [9, 'werken', 'lb', 0.2, 0], [10, 'vraagteken', 'o', 0, 2.9]])}
 ${legende([
     ['Ronde en beurten.', 'Elk vol blokje is een beurt die je nog hebt.'],
-    ['Vier paradigmaverschuivingen.', 'De doelen van de vier rondes.'],
+    ['Vier denkrichtingen.', 'De doelen van de vier rondes.'],
     ['Spelers.', 'Klik op een speler om die academie te bekijken.'],
     ['Jouw academie.', 'Je bord met drie rijen.'],
     ['De Bibliotheek.', 'De stenen tonen welke ideeën er liggen.'],
@@ -126,12 +135,12 @@ ${legende([
     ['Jouw levenswerk.', 'Je persoonlijke doel, met je stand.'],
     ['Vraagteken.', 'Uitleg bij het scherm.'],
   ]).replace('class="legende"', 'class="legende kolommen"')}
-${tip('Geel omrand', 'Wat een gele rand heeft, kan je nu aanklikken. Ga met de muis over een kaart om ze groot te lezen. Op een gsm tik je op de kaart.')}
+${tip('Geel omrand', 'Wat een gele rand heeft, kan je nu aanklikken. Ga met de muis over een kaart om ze groot te lezen. Op een gsm tik je op de kaart. Klik je op een denker op tafel, dan lees je er meer over.')}
 </section>
 
 <section class="blad"><h2>4. Hoe het spel werkt</h2>
 <div class="naast tabelrechts">
-<div><p>Je bouwt een academie met denkers. Een spel heeft 4 rondes. Elke beurt kies je <b>1&nbsp;van 4&nbsp;acties</b>. Na elke ronde wordt de paradigmaverschuiving van die ronde geteld. Wie er het meest van heeft, krijgt de meeste punten.</p>
+<div><p>Je bouwt een academie met denkers. Een spel heeft 4 rondes. Elke beurt kies je <b>1&nbsp;van 4&nbsp;acties</b>. Na elke ronde wordt de denkrichting van die ronde geteld. Wie er het meest van heeft, krijgt de meeste punten.</p>
 <p>Wie na ronde 4 de meeste punten heeft, wint.</p></div>
 <table class="rondes"><thead><tr><th>Ronde</th><th>Beurten</th><th>Punten voor het doel<small>1e, 2e en 3e plaats</small></th></tr></thead><tbody>${BEURTEN.map((n, i) => `<tr><th scope="row">${i + 1}. ${RONDENAAM[i]}</th><td><span class="blokjes" aria-hidden="true">${'<i></i>'.repeat(n)}</span> ${n}</td><td>${DOELPUNTEN[i].join(', ')}</td></tr>`).join('')}</tbody></table>
 </div></section>
@@ -162,16 +171,16 @@ ${tip('2 voor 1', 'Heb je niet het juiste idee? Dan tellen 2 andere ideeën same
 
 <section class="blad"><h2>6. De kaart van een denker</h2>
 <div class="naast">
-${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen.`, [[1, 'punten', 'l', -3, 0], [2, 'kost', 'lb', 11, 1.7], [3, 'rij', 'lb', 7.8, 1.7], [4, 'boeken', 'lb', -4.2, 1.7], [5, 'traditie', 'l', 24.5, 0], [6, 'kracht', 'rb', -4.4, 5], [7, 'kernidee', 'rb', -4.4, 2.8], [8, 'kenmerken', 'r', -1.6, 0]])}
+${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen.`, [[1, 'traditie', 'l', -4.5, 0], [2, 'kost', 'r', 3.4, 0], [3, 'rij', 'r', 3.4, 0], [4, 'boeken', 'r', 2.1, 0], [5, 'punten', 'r', 3.8, 0], [6, 'citaat', 'rb', -3, 2.2], [7, 'kernidee', 'r', -2.6, 0], [8, 'kracht', 'rb', -4.4, 0]])}
 <div>${legende([
-    ['Punten.', 'Die krijg je op het einde van het spel.'],
+    ['Traditie.', 'De manier van denken. Zie onderaan.'],
     ['Kost.', 'De ideeën die je moet betalen.'],
     ['Rij.', 'In welke rij de denker past.'],
     ['Boeken.', 'Hoeveel boeken er op de kaart passen.'],
-    ['Traditie.', 'De manier van denken. Zie onderaan.'],
-    ['Kracht.', 'De kleur zegt wanneer ze werkt. Zie deel 7.'],
-    ['Kernidee.', 'Waar deze denker voor staat, en waarom die net deze kracht heeft.'],
-    ['Kenmerken.', 'Sommige levenswerken tellen ze mee.'],
+    ['Punten.', 'Die krijg je op het einde van het spel.'],
+    ['Citaat en vraag.', 'Een bekende zin, met een vraag voor jou.'],
+    ['Kernidee.', 'Waar deze denker voor staat.'],
+    ['Kracht.', 'De kleur zegt wanneer ze werkt. Zie deel 7. In schuine letters lees je wat de kracht met de denker te maken heeft.'],
   ])}
 <h3>De 5 soorten ideeën</h3>
 <ul class="ideeen">${IDEENAAM.map((n, i) => `<li>${munt(i)}<b>${n}</b> <span>${IDEESYMBOOL[i]}</span></li>`).join('')}<li><span class="munt midee">${teken('idee')}</span><b>Wilde Idee</b> <span>telt als elk idee</span></li></ul></div>
@@ -189,7 +198,7 @@ ${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen
 <tr><th scope="row">${teken('boek')}Boeken</th><td>1 punt per boek op je denkers</td></tr>
 <tr><th scope="row">${teken('kaart')}Geciteerde kaarten</th><td>1 punt per kaart die onder een denker zit</td></tr>
 <tr><th scope="row">${teken('idee')}Bewaarde ideeën</th><td>1 punt per idee dat op een denker ligt</td></tr>
-<tr><th scope="row">${teken('vlag')}Paradigmaverschuivingen</th><td>Punten na elke ronde, als je bij de besten bent</td></tr>
+<tr><th scope="row">${teken('vlag')}Denkrichtingen</th><td>Punten na elke ronde, als je bij de besten bent</td></tr>
 <tr><th scope="row">${teken('zegel')}Levenswerk</th><td>Punten als je je persoonlijke doel haalt</td></tr>
 <tr><th scope="row">${teken('geel')}Gele krachten</th><td>Extra punten op het einde van het spel</td></tr>
 </tbody></table>
@@ -224,10 +233,14 @@ ${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen
 <div><dt>Aanstellen</dt><dd>een kaart uit je hand op je bord leggen</dd></div>
 <div><dt>Citeren</dt><dd>een kaart onder een denker schuiven, voor 1 punt</dd></div>
 <div><dt>Bewaren</dt><dd>een idee op een denker leggen, voor 1 punt</dd></div>
-<div><dt>Paradigmaverschuiving</dt><dd>het doel van een ronde, voor alle spelers</dd></div>
+<div><dt>Denkrichting</dt><dd>het doel van een ronde, voor alle spelers</dd></div>
 <div><dt>Levenswerk</dt><dd>je eigen doel, voor het einde van het spel</dd></div>
 <div><dt>Wilde Idee</dt><dd>telt als elk idee dat je wil</dd></div>
 </dl></section>
+
+<section class="blad"><h2>Bronnen van de citaten</h2>
+<p>Op elke kaart staat een citaat. Hier lees je per denker waar het vandaan komt. Staat er niets achter, dan is het citaat letterlijk.</p>
+<ul class="bronnen">${bronnen.join('\n')}</ul></section>
 </main>
 </body>
 </html>
