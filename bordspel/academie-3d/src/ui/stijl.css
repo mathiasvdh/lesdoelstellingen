@@ -234,7 +234,7 @@ html:not(.vergroot) :is(#wereld, .plekken button) { touch-action: none; }
 .vraagje:hover, .vraagje:focus-visible { opacity: 1; background: var(--kan); }
 .vraag > .vraagje, .zoom > .vraagje { left: .15rem; top: .15rem; }
 .vraag:not(.open) > .vraagje { display: none; }
-.samen { white-space: nowrap; }
+.samen { white-space: nowrap; } .samen .ding .i { margin-right: -.1em; }
 
 /* Het infovenster bij een teken, met een pijltje ernaar (--x is de plaats van het teken). */
 .info { position: fixed; z-index: 70; display: flex; align-items: flex-start; gap: .6rem; width: max-content; max-width: min(21rem, 92vw); padding: .5rem .8rem .6rem .6rem; border-radius: .6rem; background: var(--papier); color: var(--inkt); box-shadow: 0 0 0 .13rem var(--inkt), 0 .32rem 0 rgba(12, 30, 38, .3); font-size: calc(.98rem * var(--tekst)); line-height: 1.32; pointer-events: none; }
@@ -412,9 +412,16 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .krachtvoorop .gk-kracht { padding: .8em 1em 1em; }
 .krachtvoorop .kr-kop b { font-size: .84em; } .krachtvoorop .kr-kop .picto { font-size: 1.06em; }
 .krachtvoorop .gk-kracht h4 { margin-top: .4em; font-size: 1.5em; }
-.krachtvoorop .gk-kracht .aanloop { margin-top: .5em; font-size: 1.1em; }
-.krachtvoorop .gk-kracht .regel { margin-top: .35em; font-size: 1.4em; line-height: 1.26; font-weight: 650; }
-.krachtvoorop .gk-kracht.lang .regel { font-size: 1.14em; line-height: 1.32; } .krachtvoorop .gk-kracht h4 + .aanloop { margin-top: .2em; }
+/* De zin bij de kracht is gewone uitleg: rechte letters, geen citaat. Elke stap van de kracht staat op een eigen regel. */
+.krachtvoorop .gk-kracht .aanloop { margin-top: .5em; font-family: inherit; font-style: normal; font-weight: 450; font-size: 1.02em; line-height: 1.34; }
+.krachtvoorop .gk-kracht .regel { margin-top: .5em; font-size: 1.36em; line-height: 1.24; font-weight: 680; text-wrap: balance; }
+.krachtvoorop .gk-kracht.kort .regel { font-size: 1.5em; } .krachtvoorop .gk-kracht.lang .regel { font-size: 1.16em; line-height: 1.28; }
+.krachtvoorop .gk-kracht h4 + .aanloop { margin-top: .25em; }
+.krachtvoorop .regel :is(.zin, .als) { display: block; } .krachtvoorop .regel .zin + .zin { margin-top: .3em; }
+.krachtvoorop .regel .als { margin-bottom: .2em; font-size: .78em; font-weight: 550; line-height: 1.3; }
+.krachtvoorop .regel :is(.ja, .nee) { display: grid; grid-template-columns: 1.15em minmax(0, 1fr); gap: .38em; }
+.krachtvoorop .regel .zin > .i { width: 1.15em; height: 1.15em; margin-top: .06em; padding: .2em; border-radius: 50%; background: #fff; color: #1b7043; box-shadow: 0 0 0 .05em rgba(23, 48, 58, .4); }
+.krachtvoorop .regel .nee > .i { color: var(--fout); }
 .gk-filo { padding: .85em 1em 1em; }
 .filo-vraag { font: 700 1.42em/1.2 Vollkorn, serif; text-wrap: balance; }
 .gk-filo blockquote, .gids-citaat blockquote { margin: 0; padding-left: .42em; text-indent: -.42em; font: italic 500 1.4em/1.18 Vollkorn, serif; text-wrap: balance; }
@@ -423,8 +430,12 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .filo-vragen li { position: relative; padding-left: 1.5em; font-weight: 600; line-height: 1.3; text-wrap: pretty; }
 @media (max-height: 480px) {
   .krachtvoorop .gk-kracht { padding: .5em 1em .65em; } .krachtvoorop .gk-kracht h4 { margin-top: .2em; font-size: 1.32em; }
-  .krachtvoorop .gk-kracht .aanloop { margin-top: .3em; font-size: 1.02em; line-height: 1.2; } .krachtvoorop .gk-kracht h4 + .aanloop { margin-top: .1em; }
-  .krachtvoorop .gk-kracht .regel { margin-top: .25em; font-size: 1.24em; line-height: 1.22; } .krachtvoorop .gk-kracht.lang .regel { font-size: 1.04em; line-height: 1.25; }
+  .krachtvoorop .gk-kracht .aanloop { margin-top: .3em; font-size: .98em; line-height: 1.24; } .krachtvoorop .gk-kracht h4 + .aanloop { margin-top: .1em; }
+  .krachtvoorop .gk-kracht .regel { margin-top: .3em; font-size: 1.2em; line-height: 1.2; text-wrap: pretty; } .krachtvoorop .gk-kracht.kort .regel { font-size: 1.3em; } .krachtvoorop .gk-kracht.lang .regel { font-size: 1.04em; line-height: 1.2; }
+  .krachtvoorop .regel .zin + .zin { margin-top: .2em; }
+  /* Op een gsm is elke regel kostbaar: de tekening is lager en het teken van de traditie staat naast de naam. */
+  .groot .krachtvoorop .gk-kop .beeld { min-height: 4.9em; }
+  .groot .krachtvoorop .gk-band { flex-direction: row; align-items: center; justify-content: space-between; padding: .4em .7em; }
   .gk-filo { padding: .55em 1em .7em; } .filo-vraag { font-size: 1.24em; } .gk-filo blockquote, .gk-filo blockquote.lang { font-size: 1.18em; }
   .filo-vragen { gap: .25em; margin-top: .4em; } .filo-vragen li { font-size: .97em; line-height: 1.22; }
 }

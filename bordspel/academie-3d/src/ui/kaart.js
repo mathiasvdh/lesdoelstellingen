@@ -4,7 +4,7 @@
 import { BOEKKOST, bonusPunten, telBonus, telDoel } from '../engine/motor.js';
 import { IDEETEKEN, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, krachtDelen, krachtPicto, krachtTekst, platteTekst } from '../data/tekst.js';
 import { korteNaam, leefjaren, stad } from '../data/namen.js';
-import { CITAATVRAGEN, proefVan } from '../data/kaartproef.js';
+import { CITAATVRAGEN, aanloopVan, proefVan } from '../data/kaartproef.js';
 import { portret } from './portret.js';
 import { prent } from './beelden.js';
 import { el, ico, metInfo, munt, rijk } from './basis.js';
@@ -84,6 +84,16 @@ const rijkeuze = (k) => el('span.rijen', { role: 'group', 'aria-label': `kan in 
 const citaatmaat = (t) => (t.length <= 24 ? '.kort' : t.length <= 46 ? '' : '.lang');
 export const citaat = (k) => el(`blockquote${citaatmaat(k.citaat)}`, {}, el('i', { 'aria-hidden': 'true' }, '\u00ab'), k.citaat, el('i', { 'aria-hidden': 'true' }, '\u00bb'));
 
+// Proef: elke zin van de kracht staat op een eigen regel. Bij een roze kracht staat eerst wanneer ze werkt. Na een vraag toont een
+// vinkje wat er gebeurt als het antwoord ja is, en een kruisje wat er anders gebeurt. De woorden zelf blijven die van de kaart.
+function krachtstappen(regel) {
+  const [, als, rest] = /^(Als [^:]+:) (.+)$/s.exec(regel) ?? [null, null, regel]; let naVraag = false;
+  return [als ? el('span.als', {}, rijk(als)) : null, ...rest.split(/(?<=[.?!])\s+(?=[A-ZÀ-Ý0-9{])/).map((z) => {
+    const anders = /^Anders\b/.test(z); const ja = naVraag && !anders; if (!anders) naVraag = z.endsWith('?');
+    return el(`span.zin${ja ? '.ja' : anders ? '.nee' : ''}`, {}, ja ? ico('ja') : anders ? ico('nee') : null, el('span', {}, rijk(z)));
+  })];
+}
+
 // Grote kaart om te lezen. slot: toestand op het bord ({e,b,g}) als de denker al aangesteld is.
 // werken: de levenswerken van de speler, om te tonen voor welk ervan deze denker meetelt.
 export function grotekaart(R, c, { slot = null, extra = null, lees = null, werken = [] } = {}) {
@@ -98,11 +108,11 @@ export function grotekaart(R, c, { slot = null, extra = null, lees = null, werke
     slot && slot.b ? el('p', {}, el('b', {}, 'Bewaarde ideeën: '), slot.b) : null,
     extra].filter(Boolean);
   const versie = proefVan(k); // de proef met de kracht voorop: zie data/kaartproef.js
-  const kracht = kr ? el(`div.gk-kracht.k${kr.kl}${regel.length > 95 ? '.lang' : ''}`, {},
+  const kracht = kr ? el(`div.gk-kracht.k${kr.kl}${regel.length > 95 ? '.lang' : regel.length < 50 ? '.kort' : ''}`, {},
     el('div.kr-kop', {}, metInfo(el('b', {}, ico(kr.kl), KRACHT[kr.kl].naam), kr.kl), picto(kr, true)),
     krachtnaam ? el('h4', {}, krachtnaam) : null,
-    el('p.aanloop', {}, k.aanloop),
-    el('p.regel', {}, rijk(regel))) : el('div.gk-kracht.kgeen', {}, el('p.regel', {}, 'Deze denker heeft geen kracht.'));
+    el('p.aanloop', {}, aanloopVan(k)),
+    el('p.regel', {}, versie ? krachtstappen(regel) : rijk(regel))) : el('div.gk-kracht.kgeen', {}, el('p.regel', {}, 'Deze denker heeft geen kracht.'));
   const filosofie = versie === 'A' ? el('div.gk-filo', {}, el('p.filo-vraag', {}, k.vraag))
     : versie === 'B' ? el('div.gk-filo', {}, citaat(k), el('ul.filo-vragen', {}, CITAATVRAGEN[k.id].map((x) => el('li', {}, x)))) : null;
   return el(`article.gk.t${TRADTEKEN[k.trad]}${versie ? '.krachtvoorop' : ''}`, { 'data-c': c, 'aria-label': k.naam },
