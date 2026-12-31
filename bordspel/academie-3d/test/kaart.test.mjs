@@ -1,5 +1,7 @@
-// De grote kaart toont een korte kracht, zoals op een kaart van Wingspan. Ze zegt hetzelfde als de volledige kracht, in minder
-// woorden: wat vanzelf spreekt of wat het spel zelf afhandelt, staat er niet bij.
+// De grote kaart toont een korte kracht, zoals op een kaart van Wingspan: wat vanzelf spreekt of wat het spel zelf afhandelt, staat
+// er niet bij. Of de korte tekst nog zegt wat de kracht doet, kan enkel een lezer beoordelen. Daarom ligt de tekst van alle 170
+// denkers vast in korte-krachten.json: die lijst is naast de motor gelegd en nagelezen. Verandert er een woord, dan faalt de test
+// tot iemand de nieuwe tekst naleest en de lijst bijwerkt. De andere tests vangen wat een machine kan zien.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { maakAcademie } from '../src/data/set.js';
@@ -9,12 +11,21 @@ import { metTeksten } from '../src/data/teksten.js';
 import { KRACHTNAMEN, krachtDelen, krachtKort, krachtOpKaart, platteTekst } from '../src/data/tekst.js';
 
 const R = maakAcademie();
+const VAST = JSON.parse(readFileSync(new URL('./korte-krachten.json', import.meta.url), 'utf8'));
 const tekens = (z) => new Set([...z.matchAll(/\{(\w+)\}/g)].map((m) => m[1]));
 const getallen = (z) => z.replace(/\{\w+\}/g, ' ').match(/\d+/g) ?? [];
 const woorden = (z) => platteTekst(z).split(/\s+/).filter(Boolean).length;
 const van = (id) => { const k = R.kaarten.find((x) => x.id === id); return krachtKort(k.kracht, korteNaam(k)); };
 
-test('elke denker heeft een korte kracht met dezelfde tekens en getallen als de volledige', () => {
+test('de korte kracht van elke denker is de nagelezen tekst', () => {
+  assert.deepEqual(Object.keys(VAST).map(Number), R.kaarten.map((k) => k.id));
+  for (const k of R.kaarten) {
+    const { naam, tekst } = krachtOpKaart(k.kracht, korteNaam(k));
+    assert.equal(`${naam ? `${naam}: ` : ''}${tekst}`, VAST[k.id], `${k.naam}: de korte kracht is veranderd. Lees ze na naast de motor en werk test/korte-krachten.json bij.`);
+  }
+});
+
+test('elke denker heeft een korte kracht met dezelfde tekens als de volledige, zonder nieuwe getallen', () => {
   for (const k of R.kaarten) {
     const naam = korteNaam(k); const kort = krachtKort(k.kracht, naam); const vol = krachtDelen(k.kracht).tekst;
     assert.ok(kort, k.naam);

@@ -14,7 +14,6 @@ ca. 624 v.Chr. tot 546 v.Chr., Milete (nu Turkije). Kernwerk: geen geschriften b
 - Traditie: empirisch. Rij: Lezen. Kost: Waarneming. Punten: 2. Boeken: 1.
 - Bij aanstelling: Je mag meteen nog een denker aanstellen in Lezen. Je betaalt de gewone kosten.
 - Zin over de denker, onder de kracht: Na Thales zochten ook anderen naar de oorsprong van alles.
-- Waarom deze kracht: Thales opent de rij. Na hem durven ook anderen naar een verklaring te zoeken.
 - Kenmerken: geboren buiten Europa, de VS en Canada; ook wiskundige, natuurwetenschapper of arts.
 
 ## Anaximander
@@ -63,7 +62,6 @@ ca. 515 v.Chr. tot 450 v.Chr., Elea (Italië). Kernwerk: Over de natuur (leerdic
 - Traditie: contemplatief. Rij: Lezen. Kost: Metafysica. Punten: 3. Boeken: 1.
 - Tijdens de beurt: Pak 1 idee Metafysica uit de voorraad.
 - Zin over de denker, onder de kracht: Volgens Parmenides verandert er niets.
-- Waarom deze kracht: Voor Parmenides verandert er niets: je krijgt telkens hetzelfde idee.
 - Kenmerken: schreef ook literair werk.
 
 ## Socrates
@@ -114,7 +112,6 @@ ca. 412 v.Chr. tot 323 v.Chr., Sinope (nu Turkije). Kernwerk: geen geschriften b
 - Traditie: normatief. Rij: Spreken. Kost: niets. Punten: 1. Boeken: 1.
 - Tijdens de beurt: Je mag 1 idee naar keuze afgeven. Doe je dat, dan volgt: trek 2 kaarten.
 - Zin over de denker, onder de kracht: Volgens de verhalen gooide Diogenes zelfs zijn beker weg.
-- Waarom deze kracht: Volgens de verhalen gooide Diogenes weg wat hij niet nodig had, zelfs zijn beker.
 - Kenmerken: geboren buiten Europa, de VS en Canada.
 
 ## Epicurus
@@ -161,7 +158,6 @@ ca. 4 v.Chr. tot 65, Córdoba (Spanje). Kernwerk: Brieven aan Lucilius (ca. 64).
 - Traditie: contemplatief. Rij: Schrijven. Kost: Ethiek, Identiteit. Punten: 5. Boeken: 2.
 - Tijdgeest: Als een andere speler Schrijven kiest: leg 1 boek op een contemplatieve denker.
 - Zin over de denker, onder de kracht: Seneca schreef brieven om een vriend beter te leren leven.
-- Waarom deze kracht: Seneca schreef brieven om zijn vriend Lucilius beter te leren leven.
 - Kenmerken: vervolgd om politiek, geloof of afkomst; schreef ook literair werk.
 
 ## Epictetus
@@ -233,7 +229,6 @@ ca. 477 tot 524, Rome (Italië). Kernwerk: De vertroosting van de filosofie (524
 - Traditie: dialectisch. Rij: Lezen, Schrijven. Kost: Ethiek, Logica. Punten: 3. Boeken: 3.
 - Tijdens de beurt: Citeer: schuif 1 kaart uit je hand onder deze denker. Doe je dat, dan volgt: leg 1 boek op deze denker.
 - Zin over de denker, onder de kracht: Hij gaf de logica van Aristoteles door aan de middeleeuwen.
-- Waarom deze kracht: Boëthius gaf de logica van Aristoteles door aan de middeleeuwen.
 - Kenmerken: vervolgd om politiek, geloof of afkomst; ook wiskundige, natuurwetenschapper of arts.
 
 ## Anselmus van Canterbury
@@ -258,7 +253,6 @@ ca. 477 tot 524, Rome (Italië). Kernwerk: De vertroosting van de filosofie (524
 - Traditie: dialectisch. Rij: Spreken. Kost: Logica, Metafysica. Punten: 3. Boeken: 3.
 - Tijdens de beurt: Citeer: schuif 1 kaart uit je hand onder deze denker. Doe je dat, dan volgt: trek 1 kaart.
 - Zin over de denker, onder de kracht: In Sic et non staan tegenstrijdige uitspraken naast elkaar.
-- Waarom deze kracht: Sic et non zet uitspraken die elkaar tegenspreken naast elkaar.
 - Kenmerken: vervolgd om politiek, geloof of afkomst; schreef ook literair werk.
 
 ## Averroes (Ibn Rushd)
@@ -296,7 +290,6 @@ ca. 1225 tot 1274, Roccasecca (Italië). Kernwerk: Summa theologiae (1265-1273).
 - Traditie: dialectisch. Rij: Schrijven. Kost: Ethiek, Logica, Metafysica. Punten: 6. Boeken: 4.
 - Tijdens de beurt: Navolging: draai de bovenste kaart van de stapel om. Is die denker na 1225 geboren? Schuif de kaart onder deze denker. Anders leg je ze af.
 - Zin over de denker, onder de kracht: Eeuwenlang vertrokken denkers van zijn Summa.
-- Waarom deze kracht: Zijn Summa was eeuwenlang een vertrekpunt voor latere denkers.
 - Kenmerken: schreef ook literair werk.
 
 ## Willem van Ockham
@@ -476,7 +469,6 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 - Traditie: dialectisch. Rij: Schrijven. Kost: Ethiek, Waarneming, Identiteit. Punten: 4. Boeken: 5.
 - Bij aanstelling: Leg 1 boek op elke dialectische denker.
 - Zin over de denker, onder de kracht: Voltaire schreef toneel, romans en duizenden brieven.
-- Waarom deze kracht: Voltaire schreef toneel, romans, pamfletten en duizenden brieven.
 - Kenmerken: vervolgd om politiek, geloof of afkomst; schreef ook literair werk.
 
 ## Jean-Jacques Rousseau
@@ -548,7 +540,6 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 - Traditie: normatief. Rij: Schrijven. Kost: Ethiek, Identiteit. Punten: 4. Boeken: 3.
 - Tijdens de beurt: Elke speler legt 1 boek op een normatieve denker. Jij legt er nog 1 op een andere normatieve denker.
 - Zin over de denker, onder de kracht: Ze wou scholen waar meisjes en jongens samen leren.
-- Waarom deze kracht: Ze pleitte voor scholen waar meisjes en jongens, arm en rijk, samen leren.
 - Kenmerken: vrouw; schreef ook literair werk.
 
 ## Johann Gottlieb Fichte
@@ -664,7 +655,6 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 - Traditie: empirisch. Rij: Lezen. Kost: Waarneming, Logica. Punten: 5. Boeken: 2.
 - Tijdens de beurt: Out of the box denken: gooi alle stenen die niet in de Bibliotheek liggen. Valt er minstens 1 idee Logica? Bewaar 1 idee Logica uit de voorraad op deze denker.
 - Zin over de denker, onder de kracht: Voor Peirce is denken onderzoek dat zichzelf verbetert.
-- Waarom deze kracht: Peirce zag denken als onderzoek dat zichzelf blijft verbeteren.
 - Kenmerken: ook wiskundige, natuurwetenschapper of arts.
 
 ## William James
@@ -677,7 +667,6 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 - Traditie: empirisch. Rij: Spreken. Kost: Waarneming, Identiteit. Punten: 5. Boeken: 3.
 - Tijdens de beurt: Out of the box denken: gooi alle stenen die niet in de Bibliotheek liggen. Valt er minstens 1 idee Identiteit? Bewaar 1 idee Identiteit uit de voorraad op deze denker.
 - Zin over de denker, onder de kracht: Hij begon aan Harvard een van de eerste psychologielabo's.
-- Waarom deze kracht: Hij richtte aan Harvard een van de eerste psychologische labo's in.
 - Kenmerken: ook wiskundige, natuurwetenschapper of arts.
 
 ## John Dewey
@@ -713,7 +702,6 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 - Traditie: contemplatief. Rij: Lezen. Kost: Identiteit, Metafysica, 1 naar keuze. Punten: 6. Boeken: 3.
 - Bij aanstelling: Trek 2 levenswerken en hou er 1.
 - Zin over de denker, onder de kracht: Zijn en tijd bleef onvoltooid: deel twee verscheen nooit.
-- Waarom deze kracht: Zijn en tijd bleef onvoltooid: het tweede deel verscheen nooit.
 
 ## Jean-Paul Sartre
 
@@ -737,7 +725,6 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 - Traditie: normatief. Rij: Schrijven. Kost: Ethiek, Identiteit, 1 naar keuze. Punten: 6. Boeken: 3.
 - Tijdens de beurt: Kritiek: draai de bovenste kaart van de stapel om. Is die denker voor 1908 geboren? Schuif de kaart onder deze denker. Anders leg je ze af.
 - Zin over de denker, onder de kracht: Ze onderzocht wat denkers voor haar over vrouwen schreven.
-- Waarom deze kracht: Ze onderzocht wat filosofen en schrijvers voor haar over vrouwen beweerden.
 - Kenmerken: vrouw; schreef ook literair werk.
 
 ## Albert Camus
@@ -774,7 +761,6 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 - Traditie: eclectisch. Rij: Schrijven, Spreken. Kost: Identiteit, Logica. Punten: 1. Boeken: 2.
 - Tijdens de beurt: Je mag 1 boek weghalen. Doe je dat, dan volgt: trek 2 kaarten.
 - Zin over de denker, onder de kracht: Later verwierp hij een groot deel van zijn eerste boek.
-- Waarom deze kracht: Later verwierp Wittgenstein een groot deel van zijn eerste boek.
 
 ## Bertrand Russell
 
@@ -810,7 +796,6 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 - Traditie: contemplatief. Rij: Schrijven. Kost: Waarneming, Logica, Metafysica. Punten: 5. Boeken: 3.
 - Bij aanstelling: Je mag meteen nog een denker aanstellen in Schrijven. Je betaalt de gewone kosten.
 - Zin over de denker, onder de kracht: Hij schreef de Principia Mathematica samen met Russell.
-- Waarom deze kracht: Aan de Principia Mathematica werkte hij met zijn vroegere student Russell.
 - Kenmerken: ook wiskundige, natuurwetenschapper of arts.
 
 ## Karl Popper
@@ -835,7 +820,6 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 - Traditie: empirisch. Rij: Lezen. Kost: Waarneming, Logica. Punten: 5. Boeken: 2.
 - Bij aanstelling: Trek 2 levenswerken en hou er 1.
 - Zin over de denker, onder de kracht: Met de Wiener Kreis droomde hij van één taal voor alle wetenschap.
-- Waarom deze kracht: Met de Wiener Kreis droomde hij van een taal voor alle wetenschappen.
 - Kenmerken: vervolgd om politiek, geloof of afkomst; ook wiskundige, natuurwetenschapper of arts.
 
 ## Willard Van Orman Quine
@@ -860,7 +844,6 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 - Traditie: dialectisch. Rij: Schrijven, Spreken. Kost: Ethiek, Identiteit, Metafysica. Punten: 6. Boeken: 3.
 - Tijdens de beurt: Kritiek: draai de bovenste kaart van de stapel om. Is die denker voor 1903 geboren? Schuif de kaart onder deze denker. Anders leg je ze af.
 - Zin over de denker, onder de kracht: Adorno bleef zoeken naar wat niet klopt in de samenleving.
-- Waarom deze kracht: Adorno bleef zoeken naar wat er niet klopt in een samenleving.
 - Kenmerken: vervolgd om politiek, geloof of afkomst.
 
 ## Max Horkheimer
@@ -873,7 +856,6 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 - Traditie: dialectisch. Rij: Spreken. Kost: Ethiek. Punten: 2. Boeken: 3.
 - Bij aanstelling: Je mag meteen nog een denker aanstellen in Spreken. Je betaalt de gewone kosten.
 - Zin over de denker, onder de kracht: In zijn instituut bracht hij denkers uit vele vakken samen.
-- Waarom deze kracht: Horkheimer bracht denkers uit verschillende vakken samen in zijn instituut.
 - Kenmerken: vervolgd om politiek, geloof of afkomst.
 
 ## Herbert Marcuse
@@ -909,7 +891,6 @@ ca. 1466 tot 1536, Rotterdam (Nederland). Kernwerk: Lof der zotheid (1511).
 - Traditie: dialectisch. Rij: Schrijven. Kost: Ethiek, Waarneming, Identiteit. Punten: 6. Boeken: 3.
 - Tijdens de beurt: Kritiek: draai de bovenste kaart van de stapel om. Is die denker voor 1926 geboren? Schuif de kaart onder deze denker. Anders leg je ze af.
 - Zin over de denker, onder de kracht: Foucault zocht in archieven hoe 'normaal' gedrag ontstond.
-- Waarom deze kracht: Foucault doorzocht archieven om te zien hoe ons idee van normaal gedrag ontstond.
 
 ## Jacques Derrida
 
@@ -1115,7 +1096,6 @@ Geboren in 1956, Cleveland, Ohio (VS). Kernwerk: Gender Trouble (1990).
 - Traditie: empirisch. Rij: Lezen, Schrijven. Kost: Identiteit, Logica. Punten: 3. Boeken: 3.
 - Tijdens de beurt: Citeer: schuif 1 kaart uit je hand onder deze denker. Doe je dat, dan volgt: leg 1 boek op deze denker.
 - Zin over de denker, onder de kracht: Ze vertaalde de Filosofische onderzoekingen van haar leermeester Wittgenstein.
-- Waarom deze kracht: Zij vertaalde de Filosofische onderzoekingen van haar leermeester Wittgenstein in het Engels.
 - Kenmerken: vrouw.
 
 ## Frantz Fanon
@@ -1128,7 +1108,6 @@ Geboren in 1956, Cleveland, Ohio (VS). Kernwerk: Gender Trouble (1990).
 - Traditie: dialectisch. Rij: Lezen, Spreken. Kost: Ethiek, Identiteit. Punten: 4. Boeken: 2.
 - Tijdens de beurt: Pak 1 idee Ethiek of Identiteit uit de Bibliotheek, als het er ligt.
 - Zin over de denker, onder de kracht: Als arts en schrijver koos hij partij voor de onderdrukten.
-- Waarom deze kracht: Fanon koos als arts en als schrijver partij voor wie onderdrukt werd.
 - Kenmerken: geboren buiten Europa, de VS en Canada; vervolgd om politiek, geloof of afkomst; ook wiskundige, natuurwetenschapper of arts.
 
 ## Antonio Gramsci
@@ -1225,7 +1204,6 @@ ca. 872 tot 950, Farab (nu Kazachstan) of Faryab (nu Afghanistan). Kernwerk: De 
 - Traditie: contemplatief. Rij: Lezen, Spreken. Kost: Logica, Metafysica. Punten: 3. Boeken: 4.
 - Tijdens de beurt: Citeer: schuif 1 kaart uit je hand onder deze denker. Doe je dat, dan volgt: trek 1 kaart.
 - Zin over de denker, onder de kracht: Hij schreef commentaren op de logica van Aristoteles.
-- Waarom deze kracht: Hij schreef commentaren op bijna de hele logica van Aristoteles.
 - Kenmerken: geboren buiten Europa, de VS en Canada; ook wiskundige, natuurwetenschapper of arts.
 
 ## Avicenna (Ibn Sina)
@@ -1391,7 +1369,6 @@ ca. 490 v.Chr. tot 420 v.Chr., Abdera (Griekenland). Kernwerk: Waarheid (één b
 - Traditie: dialectisch. Rij: Spreken. Kost: Identiteit of Logica. Punten: 4. Boeken: 1.
 - Tijdens de beurt: Je mag 1 boek weghalen bij een andere denker. Doe je dat, dan volgt: pak 1 idee naar keuze uit de voorraad.
 - Zin over de denker, onder de kracht: Zijn boeken zouden in Athene verbrand zijn.
-- Waarom deze kracht: Volgens oude bronnen werden zijn boeken in Athene verbrand.
 - Kenmerken: vervolgd om politiek, geloof of afkomst.
 
 ## Gorgias
@@ -1510,7 +1487,6 @@ ca. 1364 tot 1430, Venetië (Italië). Kernwerk: Het boek van de stad der vrouwe
 - Traditie: normatief. Rij: Spreken. Kost: Ethiek, Identiteit. Punten: 5. Boeken: 2.
 - Tijdgeest: Als een andere speler Schrijven kiest: leg 1 boek op een normatieve denker.
 - Zin over de denker, onder de kracht: Haar verklaring was een antwoord op die van de mannen.
-- Waarom deze kracht: Ze schreef haar verklaring als antwoord op die van de mannen.
 - Kenmerken: vrouw; vervolgd om politiek, geloof of afkomst; schreef ook literair werk.
 
 ## Auguste Comte
@@ -1580,7 +1556,6 @@ ca. 1364 tot 1430, Venetië (Italië). Kernwerk: Het boek van de stad der vrouwe
 - Traditie: empirisch. Rij: Lezen. Kost: Waarneming, Logica. Punten: 4. Boeken: 3.
 - Tijdens de beurt: Pak 1 idee Waarneming of Logica uit de Bibliotheek, als het er ligt.
 - Zin over de denker, onder de kracht: Voor Ayer heeft enkel betekenis wat je met waarneming of logica kan nagaan.
-- Waarom deze kracht: Voor Ayer heeft een zin enkel betekenis als je hem met waarneming of logica kan nagaan.
 
 ## Gilbert Ryle
 
@@ -1672,7 +1647,6 @@ Geboren in 1953, Tulsa, Oklahoma (VS). Kernwerk: Race Matters (1993).
 - Traditie: eclectisch. Rij: Spreken. Kost: Ethiek of Identiteit. Punten: 3. Boeken: 3.
 - Bij aanstelling: Je mag meteen nog een denker aanstellen in Spreken. Je betaalt de gewone kosten.
 - Zin over de denker, onder de kracht: Voor West lijkt democratie op jazz: je laat je stem horen en luistert.
-- Waarom deze kracht: Voor West lijkt democratie op jazz: je laat je stem horen en luistert naar anderen.
 
 ## bell hooks
 
@@ -1742,7 +1716,6 @@ Geboren in 1953, Minneapolis, Minnesota (VS). Kernwerk: Rechtvaardigheid (2009).
 - Traditie: dialectisch. Rij: Spreken. Kost: Ethiek of Logica. Punten: 3. Boeken: 3.
 - Bij aanstelling: Trek 2 kaarten.
 - Zin over de denker, onder de kracht: Zijn lessen staan gratis online en trekken veel volk.
-- Waarom deze kracht: Zijn lessen staan gratis online en trokken een groot publiek.
 
 ## Amartya Sen
 
@@ -1778,7 +1751,6 @@ Geboren in 1930, Blaton (België). Kernwerk: Speculum (1974).
 - Traditie: dialectisch. Rij: Schrijven, Spreken. Kost: Identiteit, Metafysica, 1 naar keuze. Punten: 6. Boeken: 2.
 - Tijdens de beurt: Kritiek: draai de bovenste kaart van de stapel om. Is die denker voor 1930 geboren? Schuif de kaart onder deze denker. Anders leg je ze af.
 - Zin over de denker, onder de kracht: In Speculum leest ze Plato en Freud tegen de draad in.
-- Waarom deze kracht: In Speculum leest ze Plato en Freud opnieuw, tegen de draad in.
 - Kenmerken: vrouw.
 
 ## Julia Kristeva
@@ -1826,7 +1798,6 @@ Geboren in 1934, Smethwick (Engeland). Kernwerk: The Existence of God (1979).
 - Traditie: contemplatief. Rij: Lezen. Kost: Waarneming, Logica, Metafysica. Punten: 6. Boeken: 2.
 - Tijdens de beurt: Out of the box denken: gooi alle stenen die niet in de Bibliotheek liggen. Valt er minstens 1 idee Metafysica? Bewaar 1 idee Metafysica uit de voorraad op deze denker.
 - Zin over de denker, onder de kracht: Met kansrekening weegt hij af of God bestaat.
-- Waarom deze kracht: Met kansrekening onderzoekt hij of God waarschijnlijk bestaat.
 
 ## Alvin Plantinga
 
@@ -1838,7 +1809,6 @@ Geboren in 1934, Smethwick (Engeland). Kernwerk: The Existence of God (1979).
 - Traditie: contemplatief. Rij: Spreken. Kost: Logica, Metafysica. Punten: 5. Boeken: 2.
 - Bij aanstelling: Trek 2 levenswerken en hou er 1.
 - Zin over de denker, onder de kracht: Hij keerde altijd terug naar één vraag: is geloven redelijk?
-- Waarom deze kracht: Zijn hele loopbaan lang keerde hij terug naar één vraag: is geloven redelijk?
 
 ## Leo Apostel
 
@@ -1850,7 +1820,6 @@ Geboren in 1934, Smethwick (Engeland). Kernwerk: The Existence of God (1979).
 - Traditie: eclectisch. Rij: Lezen, Schrijven, Spreken. Kost: Waarneming, Metafysica, 1 naar keuze. Punten: 6. Boeken: 3.
 - Bij aanstelling: Trek 2 levenswerken en hou er 1.
 - Zin over de denker, onder de kracht: Hij wou kennis uit vele vakken samenbrengen.
-- Waarom deze kracht: Hij wou kennis uit verschillende vakken samenbrengen in wereldbeelden.
 
 ## Byung-Chul Han
 

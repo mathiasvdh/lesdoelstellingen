@@ -408,7 +408,6 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .gk .reden { padding: .35em .6em; border-left: .28rem solid var(--fout); background: #fbe9e4; }
 /* Het citaat staat in het venster Over deze denker. */
 .gids-citaat blockquote { margin: 0; padding-left: .42em; text-indent: -.42em; font: italic 500 1.4em/1.18 Vollkorn, serif; text-wrap: balance; }
-.gids-citaat blockquote i { color: var(--tk); }
 @media (max-height: 480px) {
   .gk-kracht { padding: .45em 1em .55em; } .kr-kop { margin-bottom: .2em; }
   .gk-kracht .kort { font-size: 1.06em; line-height: 1.22; } .gk-kracht .ref { margin-top: .25em; font-size: .93em; line-height: 1.2; }
@@ -448,6 +447,7 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
   .blad-in { margin: auto; max-height: none; flex-wrap: nowrap; align-items: flex-start; }
   .kaartknop { flex: none; width: 18.6rem; font-size: calc(1rem * var(--tekst)); }
   .kaartknop .gk :is(.gk-filo, .ref) { display: none; }
+  .kaartknop .gk-bij { padding-top: .6em; } /* de vraag is hier verborgen: de regel eronder houdt haar ruimte */
 }
 .melding { position: absolute; left: 50%; bottom: 11.3rem; transform: translate(-50%, .5rem); opacity: 0; transition: opacity .18s, transform .18s; z-index: 6; }
 .melding.open { opacity: 1; transform: translate(-50%, 0); }
@@ -694,6 +694,7 @@ input[type=text], input[type=search], select { min-height: 2.6rem; border: .13re
 @media (min-height: 481px) { .kies-kaart .gk-kop .beeld { aspect-ratio: 420 / 158; } }
 /* Bij de startkeuze is er weinig plaats: enkel de kracht. De zin over de denker en de vraag lees je op de grote kaart. */
 .kies-kaart .gk :is(.gk-filo, .ref) { display: none; }
+.kies-kaart .gk-bij { padding-top: .6em; }
 .vinkje { position: absolute; right: .4rem; top: .4rem; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--kan); box-shadow: 0 0 0 .14rem var(--inkt); display: grid; place-items: center; font-size: 1.3rem; opacity: 0; transform: scale(.6); transition: .12s; }
 [aria-pressed=true] > .vinkje { opacity: 1; transform: none; }
 .opzet-onder { display: flex; flex-wrap: wrap; gap: 1rem 2.6rem; }

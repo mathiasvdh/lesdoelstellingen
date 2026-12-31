@@ -132,7 +132,7 @@ export function aanleiding(bij) {
   throw new Error(`Onbekende aanleiding ${bij}`);
 }
 
-// Een paar krachten hebben een eigen naam. Die staat vooraan in de tekst en op de kaart als titel boven de regel.
+// Een paar krachten hebben een eigen naam. Die staat vooraan in de volledige tekst en op de kaart vet voor de korte tekst.
 export const KRACHTNAMEN = ['Citeer', 'Navolging', 'Kritiek', 'Out of the box denken'];
 export function krachtDelen(kracht) {
   const t = krachtTekst(kracht); const naam = KRACHTNAMEN.find((n) => t.startsWith(`${n}: `));

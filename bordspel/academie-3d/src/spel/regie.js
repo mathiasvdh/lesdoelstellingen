@@ -1,7 +1,7 @@
 // De regie: toont de gebeurtenissen van een stap een voor een, in 3D, op het scherm en in het logboek.
 // Houdt het beeld `z` bij dat de speler ziet en laat het per gebeurtenis meelopen met de motor.
 import { korteNaam } from '../data/namen.js';
-import { RONDENAAM, krachtTekst } from '../data/tekst.js';
+import { RONDENAAM, krachtOpKaart } from '../data/tekst.js';
 import { pasToe, schermAf } from './zicht.js';
 import { vertel } from './verhaal.js';
 import { el, ico, munt } from '../ui/basis.js';
@@ -190,7 +190,8 @@ export class Regie {
       case 'kracht': {
         pas();
         const kr = R.kaarten[e.c].kracht;
-        s.meldKracht(R.kaarten[e.c], kr, krachtTekst(kr), e.p, this.wie(e.p));
+        const opKaart = krachtOpKaart(kr, korteNaam(R.kaarten[e.c])); // dezelfde woorden als op de grote kaart
+        s.meldKracht(R.kaarten[e.c], kr, opKaart.naam ? `${opKaart.naam}: ${opKaart.tekst}` : opKaart.tekst, e.p, this.wie(e.p));
         g.speel('kracht');
         if (hier) { if (e.kl === 'bruin') await w.pion.naar(e.r, e.i); await w.bord.klop(e.r, e.i); } else await K.wacht(700);
         if (!mij) await K.wacht(500);

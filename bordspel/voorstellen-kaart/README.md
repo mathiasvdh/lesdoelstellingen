@@ -30,7 +30,9 @@ De kracht zegt wat er gebeurt, in zo weinig mogelijk woorden, zoals op een kaart
 | Bij aanstelling (Thales) | Je mag meteen nog een denker aanstellen in Lezen. Je betaalt de gewone kosten. | Je mag meteen nog een denker aanstellen in Lezen, tegen de gewone kosten. |
 | Einde van de ronde (Marcus Aurelius) | Leg 1 boek op deze denker. | Leg 1 boek op Marcus Aurelius. |
 
-De werking van de krachten is niet veranderd. De volledige regel staat in de Spelregels en in `../denkers.md`. De korte tekst komt uit `krachtKort` in `../academie-3d/src/data/tekst.js`. Tests (`../academie-3d/test/kaart.test.mjs`) kijken voor alle 170 denkers na dat de korte tekst dezelfde tekens en getallen gebruikt als de volledige en niet langer is, en dat elke denker die meetelt voor het levenswerk Kroniekschrijver of Vrij Onderzoek de naam van die kracht op de kaart toont.
+De werking van de krachten is niet veranderd. De volledige regel van elke denker staat in `../denkers.md`. De Spelregels leggen per soort kracht uit wat de kaart weglaat, bijvoorbeeld dat de kaart bij Navolging anders wordt afgelegd. Ook de melding die verschijnt als een kracht werkt, gebruikt de korte tekst van de kaart.
+
+De korte tekst komt uit `krachtKort` en `krachtOpKaart` in `../academie-3d/src/data/tekst.js`. Ze ligt voor alle 170 denkers vast in `../academie-3d/test/korte-krachten.json`: die lijst is naast de motor gelegd en nagelezen. Verandert er een woord, dan faalt de test tot iemand de nieuwe tekst naleest. Andere tests kijken na dat de korte tekst dezelfde tekens gebruikt als de volledige, en dat elke denker die meetelt voor het levenswerk Kroniekschrijver of Vrij Onderzoek de naam van die kracht op de kaart toont.
 
 Samen tellen de krachten 2477 woorden in de volledige regels en 1981 woorden op de kaart: 20 % minder. Bij 64 denkers was de regel al kort en is ze gelijk gebleven.
 
@@ -108,7 +110,7 @@ Op een liggend gsm-scherm van 844 x 390 staat de tekening naast de naam. Op dat 
 
 ## Over deze denker
 
-Naast de kaart staan het kernbegrip met het kernidee, het citaat, de uitleg, de bron en de soort van het citaat, de geboorteplaats, de kenmerken, de stroming en het werk. "Waarom deze kracht?" staat er enkel nog als die tekst iets anders zegt dan de zin op de kaart.
+Naast de kaart staan het kernbegrip met het kernidee, het citaat, de uitleg, de bron en de soort van het citaat, de geboorteplaats, de kenmerken, de stroming en het werk. "Waarom deze kracht?" staat er enkel nog als die tekst iets anders zegt dan de zin op de kaart. Dat is zo bij zes denkers: Socrates, Plato, Aristoteles, Averroes, Spinoza en Pico della Mirandola. Bij de anderen zei die tekst hetzelfde als de zin op de kaart.
 
 ![Het venster Over deze denker](kaart-venster.webp)
 

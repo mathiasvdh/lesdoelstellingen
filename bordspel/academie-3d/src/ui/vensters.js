@@ -130,7 +130,7 @@ function denkertekst(R, c, naar) {
   return el('div.gids-tekst', {},
     el('div.gids-kern', {}, el('h4', {}, k.begrip), el('p', {}, k.kernidee)), el('div.gids-citaat', {}, citaat(k)),
     el('p.gids-uitleg', {}, k.uitleg),
-    k.waarom && k.waarom !== k.aanloop ? el('div.gids-waarom', {}, el('h4', {}, 'Waarom deze kracht?'), el('p', {}, k.waarom)) : null,
+    k.kracht && k.waarom && k.waarom !== k.aanloop ? el('div.gids-waarom', {}, el('h4', {}, 'Waarom deze kracht?'), el('p', {}, k.waarom)) : null,
     el('dl', {}, regel('Citaat uit', k.bron), regel('Soort citaat', k.soort), k.plaats ? regel('Geboren in', k.plaats) : null,
       k.kenmerk.length ? regel('Kenmerken', k.kenmerk.map((x) => KENMERK[x]).join('; ')) : null,
       k.stroming ? regel('Stroming', k.stroming) : null, k.werk ? regel('Werk', k.werk, k.werkjaar ? ` (${k.werkjaar})` : '') : null,

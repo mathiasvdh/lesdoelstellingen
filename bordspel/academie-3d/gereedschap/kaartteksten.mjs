@@ -85,8 +85,8 @@ export const BLADEN = [
   { naam: 'Krachten', soort: 'denkers', kleur: '#8C3B1F', kolommen: [
     { kop: 'Denker', info: (id, t) => t.naam, breed: 27 },
     { kop: 'Wanneer', info: (id) => KLEUR[kaart(id).kracht.kl].naam, breed: 21, kleuren: 'kracht' },
-    { k: 'kracht', kop: 'Tekst van de kracht', waar: 'in de Spelregels, korter op de kaart', max: 180, moet: true, tekens: true, breed: 74 },
-    { k: 'waarom', kop: 'Waarom deze kracht?', waar: GIDS, max: 120, breed: 52 },
+    { k: 'kracht', kop: 'Tekst van de kracht', waar: 'in denkers.md, korter op de kaart', max: 180, moet: true, tekens: true, breed: 74 },
+    { k: 'waarom', kop: 'Waarom deze kracht?', waar: 'enkel in de Denkersgids, niet op de kaart', max: 120, breed: 52 },
   ] },
   { naam: 'Levenswerken', soort: 'levenswerken', kleur: '#4A3B7C', kolommen: [
     { k: 'naam', kop: 'Naam', waar: KAART, max: 24, moet: true, breed: 27 },

@@ -1,6 +1,6 @@
 // Kaarten als HTML: klein in de hand, groot om te lezen, levenswerken en denkrichtingen.
-// Opbouw van een kaart: de tekening over heel de breedte, een band in de kleur van de traditie met de naam, een strook
-// met de spelgegevens, het idee van de denker en onderaan de kracht.
+// Opbouw van een grote kaart: de tekening over heel de breedte, een band in de kleur van de traditie met de naam, een strook
+// met de spelgegevens, de kracht met een zin over de denker, en onderaan de filosofische vraag.
 import { BOEKKOST, bonusPunten, telBonus, telDoel } from '../engine/motor.js';
 import { IDEETEKEN, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, krachtOpKaart, krachtPicto, krachtTekst, platteTekst } from '../data/tekst.js';
 import { korteNaam, leefjaren, stad } from '../data/namen.js';
@@ -8,7 +8,6 @@ import { portret } from './portret.js';
 import { prent } from './beelden.js';
 import { el, ico, metInfo, munt, rijk } from './basis.js';
 
-// Een zin na een dubbelepunt begint met een kleine letter, tenzij er een naam vooraan staat.
 const lijst = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} of ${a.at(-1)}`);
 
 // info: geef elk teken een infovenster. Dat is zo op een grote kaart. In de hand staan geen infovensters.
@@ -78,9 +77,8 @@ export const telt = (R, b, c) => !!(R.bonussen[b].past && R.bonussen[b].past[c])
 
 // De rijen waarin een denker kan staan. Is dat er maar een, dan staat de naam erbij.
 const rijkeuze = (k) => el('span.rijen', { role: 'group', 'aria-label': `kan in ${lijst(k.rijen.map((r) => RIJNAAM[r]))}` }, k.rijen.map((r) => metInfo(el(`span.rij.r${r}${k.rijen.length === 1 ? '.met' : ''}`, {}, ico(`r${r}`), k.rijen.length === 1 ? el('span', {}, RIJNAAM[r]) : null), `in${r}`)));
-// Een kort citaat staat groter dan een lang.
-const citaatmaat = (t) => (t.length <= 24 ? '.kort' : t.length <= 46 ? '' : '.lang');
-export const citaat = (k) => el(`blockquote${citaatmaat(k.citaat)}`, {}, el('i', { 'aria-hidden': 'true' }, '\u00ab'), k.citaat, el('i', { 'aria-hidden': 'true' }, '\u00bb'));
+// Het citaat van een denker, voor het venster Over deze denker.
+export const citaat = (k) => el('blockquote', {}, el('i', { 'aria-hidden': 'true' }, '\u00ab'), k.citaat, el('i', { 'aria-hidden': 'true' }, '\u00bb'));
 
 // De kracht op de grote kaart, kort zoals op een kaart van Wingspan: erboven wanneer ze werkt, dan wat ze doet (krachtKort in
 // tekst.js), dan een zin over de denker (de aanloop uit de kaartteksten). Heeft de kracht een naam, dan staat die vet voor de zin
@@ -134,7 +132,7 @@ export function pasKaart(g) {
   for (let h = 205; h >= 160; h -= 5) { g.style.setProperty('--bh', h); if (!teHoog()) return; }
   for (let m = 0.98; m >= 0.8; m -= 0.02) { g.style.setProperty('--letter', m.toFixed(2)); if (!teHoog()) return; }
 }
-export const leestekst = (k) => `${k.naam}. ${k.citaat} ${k.vraag} ${k.begrip}. ${k.kernidee} ${k.uitleg}`;
+export const leestekst = (k) => `${k.naam}. ${k.begrip}. ${k.kernidee} ${k.citaat} ${k.uitleg} ${k.vraag}`; // de volgorde van het venster, de vraag als slot
 
 // Zachte koppeltekens, zodat het langste woord in een smalle tegel netjes afbreekt.
 const breekbaar = (t) => t.replace('natuurwetenschapper', 'natuur\u00ADweten\u00ADschapper');
