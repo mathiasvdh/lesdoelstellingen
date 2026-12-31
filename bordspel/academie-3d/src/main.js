@@ -27,7 +27,6 @@ import { leertafel, lesBij, naRonde1, startkeuze, vasteOptie, vasteStap, vosZin 
 import { Raad, uitlegger } from './spel/raad.js';
 import { EINDETIP, RONDETIP, STARTTIP, WELKOM } from './data/leerspel.js';
 import { LES } from './data/uitleg.js';
-import { isVersie, proef } from './data/kaartproef.js';
 import { winnaars } from './engine/motor.js';
 import { AVATARS, bordMislukt, denkervenster, doelvenster, doorgeven, einde, gids, hoofdmenu, instellingen, logboek, nieuwspel, over, regels, venster } from './ui/vensters.js';
 import { laadStijl } from './scene/borden.js';
@@ -697,7 +696,6 @@ async function start() {
   // Het bord dat de speler koos. Met ?bord=0, 1, 2 of 3 in het adres toon je er een zonder de keuze te bewaren. Lukt het ophalen niet
   // of duurt het langer dan een seconde, dan begint het spel met het standaardbord, dat in de app zelf zit.
   const vraag = new URLSearchParams(location.search);
-  if (isVersie(vraag.get('kaart'))) proef.versie = vraag.get('kaart'); // proef met de grote kaart: zie data/kaartproef.js
   const wens = BORDNAAM[vraag.get('bord')] ? Number(vraag.get('bord')) : leesInstellingen().bord ?? STANDAARDBORD;
   const bord = laadStijl(wens).catch(() => undefined);
   const eerste = Promise.race([bord, new Promise((ja) => { setTimeout(ja, 1000); })]).then((x) => (x !== undefined ? x : laadStijl(STANDAARDBORD).catch(() => null)));

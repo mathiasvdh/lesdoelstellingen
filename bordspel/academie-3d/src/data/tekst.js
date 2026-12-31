@@ -132,14 +132,6 @@ export function aanleiding(bij) {
   throw new Error(`Onbekende aanleiding ${bij}`);
 }
 
-// Schuift deze kracht kaarten onder een denker ('onder'), of bewaart ze ideeën ('bewaard')? De grote kaart zegt er dan bij wat dat
-// waard is: zie WAARD in uitleg.js.
-const diep = (ops) => (ops ?? []).flatMap((o) => [o, ...diep(o.dan), ...diep(o.doe)]);
-export function krachtLevert(kracht) {
-  const o = diep(kracht?.op);
-  return [o.some((x) => ['citeerHand', 'citeerStapel', 'jaag'].includes(x.o)) && 'onder', o.some((x) => ['gooi', 'bewaar'].includes(x.o) || x.bewaar) && 'bewaard'].filter(Boolean);
-}
-
 // Een paar krachten hebben een eigen naam. Die staat vooraan in de tekst en op de kaart als titel boven de regel.
 export const KRACHTNAMEN = ['Citeer', 'Navolging', 'Kritiek', 'Out of the box denken'];
 export function krachtDelen(kracht) {
@@ -157,6 +149,61 @@ export function krachtTekst(kracht) {
   const t = eenvoudig ? `${zin(ops[0])}. ${volzin(ops[1])}` : ops.map(volzin).join(' ');
   if (kracht.kl === 'roze') return `${aanleiding(kracht.bij)}: ${klein(t)}`;
   return t;
+}
+
+// De korte kracht voor op de grote kaart: wat er gebeurt, in zo weinig mogelijk woorden, zoals op een kaart van Wingspan. De werking
+// is die van krachtTekst. Wat vanzelf spreekt of wat het spel zelf afhandelt, staat er niet bij: dat de kaart bij Navolging en Kritiek
+// anders wordt afgelegd, dat je een ruil mag weigeren, dat een kracht die zelf herhaalt niet herhaald kan worden. Dat alles staat in
+// de Spelregels. naam: de korte naam van de denker, in de plaats van 'deze denker'. De naam van de kracht staat er niet voor.
+function vervolg(ops, naam, er = false) {
+  return ops.map((op) => {
+    if (op.o === 'boek' && op.op === 'hier' && er) return `leg er ${op.n || 1} {boek} op`;
+    return klein(kortzin(op, naam)).replace(/\.$/, '');
+  }).join(' en ');
+}
+function kortzin(op, naam) {
+  switch (op.o) {
+    case 'idee': return `${zin(op)}.${op.bewaar ? ` Je mag het op ${naam} bewaren.` : ''}`;
+    case 'bewaar': return `Bewaar 1 ${idee(op.t)} uit de voorraad op ${naam}.`;
+    case 'boek': return op.op === 'hier' ? `Leg ${op.n || 1} {boek} op ${naam}.` : `${zin(op)}.`;
+    case 'trek': return `${zin(op)}.${op.weg ? ' Leg op het einde van je beurt 1 {kaart} af.' : ''}`;
+    case 'citeerHand': return `Schuif 1 {kaart} uit je hand onder ${naam} en ${vervolg(op.dan, naam, true)}.`;
+    case 'citeerStapel': return `Schuif ${op.n || 1} {kaart} van de stapel onder ${naam}.`;
+    case 'jaag': return `Draai de bovenste {kaart} om. Geboren ${op.na !== undefined ? `na ${jaartal(op.na)}` : `voor ${jaartal(op.voor)}`}? Schuif ze onder ${naam}.`;
+    case 'gooi': return `Gooi de stenen die naast de Bibliotheek liggen. Valt er ${idee(op.t)}? Bewaar 1 ${idee(op.t)} op ${naam}.`;
+    case 'ruilBoek': return `Haal 1 {boek} weg${op.ander ? ' bij een andere denker' : ''} en ${vervolg(op.dan, naam)}.`;
+    case 'ruilIdee':
+      if (op.t === '*' && op.dan[0].o === 'idee') return 'Ruil 1 idee voor een ander idee uit de voorraad.';
+      return `Geef 1 ${idee(op.t)} af en ${vervolg(op.dan, naam)}.`;
+    case 'verplaats': return `Staat ${naam} achteraan in de rij? Verplaats de kaart gratis naar een andere rij.`;
+    case 'herhaal': return 'Herhaal een bruine kracht van een andere denker in deze rij.';
+    case 'speel': return `Je mag meteen nog een denker aanstellen${op.rij.length === 1 ? ` in {r${op.rij[0]}}` : ''}, tegen de gewone kosten.`;
+    case 'minste': {
+      const d = op.doe[0];
+      const wat = d.o === 'trek' ? 'trek 1 {kaart}' : d.o === 'idee' ? 'pak 1 idee uit de Bibliotheek' : 'leg 1 {boek} op een denker naar keuze';
+      return `De speler(s) met de minste denkers in {r${op.rij}}: ${wat}.`; // zo staat het ook op de kaarten van Wingspan
+    }
+    case 'allen':
+      if (op.doe[0].o === 'boek') return `Elke speler legt 1 {boek} op een ${tr(op.doe[0].trad)} denker. Jij legt er nog 1 op een andere.`;
+      return volzin(op);
+    case 'verdeel': return 'Trek 1 {kaart} per speler en 1 extra. Elke speler kiest er 1, jij eerst. De laatste is voor jou.';
+    default: return volzin(op);
+  }
+}
+const KORTEAANLEIDING = (bij) => {
+  if (bij === 'S') return 'Kiest een andere speler {r1}?';
+  if (bij === 'P') return 'Kiest een andere speler {r2}?';
+  if (bij === 'jaag') return 'Lukt out of the box denken, kritiek of navolging bij een andere speler?';
+  if (bij[0] === 'A') return `Stelt een andere speler een denker aan in {r${bij[1]}}?`;
+  if (bij[0] === 'L') return `Pakt een andere speler {${IDEETEKEN[+bij[1]]}} met {r0}?`;
+  throw new Error(`Onbekende aanleiding ${bij}`);
+};
+export function krachtKort(kracht, naam) {
+  if (!kracht) return '';
+  if (kracht.tekst) return krachtDelen(kracht).tekst; // een eigen tekst uit de Excel staat er zoals hij is
+  const ops = kracht.op;
+  const t = ops[0].o === 'hergooi' ? `Gooi alle stenen opnieuw. ${kortzin(ops[1], naam)}` : ops[0].o === 'ververs' ? `${zin(ops[0])}. ${kortzin(ops[1], naam)}` : ops.map((op) => kortzin(op, naam)).join(' ');
+  return (kracht.kl === 'roze' ? `${KORTEAANLEIDING(kracht.bij)} ${t}` : t).replaceAll('deze denker', naam);
 }
 
 // Dezelfde tekst zonder pictogrammen, voor voorlezen en schermlezers.

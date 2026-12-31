@@ -77,13 +77,6 @@ export const SYMBOLEN = [
   ['Krachten', ['wit', 'bruin', 'roze', 'blauw', 'geel']],
 ];
 
-// Wat een kaart onder een denker en een bewaard idee waard zijn. De grote kaart zegt het erbij, bij elke kracht die dat doet
-// (krachtLevert in tekst.js). Het is dezelfde regel als in de Spelregels, bij Krachten en bij Punten tellen.
-export const WAARD = {
-  onder: 'Elke kaart onder een denker is 1 punt waard.',
-  bewaard: 'Elk bewaard idee is 1 punt waard. Je kan er niet meer mee betalen.',
-};
-
 // --- Onderdelen van het scherm ---
 // De volgorde is die van de lijst achter het vraagteken.
 // bij: wat er oplicht. tekst: hoogstens twee korte zinnen. meer: wat de uitleg en de rondleiding er nog bij zeggen. Hangt een

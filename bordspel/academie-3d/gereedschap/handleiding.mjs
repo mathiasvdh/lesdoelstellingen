@@ -172,16 +172,16 @@ ${tip('2 voor 1', 'Heb je niet het juiste idee? Dan tellen 2 andere ideeën same
 
 <section class="blad"><h2>6. De kaart van een denker</h2>
 <div class="naast">
-${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen.`, [[1, 'traditie', 'l', -4.5, 0], [2, 'kost', 'r', 3.4, 0], [3, 'rij', 'r', 3.4, 0], [4, 'boeken', 'r', 2.1, 0], [5, 'punten', 'r', 3.8, 0], [6, 'citaat', 'rb', -3, 2.2], [7, 'kernidee', 'r', -2.6, 0], [8, 'kracht', 'rb', -4.4, 0]])}
+${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen.`, [[1, 'traditie', 'l', -4.5, 0], [2, 'kost', 'r', 3.4, 0], [3, 'rij', 'r', 3.4, 0], [4, 'boeken', 'r', 2.1, 0], [5, 'punten', 'r', 3.8, 0], [6, 'kracht', 'ro', -3, -2.3], [7, 'verwijzing', 'ro', -3, -2], [8, 'vraag', 'r', -2.6, 0]])}
 <div>${legende([
     ['Traditie.', 'De manier van denken. Zie onderaan.'],
     ['Kost.', 'De ideeën die je moet betalen.'],
     ['Rij.', 'In welke rij de denker past.'],
     ['Boeken.', 'Hoeveel boeken er op de kaart passen.'],
     ['Punten.', 'Die krijg je op het einde van het spel.'],
-    ['Citaat en vraag.', 'Een bekende zin, met een vraag voor jou.'],
-    ['Kernidee.', 'Waar deze denker voor staat.'],
-    ['Kracht.', 'De kleur zegt wanneer ze werkt. Zie deel 7. In schuine letters lees je wat de kracht met de denker te maken heeft.'],
+    ['Kracht.', 'Wat de denker doet. De kleur zegt wanneer. Zie deel 7.'],
+    ['Zin over de denker.', 'Wat de kracht met de denker te maken heeft.'],
+    ['Vraag.', 'Een vraag bij deze denker, voor jou. Klik op de kaart voor het citaat en meer uitleg.'],
   ])}
 <h3>De 5 soorten ideeën</h3>
 <ul class="ideeen">${IDEENAAM.map((n, i) => `<li>${munt(i)}<b>${n}</b> <span>${IDEESYMBOOL[i]}</span></li>`).join('')}<li><span class="munt midee">${teken('idee')}</span><b>Wilde Idee</b> <span>telt als elk idee</span></li></ul></div>
@@ -241,7 +241,7 @@ ${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen
 </dl></section>
 
 <section class="blad"><h2>Bronnen van de citaten</h2>
-<p>Op elke kaart staat een citaat. Hier lees je per denker waar het vandaan komt. Staat er niets achter, dan is het citaat letterlijk.</p>
+<p>Bij elke denker hoort een citaat. Hier lees je per denker waar het vandaan komt. Staat er niets achter, dan is het citaat letterlijk.</p>
 <ul class="bronnen">${bronnen.join('\n')}</ul></section>
 </main>
 </body>

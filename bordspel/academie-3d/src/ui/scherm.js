@@ -435,8 +435,7 @@ export class Scherm {
     this.grootVak.classList.toggle('bijwerk', lw !== null);
     if (lw !== null) { leeg(this.grootVak).append(levenswerk(this.R, lw, { z: this.z, p: this.kijker })); this.grootVak.classList.remove('links', 'vat'); this.vatbaar = false; this.grootVak.hidden = false; return; }
     const reden = !slot && this.kies && ['hoofd', 'extra'].includes(this.kies.d.k) && this.z.sp[this.kijker].hand.includes(c) ? waaromNiet(this.R, this.z.sp[this.kijker], c) : '';
-    const rij = slot ? [0, 1, 2].find((r) => bij.classList.contains(`r${r}`)) ?? null : null; // de rij op het bord, voor de uitleg bij een bruine kracht
-    leeg(this.grootVak).append(grotekaart(this.R, c, { slot, rij, werken: this.werken(), extra: reden ? el('p.reden', {}, rijk(reden)) : null }));
+    leeg(this.grootVak).append(grotekaart(this.R, c, { slot, werken: this.werken(), extra: reden ? el('p.reden', {}, rijk(reden)) : null }));
     const s = this.grootVak.style; s.left = ''; s.right = ''; this.grootVak.hidden = false; this.grootVak.scrollTop = 0;
     const opGsm = getComputedStyle(this.grootVak).overflowY === 'auto'; // daar schuif je de kaart
     if (vast || rechts || opGsm) {

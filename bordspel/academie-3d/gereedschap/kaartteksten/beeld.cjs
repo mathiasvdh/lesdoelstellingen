@@ -6,7 +6,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
 
 const hier = __dirname; const uit = process.argv[2] || path.join(hier, 'kaart.png');
-const DENKER = 62; // plaats van Hannah Arendt in de lijst: heeft alle velden en een kracht met tekens
+const DENKER = 7; // plaats van Aristoteles in de lijst: heeft alle velden, een kracht met tekens en een eigen tekst bij Waarom deze kracht?
 
 (async () => {
   const KLEUR = Object.fromEntries((await import('../kaartteksten.mjs')).BLADEN.map((b) => [b.naam, b.kleur]));
@@ -38,10 +38,10 @@ const DENKER = 62; // plaats van Hannah Arendt in de lijst: heeft alle velden en
   await p.locator(`.gids-lijst [data-c="${DENKER}"]`).click();
   await p.addStyleTag({ content: '.gids-detail { overflow: visible !important; max-height: none !important; } .gids-detail .knop { display: none !important; } .venster, .venster-in, .gids { max-height: none !important; } .gids { grid-template-columns: 1fr 500px !important; } .gids-detail { grid-template-columns: 1fr !important; } .gk .trad span { visibility: hidden; }' });
   const kaart = await knip('.gids-detail', [
-    ['Denkers|Naam', '.wie h3'], ['Denkers|Kernbegrip en Kernidee', '.gk-idee .kern'], ['Krachten|Tekst van de kracht', '.gk-kracht .regel'],
-    ['Denkers|Uitleg', '.gids-tekst p'], ['Krachten|Waarom deze kracht?', '.gids-tekst h4 + p'], ['Denkers|Geboorteplaats', '.gids-tekst dd:nth-of-type(3)'],
-    ['Denkers|Stroming', '.gids-tekst dd:nth-of-type(5)'], ['Denkers|Werk, Jaar van dat werk', '.gids-tekst dd:nth-of-type(6)'],
-  ], '.gids-tekst dd:nth-of-type(6)');
+    ['Denkers|Naam', '.wie h3'], ['Krachten|Tekst van de kracht (korter)', '.gk-kracht .kort'],
+    ['Denkers|Kernbegrip en Kernidee', '.gids-kern'], ['Denkers|Uitleg', '.gids-uitleg'], ['Krachten|Waarom deze kracht?', '.gids-waarom p'], ['Denkers|Geboorteplaats', '.gids-tekst dd[data-v="Geboren in"]'],
+    ['Denkers|Stroming', '.gids-tekst dd[data-v="Stroming"]'], ['Denkers|Werk, Jaar van dat werk', '.gids-tekst dd[data-v="Werk"]'],
+  ], '.gids-tekst dd[data-v="Werk"]');
   await p.keyboard.press('Escape');
 
   await p.addStyleTag({ content: '.hand .hk { filter: none !important; opacity: 1 !important; } .hand .hk::after { display: none !important; } .lw-nu { display: none !important; }' });

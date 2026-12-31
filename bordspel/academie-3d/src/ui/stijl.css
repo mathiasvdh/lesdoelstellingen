@@ -389,94 +389,34 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .gk-spel .punten { width: 2em; height: 2em; margin: -.12em 0; }
 .gk-spel .punten .i { color: var(--inkt); filter: none; }
 .gk-spel .punten b { color: #fff; font-size: 1.12em; }
-.gk-idee { padding: .75em 1em .85em; }
-.gk-idee blockquote { margin: 0; padding-left: .42em; text-indent: -.42em; font: italic 500 1.55em/1.16 Vollkorn, serif; text-wrap: balance; }
-.gk-idee blockquote.kort { font-size: 1.8em; }
-.gk-idee blockquote.lang { font-size: 1.36em; }
-.gk-idee blockquote i { color: var(--tk); }
-.gk-idee blockquote::after { content: ''; display: block; width: 1.3em; height: .11em; margin: .42em 0 .4em -.42em; border-radius: .06em; background: var(--tk); }
-.vraag-op-kaart { font-weight: 700; font-size: 1.02em; line-height: 1.3; text-wrap: balance; }
-.gk .kern { font-size: .94em; line-height: 1.36; color: var(--zacht); text-wrap: pretty; }
-.gk .kern b { color: var(--tk); }
-.gk-kracht { padding: .55em 1em .75em; }
-.kr-kop { display: flex; align-items: center; justify-content: space-between; gap: .3em .8em; flex-wrap: wrap; }
-.kr-kop b { display: flex; align-items: center; gap: .45em; font-size: .78em; letter-spacing: .06em; text-transform: uppercase; }
+/* De kracht, kort zoals op een kaart van Wingspan: erboven wanneer ze werkt, dan wat ze doet, dan een zin over de denker. */
+.gk-kracht { padding: .7em 1em .8em; }
+.kr-kop { display: flex; align-items: center; justify-content: space-between; gap: .3em .8em; flex-wrap: wrap; margin-bottom: .3em; }
+.kr-kop b { display: flex; align-items: center; gap: .45em; font-size: .84em; letter-spacing: .06em; text-transform: uppercase; }
 .kr-kop b .i { font-size: 1.45em; }
-.kr-kop .picto { padding: .12em .65em; border-radius: 2em; background: var(--papier); color: var(--inkt); font-size: .94em; box-shadow: 0 .1em 0 rgba(23, 48, 58, .3); }
-.gk-kracht h4 { font: 700 1.2em/1.12 Vollkorn, serif; margin-top: .3em; }
-.gk-kracht .aanloop { font: italic 500 .98em/1.28 Vollkorn, serif; margin-top: .3em; text-wrap: pretty; }
-.gk-kracht .regel { font-weight: 620; line-height: 1.34; margin-top: .25em; text-wrap: pretty; }
+.kr-kop .picto { padding: .12em .65em; border-radius: 2em; background: var(--papier); color: var(--inkt); font-size: 1.06em; box-shadow: 0 .1em 0 rgba(23, 48, 58, .3); }
+.gk-kracht .kort { font-size: 1.14em; line-height: 1.3; font-weight: 620; text-wrap: pretty; }
+.gk-kracht .kort .kn { font-weight: 800; }
+.gk-kracht .ref { margin-top: .4em; font-size: .96em; line-height: 1.3; font-weight: 450; opacity: .92; text-wrap: pretty; }
 .gk-kracht .rijw, .gk-kracht .tradw { color: inherit; }
-.gk-bij { display: grid; gap: .4em; padding: .6em 1em .75em; font-size: .95em; line-height: 1.34; }
-.gk .teltvoor { display: flex; align-items: center; gap: .55em; }
-.gk .reden { padding: .35em .6em; border-left: .28rem solid var(--fout); background: #fbe9e4; }
-/* Proef: de kracht staat voorop en groot, met de aanloop erbij. Daaronder pas de filosofie. Zie data/kaartproef.js. */
-.krachtvoorop .gk-kracht { padding: .8em 1em 1em; }
-.krachtvoorop .kr-kop b { font-size: .84em; } .krachtvoorop .kr-kop .picto { font-size: 1.06em; }
-.krachtvoorop .gk-kracht h4 { margin-top: .4em; font-size: 1.5em; }
-/* De zin bij de kracht is gewone uitleg: rechte letters, geen citaat. Elke stap van de kracht staat op een eigen regel. */
-/* Wanneer de kracht werkt en wat ze waard is: gewone tekst, kleiner dan de regel zelf. */
-.krachtvoorop .gk-kracht :is(.wanneer, .waard) { margin-top: .35em; font-weight: 450; font-size: 1.02em; line-height: 1.32; text-wrap: pretty; }
-.krachtvoorop .gk-kracht .wanneer :is(.rijw, .i) { font-weight: 650; }
-.krachtvoorop .gk-kracht .waard { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .55em; margin-top: .6em; }
-.krachtvoorop .gk-kracht .waard .punten { width: 1.7em; height: 1.7em; } .krachtvoorop .gk-kracht .waard .punten b { font-size: 1em; } .krachtvoorop .gk-kracht .waard > span:last-child { text-wrap: balance; }
-/* De link met de denker staat onderaan, onder een lijn: dat is geen spelregel. */
-.krachtvoorop .gk-kracht .aanloop { margin-top: .75em; padding-top: .6em; border-top: .09em solid color-mix(in srgb, currentColor 34%, transparent); font-family: inherit; font-style: normal; font-weight: 450; font-size: 1em; line-height: 1.34; }
-.krachtvoorop .gk-kracht .aanloop b { font-weight: 700; }
-.krachtvoorop .gk-kracht .regel { margin-top: .5em; font-size: 1.36em; line-height: 1.24; font-weight: 680; text-wrap: balance; }
-.krachtvoorop .gk-kracht.kort .regel { font-size: 1.5em; } .krachtvoorop .gk-kracht.lang .regel { font-size: 1.16em; line-height: 1.28; }
-.krachtvoorop .regel :is(.zin, .als) { display: block; } .krachtvoorop .regel .zin + .zin { margin-top: .3em; }
-.krachtvoorop .regel .als { margin-bottom: .2em; font-size: .78em; font-weight: 550; line-height: 1.3; }
-.krachtvoorop .regel :is(.ja, .nee) { display: grid; grid-template-columns: 1.15em minmax(0, 1fr); gap: .38em; }
-.krachtvoorop .regel .zin > .i { width: 1.15em; height: 1.15em; margin-top: .06em; padding: .2em; border-radius: 50%; background: #fff; color: #1b7043; box-shadow: 0 0 0 .05em rgba(23, 48, 58, .4); }
-.krachtvoorop .regel .nee > .i { color: var(--fout); }
+/* Onder de kracht staat de filosofische vraag van de denker. */
 .gk-filo { padding: .85em 1em 1em; }
 .filo-vraag { font: 700 1.42em/1.2 Vollkorn, serif; text-wrap: balance; }
-.gk-filo blockquote, .gids-citaat blockquote { margin: 0; padding-left: .42em; text-indent: -.42em; font: italic 500 1.4em/1.18 Vollkorn, serif; text-wrap: balance; }
-.gk-filo blockquote.lang { font-size: 1.28em; } .gk-filo blockquote i, .gids-citaat blockquote i { color: var(--tk); }
-.filo-vragen { display: grid; gap: .35em; margin: .65em 0 0; padding: 0; list-style: none; }
-.filo-vragen li { position: relative; padding-left: 1.5em; font-weight: 600; line-height: 1.3; text-wrap: pretty; }
-/* Proef B1 tot B5: een korte kracht, zoals op een kaart van Wingspan. De tekst is overal dezelfde, de opmaak verschilt. */
-.krachtvoorop .gk-kracht.kv { padding: .7em 1em .8em; }
-.kv .kort { font-size: 1.14em; line-height: 1.3; font-weight: 620; text-wrap: pretty; }
-.kv .kort .kn { font-weight: 800; } .kv .kort :is(.rijw, .tradw) { color: inherit; }
-.kv .ref { margin-top: .4em; font-size: .96em; line-height: 1.3; font-weight: 450; opacity: .92; text-wrap: pretty; }
-.kv .kteken { display: grid; place-items: center; flex: none; width: 2.1em; height: 2.1em; border-radius: 50%; background: color-mix(in srgb, currentColor 18%, transparent); }
-.kv .kteken .i { width: 1.25em; height: 1.25em; }
-/* B1 Band: erboven wanneer de kracht werkt, dan de zin, dan de verwijzing. */
-.kv1 .kr-kop { margin-bottom: .3em; }
-/* B2 Volzin: het teken van de kleur links, de hele zin rechts. */
-.krachtvoorop .gk-kracht.kv2 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .7em; align-items: start; }
-.kv2 .aanzet { font-weight: 450; }
-/* B3 Pictogram: de kracht in tekens staat groot bovenaan, de zin klein eronder. */
-.kv3 .kr-kop { margin-bottom: .4em; } .krachtvoorop .kv3 .kr-kop .picto { padding: .22em .8em; font-size: 1.32em; }
-.kv3 .kort { font-size: 1em; font-weight: 520; line-height: 1.32; }
-/* B4 Twee kolommen: links wanneer, rechts wat. */
-.krachtvoorop .gk-kracht.kv4 { display: grid; grid-template-columns: 4.7em minmax(0, 1fr); gap: .8em; align-items: center; }
-.kv4 .links { display: grid; justify-items: center; align-content: center; align-self: stretch; gap: .3em; padding-right: .75em; border-right: .09em solid color-mix(in srgb, currentColor 34%, transparent); text-align: center; }
-.kv4 .links b { font-size: .68em; line-height: 1.15; letter-spacing: .05em; text-transform: uppercase; }
-/* B5 Brug: in de band enkel de kracht, met de soort ervoor. De verwijzing staat boven het citaat. */
-.krachtvoorop .gk-kracht.kv5 { padding: .6em 1em .7em; }
-.kv5 .soort { font-size: .8em; letter-spacing: .06em; text-transform: uppercase; font-weight: 800; white-space: nowrap; }
-.kv5 .soort .i { display: inline-block; width: 1.35em; height: 1.35em; margin-right: .3em; vertical-align: -.28em; }
-.gk-filo .brug { margin-bottom: .65em; padding-bottom: .6em; border-bottom: .09em solid rgba(23, 48, 58, .2); font-size: .97em; line-height: 1.32; text-wrap: pretty; }
+.gk-bij { display: grid; gap: .4em; padding: .6em 1em .75em; font-size: .95em; line-height: 1.34; }
+.gk-filo + .gk-bij { padding-top: 0; }
+.gk .teltvoor { display: flex; align-items: center; gap: .55em; }
+.gk .reden { padding: .35em .6em; border-left: .28rem solid var(--fout); background: #fbe9e4; }
+/* Het citaat staat in het venster Over deze denker. */
+.gids-citaat blockquote { margin: 0; padding-left: .42em; text-indent: -.42em; font: italic 500 1.4em/1.18 Vollkorn, serif; text-wrap: balance; }
+.gids-citaat blockquote i { color: var(--tk); }
 @media (max-height: 480px) {
-  .krachtvoorop .gk-kracht { padding: .5em 1em .65em; } .krachtvoorop .gk-kracht h4 { margin-top: .2em; font-size: 1.32em; }
-  .krachtvoorop .gk-kracht :is(.wanneer, .waard) { margin-top: .2em; font-size: .96em; line-height: 1.22; } .krachtvoorop .gk-kracht .waard { margin-top: .35em; gap: .45em; }
-  .krachtvoorop .gk-kracht .aanloop { margin-top: .45em; padding-top: .4em; font-size: .96em; line-height: 1.24; }
-  .krachtvoorop .gk-kracht .regel { margin-top: .3em; font-size: 1.2em; line-height: 1.2; text-wrap: pretty; } .krachtvoorop .gk-kracht.kort .regel { font-size: 1.3em; } .krachtvoorop .gk-kracht.lang .regel { font-size: 1.04em; line-height: 1.2; }
-  .krachtvoorop .regel .zin + .zin { margin-top: .2em; }
+  .gk-kracht { padding: .45em 1em .55em; } .kr-kop { margin-bottom: .2em; }
+  .gk-kracht .kort { font-size: 1.06em; line-height: 1.22; } .gk-kracht .ref { margin-top: .25em; font-size: .93em; line-height: 1.2; }
   /* Op een gsm is elke regel kostbaar: de tekening is lager en het teken van de traditie staat naast de naam. */
-  .groot .krachtvoorop .gk-kop .beeld { min-height: 4.9em; }
-  .groot .krachtvoorop .gk-band { flex-direction: row; align-items: center; justify-content: space-between; padding: .4em .7em; }
-  .gk-filo { padding: .55em 1em .7em; } .filo-vraag { font-size: 1.24em; } .gk-filo blockquote, .gk-filo blockquote.lang { font-size: 1.18em; }
-  .filo-vragen { gap: .25em; margin-top: .4em; } .filo-vragen li { font-size: .97em; line-height: 1.22; }
-  .krachtvoorop .gk-kracht.kv { padding: .45em 1em .55em; } .krachtvoorop .gk-kracht.kv5 { padding: .4em 1em .5em; }
-  .kv .kort { font-size: 1.06em; line-height: 1.22; } .kv3 .kort { font-size: .97em; line-height: 1.22; } .kv .ref { margin-top: .25em; font-size: .93em; line-height: 1.2; }
-  .kv1 .kr-kop, .kv3 .kr-kop { margin-bottom: .2em; } .gk-filo .brug { margin-bottom: .4em; padding-bottom: .35em; font-size: .93em; line-height: 1.2; }
-  .krachtvoorop .gk-kracht.kv2 { gap: .55em; } .krachtvoorop .gk-kracht.kv4 { grid-template-columns: 4.2em minmax(0, 1fr); gap: .6em; } .kv4 .links { padding-right: .55em; }
+  .groot .gk-kop .beeld { min-height: 4.9em; }
+  .groot .gk-band { flex-direction: row; align-items: center; justify-content: space-between; padding: .4em .7em; }
+  .gk-filo { padding: .55em 1em .7em; } .filo-vraag { font-size: 1.24em; }
 }
-.filo-vragen li::before { content: '?'; position: absolute; left: 0; top: .1em; display: grid; place-items: center; width: 1.25em; height: 1.25em; border-radius: 50%; background: var(--tk); color: #fff; font-size: .84em; font-weight: 750; }
 /* Een ander nam de open kaart die je leest. Dat staat op de tekening, zodat de tekst niet verschuift. */
 .gk-kop .beeld { position: relative; }
 .genomen { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: .5em; padding: .3em .8em .35em .5em; background: rgba(18, 40, 49, .92); color: #fff; font-weight: 650; line-height: 1.2; }
@@ -485,7 +425,6 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 /* Een smalle kaart, zoals bij de startkeuze: de traditie enkel als teken, de strook zonder opschriften. */
 @container kaart (max-width: 19em) {
   .gk .trad span, .kr-kop .picto, .gk-spel small { display: none; }
-  .krachtvoorop .kv3 .kr-kop .picto { display: inline-flex; font-size: 1.12em; } /* in B3 is het pictogram de hoofdzaak */
   .gk-band { padding-inline: .75em; gap: .5em; }
   .gk h3 { font-size: 1.34em; }
   .gk-spel { padding: .35em .75em; gap: .4em; }
@@ -493,8 +432,7 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
   .gk-spel .rij.met span { display: none; }
   .gk-spel .rij.met { padding: 0 .3em; }
   .gk-spel .boekjes { font-size: .92em; }
-  .gk-idee, .gk-kracht, .gk-bij { padding-inline: .75em; }
-  .gk-idee blockquote { font-size: 1.3em; }
+  .gk-kracht, .gk-filo, .gk-bij { padding-inline: .75em; }
 }
 .voorlezen { margin: 0 .8em .8em; }
 
@@ -509,7 +447,7 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
   .blad:not(:has(.toets)) { top: 6.9rem; bottom: 0; display: flex; overflow: auto; overscroll-behavior: contain; padding: .5rem .8rem .8rem; }
   .blad-in { margin: auto; max-height: none; flex-wrap: nowrap; align-items: flex-start; }
   .kaartknop { flex: none; width: 18.6rem; font-size: calc(1rem * var(--tekst)); }
-  .kaartknop .gk :is(.vraag-op-kaart, .kern, .aanloop) { display: none; }
+  .kaartknop .gk :is(.gk-filo, .ref) { display: none; }
 }
 .melding { position: absolute; left: 50%; bottom: 11.3rem; transform: translate(-50%, .5rem); opacity: 0; transition: opacity .18s, transform .18s; z-index: 6; }
 .melding.open { opacity: 1; transform: translate(-50%, 0); }
@@ -752,12 +690,10 @@ input[type=text], input[type=search], select { min-height: 2.6rem; border: .13re
 .kies-kaart:hover .gk { box-shadow: 0 0 0 .16rem var(--inkt); }
 .kies-kaart[aria-pressed=true] .gk { box-shadow: 0 0 0 .26rem var(--kan), 0 0 0 .4rem var(--inkt); }
 .kies-kaart .gk { display: flex; flex-direction: column; }
-.kies-kaart .gk-idee { flex: 1; padding-block: .5em .6em; }
+.kies-kaart .gk-kracht { flex: 1; }
 @media (min-height: 481px) { .kies-kaart .gk-kop .beeld { aspect-ratio: 420 / 158; } }
-/* Bij de startkeuze is er weinig plaats: het citaat en de kracht. De rest lees je op de grote kaart. */
-.kies-kaart .gk :is(.vraag-op-kaart, .kern, .aanloop, .filo-vragen) { display: none; }
-.kies-kaart .gk-idee blockquote { font-size: 1.24em; }
-.kies-kaart .gk-idee blockquote::after { display: none; }
+/* Bij de startkeuze is er weinig plaats: enkel de kracht. De zin over de denker en de vraag lees je op de grote kaart. */
+.kies-kaart .gk :is(.gk-filo, .ref) { display: none; }
 .vinkje { position: absolute; right: .4rem; top: .4rem; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--kan); box-shadow: 0 0 0 .14rem var(--inkt); display: grid; place-items: center; font-size: 1.3rem; opacity: 0; transform: scale(.6); transition: .12s; }
 [aria-pressed=true] > .vinkje { opacity: 1; transform: none; }
 .opzet-onder { display: flex; flex-wrap: wrap; gap: 1rem 2.6rem; }
