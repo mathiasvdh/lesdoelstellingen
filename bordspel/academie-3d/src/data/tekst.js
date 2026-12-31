@@ -15,7 +15,7 @@ export const RIJNAAM = ['Lezen', 'Schrijven', 'Spreken'];
 export const RONDENAAM = ['De Oudheid', 'De Middeleeuwen', 'De Verlichting', 'De Moderne Tijd'];
 export const voorbij = (r) => `${RONDENAAM[r]} ${r === 1 ? 'zijn' : 'is'} voorbij`;
 export const KLEUR = {
-  bruin: { naam: 'Tijdens de beurt', uitleg: 'Werkt telkens als je de actie van deze rij kiest, van rechts naar links.' },
+  bruin: { naam: 'Tijdens de beurt', uitleg: 'Werkt telkens als je de rij van deze denker kiest. Bruine krachten in een rij werken van rechts naar links.' },
   wit: { naam: 'Bij aanstelling', uitleg: 'Werkt een keer, op het moment dat je deze denker aanstelt.' },
   roze: { naam: 'Tijdgeest', uitleg: 'Werkt tijdens de beurt van een ander, hoogstens een keer tussen twee van jouw beurten.' },
   blauw: { naam: 'Einde van de ronde', uitleg: 'Werkt na de laatste beurt van elke ronde, voor de denkrichting geteld wordt.' },
@@ -130,6 +130,14 @@ export function aanleiding(bij) {
   if (bij[0] === 'A') return `Als een andere speler een denker aanstelt in {r${bij[1]}}`;
   if (bij[0] === 'L') return `Als een andere speler {r0} kiest en minstens 1 {${IDEETEKEN[+bij[1]]}} pakt`;
   throw new Error(`Onbekende aanleiding ${bij}`);
+}
+
+// Schuift deze kracht kaarten onder een denker ('onder'), of bewaart ze ideeën ('bewaard')? De grote kaart zegt er dan bij wat dat
+// waard is: zie WAARD in uitleg.js.
+const diep = (ops) => (ops ?? []).flatMap((o) => [o, ...diep(o.dan), ...diep(o.doe)]);
+export function krachtLevert(kracht) {
+  const o = diep(kracht?.op);
+  return [o.some((x) => ['citeerHand', 'citeerStapel', 'jaag'].includes(x.o)) && 'onder', o.some((x) => ['gooi', 'bewaar'].includes(x.o) || x.bewaar) && 'bewaard'].filter(Boolean);
 }
 
 // Een paar krachten hebben een eigen naam. Die staat vooraan in de tekst en op de kaart als titel boven de regel.

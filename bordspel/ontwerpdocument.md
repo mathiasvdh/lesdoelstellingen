@@ -105,7 +105,7 @@ De eerste versie had citaten. Veel daarvan waren verdacht of niet te controleren
 
 | Kleur | Naam | Aantal | Wanneer |
 |---|---|---|---|
-| bruin | Tijdens de beurt | 110 | Werkt telkens als je de actie van deze rij kiest, van rechts naar links. |
+| bruin | Tijdens de beurt | 110 | Werkt telkens als je de rij van deze denker kiest. Bruine krachten in een rij werken van rechts naar links. |
 | wit | Bij aanstelling | 34 | Werkt een keer, op het moment dat je deze denker aanstelt. |
 | roze | Tijdgeest | 10 | Werkt tijdens de beurt van een ander, hoogstens een keer tussen twee van jouw beurten. |
 | groenblauw | Einde van de ronde | 8 | Werkt na de laatste beurt van elke ronde, voor de denkrichting geteld wordt. |

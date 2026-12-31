@@ -116,7 +116,7 @@ De kleur zegt wanneer een kracht werkt.
 
 | Kleur | Wanneer |
 |---|---|
-| Bruin: Tijdens de beurt | Werkt telkens als je de actie van deze rij kiest, van rechts naar links. |
+| Bruin: Tijdens de beurt | Werkt telkens als je de rij van deze denker kiest. Bruine krachten in een rij werken van rechts naar links. |
 | Wit: Bij aanstelling | Werkt een keer, op het moment dat je deze denker aanstelt. |
 | Roze: Tijdgeest | Werkt tijdens de beurt van een ander, hoogstens een keer tussen twee van jouw beurten. |
 | Groenblauw: Einde van de ronde | Werkt na de laatste beurt van elke ronde, voor de denkrichting geteld wordt. |
