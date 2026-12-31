@@ -28,9 +28,10 @@ function plek(v, b, h) {
   const y = klem((v.t + v.b) / 2 - h / 2, innerHeight - h);
   if (v.l - ruim - b >= m) return [v.l - ruim - b, y];
   if (v.r + ruim + b <= innerWidth - m) return [v.r + ruim, y];
-  // Bedekt de tekst hoe dan ook een stuk, dan liefst rechts: links staat de naam van een rij.
+  // Bedekt de tekst hoe dan ook een stuk, dan liefst rechts: links staan de naam van een rij en wat ze nu opbrengt. Een andere
+  // plaats wint pas als ze veel minder bedekt.
   const dekt = ([q, w]) => Math.max(0, Math.min(q + b, v.r) - Math.max(q, v.l)) * Math.max(0, Math.min(w + h, v.b) - Math.max(w, v.t));
-  return [[innerWidth - b - m, y], [x, innerHeight - h - m], [x, m], [m, y]].reduce((beste, p) => (dekt(p) < 0.9 * dekt(beste) ? p : beste));
+  return [[innerWidth - b - m, y], [x, innerHeight - h - m], [x, m], [m, y]].reduce((beste, p) => (dekt(p) < 0.5 * dekt(beste) ? p : beste));
 }
 
 // enkel: toon enkel dit onderdeel. nu: een zin over de stand van dit moment. Geeft dan 'lijst' als de speler nog iets anders wil weten.

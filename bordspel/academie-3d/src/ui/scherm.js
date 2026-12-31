@@ -460,13 +460,15 @@ export class Scherm {
 
   // De plaats van de grote kaart bij de muis en het toetsenbord. Nooit over wat je aanwijst (v). Liefst rechts, want daar blijven de
   // rijen vrij, en anders ernaast of links. Een plaats waar ze niets bedekt wat je nu kan kiezen, gaat voor: daar kan de muis erop.
+  // Een smalle rand van wat je aanwijst mag ze wel bedekken: de muis staat daar zelden, en de grote kaart toont dezelfde denker.
   legGroot(v) {
     const r = rem(); const g = this.grootVak; const b = g.offsetWidth; const kan = $$('.kan', this.laag).filter((e) => !this.handVak.contains(e)).map((e) => e.getBoundingClientRect());
     const over = (x, a) => x.right > a.left && x.left < a.right && x.bottom > a.top && x.top < a.bottom; let beste = null;
     for (const links of [innerWidth - b - 0.8 * r, v.left - b - 0.7 * r, v.right + 0.7 * r, 0.8 * r]) {
       if (links < 0.4 * r || links + b > innerWidth - 0.4 * r) continue;
       g.style.left = `${links}px`; g.style.right = 'auto'; this.pasGroot(); const vak = g.getBoundingClientRect();
-      const last = (over(vak, v) ? 100 : 0) + (kan.some((x) => over(vak, x)) ? 10 : 0); if (!beste || last < beste.last) beste = { links, last };
+      const rand = over(vak, v) ? (Math.min(vak.right, v.right) - Math.max(vak.left, v.left)) / Math.max(1, v.width) : 0;
+      const last = (rand > 0.4 ? 100 : rand > 0 ? 1 : 0) + (kan.some((x) => over(vak, x)) ? 10 : 0); if (!beste || last < beste.last) beste = { links, last };
       if (!last) break;
     }
     if (beste && `${beste.links}px` !== g.style.left) { g.style.left = `${beste.links}px`; this.pasGroot(); }
