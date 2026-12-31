@@ -4,6 +4,7 @@
 import { BOEKKOST, bonusPunten, telBonus, telDoel } from '../engine/motor.js';
 import { IDEETEKEN, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, krachtDelen, krachtPicto, krachtTekst, platteTekst } from '../data/tekst.js';
 import { korteNaam, leefjaren, stad } from '../data/namen.js';
+import { CITAATVRAGEN, proefVan } from '../data/kaartproef.js';
 import { portret } from './portret.js';
 import { prent } from './beelden.js';
 import { el, ico, metInfo, munt, rijk } from './basis.js';
@@ -81,6 +82,7 @@ export const telt = (R, b, c) => !!(R.bonussen[b].past && R.bonussen[b].past[c])
 const rijkeuze = (k) => el('span.rijen', { role: 'group', 'aria-label': `kan in ${lijst(k.rijen.map((r) => RIJNAAM[r]))}` }, k.rijen.map((r) => metInfo(el(`span.rij.r${r}${k.rijen.length === 1 ? '.met' : ''}`, {}, ico(`r${r}`), k.rijen.length === 1 ? el('span', {}, RIJNAAM[r]) : null), `in${r}`)));
 // Een kort citaat staat groter dan een lang.
 const citaatmaat = (t) => (t.length <= 24 ? '.kort' : t.length <= 46 ? '' : '.lang');
+export const citaat = (k) => el(`blockquote${citaatmaat(k.citaat)}`, {}, el('i', { 'aria-hidden': 'true' }, '\u00ab'), k.citaat, el('i', { 'aria-hidden': 'true' }, '\u00bb'));
 
 // Grote kaart om te lezen. slot: toestand op het bord ({e,b,g}) als de denker al aangesteld is.
 // werken: de levenswerken van de speler, om te tonen voor welk ervan deze denker meetelt.
@@ -95,7 +97,15 @@ export function grotekaart(R, c, { slot = null, extra = null, lees = null, werke
     citaten.length ? el('p', {}, el('b', {}, 'Geciteerde kaarten: '), citaten.join(', ')) : null,
     slot && slot.b ? el('p', {}, el('b', {}, 'Bewaarde ideeën: '), slot.b) : null,
     extra].filter(Boolean);
-  return el(`article.gk.t${TRADTEKEN[k.trad]}`, { 'data-c': c, 'aria-label': k.naam },
+  const versie = proefVan(k); // de proef met de kracht voorop: zie data/kaartproef.js
+  const kracht = kr ? el(`div.gk-kracht.k${kr.kl}${regel.length > 95 ? '.lang' : ''}`, {},
+    el('div.kr-kop', {}, metInfo(el('b', {}, ico(kr.kl), KRACHT[kr.kl].naam), kr.kl), picto(kr, true)),
+    krachtnaam ? el('h4', {}, krachtnaam) : null,
+    el('p.aanloop', {}, k.aanloop),
+    el('p.regel', {}, rijk(regel))) : el('div.gk-kracht.kgeen', {}, el('p.regel', {}, 'Deze denker heeft geen kracht.'));
+  const filosofie = versie === 'A' ? el('div.gk-filo', {}, el('p.filo-vraag', {}, k.vraag))
+    : versie === 'B' ? el('div.gk-filo', {}, citaat(k), el('ul.filo-vragen', {}, CITAATVRAGEN[k.id].map((x) => el('li', {}, x)))) : null;
+  return el(`article.gk.t${TRADTEKEN[k.trad]}${versie ? '.krachtvoorop' : ''}`, { 'data-c': c, 'aria-label': k.naam },
     el('div.gk-kop', {},
       el('div.beeld', { 'aria-hidden': 'true' }, portret(k, { groot: true })),
       el('div.gk-band', {},
@@ -108,15 +118,10 @@ export function grotekaart(R, c, { slot = null, extra = null, lees = null, werke
       el('span', {}, el('small', {}, 'Rij'), rijkeuze(k)),
       el('span', {}, el('small', {}, 'Boeken'), !k.cap ? el('b.geen', {}, 'geen') : metInfo(boekjes(k.cap, slot ? slot.e : 0), 'plaats')),
       el('span', {}, el('small', {}, 'Punten'), metInfo(punten(k.vp), 'punt'))),
-    el('div.gk-idee', {},
-      el(`blockquote${citaatmaat(k.citaat)}`, {}, el('i', { 'aria-hidden': 'true' }, '\u00ab'), k.citaat, el('i', { 'aria-hidden': 'true' }, '\u00bb')),
+    versie ? [kracht, filosofie] : [el('div.gk-idee', {},
+      citaat(k),
       el('p.vraag-op-kaart', {}, k.vraag),
-      el('p.kern', {}, el('b', {}, `${k.begrip}: `), klein(k.kernidee))),
-    kr ? el(`div.gk-kracht.k${kr.kl}`, {},
-      el('div.kr-kop', {}, metInfo(el('b', {}, ico(kr.kl), KRACHT[kr.kl].naam), kr.kl), picto(kr, true)),
-      krachtnaam ? el('h4', {}, krachtnaam) : null,
-      el('p.aanloop', {}, k.aanloop),
-      el('p.regel', {}, rijk(regel))) : el('div.gk-kracht.kgeen', {}, el('p.regel', {}, 'Deze denker heeft geen kracht.')),
+      el('p.kern', {}, el('b', {}, `${k.begrip}: `), klein(k.kernidee))), kracht],
     bij.length ? el('div.gk-bij', {}, bij) : null,
     lees ? el('button.knop.klein.voorlezen', { type: 'button', onclick: () => lees(leestekst(k)) }, ico('geluid'), 'Lees voor') : null);
 }

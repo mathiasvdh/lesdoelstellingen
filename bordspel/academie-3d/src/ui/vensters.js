@@ -7,7 +7,8 @@ import { MAKERS } from './iconenlijst.js';
 import { NIVEAUS } from '../spel/computer.js';
 import { wieCiteert } from '../spel/verhaal.js';
 import { eindscore, winnaars } from '../engine/motor.js';
-import { doeltegel, grotekaart, leestekst, levenswerk, pasKaart } from './kaart.js';
+import { proefVan } from '../data/kaartproef.js';
+import { citaat, doeltegel, grotekaart, leestekst, levenswerk, pasKaart } from './kaart.js';
 import { metPijltjes, tekenbeeld } from './info.js';
 import { BORDNAAM, STANDAARDBORD } from '../scene/bordstijlen.js';
 import { portret } from './portret.js';
@@ -125,7 +126,9 @@ function denkertekst(R, c, naar) {
   const leerling = R.kaarten.map((x, i) => (x.meester === k.id ? i : -1)).filter((i) => i >= 0);
   const link = (i) => el('button.link', { type: 'button', onclick: () => naar(i) }, korteNaam(R.kaarten[i]));
   const regel = (kop, ...tekst) => [el('dt', {}, kop), el('dd', {}, tekst)];
+  const versie = proefVan(k); // staat de kracht voorop, dan komt hier wat niet meer op de kaart staat
   return el('div.gids-tekst', {},
+    versie ? [el('div', {}, el('h4', {}, k.begrip), el('p', {}, k.kernidee)), versie === 'A' ? el('div.gids-citaat', {}, citaat(k)) : el('div', {}, el('h4', {}, 'Filosofische vraag'), el('p', {}, k.vraag))] : null,
     el('p', {}, k.uitleg),
     k.waarom ? el('div', {}, el('h4', {}, 'Waarom deze kracht?'), el('p', {}, k.waarom)) : null,
     el('dl', {}, regel('Citaat uit', k.bron), regel('Soort citaat', k.soort), k.plaats ? regel('Geboren in', k.plaats) : null,

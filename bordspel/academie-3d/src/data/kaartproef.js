@@ -1,0 +1,17 @@
+// Proef met een andere opbouw van de grote kaart: de kracht staat voorop, de filosofie eronder. Enkel voor deze zes denkers, en enkel te
+// zien met ?kaart=A of ?kaart=B achter het adres. Zonder dat verandert er niets.
+//   A: onder de kracht staat de filosofische vraag (die staat al in de kaartteksten).
+//   B: onder de kracht staat het citaat, met twee korte vragen erover. Die vragen staan hier. De twee bij Heraclitus zijn van de maker van
+//      het spel, de andere zijn een voorstel.
+// Het nummer is dat van de denker in denkers.js.
+export const CITAATVRAGEN = {
+  4: ['Wat verandert er: de rivier, jij of allebei?', 'Ben jij nog dezelfde als vijf jaar geleden?'], // Heraclitus
+  7: ['Waarover verwonder jij je soms?', 'Kan je je ook verwonderen over iets heel gewoons?'], // Plato
+  8: ['Ben je eerlijk als je een keer de waarheid zegt?', 'Hoe vaak moet je iets doen voor het een gewoonte is?'], // Aristoteles
+  63: ['Wie is schuldig: wie een bevel geeft, wie het uitvoert of allebei?', 'Wanneer zou jij nee zeggen tegen een bevel?'], // Hannah Arendt
+  43: ['Waarom is er moed nodig om zelf na te denken?', 'Wanneer laat jij een ander voor jou denken?'], // Kant
+  35: ['Kan je uitleggen waarom je van iemand houdt?', 'Wanneer volg jij je gevoel, en wanneer je verstand?'], // Pascal
+};
+export const proef = { versie: null };
+// Welke versie geldt voor deze denker? 'A', 'B' of null.
+export const proefVan = (k) => (CITAATVRAGEN[k.id] ? proef.versie : null);
