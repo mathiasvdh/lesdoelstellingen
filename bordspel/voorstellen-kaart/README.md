@@ -1,78 +1,91 @@
-# Proef met de grote kaart: A of B
+# De grote kaart
 
-De kracht staat voorop. De volgorde is: tekening met naam en jaren, spelgegevens, kracht, en daaronder de filosofie.
+De kaart van een denker heeft deze volgorde: tekening met naam en jaren, spelgegevens, kracht, en daaronder de filosofische vraag. Dat is versie A uit de proef, met de korte kracht uit het vervolg. Ze geldt voor alle 170 denkers.
 
-- **A**: onder de kracht staat de filosofische vraag.
-- **B**: onder de kracht staat het citaat, met twee korte vragen erover.
+![Twaalf denkers met de nieuwe kaart, op computer](kaart-computer.webp)
 
-Kernbegrip, kernidee en de rest staan in het venster "Over deze denker". Dat opent als je op de denker klikt. In A staat daar ook het citaat, in B de filosofische vraag.
+## Wat er op de kaart staat
 
-De proef begon met zes denkers: Heraclitus, Plato, Aristoteles, Arendt, Kant en Pascal. De andere kaarten zijn nog zoals voorheen. Zet `?kaart=A` of `?kaart=B` achter het adres van het spel om een versie te zien. Zonder dat verandert er niets.
+1. **Tekening, naam, jaren, geboorteplaats en traditie.**
+2. **Spelgegevens.** Kost, rij, boeken en punten.
+3. **Kracht.** Erboven staat wanneer ze werkt, met ernaast de kracht in tekens. Dan volgt wat ze doet. Heeft de kracht een naam (Citeer, Navolging, Kritiek, Out of the box denken), dan staat die er vet voor. Daaronder staat één zin over de denker.
+4. **Filosofische vraag.**
 
-## Vervolg: B met een korte kracht, in vijf versies
+Kernbegrip, kernidee, citaat, uitleg en de rest staan in het venster "Over deze denker". Dat opent als je op de denker klikt.
 
-De keuze viel op B, maar de kracht nam te veel plaats in. In B1 tot B5 is de kracht kort, zoals op een kaart van Wingspan:
+## De korte kracht
 
-- De kracht zegt wat er gebeurt, in zo weinig mogelijk woorden. Wat vanzelf spreekt, staat er niet. Bij Navolging en Kritiek staat er dus niet meer dat de kaart anders wordt afgelegd.
-- Er staat een korte verwijzing naar de denker bij.
-- De werking van de kracht is niet veranderd. Een test kijkt na dat de korte tekst geen andere tekens of getallen gebruikt dan de volledige.
+De kracht zegt wat er gebeurt, in zo weinig mogelijk woorden, zoals op een kaart van Wingspan. Wat vanzelf spreekt of wat het spel zelf afhandelt, staat er niet. De naam van de denker staat er waar de volledige regel "deze denker" zegt.
 
-De tekst is in elke versie dezelfde, enkel de opmaak verschilt:
+| Kracht | Volledige regel | Op de kaart |
+|---|---|---|
+| Navolging (Plato) | Draai de bovenste kaart van de stapel om. Is die denker na 428 v.Chr. geboren? Schuif de kaart onder deze denker. Anders leg je ze af. | Draai de bovenste kaart om. Geboren na 428 v.Chr.? Schuif ze onder Plato. |
+| Out of the box denken (Pascal) | Gooi alle stenen die niet in de Bibliotheek liggen. Valt er minstens 1 idee Metafysica? Bewaar 1 idee Metafysica uit de voorraad op deze denker. | Gooi de stenen die naast de Bibliotheek liggen. Valt er idee Metafysica? Bewaar 1 idee Metafysica op Pascal. |
+| Citeer (Montaigne) | Schuif 1 kaart uit je hand onder deze denker. Doe je dat, dan volgt: pak 1 idee Waarneming of Identiteit uit de voorraad. | Schuif 1 kaart uit je hand onder Montaigne en pak 1 idee Waarneming of Identiteit uit de voorraad. |
+| Tijdgeest (Arendt) | Als een andere speler Spreken kiest: trek 1 kaart. | Kiest een andere speler Spreken? Trek 1 kaart. |
+| Tijdens de beurt (Socrates) | Je mag 1 boek weghalen bij een andere denker. Doe je dat, dan volgt: pak 2 ideeën naar keuze uit de voorraad. | Haal 1 boek weg bij een andere denker en pak 2 ideeën naar keuze uit de voorraad. |
+| Tijdens de beurt (Rawls) | Wie de minste denkers in Spreken heeft, trekt 1 kaart. Bij een gelijke stand geldt dat voor elk van hen. Jij kiest wie begint. | De speler(s) met de minste denkers in Spreken: trek 1 kaart. |
+| Bij aanstelling (Thales) | Je mag meteen nog een denker aanstellen in Lezen. Je betaalt de gewone kosten. | Je mag meteen nog een denker aanstellen in Lezen, tegen de gewone kosten. |
+| Einde van de ronde (Marcus Aurelius) | Leg 1 boek op deze denker. | Leg 1 boek op Marcus Aurelius. |
 
-| Versie | Opmaak |
-|---|---|
-| B1 Band | Erboven staat wanneer de kracht werkt, dan de korte zin, dan de verwijzing naar de denker. |
-| B2 Volzin | Wanneer de kracht werkt, staat in de zin zelf. Het teken van de kleur staat ernaast. |
-| B3 Pictogram | De kracht in tekens staat groot bovenaan, de zin klein eronder. |
-| B4 Twee kolommen | Links wanneer de kracht werkt, rechts wat ze doet. |
-| B5 Brug | In de band staat enkel de kracht. De verwijzing naar de denker staat erna, boven het citaat. |
+De werking van de krachten is niet veranderd. De volledige regel staat in de Spelregels en in `../denkers.md`, en het spel gebruikt ze voor schermlezers. De korte tekst komt uit `krachtKort` in `../academie-3d/src/data/tekst.js`. Een test (`../academie-3d/test/kaart.test.mjs`) kijkt voor alle 170 denkers na dat de korte tekst dezelfde tekens en getallen gebruikt als de volledige en niet langer is.
 
-De proef telt nu twaalf denkers, zodat elke soort kracht erbij zit: Thales, Heraclitus, Socrates, Plato, Aristoteles, Marcus Aurelius, Montaigne, Pascal, Kant, Arendt, Popper en Hildegard van Bingen. Zet `?kaart=B1` tot `?kaart=B5` achter het adres van het spel om een versie te zien.
+Samen tellen de krachten 2477 woorden in de volledige regels en 1927 woorden op de kaart: 22 % minder. Bij 62 denkers was de regel al kort en is ze gelijk gebleven.
 
-De korte krachten, de verwijzingen en de vragen staan in `../academie-3d/src/data/kaartproef.js`. Ze zijn een voorstel. Bij Thales, Marcus Aurelius en Montaigne is de verwijzing de bestaande zin van de kaart.
+## De zin over de denker
 
-Wat hieronder staat, beschrijft de eerdere proef met A en B. Die versies bestaan nog.
+Onder de kracht staat één zin die zegt wat de denker met de kracht te maken heeft. De regels:
 
-## Wat er in de kracht staat
+- Enkel wat vaststaat of wat de kaart zelf al zegt.
+- Een gewone, korte zin. Geen slagzin, geen woordspeling op het spel, geen raad of vraag aan de speler.
+- Zegt de zin wat de denker vond, dan staat erbij van wie het komt: "Volgens Arendt ...".
+- Een feit over het leven of het werk mag zonder "volgens".
 
-Het blok van de kracht heeft een vaste volgorde. De eerste drie delen zeggen wat de Spelregels zeggen. Enkel het laatste gaat over de denker.
+Van de 170 zinnen zijn er 88 aangepast. Bij 26 staat er enkel bij van wie de gedachte komt. De andere 62 zijn herschreven, zo dicht mogelijk bij de bestaande tekst van de kaart. Elke zin is door twee lezers na elkaar beoordeeld. De tweede lezer keek de feiten na en mocht elke zin afkeuren.
 
-1. **Wanneer de kracht werkt.** Dit is de zin uit de Spelregels, bij Krachten. Staat de rij vast, dan staat ze er met naam: "Werkt telkens als je Schrijven kiest."
-2. **Wat de kracht doet.** Elke stap staat op een eigen regel. Na een vraag toont een vinkje wat er gebeurt als het antwoord ja is, en een kruisje wat er anders gebeurt. De woorden van de kracht zijn niet veranderd.
-3. **Wat het waard is.** Dit staat er enkel bij een kracht die een kaart onder een denker schuift of een idee bewaart: "Elke kaart onder een denker is 1 punt waard."
-4. **Waarom deze kracht?** Een zin over de denker, onder een lijn. Geen slagzinnen. Bij Plato stond er "Wie na Plato komt, wordt een voetnoot." Nu staat er: "Veel latere denkers volgden Plato na: ze bouwden voort op zijn werk."
+| Denker | Was | Nu |
+|---|---|---|
+| Plato | Wie na Plato komt, wordt een voetnoot. | Veel latere denkers bouwden voort op het werk van Plato. |
+| Pascal | Pascal dacht na over kansen. Dus: gooi. | Pascal legde mee de basis voor de kansrekening. |
+| Adam Smith | De onzichtbare hand: als anderen produceren, win jij mee. | Wie zijn eigen belang nastreeft, helpt volgens Smith vaak ongewild ook anderen. |
+| Epictetus | Maak je enkel druk om wat je zelf in de hand hebt. | Volgens Epictetus heb je enkel je oordelen en keuzes in de hand. |
+| Locke | Ervaring vult het onbeschreven blad, ronde na ronde. | Volgens Locke vult ervaring het onbeschreven blad van de geest. |
+| Kripke | Er zijn meer mogelijke werelden. Welke kies jij? | Volgens Kripke is een mogelijke wereld hoe het ook had kunnen lopen. |
+| Arendt | Politiek ontstaat waar mensen samen spreken en handelen. | Volgens Arendt ontstaat politiek waar mensen samen spreken en handelen. |
+| Merleau-Ponty | Waarnemen doe je met heel je lichaam. | Volgens Merleau-Ponty neem je waar met heel je lichaam. |
 
-## De uitleg naast de regels van Wingspan
+De volledige lijst, met per zin de reden, staat in [zinnen.md](zinnen.md).
 
-De Academie volgt de regels van Wingspan. De uitleg op de kaart zegt hetzelfde als die regels, met de woorden van De Academie.
+De zinnen staan in `../academie-3d/src/data/citaten.json`, in het veld `aanloop`.
 
-| Op de kaart en in de Spelregels | Regels van Wingspan |
+## Naast de regels van Wingspan
+
+De Academie volgt de regels van Wingspan. De korte kracht volgt de bewoording van de kaarten van Wingspan.
+
+| Kracht op de kaart in De Academie | Kaart van Wingspan, Engels | Kaart van Wingspan, Nederlandse uitgave |
+|---|---|---|
+| Navolging: "Draai de bovenste kaart om. Geboren na 428 v.Chr.? Schuif ze onder Plato." | "Look at a card from the deck. If <75cm, tuck it behind this bird. If not, discard it." | "bekijk een kaart van de gedekte stapel. Is die < 75 cm, stop hem dan weg onder deze kaart. Zo niet, leg hem dan af." |
+| Out of the box denken: "Gooi de stenen die naast de Bibliotheek liggen. Valt er Metafysica? Bewaar 1 Metafysica op Pascal." | "Roll all dice not in birdfeeder. If any are rodent, gain 1 rodent and cache it on this card." | "werp alle dobbelstenen die niet in het vogelhuisje liggen. Gooi je ten minste 1 knaagdier, pak dan 1 knaagdier en bewaar die op deze kaart." |
+| Citeer: "Schuif 1 kaart uit je hand onder Cicero en trek 1 kaart." | "Tuck a card from your hand behind this bird. If you do, draw 1 card." | "stop een kaart uit je hand onder deze vogel weg. Doe je dat, trek dan 1 kaart." |
+| Tijdgeest: "Kiest een andere speler Spreken? Trek 1 kaart." | "When another player takes the 'lay eggs' action, this bird lays 1 egg on another bird with a ground nest." | "als een andere speler de actie 'Eieren leggen' uitvoert, legt deze vogel 1 ei op een andere vogel met een grondnest." |
+| "De speler(s) met de minste denkers in Spreken: trek 1 kaart." | "Player(s) with the fewest [wetland] birds: draw 1 [card]." | "de speler(s) met de minste [wetland]-vogels: trek 1 [card]." |
+
+In de citaten van Wingspan staat op de kaart een pictogram waar hier het woord staat (kaart, knaagdier, ei, grondnest).
+
+Wanneer een kracht werkt, lees je in het infovenster bij de naam van de soort. Die uitleg zegt hetzelfde als de regels van Wingspan, met de woorden van De Academie.
+
+| In het infovenster en in de Spelregels | Regels van Wingspan |
 |---|---|
 | Bruin, Tijdens de beurt: "Werkt telkens als je de rij van deze denker kiest. Bruine krachten in een rij werken van rechts naar links." | WHEN ACTIVATED (brown): "These powers may be activated from right to left whenever you use the corresponding habitat." |
 | Wit, Bij aanstelling: "Werkt een keer, op het moment dat je deze denker aanstelt." | WHEN PLAYED (white): "These powers may be activated only when a bird is played (never again after you play the bird)." |
 | Roze, Tijdgeest: "Werkt tijdens de beurt van een ander, hoogstens een keer tussen twee van jouw beurten." | ONCE BETWEEN TURNS (pink): "These powers may be triggered on opponents' turns. You can only use a pink power once between each of your own turns (if an opponent triggers it)." |
 | Groenblauw, Einde van de ronde: "Werkt na de laatste beurt van elke ronde, voor de denkrichting geteld wordt." | ROUND END (teal): "These powers may be activated at the end of each round (i.e., up to 4 times per bird)." |
 | Geel, Einde van het spel: "Levert op het einde van het spel extra punten op." | GAME END (yellow): "These powers activate only once, at the end of the game." |
-| "Elke kaart onder een denker is 1 punt waard." | "Each tucked card is worth 1 VP at the end of the game." |
-| "Elk bewaard idee is 1 punt waard. Je kan er niet meer mee betalen." | Cache: "You cannot spend that food token; instead, it is worth 1 VP at the end of the game." |
-
-De tekst van de krachten zelf volgde de kaarten van Wingspan al. Daar is niets aan veranderd.
-
-| Kracht in De Academie | Kaart van Wingspan, Engels | Kaart van Wingspan, Nederlandse uitgave |
-|---|---|---|
-| Navolging en Kritiek: "Draai de bovenste kaart van de stapel om. Is die denker na 428 v.Chr. geboren? Schuif de kaart onder deze denker. Anders leg je ze af." | "Look at a card from the deck. If <75cm, tuck it behind this bird. If not, discard it." | "bekijk een kaart van de gedekte stapel. Is die < 75 cm, stop hem dan weg onder deze kaart. Zo niet, leg hem dan af." |
-| Out of the box denken: "Gooi alle stenen die niet in de Bibliotheek liggen. Valt er minstens 1 Metafysica? Bewaar 1 Metafysica uit de voorraad op deze denker." | "Roll all dice not in birdfeeder. If any are rodent, gain 1 rodent and cache it on this card." | "werp alle dobbelstenen die niet in het vogelhuisje liggen. Gooi je ten minste 1 knaagdier, pak dan 1 knaagdier en bewaar die op deze kaart." |
-| Citeer: "Schuif 1 kaart uit je hand onder deze denker. Doe je dat, dan volgt: ..." | "Tuck a card from your hand behind this bird. If you do, draw 1 card." | "stop een kaart uit je hand onder deze vogel weg. Doe je dat, trek dan 1 kaart." |
-| Tijdgeest: "Als een andere speler Spreken kiest: trek 1 kaart." | "When another player takes the 'lay eggs' action, this bird lays 1 egg on another bird with a ground nest." | "als een andere speler de actie 'Eieren leggen' uitvoert, legt deze vogel 1 ei op een andere vogel met een grondnest." |
-
-In de citaten van Wingspan staat op de kaart een pictogram waar hier het woord staat (kaart, knaagdier, ei, grondnest).
 
 Twee dingen zijn in De Academie anders dan in Wingspan. Ze waren al zo en zijn niet veranderd.
 
-- **Weigeren.** In Wingspan mag je elke kracht weigeren ("Bird powers are always optional"). In De Academie mag dat enkel bij een kracht die iets kost of ook een ander helpt.
+- **Weigeren.** In Wingspan mag je elke kracht weigeren ("Bird powers are always optional"). In De Academie mag dat enkel bij een kracht die iets kost of ook een ander helpt. Het spel vraagt het dan zelf. Op de kaart staat het niet meer.
 - **Namen.** De Nederlandse uitgave van Wingspan zegt: Als geactiveerd, Als gespeeld, Eenmalig tussen beurten, Einde ronde, Einde spel. De Academie zegt: Tijdens de beurt, Bij aanstelling, Tijdgeest, Einde van de ronde, Einde van het spel.
-
-Eén zin in de Spelregels is aangepast, omdat ze op een kaart niet duidelijk was. Bij bruin stond er: "Werkt telkens als je de actie van deze rij kiest, van rechts naar links." Nu staat er: "Werkt telkens als je de rij van deze denker kiest. Bruine krachten in een rij werken van rechts naar links." De regel zelf is dezelfde.
 
 Waar de tekst van Wingspan vandaan komt:
 
@@ -81,40 +94,22 @@ Waar de tekst van Wingspan vandaan komt:
 - De Nederlandse kaartteksten en namen: het vertaalbestand van Wingsearch (`navarog/wingsearch`, `src/assets/data/i18n/nl.json`).
 - Het Nederlandse regelboek zelf is niet nagekeken: het was vanuit deze werkomgeving niet te openen.
 
-## Per denker, op computer
-
-![Plato, kaart A en B](kaart-plato.webp)
-
-![Heraclitus, kaart A en B](kaart-heraclitus.webp)
-
-![Aristoteles, kaart A en B](kaart-aristoteles.webp)
-
-![Hannah Arendt, kaart A en B](kaart-arendt.webp)
-
-![Immanuel Kant, kaart A en B](kaart-kant.webp)
-
-![Blaise Pascal, kaart A en B](kaart-pascal.webp)
-
-Alle zes samen: [kaart-computer.webp](kaart-computer.webp).
-
 ## Op gsm
 
-Onder de rode streep moet je de kaart met je vinger omhoog schuiven. Wanneer de kracht werkt, wat ze doet en wat ze waard is, staat altijd volledig op het scherm. Voor "Waarom deze kracht?" moet je bij Plato en Pascal schuiven. Bij B moet je bij elke kaart schuiven om de vragen te lezen.
+Op een liggend gsm-scherm van 844 x 390 staat de tekening naast de naam. Op dat scherm is elke kaart 196 tot 286 punten hoog en is er 305 punten plaats: je moet bij geen enkele denker schuiven om de kaart te lezen. Dat is gemeten voor alle 170 denkers. Telt een kaart mee voor een levenswerk of kan je ze niet spelen, dan komt er een regel bij en kan schuiven wel nodig zijn.
 
-![Kaart A en B naast elkaar voor zes denkers, op een liggend gsm-scherm van 844 x 390](kaart-gsm.webp)
+![Twaalf denkers met de nieuwe kaart, op een liggend gsm-scherm](kaart-gsm.webp)
 
 ## In het spel
 
-![Kaart A en B in het spel, op computer en op gsm](kaart-in-spel.webp)
+![De kaart in het spel, op computer en op gsm](kaart-in-spel.webp)
 
 ## Over deze denker
 
-"Waarom deze kracht?" staat in de proef op de kaart zelf, en dus niet meer in de tekst ernaast.
+Naast de kaart staan het kernbegrip met het kernidee, het citaat, de uitleg, de bron en de soort van het citaat, de geboorteplaats, de kenmerken, de stroming en het werk. "Waarom deze kracht?" staat er enkel nog als die tekst iets anders zegt dan de zin op de kaart.
 
-![Het venster Over deze denker bij kaart A en B](kaart-venster.webp)
+![Het venster Over deze denker](kaart-venster.webp)
 
-## Wat er nog moet gebeuren
+## Hoe de keuze tot stand kwam
 
-De zin bij "Waarom deze kracht?" en de vragen bij het citaat staan in `../academie-3d/src/data/kaartproef.js`. Ze zijn een voorstel, behalve de twee vragen bij Heraclitus: die komen uit de opdracht. De zinnen over wanneer een kracht werkt en wat ze waard is, staan bij de andere uitleg in `../academie-3d/src/data/tekst.js` en `../academie-3d/src/data/uitleg.js`.
-
-Na de keuze krijgen de 164 andere denkers dezelfde opbouw en een eigen zin bij "Waarom deze kracht?". Kies je B, dan komen er ook twee vragen per denker bij.
+De proef begon met twee versies voor zes denkers: A met de filosofische vraag onder de kracht, B met het citaat en twee vragen erover. Daarna kwam een korte kracht in vijf opmaken (Band, Volzin, Pictogram, Twee kolommen, Brug) voor twaalf denkers. De keuze viel op A, met de korte kracht in de opmaak Band. De proefversies zitten niet meer in het spel. Ze staan nog in de geschiedenis van deze map.
