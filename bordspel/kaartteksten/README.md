@@ -1,6 +1,6 @@
 # Kaartteksten
 
-In `kaartteksten.xlsx` staan alle teksten op de kaarten van De Academie: 170 denkers, 26 levenswerken en 16 denkrichtingen. Pas je een tekst aan en laad je het bestand hier op, dan komt je tekst in het spel. Kosten, punten en spelregels blijven gelijk.
+In `kaartteksten.xlsx` staan de teksten van De Academie die je zelf kan aanpassen: die van 170 denkers, 26 levenswerken en 16 denkrichtingen. Pas je een tekst aan en laad je het bestand hier op, dan komt je tekst in het spel. Kosten, punten en spelregels blijven gelijk.
 
 ## Zo doe je het
 
@@ -24,6 +24,7 @@ Je kan het bestand ook aan Claude geven, in het gesprek over het spel, met de vr
 - Een oude tekst terug? Klik op `kaartteksten.xlsx` en dan op **History**, en haal een vroegere versie op. Kopieer de tekst naar het bestand van nu. Wil je alles uit die versie terug, kies er dan op het blad *Zo werkt het* bij "Dit komt in het spel" voor "Alle cellen van dit bestand", en laad ze op. Staat die keuze er niet, neem dan de versie erboven.
 - Iedereen kan deze map bekijken. Zet dus geen namen van leerlingen in het bestand.
 - Het citaat, de vraag, de zin onder de kracht en de bron staan niet in de Excel. Je vindt ze in `../academie-3d/src/data/citaten.json`.
+- Op de kaart staat een kracht korter dan in de kolom *Tekst van de kracht*. Pas je die tekst aan, dan komt jouw tekst voluit op de kaart.
 - De voorbeeldkaart op het blad *Zo werkt het* en de schermbeelden in de leerlingenhandleiding tonen de oorspronkelijke teksten.
 
 ## Voor wie met de broncode werkt

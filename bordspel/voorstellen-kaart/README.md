@@ -8,7 +8,7 @@ De kaart van een denker heeft deze volgorde: tekening met naam en jaren, spelgeg
 
 1. **Tekening, naam, jaren, geboorteplaats en traditie.**
 2. **Spelgegevens.** Kost, rij, boeken en punten.
-3. **Kracht.** Erboven staat wanneer ze werkt, met ernaast de kracht in tekens. Dan volgt wat ze doet. Heeft de kracht een naam (Citeer, Navolging, Kritiek, Out of the box denken), dan staat die er vet voor. Daaronder staat één zin over de denker.
+3. **Kracht.** Erboven staat wanneer ze werkt, met ernaast de kracht in tekens. Dan volgt wat ze doet. Heeft de kracht een naam (Citeer, Navolging, Kritiek, Out of the box denken), dan staat die er vet voor. Daaronder staat een korte zin over de denker.
 4. **Filosofische vraag.**
 
 Kernbegrip, kernidee, citaat, uitleg en de rest staan in het venster "Over deze denker". Dat opent als je op de denker klikt.
@@ -38,14 +38,15 @@ Samen tellen de krachten 2477 woorden in de volledige regels en 1981 woorden op 
 
 ## De zin over de denker
 
-Onder de kracht staat één zin die zegt wat de denker met de kracht te maken heeft. De regels:
+Onder de kracht staat een korte zin over de denker (bij Socrates zijn het er twee). Ze zegt wat de denker met de kracht te maken heeft. De regels:
 
 - Enkel wat vaststaat of wat de kaart zelf al zegt.
 - Een gewone, korte zin. Geen slagzin, geen woordspeling op het spel, geen raad of vraag aan de speler.
 - Zegt de zin wat de denker vond, dan staat erbij van wie het komt: "Volgens Arendt ...".
 - Een feit over het leven of het werk mag zonder "volgens".
+- De vraag eronder blijft open: de zin geeft een feit of een vertrekpunt, en de vraag gaat een stap verder.
 
-Van de 170 zinnen zijn er 88 aangepast. Bij 26 staat er enkel bij van wie de gedachte komt. De andere 62 zijn herschreven, zo dicht mogelijk bij de bestaande tekst van de kaart. Elke zin is door twee lezers na elkaar beoordeeld. De tweede lezer keek de feiten na en mocht elke zin afkeuren.
+Van de 170 zinnen zijn er 95 aangepast. Bij 18 staat er enkel bij van wie de gedachte komt. De andere 77 zijn herschreven, zo dicht mogelijk bij de bestaande tekst van de kaart. Elke zin is door twee lezers na elkaar beoordeeld. De tweede lezer keek de feiten na en mocht elke zin afkeuren.
 
 | Denker | Was | Nu |
 |---|---|---|
@@ -53,10 +54,14 @@ Van de 170 zinnen zijn er 88 aangepast. Bij 26 staat er enkel bij van wie de ged
 | Pascal | Pascal dacht na over kansen. Dus: gooi. | Pascal legde mee de basis voor de kansrekening. |
 | Adam Smith | De onzichtbare hand: als anderen produceren, win jij mee. | Wie zijn eigen belang nastreeft, helpt volgens Smith vaak ongewild ook anderen. |
 | Epictetus | Maak je enkel druk om wat je zelf in de hand hebt. | Volgens Epictetus heb je enkel je oordelen en keuzes in de hand. |
-| Locke | Ervaring vult het onbeschreven blad, ronde na ronde. | Volgens Locke vult ervaring het onbeschreven blad van de geest. |
+| Locke | Ervaring vult het onbeschreven blad, ronde na ronde. | Volgens Locke is de geest bij de geboorte een onbeschreven blad. |
 | Kripke | Er zijn meer mogelijke werelden. Welke kies jij? | Volgens Kripke is een mogelijke wereld hoe het ook had kunnen lopen. |
 | Arendt | Politiek ontstaat waar mensen samen spreken en handelen. | Volgens Arendt ontstaat politiek waar mensen samen spreken en handelen. |
-| Merleau-Ponty | Waarnemen doe je met heel je lichaam. | Volgens Merleau-Ponty neem je waar met heel je lichaam. |
+| Merleau-Ponty | Waarnemen doe je met heel je lichaam. | Voor Merleau-Ponty is de wereld wat we waarnemen. |
+
+Na een nazicht van alle kaarten zijn 28 zinnen nog eens aangepast: 16 gaven het antwoord op de vraag die er vlak onder staat, bij 6 herkende je een boektitel of een begrip niet als dusdanig, en 6 waren krom, dubbelzinnig of eindigden zelf op een vraag. Twee lezers keken die zinnen elk na: de ene de feiten, de andere las de kaart als een leerling van 15. Waar een lezer een betere zin voorstelde, is die overgenomen, en een derde lezer keek die laatste versies na.
+
+Bij 4 kaarten zegt de zin nog altijd wat de denker op de vraag eronder antwoordt: Adam Smith, Chomsky, Vattimo en Roger Bacon. Daar staat op de kaart geen andere zin die even goed bij de kracht past.
 
 De volledige lijst, met per zin de reden, staat in [zinnen.md](zinnen.md).
 
@@ -100,7 +105,7 @@ Waar de tekst van Wingspan vandaan komt:
 
 ## Op gsm
 
-Op een liggend gsm-scherm van 844 x 390 staat de tekening naast de naam. Op dat scherm is elke kaart 196 tot 301 punten hoog en is er 305 punten plaats: je moet bij geen enkele denker schuiven om de kaart te lezen. Dat is gemeten voor alle 170 denkers. Telt een kaart mee voor een levenswerk of kan je ze niet spelen, dan komt er een regel bij en kan schuiven wel nodig zijn.
+Op een liggend gsm-scherm van 844 x 390 staat de tekening naast de naam. Op dat scherm is elke kaart 196 tot 301 punten hoog en is er 305 punten plaats: je moet bij geen enkele denker schuiven om de kaart te lezen. Dat is gemeten voor alle 170 denkers. Telt een kaart mee voor een levenswerk of kan je ze niet spelen, dan komt er een regel bij en kan schuiven wel nodig zijn. Past het teken van de traditie niet naast een lange naam, dan staat het eronder.
 
 ![Twaalf denkers met de nieuwe kaart, op een liggend gsm-scherm](kaart-gsm.webp)
 

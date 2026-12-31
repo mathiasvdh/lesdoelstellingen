@@ -250,7 +250,7 @@ Elke tegel heeft twee kanten. Er komen er vier in het spel, een per ronde.
 | De Klassieken | Denkers geboren voor 1600 | 4 tot 5: 3 punten, 6 of meer: 6 punten |
 | Tijdgenoten | Denkers geboren in 1900 of later | 4 tot 5: 3 punten, 6 of meer: 6 punten |
 
-Vijf levenswerken kijken naar het leven van een denker. Enkel wat bij Kenmerken op de kaart staat, telt mee. Dit zijn de denkers per levenswerk:
+Vijf levenswerken kijken naar het leven van een denker. Enkel wat bij Kenmerken staat, telt mee: je leest de kenmerken van een denker als je op de kaart klikt. Dit zijn de denkers per levenswerk:
 
 - **De Stad der Vrouwen** (vrouw): Hypatia, Mary Wollstonecraft, Simone de Beauvoir, Hannah Arendt, Simone Weil, Martha Nussbaum, Iris Murdoch, Philippa Foot, Elizabeth Anscombe, Rosa Luxemburg, Harriet Taylor Mill, Hildegard van Bingen, Christine de Pizan, Anne Conway, Olympe de Gouges, Harriet Martineau, bell hooks, Gayatri Chakravorty Spivak, Luce Irigaray, Julia Kristeva, Donna Haraway, Susanne K. Langer, Edith Stein.
 - **Wereldburger** (geboren buiten Europa, de VS en Canada): Thales van Milete, Anaximander, Heraclitus, Diogenes van Sinope, Epictetus, Plotinus, Hypatia, Augustinus, Albert Camus, Jacques Derrida, Peter Singer, Frantz Fanon, Confucius, Laozi, Zhuangzi, Nāgārjuna, Al-Kindi, Al-Farabi, Avicenna (Ibn Sina), Al-Ghazali, Xenophanes, Ibn Khaldun, Gayatri Chakravorty Spivak, Edward Said, Amartya Sen, Byung-Chul Han, Alain Badiou, Kwame Nkrumah, Mencius, Xunzi, Wang Yangming.

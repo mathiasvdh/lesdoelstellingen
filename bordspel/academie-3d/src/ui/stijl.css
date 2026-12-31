@@ -359,11 +359,11 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
   .groot .gk { box-shadow: none; }
   .groot .kenmerken { display: none; }
   /* Weinig hoogte: de tekening naast de naam in plaats van erboven. */
-  :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-kop { display: grid; grid-template-columns: 42% 1fr; }
+  :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-kop { display: grid; grid-template-columns: 42% minmax(0, 1fr); }
   :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-kop .beeld { --vw: .72; aspect-ratio: auto; min-height: 6.2em; }
   :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-band { flex-direction: column; align-items: flex-start; justify-content: center; gap: .3em; padding: .5em .7em; }
   :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-band .trad { flex-direction: row; }
-  .groot .gk h3 { font-size: 1.24em; }
+  .groot .gk h3 { font-size: min(1.24em, 1.36rem); } /* bij de grootste tekst groeit de naam niet verder: een lange naam viel anders buiten de kaart */
 }
 .gk { font-size: calc(var(--letter, 1) * 1em); background: var(--papier); border-radius: .6rem; box-shadow: 0 0 0 .13rem var(--inkt), 0 .4rem 0 rgba(12, 30, 38, .32); overflow: hidden; text-align: left; container: kaart / inline-size; }
 .gk-kop .beeld { --vw: 1; aspect-ratio: 420 / var(--bh, 205); background: var(--tk); display: grid; overflow: hidden; }
@@ -397,7 +397,7 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .kr-kop .picto { padding: .12em .65em; border-radius: 2em; background: var(--papier); color: var(--inkt); font-size: 1.06em; box-shadow: 0 .1em 0 rgba(23, 48, 58, .3); }
 .gk-kracht .kort { font-size: 1.14em; line-height: 1.3; font-weight: 620; text-wrap: balance; }
 .gk-kracht .kort .kn { font-weight: 800; }
-.gk-kracht .ref { margin-top: .4em; font-size: .96em; line-height: 1.3; font-weight: 450; opacity: .92; text-wrap: balance; }
+.gk-kracht .ref { margin-top: .4em; font-size: .96em; line-height: 1.3; font-weight: 450; text-wrap: balance; }
 .gk-kracht .rijw, .gk-kracht .tradw { color: inherit; }
 /* Onder de kracht staat de filosofische vraag van de denker. */
 .gk-filo { padding: .85em 1em 1em; }
@@ -413,7 +413,8 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
   .gk-kracht .kort { font-size: 1.06em; line-height: 1.22; } .gk-kracht .ref { margin-top: .25em; font-size: .93em; line-height: 1.2; }
   /* Op een gsm is elke regel kostbaar: de tekening is lager en het teken van de traditie staat naast de naam. */
   .groot .gk-kop .beeld { min-height: 4.9em; }
-  .groot .gk-band { flex-direction: row; align-items: center; justify-content: space-between; padding: .4em .7em; }
+  .groot .gk-band { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; row-gap: .2em; padding: .4em .7em; }
+  .groot .gk-band .wie { flex: 1 1 0%; min-width: min-content; } /* past het teken niet naast een lange naam, dan springt het eronder */
   .gk-filo { padding: .55em 1em .7em; } .filo-vraag { font-size: 1.24em; }
 }
 /* Een ander nam de open kaart die je leest. Dat staat op de tekening, zodat de tekst niet verschuift. */
@@ -438,7 +439,13 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 /* Keuzeblad, meldingen, vliegende stukken */
 .blad { position: absolute; left: 0; right: 0; top: 9.2rem; bottom: 11.4rem; display: grid; place-items: center; z-index: 15; }
 .blad-in { display: flex; flex-wrap: wrap; justify-content: center; gap: .9rem; max-height: 100%; }
-.kaartknop { width: 17rem; padding: 0; border: 0; background: none; border-radius: .6rem; font-size: .84rem; }
+.kaartknop { width: 19.4rem; padding: 0; border: 0; background: none; border-radius: .6rem; font-size: .84rem; } /* 23 em: de strook en het teken van de kracht passen */
+/* Vijf of zes kaarten (Montesquieu met vier of vijf spelers): smaller en op één rij, in de opmaak van de smalle kaart. */
+@media (min-height: 481px) {
+  .blad-in:has(> .kaartknop:nth-child(5)) { flex-wrap: nowrap; }
+  .blad-in:has(> .kaartknop:nth-child(5)) .kaartknop { width: 15.9rem; }
+  .blad-in:has(> .kaartknop:nth-child(6)) .kaartknop { width: 13.3rem; font-size: .74rem; }
+}
 .kaartknop:hover .gk, .blad .lw:hover { box-shadow: 0 0 0 .24rem var(--kan), 0 0 0 .4rem var(--inkt); }
 .blad .lw { width: 17rem; font-size: 1rem; padding: .9rem 1.1rem 1rem; box-shadow: 0 0 0 .13rem var(--inkt), 0 .4rem 0 rgba(12, 30, 38, .32); }
 /* Op een gsm staat het blad ook over de hand. De kaarten zijn zo laag als bij de startkeuze, en ook hier schuif je erdoorheen. */
@@ -778,7 +785,7 @@ input[type=text], input[type=search], select { min-height: 2.6rem; border: .13re
 .gids-detail { overflow: auto; padding: .3rem .8rem 1rem .3rem; display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 1rem 1.8rem; align-content: start; align-items: start; }
 .gids-detail .gk { box-shadow: 0 0 0 .12rem var(--inkt); }
 @media (min-height: 481px) and (max-height: 820px) { .gids-detail { font-size: .97rem; } .gids-detail .gk { font-size: calc(var(--letter, 1) * .93em); } }
-.gids-tekst { display: grid; gap: 1rem; justify-items: start; line-height: 1.45; }
+.gids-tekst { display: grid; gap: 1rem; justify-items: start; line-height: 1.45; font-size: calc(1em * var(--tekst)); } /* kernidee en citaat stonden vroeger op de kaart en groeiden mee */
 /* Venster bij een klik op een kaart: de kaart met de uitleg ernaast, zoals in de Denkersgids. */
 .denkervenster.breed { width: min(58rem, 96vw); }
 .denkervenster .gids-detail { overflow: visible; padding: .3rem; background: none; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); }

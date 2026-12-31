@@ -158,7 +158,7 @@ export function gids(R, eerst = null) {
   const toon = (c) => {
     gekozen = c;
     leeg(detail).append(grotekaart(R, c), denkertekst(R, c, (i) => { toon(i); $(`[data-c="${i}"]`, lijst)?.scrollIntoView({ block: 'nearest' }); }));
-    pasKaart($('.gk', detail)); metPijltjes($('.gk', detail));
+    pasKaart($('.gk', detail)); metPijltjes($('.gk', detail)); detail.scrollTop = 0;
     for (const e of $$('[role=option]', lijst)) e.setAttribute('aria-selected', +e.dataset.c === c);
   };
   const teken = () => {

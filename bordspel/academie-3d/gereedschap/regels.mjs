@@ -141,7 +141,7 @@ ${tabel(['Tegel', 'Voorkant', 'Achterkant'], TEGELS.map(([a, b], i) => [i + 1, .
 
 ${tabel(['Levenswerk', 'Wat telt', 'Punten'], R.bonussen.map((b) => [b.naam, b.tekst, trap(b)]))}
 
-Vijf levenswerken kijken naar het leven van een denker. Enkel wat bij Kenmerken op de kaart staat, telt mee. Dit zijn de denkers per levenswerk:
+Vijf levenswerken kijken naar het leven van een denker. Enkel wat bij Kenmerken staat, telt mee: je leest de kenmerken van een denker als je op de kaart klikt. Dit zijn de denkers per levenswerk:
 
 ${KENMERKEN}
 
