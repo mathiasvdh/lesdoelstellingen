@@ -87,7 +87,7 @@ ${stappen([
     `Kies hoe sterk ze spelen: ${niveaus}.`,
     `Klik op ${knop('Start')}.`,
   ])}
-${tip('Eerste keer?', `De knop ${knop('Rondleiding')} op het startscherm toont in ongeveer 1 minuut wat alles op het scherm betekent.`)}</div>
+${tip('Eerste keer?', `Kies ${knop('Leerspel')} op het startscherm. De eerste ronde speel je samen met het spel. Daarna kies je zelf en krijg je tips.`)}</div>
 ${beeld('alleen', 'Venster Alleen spelen, met de keuze voor 1, 2 of 3 computers en de niveaus Student, Docent en Professor.')}
 </div>
 <div class="naast gelijk">
@@ -134,9 +134,9 @@ ${legende([
     ['Jouw ideeën.', 'Hiermee betaal je denkers.'],
     ['Jouw hand.', 'De denkers die je nog kan aanstellen.'],
     ['Jouw levenswerk.', 'Je persoonlijke doel, met je stand.'],
-    ['Vraagteken.', 'Uitleg bij het scherm.'],
+    ['Vraagteken.', 'Kies waarover je uitleg wil.'],
   ]).replace('class="legende"', 'class="legende kolommen"')}
-${tip('Geel omrand', 'Wat een gele rand heeft, kan je nu aanklikken. Ga met de muis over een kaart om ze groot te lezen. Op een gsm tik je op de kaart. Klik je op een denker op tafel, dan lees je er meer over.')}
+${tip('Geel omrand', 'Wat een gele rand heeft, kan je nu aanklikken. Ga met de muis over een kaart om ze groot te lezen. Op een gsm tik je op de kaart. Klik je op een denker op tafel, dan lees je er meer over. Ga over een teken of tik erop, en je leest wat het betekent.')}
 </section>
 
 <section class="blad"><h2>4. Hoe het spel werkt</h2>
@@ -208,7 +208,8 @@ ${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen
 
 <section><h2>9. Snelle tips</h2>
 <ul class="tips">
-<li><b>Zit je vast?</b> Klik op het vraagteken (rechtsboven) voor uitleg bij het scherm.</li>
+<li><b>Zit je vast?</b> Klik op het vraagteken (rechtsboven) en kies waarover je uitleg wil. Bij elk onderdeel staat ook een klein vraagteken.</li>
+<li><b>Een bericht gemist?</b> Berichten over citeren, navolging, kritiek en out of the box denken blijven staan tot je ze wegklikt. Oudere staan in het logboek.</li>
 <li><b>Is het bord te klein?</b> Zoom in met plus en min, met het wiel van de muis of met twee vingers.</li>
 <li><b>Kan je een kaart niet spelen?</b> Klik op de kaart. Dan staat er waarom het niet lukt.</li>
 <li><b>Verkeerd geklikt?</b> Klik op ${knop('Terug')}. Na je beurt kan je soms nog op ${knop('Overdoen')} klikken. Dat kan enkel zolang je niets nieuws zag, zoals een nieuwe kaart.</li>

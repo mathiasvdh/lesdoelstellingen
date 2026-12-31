@@ -84,7 +84,7 @@ class App {
       bekijk: (p) => this.bekijk(p),
       geluid: (n, x) => this.geluid.speel(n, x),
       denker: (c, slot = null) => denkervenster(R, c, { slot, werken: this.scherm.werken() }),
-      tips: () => this.zetTips(!this.T.leer.tips),
+      tips: () => { if (this.T?.leer) this.zetTips(!this.T.leer.tips); },
     };
   }
 
@@ -96,11 +96,14 @@ class App {
     this.verlaatMenu(); await this.speel(leertafel(R));
   }
 
+  // De tip, de knop voor de tips en de ruimte ervoor op een gsm horen enkel bij het leerspel.
+  zonderLeer() { this.leertip = null; this.leerkeuze = null; this.scherm.tipKnop.hidden = true; this.scherm.metTips = false; this.scherm.toonTip(null); }
+
   // Toont de tip van nu. Uitleg over iets wat net voor het eerst gebeurde, gaat voor en blijft staan tot de speler verder klikt.
   toonLeer() {
     const L = this.T?.leer; if (!L) { this.scherm.toonTip(null); return; }
     const lees = kanVoorlezen() ? leesVoor : null; const vast = this.T.s.ronde === 0; const { tipKnop } = this.scherm;
-    tipKnop.hidden = vast; tipKnop.setAttribute('aria-pressed', L.tips); const breed = L.tips || vast;
+    tipKnop.hidden = vast || this.T.s.fase === 'einde'; tipKnop.setAttribute('aria-pressed', L.tips); const breed = L.tips || vast;
     if (this.scherm.metTips !== breed) { this.scherm.metTips = breed; this.maat(); }
     const uitleg = L.tips ? L.wacht[0] : null; const uit = vast ? null : () => this.zetTips(false);
     if (uitleg !== undefined && uitleg !== null) {
@@ -216,7 +219,7 @@ class App {
     if (this.net) { this.net.sluit(); this.net = null; }
     if (this.gast) { this.gast.sluit(); this.gast = null; }
     this.sluitVensters();
-    this.scherm.wis(); this.scherm.verbergGroot(); this.scherm.meldWeg(); this.scherm.toonTip(null); this.scherm.berichtenBij([]); this.regie.stop();
+    this.scherm.wis(); this.scherm.verbergGroot(); this.scherm.meldWeg(); this.zonderLeer(); this.scherm.berichtenBij([]); this.regie.stop();
     this.inMenu = true;
     document.body.classList.add('in-menu');
     if (this.beeldkwaliteit !== this.I.kwaliteit) { this.maakWereld(); this.pasIn(); }
@@ -285,7 +288,7 @@ class App {
     if (this.inMenu) this.verlaatMenu();
     const sein = ++this.sein;
     this.T = T; this.net = net; this.stapnr = 0; this.wachtKlaar = null; this.eindzin = null;
-    this.leertip = null; this.leerkeuze = null; this.scherm.tipKnop.hidden = true; this.scherm.metTips = !!T.leer; this.maat(); this.toonLeer();
+    this.zonderLeer(); this.scherm.metTips = !!T.leer; this.maat(); this.toonLeer();
     const mensen = T.spelers.map((x, p) => (x.soort === 'mens' ? p : -1)).filter((p) => p >= 0);
     this.mensen = mensen;
     // Wie eerst kijkt: wie aan zet is, of anders de mens die daarna aan de beurt komt.
@@ -682,12 +685,12 @@ async function start() {
   const bord = laadStijl(wens).catch(() => undefined);
   const eerste = Promise.race([bord, new Promise((ja) => { setTimeout(ja, 1000); })]).then((x) => (x !== undefined ? x : laadStijl(STANDAARDBORD).catch(() => null)));
   const [stijl] = await Promise.all([eerste, laadBeelden(), ...['700 40px Vollkorn', '700 20px "Atkinson Hyperlegible Next"', '400 20px "Atkinson Hyperlegible Next"'].map((f) => document.fonts.load(f, 'aŽë'))]);
-  let app;
+  let app; startInfo();
   try { app = new App(stijl); } catch (e) {
     leeg($('#lagen')).append(el('div.geen3d', {}, ico('stop'), el('h1', {}, 'Het 3D-beeld start niet'), el('p', {}, 'Dit spel heeft WebGL nodig. Zet hardwareversnelling aan in je browser, of probeer Chrome, Edge of Firefox.')));
     throw e;
   }
-  app.menu(); startInfo();
+  app.menu();
   window.academie = app;
   bord.then((x) => { if (x !== undefined && x !== app.stijl && !app.bordkeer) app.zetBord(x); });
   const code = vraag.get('spel');

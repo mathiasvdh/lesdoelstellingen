@@ -70,11 +70,13 @@ function knopEerst(t) {
 
 const vind = (e) => e?.closest?.('[data-info]') ?? null;
 
+// Roep dit op voor het spel zelf begint te luisteren. Dan komt de uitleg altijd eerst, ook als je ingezoomd bent: daar houdt
+// zoomen.js een tik op een keuze nog even vast.
 export function startInfo() {
   if (vak) return;
   vak = el('div.info', { id: 'infovenster', role: 'tooltip', hidden: true });
   document.body.append(vak);
-  const luister = (soort, doen) => document.addEventListener(soort, doen, true);
+  const luister = (soort, doen) => addEventListener(soort, doen, true);
   // Met de muis. Verschuift er iets onder een muis die stil ligt, dan komt er geen uitleg.
   luister('pointerover', (e) => {
     if (e.pointerType === 'touch' || (e.clientX === muis[0] && e.clientY === muis[1])) return;
@@ -104,11 +106,11 @@ export function startInfo() {
     if (!v.lang) toon(v.t, 16);
   });
   // Met het toetsenbord. Een knop op het bord toont de uitleg van zijn eerste teken. Zet het spel zelf de focus ergens, dan komt er
-  // niets. Dit luistert op window, zodat Escape eerst de uitleg sluit en pas daarna iets anders doet.
-  addEventListener('keydown', (e) => {
+  // niets. Escape sluit eerst de uitleg en doet pas daarna iets anders.
+  luister('keydown', (e) => {
     if (e.key === 'Tab' || e.key.startsWith('Arrow')) getoetst = performance.now();
     if (e.key === 'Escape' && bij) { verberg(); e.preventDefault(); e.stopImmediatePropagation(); }
-  }, true);
+  });
   luister('focusin', (e) => {
     if (performance.now() - getoetst > NET) return;
     const t = e.target.matches('[data-info]') ? e.target : e.target.matches('.plekken button') ? $$('[data-info]', e.target).find((x) => x.getClientRects().length) : null;

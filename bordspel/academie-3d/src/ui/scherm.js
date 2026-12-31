@@ -234,11 +234,13 @@ export class Scherm {
   toonIdeeen() {
     const vakken = this.kies?.vakken; const weg = vakken ? gelegd(vakken) : [0, 0, 0, 0, 0];
     const tikken = !!vakken && this.bord === this.kijker && !vakken.every(isVol);
+    // In ronde 1 van het leerspel kan je enkel de ideeën aantikken die bij de aangeraden betaling horen.
+    const raad = this.kies?.enkel ? this.kies.v.doelen[0]?.x : null; const mag = (t) => !raad || raad[t] > weg[t];
     leeg(this.ideeVak);
     this.z.sp[this.kijker].idee.forEach((heb, t) => {
       const n = heb - weg[t];
       const inhoud = [munt(t, { stil: true }), el('b', { 'aria-hidden': 'true' }, n), el('span.idee-naam', { 'aria-hidden': 'true' }, IDEENAAM[t])];
-      this.ideeVak.append(tikken && n
+      this.ideeVak.append(tikken && n && mag(t)
         ? el('button.idee.kan', { type: 'button', 'data-t': t, 'data-info': IDEETEKEN[t], 'aria-label': `Betaal met ${IDEENAAM[t]}. Je hebt er nog ${n}`, onclick: () => this.tikIdee(t) }, inhoud)
         : el(`div.idee${n ? '' : '.nul'}`, { 'data-t': t, 'data-info': IDEETEKEN[t] }, inhoud, el('span.sr', {}, `${n} ${IDEENAAM[t]}`)));
     });
