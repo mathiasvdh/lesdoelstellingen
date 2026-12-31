@@ -166,7 +166,7 @@ class App {
     if (this.net) { this.net.sluit(); this.net = null; }
     if (this.gast) { this.gast.sluit(); this.gast = null; }
     this.sluitVensters();
-    this.scherm.wis(); this.scherm.verbergGroot(); this.scherm.meldWeg(); this.regie.stop();
+    this.scherm.wis(); this.scherm.verbergGroot(); this.scherm.meldWeg(); this.scherm.berichtenBij([]); this.regie.stop();
     this.inMenu = true;
     document.body.classList.add('in-menu');
     if (this.beeldkwaliteit !== this.I.kwaliteit) { this.maakWereld(); this.pasIn(); }
@@ -371,7 +371,7 @@ class App {
   // Een zet is teruggenomen: logboek inkorten en overal de vorige stand tonen.
   herstel(x) {
     this.scherm.meldWeg(); // de melding gaat misschien nog over die zet
-    this.regie.log.length = Math.min(this.regie.log.length, x.log);
+    this.regie.log.length = Math.min(this.regie.log.length, x.log); this.scherm.berichtenBij(this.regie.log);
     this.toonStand(this.mensen.length > 1 ? this.T.dec.p : this.regie.kijker, this.regie.bord);
     if (this.net) { this.stapnr++; for (const z of this.net.zetels) this.stuurStand(z); }
     this.bewaar();
@@ -516,7 +516,7 @@ class App {
         n = m.n;
         this.T = { spelers: m.spelers, s: null }; this.mensen = [m.jij];
         this.regie.log = m.log || [];
-        this.scherm.wis(); this.scherm.meldWeg();
+        this.scherm.wis(); this.scherm.meldWeg(); this.scherm.berichtenBij(this.regie.log);
         this.wereld.sfeer(m.z.ronde, false);
         this.regie.zet(m.z, { kijker: m.jij, spelers: m.spelers, alleen: true, bord });
         const o = m.z.sp[m.jij].opzet;

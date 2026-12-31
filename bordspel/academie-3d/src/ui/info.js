@@ -59,10 +59,12 @@ function toon(e, ruim = 10) {
 }
 
 // Gaat een tik hier eerst naar de knop waar het teken op staat? Dat is zo voor alles wat je nu kan kiezen en voor knoppen die zelf
-// iets tonen. Op een grote kaart en op een leeg stuk van het bord gaat de uitleg voor.
+// iets tonen. Op een grote kaart en op een leeg stuk van het bord gaat de uitleg voor. Bij de startkeuze kan je je keuze nog
+// veranderen: daar geven enkel de losse tekens uitleg, en telt een tik in een zin als een tik op de kaart.
 function knopEerst(t) {
   const knop = t.closest('button');
-  if (!knop || knop.matches('.kies-kaart, .kaartknop, .lw')) return false;
+  if (!knop || knop.matches('.kaartknop, .blad .lw')) return false;
+  if (knop.matches('.kies-kaart')) return !!t.closest('.regel');
   return !(knop.closest('.plekken') && !knop.matches('.kan'));
 }
 

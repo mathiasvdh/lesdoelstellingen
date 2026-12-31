@@ -467,11 +467,22 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .toets-kaart b { font: 700 1.15rem/1.3 Vollkorn, serif; margin-top: .3rem; }
 .toets-uit { display: flex; align-items: center; gap: .5rem; font: 700 1.6rem/1 Vollkorn, serif; }
 .toets.lukt .toets-uit { color: #1b7043; } .toets.mis .toets-uit { color: var(--fout); }
-/* De omgedraaide kaart van een andere speler staat klein in de melding: de tekening, met groen of rood of het lukte. */
-.toets-klein { position: relative; flex: none; margin: -.75rem .45rem -.75rem 0; font-size: .92rem; }
-.toets-klein .beeld { --vw: .5; display: grid; width: 3.1rem; height: 3.6rem; overflow: hidden; border: .16rem solid var(--papier); border-radius: .4rem; background: var(--tk); }
-.toets-klein > .i { position: absolute; right: -.5rem; bottom: -.3rem; width: 1.5rem; height: 1.5rem; padding: .28rem; border-radius: 50%; background: #1b7043; box-shadow: 0 0 0 .12rem var(--papier); }
-.toets-klein.mis > .i { background: var(--fout); }
+/* Berichten die blijven staan tot je ze wegtikt: het dier van de speler, de kaart waarover het gaat, met groen of rood of het lukte,
+   en de zin uit het logboek. In een smalle kolom valt de tekening weg. */
+.berichten { position: absolute; display: grid; gap: .45rem; z-index: 5; }
+.berichten[hidden], .bericht[hidden] { display: none; }
+.bericht { position: relative; display: flex; align-items: center; gap: .7rem; width: 100%; padding: .45rem 1.5rem .5rem .75rem; border: 0; border-radius: .5rem; background: linear-gradient(90deg, var(--kl) .32rem, var(--papier) .32rem); color: var(--inkt); box-shadow: 0 0 0 .1rem var(--inkt), 0 .22rem 0 rgba(12, 30, 38, .3); font-size: calc(.95rem * var(--tekst)); line-height: 1.26; text-align: left; }
+.bericht:hover { background: linear-gradient(90deg, var(--kl) .32rem, #fff3c4 .32rem); }
+.bericht-tekst { flex: 1; min-width: 0; text-wrap: pretty; }
+.bericht .avatar { position: absolute; left: -.55rem; top: -.4rem; width: 1.55rem; height: 1.55rem; font-size: 1rem; }
+.bericht:not(:has(.kaartje)) { padding-left: 1.35rem; }
+.wegtik { position: absolute; right: .35rem; top: .1rem; font-size: 1.25rem; line-height: 1.1; color: var(--zacht); }
+.kaartje { position: relative; flex: none; margin-right: .2rem; }
+.kaartje .beeld { --vw: .5; display: grid; width: 2.7rem; height: 3rem; overflow: hidden; border-radius: .3rem; background: var(--tk); }
+.kaartje > .i { position: absolute; right: -.45rem; bottom: -.3rem; width: 1.35rem; height: 1.35rem; padding: .25rem; border-radius: 50%; background: #1b7043; color: #fff; box-shadow: 0 0 0 .12rem var(--papier); }
+.kaartje.mis > .i { background: var(--fout); }
+.berichten.smal .kaartje { display: none; } .berichten.smal .bericht { padding: .4rem 1.1rem .45rem 1.15rem; font-size: calc(.92rem * var(--tekst)); line-height: 1.22; }
+.berichten.smal .avatar { left: -.35rem; top: -.45rem; width: 1.35rem; height: 1.35rem; }
 /* Op een gsm staat de omgedraaide kaart hoger, zodat je de melding eronder kan lezen. */
 @media (max-height: 480px) { .blad:has(.toets) { top: 3.6rem; bottom: auto; } }
 .mini { width: 4.6rem; height: 6.3rem; border-radius: .4rem; background: var(--tk, #17434d); color: #fff; border: .26rem solid var(--papier); display: grid; place-items: center; font-size: 1.9rem; text-align: center; }

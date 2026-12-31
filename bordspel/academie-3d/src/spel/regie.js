@@ -8,6 +8,8 @@ import { el, ico, munt } from '../ui/basis.js';
 import { portret, warmPortret } from '../ui/portret.js';
 import { prent } from '../ui/beelden.js';
 
+// Dit wil je kunnen nalezen. Het bericht blijft staan tot je het wegtikt, en het spel wacht er niet op.
+const BLIJFT = new Set(['citeer', 'toets', 'worp']);
 // Deze gebeurtenissen vertellen niets nieuws voor wie zelf speelt: de speler zag zijn eigen keuze al.
 const STIL_VOOR_MIJ = new Set(['actie', 'stelAan', 'plaats', 'betaal', 'idee', 'ideeWeg', 'boek', 'boekWeg', 'bewaar', 'trek', 'weg', 'bonus', 'herrol', 'verplaats']);
 
@@ -61,10 +63,6 @@ export class Regie {
 
   stop() { this.nr++; }
 
-  // Laat een bericht zo lang staan dat je het kan lezen. Zonder beweging speelt het spel meteen verder, maar lezen vraagt ook dan
-  // tijd. In een verborgen tabblad leest er niemand.
-  leestijd(ms) { return this.snel === Infinity && !document.hidden ? new Promise((ja) => { setTimeout(ja, Math.max(ms, 1500)); }) : this.w.klok.wacht(ms); }
-
   // Er komt een venster met nieuws, maar de speler leest nog iets. Dan wacht het venster. De melding zegt al wat er gebeurd is
   // en wat er straks komt: `zin` eindigt met bijvoorbeeld 'De uitslag komt'. Geeft false als het spel intussen stopte.
   async naLezen(zin) {
@@ -80,7 +78,8 @@ export class Regie {
     const hier = e.p === this.bord;
     const zin = vertel(R, z, schermAf(e, this.alleen ? this.kijker : null), this.wie);
     if (zin && !['betaal'].includes(e.e)) this.log.push({ p: e.p ?? null, tekst: zin, open: vertel(R, z, schermAf(e, null), (p) => z.sp[p].naam), soort: e.e, ronde: e.e === 'ronde' ? e.ronde : z.ronde });
-    if (zin && e.p !== undefined && e.e !== 'betaal' && !(mij && STIL_VOOR_MIJ.has(e.e))) s.meld(zin, { p: e.p, toets: e.e === 'toets' && !mij ? [R.kaarten[e.c], e.lukt] : null });
+    const bericht = () => { if (zin) s.bericht(this.log.at(-1), { k: e.c >= 0 ? R.kaarten[e.c] : null, lukt: e.e === 'toets' ? e.lukt : null }); };
+    if (zin && e.p !== undefined && e.e !== 'betaal' && !BLIJFT.has(e.e) && !(mij && STIL_VOOR_MIJ.has(e.e))) s.meld(zin, { p: e.p });
     if (e.c >= 0) warmPortret(R.kaarten[e.c]);
     const pas = () => { pasToe(z, e); this.ververs(); };
     const bij = (e.bij && e.bij[0] === e.p) ? e.bij : null;
@@ -153,8 +152,8 @@ export class Regie {
         pas();
         g.speel('citeer');
         await weg;
+        bericht();
         if (hier) await w.bord.toon(z.sp[this.bord].rijen);
-        if (zin) await this.leestijd(1000); // wie citeert wie?
         break;
       }
       case 'trek': {
@@ -199,11 +198,12 @@ export class Regie {
       case 'toets':
         pas(); g.speel('kaart');
         if (mij) s.toonToets(R.kaarten[e.c], e.lukt);
-        await this.leestijd(e.lukt ? 1500 : 2200); // lukt het niet, dan is de zin langer
-        if (mij && nr === this.nr) s.sluitBlad();
-        g.speel(e.lukt ? 'lukt' : 'nee');
+        await K.wacht(mij ? 900 : 450); // de kaart draait om
+        if (nr !== this.nr) break;
+        if (mij) s.sluitBlad();
+        g.speel(e.lukt ? 'lukt' : 'nee'); bericht();
         break;
-      case 'worp': pas(); g.speel('rol'); await this.leestijd(1500); g.speel(e.lukt ? 'lukt' : 'nee'); await K.wacht(300); break;
+      case 'worp': pas(); g.speel('rol'); await K.wacht(600); if (nr === this.nr) { g.speel(e.lukt ? 'lukt' : 'nee'); bericht(); } break;
       case 'schud': pas(); s.meld(zin, { duur: 1800 }); break;
       case 'verdeel': pas(); await K.wacht(500); break;
       case 'doel':

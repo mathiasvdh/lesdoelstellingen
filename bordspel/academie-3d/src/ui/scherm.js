@@ -12,12 +12,14 @@ import { portret } from './portret.js';
 import { ideekader, ideeknoppen } from './vensters.js';
 import { ONDERDEEL } from '../data/uitleg.js';
 import { Zoomen } from './zoomen.js';
+import { besteZone } from './plaatsing.js';
 import { dier, prent } from './beelden.js';
 import { $, $$, el, ico, leeg, metInfo, munt, rijk, ververs, voeg, vul } from './basis.js';
 
 export const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
 const wacht = (ms) => new Promise((ja) => { setTimeout(ja, ms); });
 const VLUCHT = 340; // zo lang vliegt een idee naar een vakje van de kost, in ms
+const BERICHTEN = 3; // zoveel berichten blijven er hoogstens staan
 
 export class Scherm {
   // doe: { menu, logboek, uitleg(onderdeel), bekijk(p), terug(begin), lees(tekst), geluid(naam, x) }
@@ -97,12 +99,13 @@ export class Scherm {
     this.grootVak = el('aside.groot', { hidden: true, 'aria-live': 'off', onclick: () => { const g = this.groot; this.verbergGroot(); if (g && g.c !== undefined) d.denker(g.c, g.slot); } });
     this.wildVak = el('div.wild', { role: 'dialog', 'aria-label': 'Welk idee wordt het?', hidden: true });
     this.meldVak = el('div.melding', { role: 'status', 'aria-live': 'polite' });
+    this.berVak = el('div.berichten', { role: 'log', 'aria-label': 'Berichten', hidden: true });
     this.vliegVak = el('div.vlieg', { 'aria-hidden': 'true' });
     this.blad = el('div.blad', { hidden: true });
     // Deze vraagtekens liggen op een eigen laag, zodat een tik erop nooit een zet is, en volgen het onderdeel waar ze bij horen: zie
     // plaatsVraagjes().
     this.vraagjes = Object.fromEntries(['ronde', 'doelen', 'spelers', 'rij0', 'rij1', 'rij2', 'bibliotheek', 'open', 'ideeen', 'hand', 'werken'].map((k) => [k, vraagje(k)]));
-    voeg(leeg(this.laag), [this.boven, this.plekken, this.randen, this.zoomVak, this.wildVak, el('div.vraagjes', { role: 'group', 'aria-label': 'Uitleg bij elk onderdeel' }, Object.values(this.vraagjes)), this.vraagVak, this.meldVak, this.onder, this.grootVak, this.vliegVak, this.blad]);
+    voeg(leeg(this.laag), [this.boven, this.plekken, this.randen, this.zoomVak, this.wildVak, el('div.vraagjes', { role: 'group', 'aria-label': 'Uitleg bij elk onderdeel' }, Object.values(this.vraagjes)), this.berVak, this.vraagVak, this.meldVak, this.onder, this.grootVak, this.vliegVak, this.blad]);
   }
 
   // Vrije ruimte voor de 3D-wereld, in pixels.
@@ -129,7 +132,7 @@ export class Scherm {
     for (let i = 0; i < 3; i++) zet(this.openKnop[i], w.vakOpen(i), 2);
     zet(this.stapelKnop, w.vakOpen(3), 2);
     for (let i = 0; i < 5; i++) zet(this.steenKnop[i], w.vakSteen(i));
-    this.plaatsWild(); this.plaatsVraagjes();
+    this.plaatsWild(); this.plaatsVraagjes(); this.straksBerichten();
     this.laag.classList.toggle('ingezoomd', s > 1); w.doek.classList.toggle('grijp', s > 1);
     // Kan een knop niets meer doen, dan geeft hij de focus door aan de andere.
     for (const [knop, ander, op] of [[this.zoomIn, this.zoomUit, s >= MEEST], [this.zoomUit, this.zoomIn, s === 1]]) if (knop.disabled !== op) {
@@ -187,7 +190,7 @@ export class Scherm {
   // --- stand tonen ---
   toon(z, { kijker = this.kijker, bord = this.bord, spelers = this.spelers } = {}) {
     this.z = z; this.kijker = kijker; this.bord = bord; this.spelers = spelers;
-    this.toonBoven(); this.toonIdeeen(); this.toonHand(); this.toonWerken(); this.toonTafel(); this.plaatsVraagjes(true);
+    this.toonBoven(); this.toonIdeeen(); this.toonHand(); this.toonWerken(); this.toonTafel(); this.plaatsVraagjes(true); this.straksBerichten();
   }
 
   toonBoven() {
@@ -400,6 +403,7 @@ export class Scherm {
     // Rechts, zodat de namen van de rijen vrij blijven. Zou ze daar op de kaart zelf liggen, dan links.
     this.grootVak.hidden = false;
     this.grootVak.classList.toggle('links', !rechts && v.right > innerWidth - this.grootVak.offsetWidth - rem());
+    if (!rechts) this.wijk();
     this.grootVak.scrollTop = 0;
     // Past een lange tekst niet op het scherm, dan wordt eerst de tekening minder hoog. Helpt dat niet genoeg, dan worden
     // de letters op de kaart iets kleiner. Op een gsm schuif je de kaart.
@@ -428,7 +432,7 @@ export class Scherm {
       // Wie antwoordt, is klaar met lezen. Een gedwongen idee komt ertussen: daarna staat de grote kaart er nog.
       // Volgt er nog een steen, dan blijft het bord dichtbij.
       this.kies = { d, v, kaart: null, terug, antwoord: (x) => { if (!v.door) this.verbergGroot(); this.wis(d.k === 'steen' && (d.n > 1 || !!d.opt[x.i]?.her)); ja(x); } };
-      this.toonVraag(); this.wijk(); this.zetVat(); this.toonKeuzes();
+      this.toonVraag(); this.wijk(); this.zetVat(); this.toonKeuzes(); this.straksBerichten();
       // Bij het begin van je eigen beurt speelt de regie het beurtgeluid. Hier is het voor een keuze in de beurt van een ander.
       if (this.z.aan !== this.kijker) this.doe.geluid('beurt');
       if (!v.door) this.roep();
@@ -470,6 +474,7 @@ export class Scherm {
     this.sluitBlad();
     for (const e of $$('.roep')) e.remove();
     if (this.kader) { this.kader.dicht(); this.kader = null; }
+    this.straksBerichten();
   }
 
   // Haalt weg wat toonde wat je kon kiezen.
@@ -781,11 +786,70 @@ export class Scherm {
     });
   }
 
+  // --- berichten die blijven staan ---
+  // Wie citeert wie, en hoe navolging, kritiek en out of the box denken afliepen. Zo'n bericht blijft staan tot de speler het wegtikt.
+  // Er staan er hoogstens drie onder elkaar, het nieuwste onderaan. Wat weg is, staat nog in het logboek.
+  // regel: de regel in het logboek. k: de kaart die erbij hoort. lukt: null als het geen toets is.
+  bericht(regel, { k = null, lukt = null } = {}) {
+    const sp = this.spelers[regel.p];
+    const b = el('button.bericht', { type: 'button', stijl: { '--kl': `var(--sp${sp.kleur})` }, onclick: () => this.berichtWeg(b) },
+      el('span.avatar', { 'aria-hidden': 'true' }, dier(sp.avatar, sp.kleur)),
+      k && el(`span.kaartje.t${TRADTEKEN[k.trad]}${lukt === null ? '' : lukt ? '.lukt' : '.mis'}`, { 'aria-hidden': 'true' }, el('span.beeld', {}, portret(k)), lukt === null ? null : ico(lukt ? 'ja' : 'nee')),
+      el('span.bericht-tekst', {}, rijk(regel.tekst)), el('span.wegtik', { 'aria-hidden': 'true' }, '\u00d7'), el('span.sr', {}, ' Weghalen'));
+    b.regel = regel; this.berVak.append(b);
+    while (this.berVak.children.length > BERICHTEN) this.berVak.firstElementChild.remove();
+    this.plaatsBerichten();
+  }
+
+  berichtWeg(b) {
+    const buur = b.nextElementSibling ?? b.previousElementSibling; const focus = this.metToetsen && document.activeElement === b;
+    b.remove(); this.plaatsBerichten();
+    if (focus) { if (buur && !buur.hidden) buur.focus(); else this.zetFocus(); }
+  }
+
+  // Laat enkel de berichten staan die nog in het logboek staan. Neemt een speler zijn zet terug, dan gaat ook het bericht erover weg.
+  berichtenBij(log) {
+    const zelfde = (x, y) => ['p', 'soort', 'ronde', 'tekst'].every((v) => x[v] === y[v]);
+    for (const b of [...this.berVak.children]) if (!log.some((x) => zelfde(x, b.regel))) b.remove();
+    this.plaatsBerichten();
+  }
+
+  // Het bord schuift of er verandert iets: zoek straks opnieuw plaats, een keer als alles stilstaat.
+  straksBerichten() { if (!this.berVak.children.length) return; clearTimeout(this.berKlok); this.berKlok = setTimeout(() => this.plaatsBerichten(), this.w.beweegt ? 140 : 0); }
+
+  // Waar iets kan blijven staan zonder dat het in de weg zit: boven de toren, boven de rijen of links van het bord.
+  zones() {
+    const r = rem(); const [, , , onder] = this.vrij(); const t = this.boven.getBoundingClientRect().bottom + 0.55 * r; const rechts = this.zoomVak.getBoundingClientRect().left - 0.9 * r;
+    const rijen = [0, 1, 2].map((i) => this.w.vakRij(i)); const dichtbij = this.w.zoom.s > 1;
+    const links = dichtbij ? 11.5 * r : Math.min(...rijen.map((v) => v.l)) - 2 * r;
+    const midden = this.vraagVak.getBoundingClientRect(); const naast = (midden.width ? midden.left : innerWidth / 2 - 13 * r) - 1.1 * r;
+    const toren = [17, 14, 11.5].map((breed) => ({ l: rechts - breed * r, r: rechts, t, b: onder })); // op een smal scherm loopt het bord verder naar rechts
+    const Z = {
+      links: { l: 0.5 * r, r: Math.max(0.5 * r, links < 9 * r ? 0 : Math.min(links, 17 * r)), t, b: this.ideeVak.getBoundingClientRect().top - 0.5 * r },
+      hoog: { l: 0.6 * r, r: Math.min(naast, 30 * r), t, b: dichtbij ? t + 9 * r : rijen[0].t - 0.5 * r },
+    };
+    return this.laagScherm.matches ? [Z.links, ...toren] : [...toren, Z.hoog, Z.links];
+  }
+
+  // Wat vrij moet blijven. Bij het volledige beeld is dat het hele bord, ingezoomd enkel wat je nu kan kiezen.
+  hindernissen() {
+    const bord = this.w.zoom.s > 1 ? $$('.kan', this.plekken) : $$('button', this.plekken);
+    return [...bord, this.vraagVak, this.wildVak, this.zoomVak, this.ideeVak, ...this.handVak.children, ...this.werkVak.children].map((e) => e.getBoundingClientRect()).filter((v) => v.width && v.height);
+  }
+
+  plaatsBerichten() {
+    clearTimeout(this.berKlok); const v = this.berVak; const stuks = [...v.children]; const r = rem();
+    v.hidden = !stuks.length; if (!stuks.length) return;
+    const hoogtes = (breedte) => { v.style.width = `${breedte}px`; v.classList.toggle('smal', breedte < 14 * r); return stuks.map((e) => { e.hidden = false; return e.offsetHeight; }); };
+    const x = besteZone(this.zones(), this.hindernissen(), hoogtes, { ruim: 0.35 * r, tussen: 0.45 * r });
+    if (!x) { v.hidden = true; return; }
+    hoogtes(x.stuk.r - x.stuk.l); stuks.forEach((e, i) => { e.hidden = i < stuks.length - x.n; });
+    v.style.left = `${x.stuk.l}px`; v.style.top = `${x.stuk.t}px`;
+  }
+
   // --- meldingen en vliegende stukken ---
-  // toets: de omgedraaide kaart van een andere speler, [denker, gelukt]. Die staat klein in de melding, zodat je bord vrij blijft.
-  meld(tekst, { p = null, duur = 0, toets = null } = {}) {
-    leeg(this.meldVak).append(el('p', { stijl: p === null ? {} : { '--kl': `var(--sp${this.spelers[p].kleur})` } }, p === null ? null : el('span.avatar', { 'aria-hidden': 'true' }, dier(this.spelers[p].avatar, this.spelers[p].kleur)),
-      toets && el(`span.toets-klein.t${TRADTEKEN[toets[0].trad]}${toets[1] ? '.lukt' : '.mis'}`, { 'aria-hidden': 'true' }, el('span.beeld', {}, portret(toets[0])), ico(toets[1] ? 'ja' : 'nee')), el('span', {}, rijk(tekst))));
+  meld(tekst, { p = null, duur = 0 } = {}) {
+    leeg(this.meldVak).append(el('p', { stijl: p === null ? {} : { '--kl': `var(--sp${this.spelers[p].kleur})` } }, p === null ? null : el('span.avatar', { 'aria-hidden': 'true' }, dier(this.spelers[p].avatar, this.spelers[p].kleur)), el('span', {}, rijk(tekst))));
     this.meldVak.classList.add('open');
     clearTimeout(this.meldKlok);
     if (duur) this.meldKlok = setTimeout(() => this.meldVak.classList.remove('open'), duur);
