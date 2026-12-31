@@ -94,10 +94,10 @@ De volledige vergelijking staat in `analyse-wingspan-mapping.md`.
 - bovenaan de tekening van de denker, over de volle breedte
 - een band in de kleur van de traditie, met de naam, de jaartallen, de geboorteplaats en het teken van de traditie
 - een strook met de kost in ideeën, de rijen waar de denker past, het aantal boeken dat erop past en de punten
-- een citaat, een vraag en het kernidee
-- onderaan de kracht in haar eigen kleur: wanneer ze werkt, haar naam als ze er een heeft, een korte aanloop en wat je doet
+- de kracht in haar eigen kleur, kort zoals op een kaart van Wingspan: wanneer ze werkt, haar naam als ze er een heeft, wat je doet en een zin over de denker
+- onderaan een filosofische vraag bij de denker
 
-Klik je op de kaart, dan lees je de uitleg, waarom de denker deze kracht heeft, waar het citaat vandaan komt en de volledige geboorteplaats. Daar staan ook de kenmerken die meetellen voor een levenswerk, bijvoorbeeld "vrouw" of "schreef ook literair werk". Een kaart die meetelt voor jouw levenswerk, krijgt tijdens het spel een zegel.
+Klik je op de kaart, dan lees je het kernbegrip met het kernidee, het citaat, de uitleg, waar het citaat vandaan komt en de volledige geboorteplaats. Daar staan ook de kenmerken die meetellen voor een levenswerk, bijvoorbeeld "vrouw" of "schreef ook literair werk". Een kaart die meetelt voor jouw levenswerk, krijgt tijdens het spel een zegel.
 
 De eerste versie had citaten. Veel daarvan waren verdacht of niet te controleren. Nu heeft elke kaart een nieuw citaat, met de bron erbij: 127 letterlijk, 34 naar de denker, 8 toegeschreven en 1 over de denker.
 
@@ -105,7 +105,7 @@ De eerste versie had citaten. Veel daarvan waren verdacht of niet te controleren
 
 | Kleur | Naam | Aantal | Wanneer |
 |---|---|---|---|
-| bruin | Tijdens de beurt | 110 | Werkt telkens als je de actie van deze rij kiest, van rechts naar links. |
+| bruin | Tijdens de beurt | 110 | Werkt telkens als je de rij van deze denker kiest. Bruine krachten in een rij werken van rechts naar links. |
 | wit | Bij aanstelling | 34 | Werkt een keer, op het moment dat je deze denker aanstelt. |
 | roze | Tijdgeest | 10 | Werkt tijdens de beurt van een ander, hoogstens een keer tussen twee van jouw beurten. |
 | groenblauw | Einde van de ronde | 8 | Werkt na de laatste beurt van elke ronde, voor de denkrichting geteld wordt. |

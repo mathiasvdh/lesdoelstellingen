@@ -54,8 +54,11 @@ export const ico = (k, klas = '') => { const t = document.createElement('templat
 export function munt(t, { klas = '', stil = false } = {}) {
   const teken = typeof t === 'number' ? IDEETEKEN[t] : t;
   const naam = teken === 'idee' ? 'idee naar keuze' : `idee ${IDEENAAM[IDEETEKEN.indexOf(teken)]}`;
-  return el(`span.munt.m${teken}${klas ? `.${klas}` : ''}`, stil ? { 'aria-hidden': 'true' } : { role: 'img', 'aria-label': naam, title: naam }, ico(teken));
+  return el(`span.munt.m${teken}${klas ? `.${klas}` : ''}`, stil ? { 'aria-hidden': 'true' } : { role: 'img', 'aria-label': naam }, ico(teken));
 }
+
+// Geeft een teken een infovenster (zie info.js). k: het teken in data/uitleg.js.
+export const metInfo = (e, k) => { e.dataset.info = k; return e; };
 
 const LOS = { boek: 'boek', kaart: 'kaart', steen: 'steen', punt: 'punt' };
 // Tekst met {tekens} omzetten naar een stukje pagina: pictogram en, waar het helpt, het woord erbij.
@@ -63,14 +66,22 @@ const LOS = { boek: 'boek', kaart: 'kaart', steen: 'steen', punt: 'punt' };
 export function rijk(tekst, { woorden = false, kort = false } = {}) {
   const f = document.createDocumentFragment();
   const zicht = el('span', { 'aria-hidden': 'true' });
-  for (const d of tekst.split(/(\{\w+\})/)) {
+  for (let d of tekst.split(/(\{\w+\})/)) {
     if (!d) continue;
-    if (d[0] !== '{') { zicht.append(d.replace(/(\d) /g, '$1\u00a0')); continue; } // '2 ideeën' blijft samen op een regel
-    const t = d.slice(1, -1);
-    if (IDEETEKEN.includes(t) || t === 'idee') zicht.append(munt(t, { klas: 'inl', stil: true }));
-    else if (t[0] === 'r' && t.length === 2) zicht.append(el(`span.rijw.r${t[1]}`, {}, ico(t), RIJNAAM[+t[1]]));
-    else if (t[0] === 't' && t.length === 2) zicht.append(el(`span.tradw.${t}`, {}, ico(t), kort ? '' : TRADBIJ[TRADTEKEN.indexOf(t[1])]));
-    else zicht.append(el('span.ding', {}, ico(t), woorden ? (t === 'boek' && tekst.startsWith('{boek}') ? 'boeken' : LOS[t]) : ''));
+    if (d[0] !== '{') {
+      // Een punt of komma na een teken blijft erbij staan, en '2 ideeën' blijft samen op een regel.
+      const [leesteken] = /^[.,:;?!)]*/.exec(d); const vorig = zicht.lastChild;
+      if (leesteken && vorig?.nodeType === 1) { vorig.replaceWith(el('span.samen', {}, vorig.cloneNode(true), leesteken)); d = d.slice(leesteken.length); }
+      zicht.append(d.replace(/(\d) /g, '$1\u00a0')); continue;
+    }
+    const t = d.slice(1, -1); const voor = zicht.lastChild;
+    if (IDEETEKEN.includes(t) || t === 'idee') zicht.append(metInfo(munt(t, { klas: 'inl', stil: true }), t));
+    else if (t[0] === 'r' && t.length === 2) zicht.append(metInfo(el(`span.rijw.r${t[1]}`, {}, ico(t), RIJNAAM[+t[1]]), t));
+    else if (t[0] === 't' && t.length === 2) zicht.append(metInfo(el(`span.tradw.${t}`, {}, ico(t), kort ? '' : TRADBIJ[TRADTEKEN.indexOf(t[1])]), t));
+    else zicht.append(metInfo(el('span.ding', {}, ico(t), woorden ? (t === 'boek' && tekst.startsWith('{boek}') ? 'boeken' : LOS[t]) : ''), t));
+    // Een getal voor een teken blijft er ook bij staan.
+    const getal = voor?.nodeType === 3 && /\d+\u00a0$/.exec(voor.data);
+    if (getal) { voor.data = voor.data.slice(0, getal.index); const teken = zicht.lastChild; const samen = el('span.samen'); teken.replaceWith(samen); samen.append(getal[0], teken); }
   }
   f.append(zicht, el('span.sr', {}, platteTekst(tekst)));
   return f;

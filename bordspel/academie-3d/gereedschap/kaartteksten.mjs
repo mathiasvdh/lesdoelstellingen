@@ -72,8 +72,8 @@ export const BLADEN = [
     { k: 'naam', kop: 'Naam', waar: KAART, max: 36, moet: true, breed: 27 },
     { k: 'kort', kop: 'Korte naam', waar: 'op het bord en in je hand', max: 18, breed: 19 },
     { k: 'plaats', kop: 'Geboorteplaats', waar: KAART, max: 50, breed: 27 },
-    { k: 'begrip', kop: 'Kernbegrip', waar: KAART, max: 36, moet: true, breed: 25 },
-    { k: 'kernidee', kop: 'Kernidee', waar: KAART, max: 120, moet: true, breed: 44 },
+    { k: 'begrip', kop: 'Kernbegrip', waar: GIDS, max: 36, moet: true, breed: 25 },
+    { k: 'kernidee', kop: 'Kernidee', waar: GIDS, max: 120, moet: true, breed: 44 },
     { k: 'uitleg', kop: 'Uitleg', waar: GIDS, max: 350, moet: true, breed: 66 },
     { k: 'stroming', kop: 'Stroming', waar: GIDS, max: 40, breed: 24 },
     { k: 'werk', kop: 'Werk', waar: GIDS, max: 70, breed: 32 },
@@ -85,8 +85,8 @@ export const BLADEN = [
   { naam: 'Krachten', soort: 'denkers', kleur: '#8C3B1F', kolommen: [
     { kop: 'Denker', info: (id, t) => t.naam, breed: 27 },
     { kop: 'Wanneer', info: (id) => KLEUR[kaart(id).kracht.kl].naam, breed: 21, kleuren: 'kracht' },
-    { k: 'kracht', kop: 'Tekst van de kracht', waar: KAART, max: 180, moet: true, tekens: true, breed: 74 },
-    { k: 'waarom', kop: 'Waarom deze kracht?', waar: GIDS, max: 120, breed: 52 },
+    { k: 'kracht', kop: 'Tekst van de kracht', waar: 'in denkers.md, korter op de kaart', max: 180, moet: true, tekens: true, breed: 74 },
+    { k: 'waarom', kop: 'Waarom deze kracht?', waar: 'enkel in de Denkersgids, niet op de kaart', max: 120, breed: 52 },
   ] },
   { naam: 'Levenswerken', soort: 'levenswerken', kleur: '#4A3B7C', kolommen: [
     { k: 'naam', kop: 'Naam', waar: KAART, max: 24, moet: true, breed: 27 },

@@ -1,23 +1,23 @@
 // Kaarten als HTML: klein in de hand, groot om te lezen, levenswerken en denkrichtingen.
-// Opbouw van een kaart: de tekening over heel de breedte, een band in de kleur van de traditie met de naam, een strook
-// met de spelgegevens, het idee van de denker en onderaan de kracht.
+// Opbouw van een grote kaart: de tekening over heel de breedte, een band in de kleur van de traditie met de naam, een strook
+// met de spelgegevens, de kracht met een zin over de denker, en onderaan de filosofische vraag.
 import { BOEKKOST, bonusPunten, telBonus, telDoel } from '../engine/motor.js';
-import { IDEETEKEN, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, krachtDelen, krachtPicto, krachtTekst, platteTekst } from '../data/tekst.js';
+import { IDEETEKEN, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, krachtOpKaart, krachtPicto, krachtTekst, platteTekst } from '../data/tekst.js';
 import { korteNaam, leefjaren, stad } from '../data/namen.js';
 import { portret } from './portret.js';
 import { prent } from './beelden.js';
-import { el, ico, munt, rijk } from './basis.js';
+import { el, ico, metInfo, munt, rijk } from './basis.js';
 
-// Een zin na een dubbelepunt begint met een kleine letter, tenzij er een naam vooraan staat.
-const klein = (z) => (/^(God|Afrika)\b/.test(z) ? z : z.charAt(0).toLowerCase() + z.slice(1));
 const lijst = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} of ${a.at(-1)}`);
 
-export function kosten(k, { klas = '' } = {}) {
+// info: geef elk teken een infovenster. Dat is zo op een grote kaart. In de hand staan geen infovensters.
+export function kosten(k, { klas = '', info = false } = {}) {
+  const m = (t) => (info ? metInfo(munt(t), typeof t === 'number' ? IDEETEKEN[t] : t) : munt(t));
   const uit = el(`span.kosten${klas ? `.${klas}` : ''}`);
   if (!k.kostTot) { uit.append(el('span.gratis', {}, 'gratis')); return uit; }
   let eerste = true;
-  k.kost.forEach((n, i) => { for (let j = 0; j < n; j++) { if (k.of && !eerste) uit.append(el('span.of', {}, 'of')); uit.append(munt(i)); eerste = false; } });
-  for (let j = 0; j < k.wild; j++) uit.append(munt('idee'));
+  k.kost.forEach((n, i) => { for (let j = 0; j < n; j++) { if (k.of && !eerste) uit.append(el('span.of', {}, 'of')); uit.append(m(i)); eerste = false; } });
+  for (let j = 0; j < k.wild; j++) uit.append(m('idee'));
   return uit;
 }
 export const kostTekst = (k) => {
@@ -30,8 +30,14 @@ export const punten = (n) => el('span.punten', { role: 'img', 'aria-label': `${n
 export const boekjes = (n, vol = 0) => el('span.boekjes', { role: 'img', 'aria-label': vol ? `${vol} van ${n} boeken` : `plaats voor ${n} ${n === 1 ? 'boek' : 'boeken'}` }, Array.from({ length: n }, (_, i) => ico('boek', i < vol ? 'vol' : '')));
 const rijtekens = (k) => el('span.rijen', { role: 'img', 'aria-label': `kan in ${lijst(k.rijen.map((r) => RIJNAAM[r]))}` }, [0, 1, 2].map((r) => el(`span.rij.r${r}${k.rijen.includes(r) ? '' : '.niet'}`, {}, ico(`r${r}`))));
 
-function picto(kr) {
-  return el('span.picto', { 'aria-hidden': 'true' }, krachtPicto(kr).map((d) => (typeof d === 'string' ? el('span', {}, d) : IDEETEKEN.includes(d.k) || d.k === 'idee' ? munt(d.k, { stil: true }) : ico(d.k))));
+// De kracht in tekens. Op een grote kaart (info) heeft elk teken een infovenster.
+function picto(kr, info = false) {
+  const d = krachtPicto(kr);
+  const teken = (k, i) => {
+    const e = IDEETEKEN.includes(k) || k === 'idee' ? munt(k, { stil: true }) : info ? el('span.pt', {}, ico(k)) : ico(k);
+    return info ? metInfo(e, k === 'mens' && d[i + 1] === 'elk' ? 'elk' : ['punt', 'zegel'].includes(k) ? `kracht${k}` : k) : e; // in een kracht betekenen die twee iets anders
+  };
+  return el('span.picto', info ? { role: 'group', 'aria-label': 'De kracht in tekens' } : { 'aria-hidden': 'true' }, d.map((x, i) => (typeof x === 'string' ? el('span', { 'aria-hidden': 'true' }, x) : teken(x.k, i))));
 }
 
 // Is een naam te lang voor een kaart in de hand, dan worden de letters kleiner. Zo valt er niets van de naam weg.
@@ -70,20 +76,32 @@ export function handkaart(R, c, { werken = [] } = {}) {
 export const telt = (R, b, c) => !!(R.bonussen[b].past && R.bonussen[b].past[c]);
 
 // De rijen waarin een denker kan staan. Is dat er maar een, dan staat de naam erbij.
-const rijkeuze = (k) => el('span.rijen', { role: 'img', 'aria-label': `kan in ${lijst(k.rijen.map((r) => RIJNAAM[r]))}` }, k.rijen.map((r) => el(`span.rij.r${r}${k.rijen.length === 1 ? '.met' : ''}`, {}, ico(`r${r}`), k.rijen.length === 1 ? el('span', {}, RIJNAAM[r]) : null)));
-// Een kort citaat staat groter dan een lang.
-const citaatmaat = (t) => (t.length <= 24 ? '.kort' : t.length <= 46 ? '' : '.lang');
+const rijkeuze = (k) => el('span.rijen', { role: 'group', 'aria-label': `kan in ${lijst(k.rijen.map((r) => RIJNAAM[r]))}` }, k.rijen.map((r) => metInfo(el(`span.rij.r${r}${k.rijen.length === 1 ? '.met' : ''}`, {}, ico(`r${r}`), k.rijen.length === 1 ? el('span', {}, RIJNAAM[r]) : null), `in${r}`)));
+// Het citaat van een denker, voor het venster Over deze denker.
+export const citaat = (k) => el('blockquote', {}, el('i', { 'aria-hidden': 'true' }, '\u00ab'), k.citaat, el('i', { 'aria-hidden': 'true' }, '\u00bb'));
 
-// Grote kaart om te lezen. slot: toestand op het bord ({e,b,g}) als de denker al aangesteld is.
-// werken: de levenswerken van de speler, om te tonen voor welk ervan deze denker meetelt.
+// De kracht op de grote kaart, kort zoals op een kaart van Wingspan: erboven wanneer ze werkt, dan wat ze doet (krachtKort in
+// tekst.js), dan een zin over de denker (de aanloop uit de kaartteksten). Heeft de kracht een naam, dan staat die vet voor de zin
+// (krachtOpKaart).
+function krachtblok(k) {
+  const kr = k.kracht; if (!kr) return el('div.gk-kracht.kgeen', {}, el('p.kort', {}, 'Deze denker heeft geen kracht.'));
+  const { naam: krachtnaam, tekst } = krachtOpKaart(kr, korteNaam(k));
+  return el(`div.gk-kracht.k${kr.kl}`, {},
+    el('div.kr-kop', {}, metInfo(el('b', {}, ico(kr.kl), KRACHT[kr.kl].naam), kr.kl), picto(kr, true)),
+    el('p.kort', {}, krachtnaam ? el('b.kn', {}, `${krachtnaam}: `) : null, el('span', {}, rijk(tekst))),
+    el('p.ref', {}, k.aanloop));
+}
+
+// Grote kaart om te lezen: tekening met naam en jaren, spelgegevens, kracht, en daaronder de filosofische vraag. Het citaat, het
+// kernidee en de rest staan in het venster Over deze denker (vensters.js). slot: toestand op het bord ({e,b,g}) als de denker al
+// aangesteld is. werken: de levenswerken van de speler, om te tonen voor welk ervan deze denker meetelt.
 export function grotekaart(R, c, { slot = null, extra = null, lees = null, werken = [] } = {}) {
   const k = R.kaarten[c];
-  const kr = k.kracht; const { naam: krachtnaam, tekst: regel } = krachtDelen(kr);
   const [, naam, ook] = /^(.*?)(?:\s*\(([^)]*)\))?$/.exec(k.naam); // 'Averroes (Ibn Rushd)'
   const teltVoor = werken.filter((b) => telt(R, b, c)).map((b) => R.bonussen[b].naam);
   const citaten = slot && slot.g.length ? slot.g.filter((x) => x >= 0).map((x) => korteNaam(R.kaarten[x])) : [];
   const bij = [
-    teltVoor.length ? el('p.teltvoor', {}, el('span.telt', { 'aria-hidden': 'true' }, ico('zegel')), el('span', {}, 'Telt mee voor ', el('b', {}, teltVoor.join(' en ')))) : null,
+    teltVoor.length ? el('p.teltvoor', {}, metInfo(el('span.telt', {}, ico('zegel')), 'zegel'), el('span', {}, 'Telt mee voor ', el('b', {}, teltVoor.join(' en ')))) : null,
     citaten.length ? el('p', {}, el('b', {}, 'Geciteerde kaarten: '), citaten.join(', ')) : null,
     slot && slot.b ? el('p', {}, el('b', {}, 'Bewaarde ideeën: '), slot.b) : null,
     extra].filter(Boolean);
@@ -94,21 +112,14 @@ export function grotekaart(R, c, { slot = null, extra = null, lees = null, werke
         el('div.wie', {},
           el('h3', {}, naam),
           el('p.jaren', {}, ook ? `${ook} ` : null, leefjaren(k), k.plaats ? [' \u00b7 ', el('span', {}, stad(k.plaats))] : null)),
-        el('p.trad', {}, ico(`t${TRADTEKEN[k.trad]}`), el('span', {}, TRADNAAM[k.trad])))),
+        metInfo(el('p.trad', {}, ico(`t${TRADTEKEN[k.trad]}`), el('span', {}, TRADNAAM[k.trad])), `t${TRADTEKEN[k.trad]}`))),
     el('div.gk-spel', {},
-      el('span', {}, el('small', {}, 'Kost'), kosten(k)),
+      el('span', {}, el('small', {}, 'Kost'), kosten(k, { info: true })),
       el('span', {}, el('small', {}, 'Rij'), rijkeuze(k)),
-      el('span', {}, el('small', {}, 'Boeken'), !k.cap ? el('b.geen', {}, 'geen') : slot ? boekjes(k.cap, slot.e) : boekjes(k.cap)),
-      el('span', {}, el('small', {}, 'Punten'), punten(k.vp))),
-    el('div.gk-idee', {},
-      el(`blockquote${citaatmaat(k.citaat)}`, {}, el('i', { 'aria-hidden': 'true' }, '\u00ab'), k.citaat, el('i', { 'aria-hidden': 'true' }, '\u00bb')),
-      el('p.vraag-op-kaart', {}, k.vraag),
-      el('p.kern', {}, el('b', {}, `${k.begrip}: `), klein(k.kernidee))),
-    kr ? el(`div.gk-kracht.k${kr.kl}`, {},
-      el('div.kr-kop', {}, el('b', {}, ico(kr.kl), KRACHT[kr.kl].naam), picto(kr)),
-      krachtnaam ? el('h4', {}, krachtnaam) : null,
-      el('p.aanloop', {}, k.aanloop),
-      el('p.regel', {}, rijk(regel))) : el('div.gk-kracht.kgeen', {}, el('p.regel', {}, 'Deze denker heeft geen kracht.')),
+      el('span', {}, el('small', {}, 'Boeken'), !k.cap ? el('b.geen', {}, 'geen') : metInfo(boekjes(k.cap, slot ? slot.e : 0), 'plaats')),
+      el('span', {}, el('small', {}, 'Punten'), metInfo(punten(k.vp), 'punt'))),
+    krachtblok(k),
+    el('div.gk-filo', {}, el('p.filo-vraag', {}, k.vraag)),
     bij.length ? el('div.gk-bij', {}, bij) : null,
     lees ? el('button.knop.klein.voorlezen', { type: 'button', onclick: () => lees(leestekst(k)) }, ico('geluid'), 'Lees voor') : null);
 }
@@ -121,7 +132,7 @@ export function pasKaart(g) {
   for (let h = 205; h >= 160; h -= 5) { g.style.setProperty('--bh', h); if (!teHoog()) return; }
   for (let m = 0.98; m >= 0.8; m -= 0.02) { g.style.setProperty('--letter', m.toFixed(2)); if (!teHoog()) return; }
 }
-export const leestekst = (k) => `${k.naam}. ${k.citaat} ${k.vraag} ${k.begrip}. ${k.kernidee} ${k.uitleg}`;
+export const leestekst = (k) => `${k.naam}. ${k.begrip}. ${k.kernidee} ${k.citaat} ${k.uitleg} ${k.vraag}`; // de volgorde van het venster, de vraag als slot
 
 // Zachte koppeltekens, zodat het langste woord in een smalle tegel netjes afbreekt.
 const breekbaar = (t) => t.replace('natuurwetenschapper', 'natuur\u00ADweten\u00ADschapper');

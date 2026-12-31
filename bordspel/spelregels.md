@@ -116,7 +116,7 @@ De kleur zegt wanneer een kracht werkt.
 
 | Kleur | Wanneer |
 |---|---|
-| Bruin: Tijdens de beurt | Werkt telkens als je de actie van deze rij kiest, van rechts naar links. |
+| Bruin: Tijdens de beurt | Werkt telkens als je de rij van deze denker kiest. Bruine krachten in een rij werken van rechts naar links. |
 | Wit: Bij aanstelling | Werkt een keer, op het moment dat je deze denker aanstelt. |
 | Roze: Tijdgeest | Werkt tijdens de beurt van een ander, hoogstens een keer tussen twee van jouw beurten. |
 | Groenblauw: Einde van de ronde | Werkt na de laatste beurt van elke ronde, voor de denkrichting geteld wordt. |
@@ -133,7 +133,7 @@ Enkele woorden komen vaak terug:
 - Bewaren: leg een idee op een denker. Een bewaard idee is 1 punt waard. Je kan er niet meer mee betalen.
 - Navolging en Kritiek: draai de bovenste kaart van de stapel om. Navolging zoekt een denker die later geboren is, Kritiek een denker die vroeger geboren is. Lukt het, dan citeert je denker die kaart. Lukt het niet, dan leg je ze af.
 - Out of the box denken: gooi de stenen die niet in de Bibliotheek liggen. Valt het gezochte idee of het Wilde Idee, dan bewaar je 1 keer het gezochte idee. De stenen blijven daarna naast de Bibliotheek. Liggen alle stenen in de Bibliotheek, dan lukt het niet.
-- Herhalen: kies een andere denker in deze rij met een bruine kracht en voer die kracht uit. Een kracht die zelf herhaalt, mag je niet kiezen. Staat er "deze denker" in de kracht, dan is dat de denker van wie je de kracht herhaalt: boeken, ideeën en kaarten komen bij die denker.
+- Herhalen: kies een andere denker in deze rij met een bruine kracht en voer die kracht uit. Een kracht die zelf herhaalt, mag je niet kiezen. Staat er een naam of "deze denker" in de kracht, dan is dat de denker van wie je de kracht herhaalt: boeken, ideeën en kaarten komen bij die denker.
 
 ## Tradities
 
@@ -250,7 +250,7 @@ Elke tegel heeft twee kanten. Er komen er vier in het spel, een per ronde.
 | De Klassieken | Denkers geboren voor 1600 | 4 tot 5: 3 punten, 6 of meer: 6 punten |
 | Tijdgenoten | Denkers geboren in 1900 of later | 4 tot 5: 3 punten, 6 of meer: 6 punten |
 
-Vijf levenswerken kijken naar het leven van een denker. Enkel wat bij Kenmerken op de kaart staat, telt mee. Dit zijn de denkers per levenswerk:
+Vijf levenswerken kijken naar het leven van een denker. Enkel wat bij Kenmerken staat, telt mee: je leest de kenmerken van een denker als je op de kaart klikt. Dit zijn de denkers per levenswerk:
 
 - **De Stad der Vrouwen** (vrouw): Hypatia, Mary Wollstonecraft, Simone de Beauvoir, Hannah Arendt, Simone Weil, Martha Nussbaum, Iris Murdoch, Philippa Foot, Elizabeth Anscombe, Rosa Luxemburg, Harriet Taylor Mill, Hildegard van Bingen, Christine de Pizan, Anne Conway, Olympe de Gouges, Harriet Martineau, bell hooks, Gayatri Chakravorty Spivak, Luce Irigaray, Julia Kristeva, Donna Haraway, Susanne K. Langer, Edith Stein.
 - **Wereldburger** (geboren buiten Europa, de VS en Canada): Thales van Milete, Anaximander, Heraclitus, Diogenes van Sinope, Epictetus, Plotinus, Hypatia, Augustinus, Albert Camus, Jacques Derrida, Peter Singer, Frantz Fanon, Confucius, Laozi, Zhuangzi, Nāgārjuna, Al-Kindi, Al-Farabi, Avicenna (Ibn Sina), Al-Ghazali, Xenophanes, Ibn Khaldun, Gayatri Chakravorty Spivak, Edward Said, Amartya Sen, Byung-Chul Han, Alain Badiou, Kwame Nkrumah, Mencius, Xunzi, Wang Yangming.
@@ -282,6 +282,6 @@ Vijf levenswerken kijken naar het leven van een denker. Enkel wat bij Kenmerken 
 
 De punten op een kaart zeggen niets over hoe belangrijk een denker is. Ze houden het spel in evenwicht.
 
-Op elke kaart staat een citaat tussen «». Waar het vandaan komt, lees je als je op de kaart klikt, en achteraan in de leerlingenhandleiding. Het kernidee is een samenvatting in eigen woorden. De schuine zin bij de kracht zegt wat die met de denker te maken heeft.
+Op elke kaart staat een filosofische vraag. Klik je op de kaart, dan lees je het citaat tussen «» en het kernidee. Waar het citaat vandaan komt, staat daar ook, en achteraan in de leerlingenhandleiding. Het kernidee is een samenvatting in eigen woorden. De zin onder de kracht zegt wat die met de denker te maken heeft.
 
 Van veel denkers uit de oudheid en de middeleeuwen bestaat geen portret dat tijdens hun leven gemaakt is. Hun beeld is dan een verbeelding.

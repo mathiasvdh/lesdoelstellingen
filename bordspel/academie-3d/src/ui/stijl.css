@@ -30,7 +30,8 @@ h1, h2, h3, h4, p { margin: 0; }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 #wereld { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #lagen { position: fixed; inset: 0; pointer-events: none; user-select: none; }
-#lagen button, #lagen .hand, #lagen dialog, #lagen .blad, #lagen .vraag, #lagen .wild { pointer-events: auto; }
+#lagen button, #lagen .hand, #lagen dialog, #lagen .blad, #lagen .vraag, #lagen .wild, #lagen [data-info] { pointer-events: auto; }
+#lagen .groot:not(.vast, .vat) [data-info], #lagen .melding [data-info] { pointer-events: none; }
 :focus-visible { outline: .2rem solid var(--inkt); outline-offset: .12rem; box-shadow: 0 0 0 .38rem var(--kan) !important; }
 
 /* Knoppen */
@@ -202,6 +203,12 @@ html:not(.vergroot) :is(#wereld, .plekken button) { touch-action: none; }
 .plekken .kan:hover { background: rgba(255, 212, 59, .22); }
 .plekken .doelwit { box-shadow: 0 0 0 .2rem #fff, 0 0 0 .34rem var(--inkt); }
 .plekken .slot.vol, .plekken .open:not(.stapel) { cursor: pointer; }
+/* De tekens op een lege plaats: vakjes voor het infovenster, op de plaats waar ze geschilderd zijn. */
+.slottekens i { position: absolute; border-radius: .3rem; }
+.slottekens .op { inset: 26% 12% 40%; } .slottekens .prijs { left: 3%; top: 4%; width: 34%; height: 22%; } .slottekens .ruil { inset: 62% 24% 8%; }
+.slot.vol .slottekens { display: none; }
+/* De boeken, bewaarde ideeën en geciteerde kaarten onder een denker horen bij de knop van die denker. */
+.slot.vol::after { content: ''; position: absolute; inset: 0 -2% -40% -8%; }
 .plekken .open.gekozen { animation: none; box-shadow: 0 0 0 .34rem var(--kan), 0 0 0 .5rem var(--inkt); }
 @keyframes wenk { 50% { box-shadow: 0 0 0 .34rem var(--kan), 0 0 0 .48rem var(--inkt); } }
 /* Een steen die je kan kiezen, licht zelf op in de 3D-wereld. De knop ligt er precies rond en heeft geen eigen rand.
@@ -216,9 +223,27 @@ html:not(.vergroot) :is(#wereld, .plekken button) { touch-action: none; }
 .rijbord.r0 { --rk: #1f5a66; } .rijbord.r1 { --rk: #93402a; } .rijbord.r2 { --rk: #556d26; }
 /* --groei: ingezoomd worden de letters op het bord mee groter. */
 .rb-naam { display: flex; align-items: center; gap: .36em; font: 700 calc(1.12rem * var(--groei, 1))/1 Vollkorn, serif; }
+.rb-naam, .rb-op { position: relative; } /* boven het vlak dat de knop groter maakt */
 .rb-op { display: flex; gap: .2rem; font-size: calc(1.15rem * var(--groei, 1)); opacity: .95; }
 .plekken .rijbord.kan:hover { background: var(--rk); filter: brightness(1.18); }
 .merk { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 8.6rem; padding: .3rem .6rem .36rem; border-radius: .4rem; background: var(--kan); font-weight: 700; font-size: .95rem; line-height: 1.15; box-shadow: var(--schaduw); }
+
+/* Kleine vraagtekens bij elk onderdeel van het scherm. Rond het teken is er wat ruimte om het ook met de vinger te raken. */
+.vraagje { position: absolute; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; margin: -.625rem 0 0 -.625rem; padding: 0; border: .1rem solid var(--inkt); border-radius: 50%; background: var(--papier); color: var(--inkt); font-size: .8rem; opacity: .88; z-index: 2; }
+.vraagje::after { content: ''; position: absolute; inset: -.55rem; border-radius: 50%; }
+/* Naast een rij ligt het raakvlak naar links: rechts begint het blok van de rij. */
+.vraagje.bijrij::after { inset: -.55rem -.1rem -.55rem -1rem; border-radius: .6rem; }
+.vraagje:hover, .vraagje:focus-visible { opacity: 1; background: var(--kan); }
+.vraag > .vraagje, .zoom > .vraagje { left: .15rem; top: .15rem; }
+.vraag:not(.open) > .vraagje { display: none; }
+.samen { white-space: nowrap; } .samen .ding .i { margin-right: -.1em; }
+
+/* Het infovenster bij een teken, met een pijltje ernaar (--x is de plaats van het teken). */
+.info { position: fixed; z-index: 70; display: flex; align-items: flex-start; gap: .6rem; width: max-content; max-width: min(21rem, 92vw); padding: .5rem .8rem .6rem .6rem; border-radius: .6rem; background: var(--papier); color: var(--inkt); box-shadow: 0 0 0 .13rem var(--inkt), 0 .32rem 0 rgba(12, 30, 38, .3); font-size: calc(.98rem * var(--tekst)); line-height: 1.32; pointer-events: none; }
+.info p { max-width: none; text-wrap: pretty; } .info > .munt { font-size: 1.15rem; }
+.info::after { content: ''; position: absolute; left: var(--x); bottom: -.45rem; width: .75rem; height: .75rem; transform: translateX(-50%) rotate(45deg); background: var(--papier); box-shadow: .13rem .13rem 0 var(--inkt); }
+.info.eronder::after { bottom: auto; top: -.45rem; box-shadow: -.13rem -.13rem 0 var(--inkt); }
+[data-info]:focus-visible { border-radius: .3rem; }
 
 /* Het Wilde Idee: een venstertje bij de steen, met een pijltje ernaar (--x is de plaats van de steen). */
 .wild { position: absolute; z-index: 16; padding: .5rem .7rem .7rem; background: var(--papier); border-radius: .6rem; box-shadow: 0 0 0 .13rem var(--inkt), 0 .32rem 0 rgba(12, 30, 38, .3); }
@@ -310,6 +335,7 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .hk .kr { bottom: 0; height: 1.68rem; border-radius: 0 0 .5rem .5rem; padding: 0 .4rem; display: flex; align-items: center; justify-content: flex-start; font-size: .78rem; color: #fff; overflow: hidden; }
 .picto { display: inline-flex; align-items: center; gap: .14rem; font-weight: 700; white-space: nowrap; }
 .picto .munt { font-size: .72rem; }
+.picto .pt { display: inline-flex; }
 .picto .i { width: 1.12em; height: 1.12em; }
 .kbruin { background: var(--bruin); color: #fff; } .kwit { background: #e9e4d4; color: var(--inkt) !important; } .kroze { background: var(--roze); color: #2c1020 !important; } .kblauw { background: var(--blauw); color: #fff; } .kgeel { background: var(--geel); color: #2c2300 !important; } .kgeen { background: var(--papier2); color: var(--zacht) !important; }
 .hk:hover, .hk:focus-visible { z-index: 5; }
@@ -324,7 +350,7 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 /* Grote kaart */
 .groot { position: absolute; top: 3.9rem; right: .8rem; width: var(--groot); font-size: calc(1rem * var(--tekst)); z-index: 20; }
 .groot.links { right: auto; left: .8rem; }
-.groot.vast { pointer-events: auto; }
+.groot:is(.vast, .vat) { pointer-events: auto; }
 @media (max-height: 480px) {
   :root { --groot: 18.6rem; }
   .groot { right: .4rem; top: 7.1rem; max-height: calc(100% - 7.5rem); overflow-y: auto; overscroll-behavior: contain; border-radius: .7rem; }
@@ -333,11 +359,11 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
   .groot .gk { box-shadow: none; }
   .groot .kenmerken { display: none; }
   /* Weinig hoogte: de tekening naast de naam in plaats van erboven. */
-  :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-kop { display: grid; grid-template-columns: 42% 1fr; }
+  :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-kop { display: grid; grid-template-columns: 42% minmax(0, 1fr); }
   :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-kop .beeld { --vw: .72; aspect-ratio: auto; min-height: 6.2em; }
   :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-band { flex-direction: column; align-items: flex-start; justify-content: center; gap: .3em; padding: .5em .7em; }
   :is(.groot, .gids-detail, .kies-kaart, .kaartknop) .gk-band .trad { flex-direction: row; }
-  .groot .gk h3 { font-size: 1.24em; }
+  .groot .gk h3 { font-size: min(1.24em, 1.36rem); } /* bij de grootste tekst groeit de naam niet verder: een lange naam viel anders buiten de kaart */
 }
 .gk { font-size: calc(var(--letter, 1) * 1em); background: var(--papier); border-radius: .6rem; box-shadow: 0 0 0 .13rem var(--inkt), 0 .4rem 0 rgba(12, 30, 38, .32); overflow: hidden; text-align: left; container: kaart / inline-size; }
 .gk-kop .beeld { --vw: 1; aspect-ratio: 420 / var(--bh, 205); background: var(--tk); display: grid; overflow: hidden; }
@@ -363,27 +389,34 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .gk-spel .punten { width: 2em; height: 2em; margin: -.12em 0; }
 .gk-spel .punten .i { color: var(--inkt); filter: none; }
 .gk-spel .punten b { color: #fff; font-size: 1.12em; }
-.gk-idee { padding: .75em 1em .85em; }
-.gk-idee blockquote { margin: 0; padding-left: .42em; text-indent: -.42em; font: italic 500 1.55em/1.16 Vollkorn, serif; text-wrap: balance; }
-.gk-idee blockquote.kort { font-size: 1.8em; }
-.gk-idee blockquote.lang { font-size: 1.36em; }
-.gk-idee blockquote i { color: var(--tk); }
-.gk-idee blockquote::after { content: ''; display: block; width: 1.3em; height: .11em; margin: .42em 0 .4em -.42em; border-radius: .06em; background: var(--tk); }
-.vraag-op-kaart { font-weight: 700; font-size: 1.02em; line-height: 1.3; text-wrap: balance; }
-.gk .kern { font-size: .94em; line-height: 1.36; color: var(--zacht); text-wrap: pretty; }
-.gk .kern b { color: var(--tk); }
-.gk-kracht { padding: .55em 1em .75em; }
-.kr-kop { display: flex; align-items: center; justify-content: space-between; gap: .3em .8em; flex-wrap: wrap; }
-.kr-kop b { display: flex; align-items: center; gap: .45em; font-size: .78em; letter-spacing: .06em; text-transform: uppercase; }
+/* De kracht, kort zoals op een kaart van Wingspan: erboven wanneer ze werkt, dan wat ze doet, dan een zin over de denker. */
+.gk-kracht { padding: .7em 1em .8em; }
+.kr-kop { display: flex; align-items: center; justify-content: space-between; gap: .3em .8em; flex-wrap: wrap; margin-bottom: .3em; }
+.kr-kop b { display: flex; align-items: center; gap: .45em; font-size: .84em; letter-spacing: .06em; text-transform: uppercase; }
 .kr-kop b .i { font-size: 1.45em; }
-.kr-kop .picto { padding: .12em .65em; border-radius: 2em; background: var(--papier); color: var(--inkt); font-size: .94em; box-shadow: 0 .1em 0 rgba(23, 48, 58, .3); }
-.gk-kracht h4 { font: 700 1.2em/1.12 Vollkorn, serif; margin-top: .3em; }
-.gk-kracht .aanloop { font: italic 500 .98em/1.28 Vollkorn, serif; margin-top: .3em; text-wrap: pretty; }
-.gk-kracht .regel { font-weight: 620; line-height: 1.34; margin-top: .25em; text-wrap: pretty; }
+.kr-kop .picto { padding: .12em .65em; border-radius: 2em; background: var(--papier); color: var(--inkt); font-size: 1.06em; box-shadow: 0 .1em 0 rgba(23, 48, 58, .3); }
+.gk-kracht .kort { font-size: 1.14em; line-height: 1.3; font-weight: 620; text-wrap: balance; }
+.gk-kracht .kort .kn { font-weight: 800; }
+.gk-kracht .ref { margin-top: .4em; font-size: .96em; line-height: 1.3; font-weight: 450; text-wrap: balance; }
 .gk-kracht .rijw, .gk-kracht .tradw { color: inherit; }
+/* Onder de kracht staat de filosofische vraag van de denker. */
+.gk-filo { padding: .85em 1em 1em; }
+.filo-vraag { font: 700 1.42em/1.2 Vollkorn, serif; text-wrap: balance; }
 .gk-bij { display: grid; gap: .4em; padding: .6em 1em .75em; font-size: .95em; line-height: 1.34; }
+.gk-filo + .gk-bij { padding-top: 0; }
 .gk .teltvoor { display: flex; align-items: center; gap: .55em; }
 .gk .reden { padding: .35em .6em; border-left: .28rem solid var(--fout); background: #fbe9e4; }
+/* Het citaat staat in het venster Over deze denker. */
+.gids-citaat blockquote { margin: 0; padding-left: .42em; text-indent: -.42em; font: italic 500 1.4em/1.18 Vollkorn, serif; text-wrap: balance; }
+@media (max-height: 480px) {
+  .gk-kracht { padding: .45em 1em .55em; } .kr-kop { margin-bottom: .2em; }
+  .gk-kracht .kort { font-size: 1.06em; line-height: 1.22; } .gk-kracht .ref { margin-top: .25em; font-size: .93em; line-height: 1.2; }
+  /* Op een gsm is elke regel kostbaar: de tekening is lager en het teken van de traditie staat naast de naam. */
+  .groot .gk-kop .beeld { min-height: 4.9em; }
+  .groot .gk-band { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; row-gap: .2em; padding: .4em .7em; }
+  .groot .gk-band .wie { flex: 1 1 0%; min-width: min-content; } /* past het teken niet naast een lange naam, dan springt het eronder */
+  .gk-filo { padding: .55em 1em .7em; } .filo-vraag { font-size: 1.24em; }
+}
 /* Een ander nam de open kaart die je leest. Dat staat op de tekening, zodat de tekst niet verschuift. */
 .gk-kop .beeld { position: relative; }
 .genomen { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: .5em; padding: .3em .8em .35em .5em; background: rgba(18, 40, 49, .92); color: #fff; font-weight: 650; line-height: 1.2; }
@@ -399,15 +432,20 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
   .gk-spel .rij.met span { display: none; }
   .gk-spel .rij.met { padding: 0 .3em; }
   .gk-spel .boekjes { font-size: .92em; }
-  .gk-idee, .gk-kracht, .gk-bij { padding-inline: .75em; }
-  .gk-idee blockquote { font-size: 1.3em; }
+  .gk-kracht, .gk-filo, .gk-bij { padding-inline: .75em; }
 }
 .voorlezen { margin: 0 .8em .8em; }
 
 /* Keuzeblad, meldingen, vliegende stukken */
 .blad { position: absolute; left: 0; right: 0; top: 9.2rem; bottom: 11.4rem; display: grid; place-items: center; z-index: 15; }
 .blad-in { display: flex; flex-wrap: wrap; justify-content: center; gap: .9rem; max-height: 100%; }
-.kaartknop { width: 17rem; padding: 0; border: 0; background: none; border-radius: .6rem; font-size: .84rem; }
+.kaartknop { width: 19.4rem; padding: 0; border: 0; background: none; border-radius: .6rem; font-size: .84rem; } /* 23 em: de strook en het teken van de kracht passen */
+/* Vijf of zes kaarten (Montesquieu met vier of vijf spelers): smaller en op één rij, in de opmaak van de smalle kaart. */
+@media (min-height: 481px) {
+  .blad-in:has(> .kaartknop:nth-child(5)) { flex-wrap: nowrap; }
+  .blad-in:has(> .kaartknop:nth-child(5)) .kaartknop { width: 15.9rem; }
+  .blad-in:has(> .kaartknop:nth-child(6)) .kaartknop { width: 13.3rem; font-size: .74rem; }
+}
 .kaartknop:hover .gk, .blad .lw:hover { box-shadow: 0 0 0 .24rem var(--kan), 0 0 0 .4rem var(--inkt); }
 .blad .lw { width: 17rem; font-size: 1rem; padding: .9rem 1.1rem 1rem; box-shadow: 0 0 0 .13rem var(--inkt), 0 .4rem 0 rgba(12, 30, 38, .32); }
 /* Op een gsm staat het blad ook over de hand. De kaarten zijn zo laag als bij de startkeuze, en ook hier schuif je erdoorheen. */
@@ -415,7 +453,8 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
   .blad:not(:has(.toets)) { top: 6.9rem; bottom: 0; display: flex; overflow: auto; overscroll-behavior: contain; padding: .5rem .8rem .8rem; }
   .blad-in { margin: auto; max-height: none; flex-wrap: nowrap; align-items: flex-start; }
   .kaartknop { flex: none; width: 18.6rem; font-size: calc(1rem * var(--tekst)); }
-  .kaartknop .gk :is(.vraag-op-kaart, .kern, .aanloop) { display: none; }
+  .kaartknop .gk :is(.gk-filo, .ref) { display: none; }
+  .kaartknop .gk-bij { padding-top: .6em; } /* de vraag is hier verborgen: de regel eronder houdt haar ruimte */
 }
 .melding { position: absolute; left: 50%; bottom: 11.3rem; transform: translate(-50%, .5rem); opacity: 0; transition: opacity .18s, transform .18s; z-index: 6; }
 .melding.open { opacity: 1; transform: translate(-50%, 0); }
@@ -447,11 +486,77 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .toets-kaart b { font: 700 1.15rem/1.3 Vollkorn, serif; margin-top: .3rem; }
 .toets-uit { display: flex; align-items: center; gap: .5rem; font: 700 1.6rem/1 Vollkorn, serif; }
 .toets.lukt .toets-uit { color: #1b7043; } .toets.mis .toets-uit { color: var(--fout); }
-/* De omgedraaide kaart van een andere speler staat klein in de melding: de tekening, met groen of rood of het lukte. */
-.toets-klein { position: relative; flex: none; margin: -.75rem .45rem -.75rem 0; font-size: .92rem; }
-.toets-klein .beeld { --vw: .5; display: grid; width: 3.1rem; height: 3.6rem; overflow: hidden; border: .16rem solid var(--papier); border-radius: .4rem; background: var(--tk); }
-.toets-klein > .i { position: absolute; right: -.5rem; bottom: -.3rem; width: 1.5rem; height: 1.5rem; padding: .28rem; border-radius: 50%; background: #1b7043; box-shadow: 0 0 0 .12rem var(--papier); }
-.toets-klein.mis > .i { background: var(--fout); }
+/* Het leerspel: het vak met de tip, met het portret van wie iets uitlegt. Is er weinig plaats, dan valt het portret weg (.krap),
+   worden de letters kleiner (.fijn) of schuif je de tekst (.schuif). Pas daarna valt de uitleg weg (.kort). */
+.tipvak { position: absolute; z-index: 5; display: grid; gap: .45rem; padding: .75rem .9rem .8rem; border-radius: .6rem; background: var(--papier); box-shadow: 0 0 0 .13rem var(--inkt), 0 .32rem 0 rgba(12, 30, 38, .3); }
+.tipvak[hidden], .lampje[hidden], .tipknop[hidden] { display: none; }
+.tipvak .gids-kop { gap: .75rem; }
+.tipvak h3 { font: 700 calc(1.24rem * var(--tekst))/1.14 Vollkorn, serif; text-wrap: balance; }
+.tipvak .gids-wie { font-size: .92rem; }
+.tipvak .avatar { width: 2.6rem; height: 2.6rem; font-size: 1.7rem; flex: none; }
+.tipvak .denkerbeeld .beeld { width: 3.7rem; height: 3.7rem; }
+.tip-tekst { font-size: calc(1.02rem * var(--tekst)); line-height: 1.34; text-wrap: pretty; }
+.tip-knoppen { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .4rem .5rem; margin-top: .1rem; }
+.tip-knoppen > :first-child:not(:only-child) { margin-right: auto; }
+.tip-knoppen .voorlees { padding: .15rem .5rem; }
+.tip-net { color: var(--zacht); font-size: calc(.95rem * var(--tekst)); line-height: 1.25; margin-top: -.1rem; }
+.tipvak.krap .denkerbeeld, .tipvak.kort .tip-tekst, .tipvak.kort .tip-net { display: none; }
+.tipvak.fijn { --tekst: .92; }
+.tipvak.schuif { overflow-y: auto; overscroll-behavior: contain; } .tipvak.schuif .tip-knoppen { position: sticky; bottom: -.6rem; padding: .3rem 0 .35rem; background: var(--papier); }
+#lagen .tipvak { pointer-events: auto; }
+@media (max-height: 480px) {
+  .tipvak { gap: .3rem; padding: .5rem .65rem .55rem; }
+  .tipvak .gids-kop { gap: .55rem; } .tipvak h3 { font-size: calc(1.16rem * var(--tekst)); }
+  .tipvak .denkerbeeld .beeld { width: 2.9rem; height: 2.9rem; }
+  .tip-tekst { line-height: 1.28; }
+  .doelvenster:has(.tipstrook) .strook { display: none; }
+}
+/* Een lampje bij wat de tip aanraadt. */
+.lampje { position: absolute; z-index: 19; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; margin: -1.25rem 0 0 -.95rem; border-radius: 50%; background: var(--kan); color: var(--inkt); box-shadow: 0 0 0 .13rem var(--inkt), 0 .2rem 0 rgba(12, 30, 38, .3); font-size: 1.3rem; pointer-events: none; animation: tip 1.6s ease-in-out infinite; }
+@media (max-height: 480px) { .lampje { margin-top: -1.6rem; } }
+.lampje.onder { margin-top: -.55rem; }
+/* In de vraagbalk draagt de aangeraden knop het lampje zelf. */
+.vraag-knoppen .raad { box-shadow: 0 0 0 .2rem var(--kan), 0 0 0 .32rem var(--inkt); }
+.vraag-knoppen .raadlamp { position: static; flex: none; width: 1.35rem; height: 1.35rem; margin: 0 .05rem 0 -.35rem; font-size: .95rem; }
+/* De tip boven een blad met kaarten waaruit je kiest. */
+.blad > .tipstrook { align-self: center; max-width: min(44rem, 94vw); margin-bottom: .7rem; box-shadow: 0 0 0 .13rem var(--inkt); } .tipstrook[hidden] { display: none; }
+.blad:has(> .tipstrook) { grid-template-rows: auto 1fr; align-content: center; } #lagen:has(.blad > .tipstrook) > .tipvak { visibility: hidden; }
+@media (max-height: 480px) { .blad:not(:has(.toets)):has(> .tipstrook) { flex-direction: column; } .blad > .tipstrook { flex: none; margin: 0 auto .5rem; padding: .35rem .7rem; } .blad > .tipstrook .denkerbeeld { display: none; } }
+@keyframes tip { 50% { transform: translateY(-.25rem); } }
+.tipknop[aria-pressed=true] { background: var(--kan); }
+/* Dezelfde tip als strook in een venster. */
+.tipstrook { display: flex; align-items: center; gap: .9rem; padding: .6rem .9rem .65rem .8rem; border-radius: .6rem; background: #fff3c4; }
+.venster .tipstrook p { flex: 1; max-width: none; line-height: 1.34; text-wrap: pretty; font-size: calc(1rem * var(--tekst)); } .tipstrook small { display: block; color: #4c5a5f; font-size: .92rem; }
+.tipstrook .denkerbeeld .beeld { width: 3.4rem; height: 3.4rem; }
+/* In het leerspel kan je bij de startkeuze enkel kiezen wat aangeraden is. */
+.kies-kaart[aria-disabled] .gk, .kies-idee[aria-disabled], .opzet-werk .lw[aria-disabled] { filter: saturate(.35); opacity: .5; }
+.kies-kaart[aria-disabled], .kies-idee[aria-disabled], .opzet-werk .lw[aria-disabled] { cursor: default; }
+/* Aangeraden, maar nog niet gekozen: een gele rand met streepjes en een lampje. Gekozen: een volle rand met een vinkje. */
+.kies-kaart.aangeraden:not([aria-pressed=true]) .gk, .kies-idee.aangeraden:not([aria-pressed=true]), .opzet-werk .lw.aangeraden:not([aria-pressed=true]) { animation: wenk 1.5s ease-in-out infinite; box-shadow: 0 0 0 .32rem var(--kan); outline: .15rem dashed var(--inkt); outline-offset: .09rem; }
+.raadlamp { position: absolute; right: .4rem; top: .4rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; background: var(--kan); box-shadow: 0 0 0 .12rem var(--inkt); font-size: 1.25rem; }
+[aria-pressed=true] > .raadlamp { display: none; }
+.kies-idee .raadlamp { right: .2rem; top: .2rem; width: 1.3rem; height: 1.3rem; font-size: .9rem; } .opzet-werk .raadlamp, .opzet-werk .vinkje { right: .4rem; top: .4rem; width: 1.6rem; height: 1.6rem; font-size: 1.05rem; }
+.opzet-werk .lw { position: relative; }
+@media (max-height: 480px) { .kies-kaart .raadlamp { right: auto; left: .35rem; top: 4.1rem; } }
+
+/* Berichten die blijven staan tot je ze wegtikt: het dier van de speler, de kaart waarover het gaat, met groen of rood of het lukte,
+   en de zin uit het logboek. In een smalle kolom valt de tekening weg. */
+.berichten { position: absolute; left: 0; top: 0; z-index: 5; }
+.berichten[hidden], .bericht[hidden] { display: none; }
+.bericht { position: absolute; display: flex; align-items: center; gap: .7rem; padding: .45rem 1.5rem .5rem .75rem; border: 0; border-radius: .5rem; background: linear-gradient(90deg, var(--kl) .32rem, var(--papier) .32rem); color: var(--inkt); box-shadow: 0 0 0 .1rem var(--inkt), 0 .22rem 0 rgba(12, 30, 38, .3); font-size: calc(.95rem * var(--tekst)); line-height: 1.26; text-align: left; }
+.bericht:hover { background: linear-gradient(90deg, var(--kl) .32rem, #fff3c4 .32rem); }
+.bericht-tekst { flex: 1; min-width: 0; text-wrap: pretty; }
+.bericht .avatar { position: absolute; left: -.55rem; top: -.4rem; width: 1.55rem; height: 1.55rem; font-size: 1rem; }
+.bericht:not(:has(.kaartje)) { padding-left: 1.35rem; }
+.wegtik { position: absolute; right: .35rem; top: .1rem; font-size: 1.25rem; line-height: 1.1; color: var(--zacht); }
+.kaartje { position: relative; flex: none; margin-right: .2rem; }
+.kaartje .beeld { --vw: .5; display: grid; width: 2.7rem; height: 3rem; overflow: hidden; border-radius: .3rem; background: var(--tk); }
+.kaartje > .i { position: absolute; right: -.45rem; bottom: -.3rem; width: 1.35rem; height: 1.35rem; padding: .25rem; border-radius: 50%; background: #1b7043; color: #fff; box-shadow: 0 0 0 .12rem var(--papier); }
+.kaartje.mis > .i { background: var(--fout); }
+.bericht.smal .kaartje { display: none; } .bericht.smal { padding: .4rem 1.1rem .45rem 1.15rem; font-size: calc(.92rem * var(--tekst)); line-height: 1.22; }
+/* Zoveel berichten pasten er niet meer op het scherm. */
+.knop[data-nog]::after { content: attr(data-nog); position: absolute; right: -.4rem; top: -.45rem; min-width: 1.35rem; padding: 0 .3rem; border-radius: 1rem; background: var(--kan); box-shadow: 0 0 0 .1rem var(--inkt); font-size: .85rem; font-weight: 700; line-height: 1.35rem; }
+.bericht.smal .avatar { left: -.35rem; top: -.45rem; width: 1.35rem; height: 1.35rem; }
 /* Op een gsm staat de omgedraaide kaart hoger, zodat je de melding eronder kan lezen. */
 @media (max-height: 480px) { .blad:has(.toets) { top: 3.6rem; bottom: auto; } }
 .mini { width: 4.6rem; height: 6.3rem; border-radius: .4rem; background: var(--tk, #17434d); color: #fff; border: .26rem solid var(--papier); display: grid; place-items: center; font-size: 1.9rem; text-align: center; }
@@ -467,6 +572,9 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .gd { display: grid; grid-template: "kaart wie" auto "kaart keuze" 1fr / auto minmax(0, 1fr); gap: 1rem 1.6rem; padding-bottom: .3rem; }
 .gd .toets-kaart { grid-area: kaart; width: 12rem; align-self: start; }
 .gd .toets-kaart .beeld { height: 7.6rem; }
+.gd.met-tip { grid-template: "kaart wie" auto "kaart tip" auto "kaart keuze" 1fr / auto minmax(0, 1fr); } .gd > .tipstrook { grid-area: tip; }
+.dobbel, .gedwongen .ideeknop { position: relative; } .dobbel .raadlamp { right: .25rem; top: -.1rem; } .gedwongen .ideeknop .raadlamp { right: -.4rem; top: -.55rem; width: 1.5rem; height: 1.5rem; font-size: 1rem; }
+.ideeknop.raad { box-shadow: 0 0 0 .2rem var(--kan), 0 0 0 .32rem var(--inkt); }
 .gd-wie { grid-area: wie; display: flex; align-items: center; gap: .8rem; line-height: 1.35; }
 .gd-wie .avatar { width: 3rem; height: 3rem; font-size: 2rem; }
 .gd-keuze { grid-area: keuze; display: grid; gap: .7rem; align-content: start; justify-items: start; }
@@ -589,12 +697,11 @@ input[type=text], input[type=search], select { min-height: 2.6rem; border: .13re
 .kies-kaart:hover .gk { box-shadow: 0 0 0 .16rem var(--inkt); }
 .kies-kaart[aria-pressed=true] .gk { box-shadow: 0 0 0 .26rem var(--kan), 0 0 0 .4rem var(--inkt); }
 .kies-kaart .gk { display: flex; flex-direction: column; }
-.kies-kaart .gk-idee { flex: 1; padding-block: .5em .6em; }
+.kies-kaart .gk-kracht { flex: 1; }
 @media (min-height: 481px) { .kies-kaart .gk-kop .beeld { aspect-ratio: 420 / 158; } }
-/* Bij de startkeuze is er weinig plaats: het citaat en de kracht. De rest lees je op de grote kaart. */
-.kies-kaart .gk :is(.vraag-op-kaart, .kern, .aanloop) { display: none; }
-.kies-kaart .gk-idee blockquote { font-size: 1.24em; }
-.kies-kaart .gk-idee blockquote::after { display: none; }
+/* Bij de startkeuze is er weinig plaats: enkel de kracht. De zin over de denker en de vraag lees je op de grote kaart. */
+.kies-kaart .gk :is(.gk-filo, .ref) { display: none; }
+.kies-kaart .gk-bij { padding-top: .6em; }
 .vinkje { position: absolute; right: .4rem; top: .4rem; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--kan); box-shadow: 0 0 0 .14rem var(--inkt); display: grid; place-items: center; font-size: 1.3rem; opacity: 0; transform: scale(.6); transition: .12s; }
 [aria-pressed=true] > .vinkje { opacity: 1; transform: none; }
 .opzet-onder { display: flex; flex-wrap: wrap; gap: 1rem 2.6rem; }
@@ -640,13 +747,19 @@ input[type=text], input[type=search], select { min-height: 2.6rem; border: .13re
 .regels th, .regels td { text-align: left; padding: .35rem 1.1rem .35rem 0; border-bottom: .08rem solid var(--papier2); vertical-align: top; font-weight: 400; }
 .regels thead th { font-weight: 700; border-bottom: .13rem solid var(--inkt); white-space: nowrap; }
 .regels tbody th { font-weight: 650; }
-.symbolen { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.2rem 1.6rem; }
-.symbolen ul { list-style: none; padding: 0; margin-top: .5rem; }
-.symbolen li { display: flex; align-items: center; gap: .6rem; }
-.symbolen .rij, .vlak { width: 1.9rem; height: 1.9rem; border-radius: .35rem; display: grid; place-items: center; color: #fff; font-size: 1.35rem; flex: none; }
+/* Tekens met hun naam en uitleg: in de spelregels, bij de uitleg van een onderdeel en in het infovenster. */
+.tekenlijst, .regels .tekenlijst { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem 1.6rem; max-width: none; }
+.regels .tekenlijst { grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); margin-top: .4rem; }
+.tekenlijst li { display: grid; grid-template-columns: 3rem 1fr; align-items: center; gap: .6rem; line-height: 1.3; }
+.tekenlijst li > :first-child { justify-self: center; } .tekenlijst:has(.wissel) li { grid-template-columns: 3.6rem 1fr; }
+.tekenlijst p { text-wrap: pretty; } .tekenlijst .munt:not(.inl), .info > .munt { flex: none; }
+:is(.tekenlijst, .info) .rij, .vlak { width: 1.9rem; height: 1.9rem; border-radius: .35rem; display: grid; place-items: center; color: #fff; font-size: 1.35rem; flex: none; }
 .vlak { background-color: var(--tk); }
 .vlak.kbruin { background: var(--bruin); } .vlak.kwit { background: #e9e4d4; } .vlak.kroze { background: var(--roze); } .vlak.kblauw { background: var(--blauw); } .vlak.kgeel { background: var(--geel); }
 .vlak.kaal { background: none; color: var(--inkt); }
+/* Ruilen en de prijs in boeken, zoals ze op een lege plaats van het bord staan. */
+.vlak:is(.wissel, .prijs) { display: flex; align-items: center; justify-content: center; gap: .12rem; width: auto; height: 1.5rem; padding: 0 .4rem; border-radius: 1rem; background: var(--inkt); font-size: .95rem; font-weight: 750; }
+.vlak.prijs { background: none; color: var(--r1); font-size: 1.1rem; }
 
 /* Denkersgids */
 .gidsvenster .venster-in { height: 84vh; }
@@ -672,7 +785,7 @@ input[type=text], input[type=search], select { min-height: 2.6rem; border: .13re
 .gids-detail { overflow: auto; padding: .3rem .8rem 1rem .3rem; display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 1rem 1.8rem; align-content: start; align-items: start; }
 .gids-detail .gk { box-shadow: 0 0 0 .12rem var(--inkt); }
 @media (min-height: 481px) and (max-height: 820px) { .gids-detail { font-size: .97rem; } .gids-detail .gk { font-size: calc(var(--letter, 1) * .93em); } }
-.gids-tekst { display: grid; gap: 1rem; justify-items: start; line-height: 1.45; }
+.gids-tekst { display: grid; gap: 1rem; justify-items: start; line-height: 1.45; font-size: calc(1em * var(--tekst)); } /* kernidee en citaat stonden vroeger op de kaart en groeiden mee */
 /* Venster bij een klik op een kaart: de kaart met de uitleg ernaast, zoals in de Denkersgids. */
 .denkervenster.breed { width: min(58rem, 96vw); }
 .denkervenster .gids-detail { overflow: visible; padding: .3rem; background: none; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); }
@@ -736,8 +849,29 @@ input[type=range] { width: 16rem; accent-color: var(--inkt); }
 /* Rondleiding */
 .rondleiding { position: absolute; inset: 0; z-index: 40; pointer-events: auto; overflow: hidden; }
 .gat { position: absolute; border-radius: .7rem; box-shadow: 0 0 0 .28rem var(--kan), 0 0 0 200vmax rgba(13, 34, 42, .62); transition: left .25s, top .25s, width .25s, height .25s; }
-.gids-tekstvak { position: absolute; width: 27rem; max-width: 94vw; padding: 1rem 1.3rem 1.1rem; background: var(--papier); border-radius: .7rem; box-shadow: 0 0 0 .13rem var(--inkt), 0 .4rem 0 rgba(12, 30, 38, .35); display: grid; gap: .45rem; font-size: 1.05rem; }
-.gids-tekstvak h3 { font: 700 1.4rem/1.15 Vollkorn, serif; }
+.gids-tekstvak { position: absolute; width: 27rem; max-width: 94vw; padding: 1rem 1.3rem 1.1rem; background: var(--papier); border-radius: .7rem; box-shadow: 0 0 0 .13rem var(--inkt), 0 .4rem 0 rgba(12, 30, 38, .35); display: grid; gap: .45rem; font-size: calc(1.05rem * var(--tekst)); }
+.gids-tekstvak h3 { font: 700 calc(1.4rem * var(--tekst))/1.15 Vollkorn, serif; }
+.gat.dicht { border-radius: 0; box-shadow: 0 0 0 200vmax rgba(13, 34, 42, .62); }
+.gids-kop { display: flex; align-items: center; gap: .8rem; }
+.gids-wie { color: var(--zacht); line-height: 1.2; }
+.gids-tekstvak .tekenlijst { margin-top: .2rem; font-size: .94em; }
+.gids-tekstvak { max-height: calc(100vh - 24px); overflow-y: auto; }
+/* Het portret van de denker die iets uitlegt. */
+.denkerbeeld { flex: none; display: block; } .denkerbeeld .beeld { --vw: .54; display: grid; width: 4rem; height: 4rem; overflow: hidden; border-radius: 50%; background: var(--tk); box-shadow: 0 0 0 .13rem var(--papier), 0 0 0 .24rem var(--tk); }
+.denkerbeeld .embleem { font-size: 2rem; }
+
+/* De lijst waaruit je kiest waarover je uitleg wil */
+.uitlegvenster { width: min(52rem, 95vw); }
+.uitlegvenster section { display: grid; gap: .5rem; }
+.uitlegrooster { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; }
+.uitlegkeuze { display: flex; align-items: center; gap: .65rem; min-height: 3.1rem; padding: .3rem .7rem; border: 0; border-radius: .5rem; background: #fff; box-shadow: 0 0 0 .1rem #b9b19a; text-align: left; font-weight: 600; line-height: 1.15; }
+.uitlegkeuze:hover { background: #fff3c4; box-shadow: 0 0 0 .16rem var(--inkt); }
+.uitlegkeuze small { display: block; font-weight: 400; color: var(--zacht); font-size: .9rem; margin-top: .1rem; }
+.uitlegbeeld { display: grid; place-items: center; min-width: 2.2rem; font-size: 1.5rem; } .uitlegbeeld .munt { font-size: 1.15rem; } .uitlegbeeld .blokjes { margin: 0; }
+.uitlegbeeld .denkerbeeld .beeld { width: 2.2rem; height: 2.2rem; }
+.drierij { display: grid; gap: .1rem; } .drierij .rij { width: 1rem; height: .72rem; border-radius: .15rem; font-size: .6rem; }
+.uitlegrooster.alles { grid-template-columns: 1fr; }
+@media (max-width: 900px) { .uitlegrooster { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .stapteller { font-size: .9rem; color: var(--zacht); }
 .knoppen { display: flex; justify-content: flex-end; gap: .6rem; margin-top: .5rem; }
 

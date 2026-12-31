@@ -87,7 +87,7 @@ ${stappen([
     `Kies hoe sterk ze spelen: ${niveaus}.`,
     `Klik op ${knop('Start')}.`,
   ])}
-${tip('Eerste keer?', `De knop ${knop('Rondleiding')} op het startscherm toont in ongeveer 1 minuut wat alles op het scherm betekent.`)}</div>
+${tip('Eerste keer?', `Kies ${knop('Leerspel')} op het startscherm. De eerste ronde speel je samen met het spel. Daarna kies je zelf en krijg je tips.`)}</div>
 ${beeld('alleen', 'Venster Alleen spelen, met de keuze voor 1, 2 of 3 computers en de niveaus Student, Docent en Professor.')}
 </div>
 <div class="naast gelijk">
@@ -134,9 +134,9 @@ ${legende([
     ['Jouw ideeën.', 'Hiermee betaal je denkers.'],
     ['Jouw hand.', 'De denkers die je nog kan aanstellen.'],
     ['Jouw levenswerk.', 'Je persoonlijke doel, met je stand.'],
-    ['Vraagteken.', 'Uitleg bij het scherm.'],
+    ['Vraagteken.', 'Kies waarover je uitleg wil.'],
   ]).replace('class="legende"', 'class="legende kolommen"')}
-${tip('Geel omrand', 'Wat een gele rand heeft, kan je nu aanklikken. Ga met de muis over een kaart om ze groot te lezen. Op een gsm tik je op de kaart. Klik je op een denker op tafel, dan lees je er meer over.')}
+${tip('Geel omrand', 'Wat een gele rand heeft, kan je nu aanklikken. Ga met de muis over een kaart of een teken, of tik erop: dan lees je wat het is. Klik je op een denker op tafel, dan lees je er meer over.')}
 </section>
 
 <section class="blad"><h2>4. Hoe het spel werkt</h2>
@@ -172,16 +172,16 @@ ${tip('2 voor 1', 'Heb je niet het juiste idee? Dan tellen 2 andere ideeën same
 
 <section class="blad"><h2>6. De kaart van een denker</h2>
 <div class="naast">
-${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen.`, [[1, 'traditie', 'l', -4.5, 0], [2, 'kost', 'r', 3.4, 0], [3, 'rij', 'r', 3.4, 0], [4, 'boeken', 'r', 2.1, 0], [5, 'punten', 'r', 3.8, 0], [6, 'citaat', 'rb', -3, 2.2], [7, 'kernidee', 'r', -2.6, 0], [8, 'kracht', 'rb', -4.4, 0]])}
+${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen.`, [[1, 'traditie', 'l', -4.5, 0], [2, 'kost', 'r', 3.4, 0], [3, 'rij', 'r', 3.4, 0], [4, 'boeken', 'r', 2.1, 0], [5, 'punten', 'r', 3.8, 0], [6, 'kracht', 'ro', -3, -2.3], [7, 'verwijzing', 'ro', -3, -2], [8, 'vraag', 'r', -2.6, 0]])}
 <div>${legende([
     ['Traditie.', 'De manier van denken. Zie onderaan.'],
     ['Kost.', 'De ideeën die je moet betalen.'],
     ['Rij.', 'In welke rij de denker past.'],
     ['Boeken.', 'Hoeveel boeken er op de kaart passen.'],
     ['Punten.', 'Die krijg je op het einde van het spel.'],
-    ['Citaat en vraag.', 'Een bekende zin, met een vraag voor jou.'],
-    ['Kernidee.', 'Waar deze denker voor staat.'],
-    ['Kracht.', 'De kleur zegt wanneer ze werkt. Zie deel 7. In schuine letters lees je wat de kracht met de denker te maken heeft.'],
+    ['Kracht.', 'Wat de denker doet. De kleur zegt wanneer. Zie deel 7.'],
+    ['Zin over de denker.', 'Wat de kracht met de denker te maken heeft.'],
+    ['Vraag.', 'Een vraag bij deze denker, voor jou. Klik op de kaart voor het citaat en meer uitleg.'],
   ])}
 <h3>De 5 soorten ideeën</h3>
 <ul class="ideeen">${IDEENAAM.map((n, i) => `<li>${munt(i)}<b>${n}</b> <span>${IDEESYMBOOL[i]}</span></li>`).join('')}<li><span class="munt midee">${teken('idee')}</span><b>Wilde Idee</b> <span>telt als elk idee</span></li></ul></div>
@@ -208,7 +208,7 @@ ${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen
 
 <section><h2>9. Snelle tips</h2>
 <ul class="tips">
-<li><b>Zit je vast?</b> Klik op het vraagteken (rechtsboven) voor uitleg bij het scherm.</li>
+<li><b>Zit je vast?</b> Klik op een vraagteken: rechtsboven of bij een onderdeel.</li>
 <li><b>Is het bord te klein?</b> Zoom in met plus en min, met het wiel van de muis of met twee vingers.</li>
 <li><b>Kan je een kaart niet spelen?</b> Klik op de kaart. Dan staat er waarom het niet lukt.</li>
 <li><b>Verkeerd geklikt?</b> Klik op ${knop('Terug')}. Na je beurt kan je soms nog op ${knop('Overdoen')} klikken. Dat kan enkel zolang je niets nieuws zag, zoals een nieuwe kaart.</li>
@@ -241,7 +241,7 @@ ${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen
 </dl></section>
 
 <section class="blad"><h2>Bronnen van de citaten</h2>
-<p>Op elke kaart staat een citaat. Hier lees je per denker waar het vandaan komt. Staat er niets achter, dan is het citaat letterlijk.</p>
+<p>Bij elke denker hoort een citaat. Hier lees je per denker waar het vandaan komt. Staat er niets achter, dan is het citaat letterlijk.</p>
 <ul class="bronnen">${bronnen.join('\n')}</ul></section>
 </main>
 </body>

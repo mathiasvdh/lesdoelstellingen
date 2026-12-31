@@ -1,19 +1,22 @@
 // De regie: toont de gebeurtenissen van een stap een voor een, in 3D, op het scherm en in het logboek.
 // Houdt het beeld `z` bij dat de speler ziet en laat het per gebeurtenis meelopen met de motor.
 import { korteNaam } from '../data/namen.js';
-import { RONDENAAM, krachtTekst } from '../data/tekst.js';
+import { RONDENAAM, krachtOpKaart } from '../data/tekst.js';
 import { pasToe, schermAf } from './zicht.js';
 import { vertel } from './verhaal.js';
 import { el, ico, munt } from '../ui/basis.js';
 import { portret, warmPortret } from '../ui/portret.js';
 import { prent } from '../ui/beelden.js';
 
+// Dit wil je kunnen nalezen. Het bericht blijft staan tot je het wegtikt, en het spel wacht er niet op.
+const BLIJFT = new Set(['citeer', 'toets', 'worp']);
 // Deze gebeurtenissen vertellen niets nieuws voor wie zelf speelt: de speler zag zijn eigen keuze al.
 const STIL_VOOR_MIJ = new Set(['actie', 'stelAan', 'plaats', 'betaal', 'idee', 'ideeWeg', 'boek', 'boekWeg', 'bewaar', 'trek', 'weg', 'bonus', 'herrol', 'verplaats']);
 
 export class Regie {
-  constructor({ R, wereld, scherm, geluid, bijDoel }) {
-    this.R = R; this.w = wereld; this.s = scherm; this.g = geluid; this.bijDoel = bijDoel;
+  // bijDoel(e, z, zin): toont de uitslag van een ronde. bij(e, z): deze gebeurtenis is net getoond.
+  constructor({ R, wereld, scherm, geluid, bijDoel, bij = () => {} }) {
+    this.R = R; this.w = wereld; this.s = scherm; this.g = geluid; this.bijDoel = bijDoel; this.bij = bij;
     this.z = null; this.kijker = 0; this.bord = 0; this.volg = false; this.log = []; this.nr = 0;
     this.wie = (p) => (p === this.kijker && this.alleen ? 'Jij' : this.z.sp[p].naam);
   }
@@ -57,13 +60,9 @@ export class Regie {
   vlieg(stuk, a, b, duur = 520) { return this.s.vlieg(stuk, a, b, { duur, snelheid: this.snel }); }
 
   // Komt er intussen een ander beeld, of ga je naar het startscherm, dan stopt het afspelen.
-  async speel(ev) { const nr = this.nr; for (const e of ev) { if (nr !== this.nr) return; await this.een(e); } if (nr === this.nr) this.ververs(); }
+  async speel(ev) { const nr = this.nr; for (const e of ev) { if (nr !== this.nr) return; await this.een(e); if (nr === this.nr) this.bij(e, this.z); } if (nr === this.nr) this.ververs(); }
 
   stop() { this.nr++; }
-
-  // Laat een bericht zo lang staan dat je het kan lezen. Zonder beweging speelt het spel meteen verder, maar lezen vraagt ook dan
-  // tijd. In een verborgen tabblad leest er niemand.
-  leestijd(ms) { return this.snel === Infinity && !document.hidden ? new Promise((ja) => { setTimeout(ja, Math.max(ms, 1500)); }) : this.w.klok.wacht(ms); }
 
   // Er komt een venster met nieuws, maar de speler leest nog iets. Dan wacht het venster. De melding zegt al wat er gebeurd is
   // en wat er straks komt: `zin` eindigt met bijvoorbeeld 'De uitslag komt'. Geeft false als het spel intussen stopte.
@@ -80,7 +79,8 @@ export class Regie {
     const hier = e.p === this.bord;
     const zin = vertel(R, z, schermAf(e, this.alleen ? this.kijker : null), this.wie);
     if (zin && !['betaal'].includes(e.e)) this.log.push({ p: e.p ?? null, tekst: zin, open: vertel(R, z, schermAf(e, null), (p) => z.sp[p].naam), soort: e.e, ronde: e.e === 'ronde' ? e.ronde : z.ronde });
-    if (zin && e.p !== undefined && e.e !== 'betaal' && !(mij && STIL_VOOR_MIJ.has(e.e))) s.meld(zin, { p: e.p, toets: e.e === 'toets' && !mij ? [R.kaarten[e.c], e.lukt] : null });
+    const bericht = () => { if (zin) s.bericht(this.log.at(-1), { k: e.c >= 0 ? R.kaarten[e.c] : null, lukt: e.e === 'toets' ? e.lukt : null }); };
+    if (zin && e.p !== undefined && e.e !== 'betaal' && !BLIJFT.has(e.e) && !(mij && STIL_VOOR_MIJ.has(e.e))) s.meld(zin, { p: e.p });
     if (e.c >= 0) warmPortret(R.kaarten[e.c]);
     const pas = () => { pasToe(z, e); this.ververs(); };
     const bij = (e.bij && e.bij[0] === e.p) ? e.bij : null;
@@ -152,9 +152,9 @@ export class Regie {
         const weg = this.vlieg(this.kaartje(e.c), van, this.slot(e.p, e.r, e.i), 440);
         pas();
         g.speel('citeer');
-        await weg;
+        await weg; if (nr !== this.nr) break;
+        bericht();
         if (hier) await w.bord.toon(z.sp[this.bord].rijen);
-        if (zin) await this.leestijd(1000); // wie citeert wie?
         break;
       }
       case 'trek': {
@@ -190,7 +190,8 @@ export class Regie {
       case 'kracht': {
         pas();
         const kr = R.kaarten[e.c].kracht;
-        s.meldKracht(R.kaarten[e.c], kr, krachtTekst(kr), e.p, this.wie(e.p));
+        const opKaart = krachtOpKaart(kr, korteNaam(R.kaarten[e.c])); // dezelfde woorden als op de grote kaart
+        s.meldKracht(R.kaarten[e.c], kr, opKaart.naam ? `${opKaart.naam}: ${opKaart.tekst}` : opKaart.tekst, e.p, this.wie(e.p));
         g.speel('kracht');
         if (hier) { if (e.kl === 'bruin') await w.pion.naar(e.r, e.i); await w.bord.klop(e.r, e.i); } else await K.wacht(700);
         if (!mij) await K.wacht(500);
@@ -199,11 +200,12 @@ export class Regie {
       case 'toets':
         pas(); g.speel('kaart');
         if (mij) s.toonToets(R.kaarten[e.c], e.lukt);
-        await this.leestijd(e.lukt ? 1500 : 2200); // lukt het niet, dan is de zin langer
-        if (mij && nr === this.nr) s.sluitBlad();
-        g.speel(e.lukt ? 'lukt' : 'nee');
+        await K.wacht(mij ? 900 : 450); // de kaart draait om
+        if (nr !== this.nr) break;
+        if (mij) s.sluitBlad();
+        g.speel(e.lukt ? 'lukt' : 'nee'); bericht();
         break;
-      case 'worp': pas(); g.speel('rol'); await this.leestijd(1500); g.speel(e.lukt ? 'lukt' : 'nee'); await K.wacht(300); break;
+      case 'worp': pas(); g.speel('rol'); await K.wacht(600); if (nr === this.nr) { g.speel(e.lukt ? 'lukt' : 'nee'); bericht(); } break;
       case 'schud': pas(); s.meld(zin, { duur: 1800 }); break;
       case 'verdeel': pas(); await K.wacht(500); break;
       case 'doel':

@@ -63,6 +63,9 @@ export function startregel(kaarten, ideeen, werk) {
 // een idee buiten je beurt kies je in een kader. v: het resultaat van beschrijf().
 export const overalTeKiezen = (v) => !!v.door || v.doelen.some((x) => ['open', 'stapel', 'steen'].includes(x.w));
 
+// Ronde 1 van het leerspel: enkel keuze i blijft over.
+export const enkelKeuze = (v, i) => ({ ...v, doelen: v.doelen.filter((x) => x.i === i), knoppen: v.knoppen.filter((x) => x.i === i).map((x) => ({ ...x, hoofd: true })) });
+
 export function beschrijf(R, z, d) {
   const q = z.sp[d.p];
   const kaart = (c) => korteNaam(R.kaarten[c]);

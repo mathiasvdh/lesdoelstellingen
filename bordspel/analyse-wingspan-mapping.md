@@ -113,7 +113,7 @@ In een eerdere versie had elke filosoof een invloed van 1 tot 9. Dat getal is we
 
 | Kleur | Wingspan | De Academie | Wanneer | Aantal in Wingspan | Aantal in De Academie |
 |---|---|---|---|---|---|
-| bruin | When activated | Tijdens de beurt | Werkt telkens als je de actie van deze rij kiest, van rechts naar links. | 116 | 110 |
+| bruin | When activated | Tijdens de beurt | Werkt telkens als je de rij van deze denker kiest. Bruine krachten in een rij werken van rechts naar links. | 116 | 110 |
 | wit | When played | Bij aanstelling | Werkt een keer, op het moment dat je deze denker aanstelt. | 36 | 34 |
 | roze | Once between turns | Tijdgeest | Werkt tijdens de beurt van een ander, hoogstens een keer tussen twee van jouw beurten. | 12 | 10 |
 | groenblauw | End of round (uitbreiding) | Einde van de ronde | Werkt na de laatste beurt van elke ronde, voor de denkrichting geteld wordt. | 0 | 8 |

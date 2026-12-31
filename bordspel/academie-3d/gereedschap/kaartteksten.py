@@ -216,6 +216,8 @@ def uitleg(wb, ws, d, f, anders, lang, leeg):
             ('Rijen sorteren en filteren mag, met de knoppen in de kop. Een kolom apart sorteren of een cel verwijderen mag niet.', 2),
             ('Plak je tekst uit Word? Dubbelklik eerst in de cel en plak dan pas. Anders komt elke alinea in een andere rij.', 2),
             ('Een kracht blijft hetzelfde doen, ook met een andere tekst. Laat de woorden Citeer, Out of the box denken, Kritiek en Navolging staan: twee levenswerken verwijzen ernaar.', 2),
+            ('Op de kaart staat een kracht korter dan in de kolom Tekst van de kracht. Pas je die tekst aan, dan staat jouw tekst ook op de kaart.', 2),
+            ('Waarom deze kracht? staat enkel in de Denkersgids als de tekst iets anders zegt dan de zin onder de kracht op de kaart. Die zin zelf staat niet in dit bestand.', 2),
             ('Leefjaren, traditie en kenmerken liggen vast, want het spel telt ermee. Ook wie leerling van wie was, kan je hier niet aanpassen.', 2),
             ('Laat je een korte naam leeg, dan maakt het spel er zelf een uit de naam.', 1),
             ('Eigen notities zet je in de eerste lege kolom rechts. Ze komen niet in het spel en staan niet in het nieuwe bestand. Op GitHub kan iedereen dit bestand openen: zet er geen namen van leerlingen in.', 3),

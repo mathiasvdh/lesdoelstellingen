@@ -141,7 +141,7 @@ ${tabel(['Tegel', 'Voorkant', 'Achterkant'], TEGELS.map(([a, b], i) => [i + 1, .
 
 ${tabel(['Levenswerk', 'Wat telt', 'Punten'], R.bonussen.map((b) => [b.naam, b.tekst, trap(b)]))}
 
-Vijf levenswerken kijken naar het leven van een denker. Enkel wat bij Kenmerken op de kaart staat, telt mee. Dit zijn de denkers per levenswerk:
+Vijf levenswerken kijken naar het leven van een denker. Enkel wat bij Kenmerken staat, telt mee: je leest de kenmerken van een denker als je op de kaart klikt. Dit zijn de denkers per levenswerk:
 
 ${KENMERKEN}
 
@@ -167,7 +167,7 @@ const lijst = `# De Academie - De 170 denkers
 
 > Dit document komt rechtstreeks uit het spel (\`node gereedschap/regels.mjs\` in de map \`academie-3d\`). Pas het niet met de hand aan.
 
-De punten op een kaart zeggen niets over hoe belangrijk een denker is. Het kernidee is een samenvatting in eigen woorden. Het citaat staat tussen «», met de bron en de soort erbij.
+De punten op een kaart zeggen niets over hoe belangrijk een denker is. Het kernidee is een samenvatting in eigen woorden. Het citaat staat tussen «», met de bron en de soort erbij. Bij de kracht staat de volledige regel. Op de kaart staat ze korter, met de zin over de denker eronder.
 
 ${R.kaarten.map((k) => `## ${k.naam}
 
@@ -179,7 +179,8 @@ ${[
     `- **${k.begrip}**: ${k.kernidee}`,
     `- Traditie: ${TRADNAAM[k.trad]}. Rij: ${k.rijen.map((r) => RIJNAAM[r]).join(', ')}. Kost: ${kost(k)}. Punten: ${k.vp}. Boeken: ${k.cap}.`,
     k.kracht ? `- ${KLEUR[k.kracht.kl].naam}: ${p(krachtTekst(k.kracht))}` : '- Geen kracht.',
-    k.kracht && k.waarom ? `- Waarom deze kracht: ${k.waarom}` : null,
+    k.kracht ? `- Zin over de denker, onder de kracht: ${k.aanloop}` : null,
+    k.kracht && k.waarom && k.waarom !== k.aanloop ? `- Waarom deze kracht: ${k.waarom}` : null,
     k.kenmerk.length ? `- Kenmerken: ${k.kenmerk.map((c) => KENMERK[c]).join('; ')}.` : null,
   ].filter(Boolean).join('\n')}`).join('\n\n')}
 `;

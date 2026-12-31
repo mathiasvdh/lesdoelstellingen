@@ -1,12 +1,14 @@
 // Vensters boven het spel: menu, nieuw spel, spelregels, Denkersgids, logboek, instellingen, eindscherm.
 import { REGELS } from '../data/regels.js';
-import { IDEENAAM, IDEETEKEN, KENMERK, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, platteTekst } from '../data/tekst.js';
+import { IDEENAAM, IDEETEKEN, KENMERK, RONDENAAM, TRADNAAM, TRADTEKEN, platteTekst, voorbij } from '../data/tekst.js';
+import { SYMBOLEN, TEKEN } from '../data/uitleg.js';
 import { korteNaam } from '../data/namen.js';
 import { MAKERS } from './iconenlijst.js';
 import { NIVEAUS } from '../spel/computer.js';
 import { wieCiteert } from '../spel/verhaal.js';
 import { eindscore, winnaars } from '../engine/motor.js';
-import { doeltegel, grotekaart, leestekst, levenswerk, pasKaart } from './kaart.js';
+import { citaat, doeltegel, grotekaart, leestekst, levenswerk, pasKaart } from './kaart.js';
+import { metPijltjes, tekenbeeld } from './info.js';
 import { BORDNAAM, STANDAARDBORD } from '../scene/bordstijlen.js';
 import { portret } from './portret.js';
 import { dier, prent } from './beelden.js';
@@ -56,6 +58,7 @@ export function hoofdmenu({ bewaard, kies }) {
     el('p.start-lijn', {}, 'Een spel over 170 denkers, hun ideeën en hun gesprekken'),
     el('nav', { 'aria-label': 'Hoofdmenu' },
       bewaard ? knop('Verder spelen', 'verder', 'pijlR', true, bewaard) : null,
+      knop('Leerspel', 'leerspel', 'lamp', false, 'Leer het spel tegen Vos, met tips'),
       knop('Alleen spelen', 'alleen', 'mens', !bewaard, 'Tegen 1, 2 of 3 computers'),
       knop('Samen aan dit scherm', 'nieuw', 'mensen', false, 'Met 2 tot 5 spelers'),
       knop('Samen online spelen', 'online', 'net', false, 'Ieder op een eigen toestel'),
@@ -100,15 +103,9 @@ const blok = (b) => {
   if (b.stappen) return el('ol', {}, b.stappen.map((x) => el('li', {}, rijk(x, { woorden: true }))));
   return el('table', {}, el('thead', {}, el('tr', {}, b.tabel.kop.map((x) => el('th', { scope: 'col' }, rijk(String(x)))))), el('tbody', {}, b.tabel.rijen.map((r) => el('tr', {}, r.map((x, i) => el(i ? 'td' : 'th', i ? {} : { scope: 'row' }, rijk(String(x))))))));
 };
-const symbool = (teken, naam, uitleg) => el('li', {}, teken, el('span', {}, el('b', {}, naam), uitleg ? ` ${uitleg}` : ''));
-function symbolen() {
-  return el('section', { id: 'regel-symbolen' }, el('h3', {}, 'Symbolen'),
-    el('div.symbolen', {},
-      el('div', {}, el('h4', {}, 'Ideeën'), el('ul', {}, IDEENAAM.map((x, i) => symbool(munt(i, { stil: true }), x)), symbool(munt('idee', { stil: true }), 'Naar keuze', 'of het Wilde Idee'))),
-      el('div', {}, el('h4', {}, 'Tradities'), el('ul', {}, TRADNAAM.map((x, i) => symbool(el(`span.vlak.t${TRADTEKEN[i]}`, {}, ico(`t${TRADTEKEN[i]}`)), x.charAt(0).toUpperCase() + x.slice(1), i === 4 ? 'telt als elke traditie' : '')))),
-      el('div', {}, el('h4', {}, 'Rijen en stukken'), el('ul', {}, RIJNAAM.map((x, i) => symbool(el(`span.rij.r${i}`, {}, ico(`r${i}`)), x)), [['boek', 'Boek'], ['kaart', 'Kaart'], ['steen', 'Steen uit de Bibliotheek'], ['punt', 'Punten']].map(([k, x]) => symbool(el('span.vlak.kaal', {}, ico(k)), x)))),
-      el('div', {}, el('h4', {}, 'Krachten'), el('ul', {}, Object.entries(KRACHT).map(([k, x]) => symbool(el(`span.vlak.k${k}`, {}, ico(k)), x.naam))))));
-}
+// De lijst met symbolen: dezelfde tekst als in het infovenster bij elk teken.
+const symbolen = () => el('section', { id: 'regel-symbolen' }, el('h3', {}, 'Symbolen'), el('p', {}, 'Je krijgt deze uitleg ook tijdens het spel. Wijs een teken aan met de muis of tik erop. Kan je het op dat moment ook kiezen, hou je vinger er dan even op.'),
+  SYMBOLEN.map(([kop, tekens]) => el('div', {}, el('h4', {}, kop), el('ul.tekenlijst', {}, tekens.map((k) => el('li', {}, tekenbeeld(k), el('p', {}, el('b', {}, TEKEN[k].naam), ' ', rijk(TEKEN[k].tekst))))))));
 export function regels(naar = null) {
   const inhoud = el('div.regels');
   const nav = el('nav', { 'aria-label': 'Hoofdstukken' });
@@ -127,10 +124,13 @@ function denkertekst(R, c, naar) {
   const meester = k.meester ? R.kaarten.findIndex((x) => x.id === k.meester) : -1;
   const leerling = R.kaarten.map((x, i) => (x.meester === k.id ? i : -1)).filter((i) => i >= 0);
   const link = (i) => el('button.link', { type: 'button', onclick: () => naar(i) }, korteNaam(R.kaarten[i]));
-  const regel = (kop, ...tekst) => [el('dt', {}, kop), el('dd', {}, tekst)];
+  const regel = (kop, ...tekst) => [el('dt', {}, kop), el('dd', { 'data-v': kop }, tekst)];
+  // Hier staat wat niet op de kaart staat: het kernbegrip met het kernidee, het citaat en de uitleg. De zin bij de kracht staat op de
+  // kaart zelf. Zegt het veld waarom meer, dan staat dat hier.
   return el('div.gids-tekst', {},
-    el('p', {}, k.uitleg),
-    k.waarom ? el('div', {}, el('h4', {}, 'Waarom deze kracht?'), el('p', {}, k.waarom)) : null,
+    el('div.gids-kern', {}, el('h4', {}, k.begrip), el('p', {}, k.kernidee)), el('div.gids-citaat', {}, citaat(k)),
+    el('p.gids-uitleg', {}, k.uitleg),
+    k.kracht && k.waarom && k.waarom !== k.aanloop ? el('div.gids-waarom', {}, el('h4', {}, 'Waarom deze kracht?'), el('p', {}, k.waarom)) : null,
     el('dl', {}, regel('Citaat uit', k.bron), regel('Soort citaat', k.soort), k.plaats ? regel('Geboren in', k.plaats) : null,
       k.kenmerk.length ? regel('Kenmerken', k.kenmerk.map((x) => KENMERK[x]).join('; ')) : null,
       k.stroming ? regel('Stroming', k.stroming) : null, k.werk ? regel('Werk', k.werk, k.werkjaar ? ` (${k.werkjaar})` : '') : null,
@@ -142,7 +142,7 @@ function denkertekst(R, c, naar) {
 export function denkervenster(R, c, { slot = null, werken = [] } = {}) {
   const detail = el('div.gids-detail');
   const v = venster('Over deze denker', detail, { klas: 'denkervenster', breed: true });
-  const toon = (i) => { leeg(detail).append(grotekaart(R, i, { slot: i === c ? slot : null, werken }), denkertekst(R, i, toon)); pasKaart($('.gk', detail)); $('.venster-in', v.dialoog).scrollTop = 0; };
+  const toon = (i) => { leeg(detail).append(grotekaart(R, i, { slot: i === c ? slot : null, werken }), denkertekst(R, i, toon)); pasKaart($('.gk', detail)); metPijltjes($('.gk', detail)); $('.venster-in', v.dialoog).scrollTop = 0; };
   toon(c);
   return v;
 }
@@ -158,7 +158,7 @@ export function gids(R, eerst = null) {
   const toon = (c) => {
     gekozen = c;
     leeg(detail).append(grotekaart(R, c), denkertekst(R, c, (i) => { toon(i); $(`[data-c="${i}"]`, lijst)?.scrollIntoView({ block: 'nearest' }); }));
-    pasKaart($('.gk', detail));
+    pasKaart($('.gk', detail)); metPijltjes($('.gk', detail)); detail.scrollTop = 0;
     for (const e of $$('[role=option]', lijst)) e.setAttribute('aria-selected', +e.dataset.c === c);
   };
   const teken = () => {
@@ -241,15 +241,17 @@ export function instellingen(I, wijzig, { inSpel = false, uit = false, online = 
 }
 
 // --- Denkrichting ---
-export function doelvenster(R, z, ronde, spelers, wie, { uitslag = false } = {}) {
+// extra: iets wat er in het leerspel nog onder komt.
+export function doelvenster(R, z, ronde, spelers, wie, { uitslag = false, extra = null } = {}) {
   const t = doeltegel(R, z, ronde);
   const orde = t.tel.map((_, p) => p).sort((a, b) => t.tel[b] - t.tel[a]);
   const top = Math.max(1, ...t.tel);
-  return venster(uitslag ? `${t.naam} is voorbij` : `Denkrichting: ${t.naam}`, [
+  return venster(uitslag ? voorbij(ronde) : `Denkrichting: ${t.naam}`, [
     prent(`ronde:${ronde}`, { klas: 'strook' }),
     el('div.doelkop', {}, prent(`pv:${t.d.sleutel}`), el('div', {}, el('b', {}, t.d.naam), el('p', {}, rijk(t.d.tekst, { woorden: true })))),
     el('ol.stand', {}, orde.map((p) => el('li', { stijl: { '--kl': `var(--sp${spelers[p].kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(spelers[p].avatar, spelers[p].kleur)), el('span.stand-naam', {}, wie(p)), el('span.balk', { 'aria-hidden': 'true' }, el('i', { stijl: { width: `${(100 * t.tel[p]) / top}%` } })), el('b', {}, t.tel[p]), t.klaar ? el('span.stand-pt', {}, `${t.pt[p]} ${t.pt[p] === 1 ? 'punt' : 'punten'}`) : null))),
     t.klaar ? null : el('p.klein', {}, `Eerste ${t.prijs[0]}, tweede ${t.prijs[1]}, derde ${t.prijs[2]} punten. Wie er geen heeft, krijgt niets.`),
+    extra,
   ], { klas: 'doelvenster', knoppen: [['Verder', null, true]] });
 }
 
@@ -260,11 +262,15 @@ export const doorgeven = (speler, wat = 'is aan de beurt') => venster('Geef het 
 // Een rij grote knoppen, een per idee. doelen: [{ i, t }]. kies(i) geeft het antwoord.
 export const ideeknoppen = (doelen, kies) => el('div.ideeknoppen', {}, doelen.map((x) => el('button.ideeknop', { type: 'button', onclick: () => kies(x.i) }, munt(x.t, { stil: true }), IDEENAAM[x.t])));
 
+// Het lampje van het leerspel op wat de tip aanraadt.
+export const raadlamp = () => el('span.raadlamp', { 'aria-hidden': 'true' }, ico('lamp'));
+
 // Een speler pakt een idee terwijl een ander aan de beurt is. Het kader zegt wie dat veroorzaakt en waarom, en toont de
 // stenen als grote knoppen. De rest van het scherm is gedimd.
 // v: de vraag uit spel/vragen.js, met v.door. bib: de stenen in de Bibliotheek. speler: wie aan de beurt is.
 // terug(): neemt de vorige keuze terug, of null als dat niet kan. Dat kan als twee eigen denkers na elkaar reageren.
-export function ideekader(R, v, { bib, speler, kies, terug = null }) {
+// tip en raad: in het leerspel de tip bij deze keuze, en welke keuze die aanraadt.
+export function ideekader(R, v, { bib, speler, kies, terug = null, tip = null, raad = null }) {
   const k = R.kaarten[v.door.c];
   const keuze = el('div.gd-keuze');
   let wild = null; // de steen met het Wilde Idee waarvoor de speler nu een idee kiest
@@ -272,22 +278,24 @@ export function ideekader(R, v, { bib, speler, kies, terug = null }) {
     leeg(keuze).append(el('div', {}, el('p.gd-doe', {}, 'Kies een steen.'), v.uitleg ? el('p', {}, v.uitleg) : null),
       el('div.dobbels', {}, bib.map((z, j) => {
         const x = v.doelen.filter((y) => y.z === z);
-        return el('button.dobbel', { type: 'button', 'aria-label': z === 5 ? 'Wilde Idee: kies zelf welk idee' : null, onclick: () => (x.length > 1 ? toonIdeeen(x, j) : kies(x[0].i)) }, el(`span.zijde.z${z}`, { 'aria-hidden': 'true' }, ico(z === 5 ? 'idee' : IDEETEKEN[z])), z === 5 ? 'Wilde Idee' : IDEENAAM[z]);
+        const aan = tip && x.some((y) => y.i === raad) && bib.indexOf(z) === j;
+        return el(`button.dobbel${aan ? '.raad' : ''}`, { type: 'button', 'aria-label': `${z === 5 ? 'Wilde Idee: kies zelf welk idee' : IDEENAAM[z]}${aan ? ', aangeraden' : ''}`, onclick: () => (x.length > 1 ? toonIdeeen(x, j) : kies(x[0].i)) }, el(`span.zijde.z${z}`, { 'aria-hidden': 'true' }, ico(z === 5 ? 'idee' : IDEETEKEN[z])), z === 5 ? 'Wilde Idee' : IDEENAAM[z], aan ? raadlamp() : null);
       })),
       v.knoppen.length || terug ? el('div.gd-knoppen', {}, v.knoppen.map((x) => el('button.knop', { type: 'button', onclick: () => kies(x.i) }, x.tekst)),
         terug ? el('button.knop', { type: 'button', onclick: terug }, ico('terug'), 'Terug') : null) : '');
   };
   const toonIdeeen = (doelen, j) => {
     wild = j;
-    leeg(keuze).append(el('p.gd-doe', {}, 'Welk idee wordt het?'), ideeknoppen(doelen, kies), el('div.gd-knoppen', {}, el('button.knop', { type: 'button', onclick: naarStenen }, ico('terug'), 'Andere steen')));
-    $('button', keuze).focus();
+    const knoppen = ideeknoppen(doelen, kies); if (tip) [...knoppen.children].forEach((b, n) => { if (doelen[n].i === raad) { b.classList.add('raad'); b.append(raadlamp()); } });
+    leeg(keuze).append(el('p.gd-doe', {}, 'Welk idee wordt het?'), knoppen, el('div.gd-knoppen', {}, el('button.knop', { type: 'button', onclick: naarStenen }, ico('terug'), 'Andere steen')));
+    ($('.raad', keuze) ?? $('button', keuze)).focus();
   };
   const naarStenen = () => { toonStenen(); $$('.dobbel', keuze)[wild].focus(); wild = null; };
   toonStenen();
-  const uit = venster('Jij krijgt een idee', el('div.gd', {},
+  const uit = venster('Jij krijgt een idee', el(`div.gd${tip ? '.met-tip' : ''}`, {},
     el(`div.toets-kaart.t${TRADTEKEN[k.trad]}`, { 'aria-hidden': 'true' }, el('div.beeld', {}, portret(k)), el('b', {}, korteNaam(k))),
     el('div.gd-wie', { id: 'gd-wie', stijl: { '--kl': `var(--sp${speler.kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(speler.avatar, speler.kleur)), el('p', {}, el('b', {}, v.door.wat), ' ', rijk(v.door.waarom))),
-    keuze), { klas: 'gedwongen', sluitbaar: false });
+    tip, keuze), { klas: 'gedwongen', sluitbaar: false });
   uit.dialoog.setAttribute('aria-describedby', 'gd-wie');
   uit.dialoog.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && wild !== null) { e.preventDefault(); naarStenen(); }

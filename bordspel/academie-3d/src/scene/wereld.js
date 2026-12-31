@@ -270,6 +270,9 @@ export class Wereld {
 
   vakSteen(i) { return this.vak(this.bieb.hoeken(i)); }
 
+  // De bak van de Bibliotheek, ook als er stenen weg zijn.
+  vakBak() { return this.vak([new THREE.Vector3(BAK.x - 2.1, 0.05, BAK.z + 0.5), new THREE.Vector3(BAK.x + 2.1, 0.05, BAK.z - 0.5)]); }
+
   vakOpen(i) {
     const x = kaartX(i < 3 ? i + 1 : 0);
     return this.vak([new THREE.Vector3(x - KAART.b / 2, 0.04, OPEN.z), new THREE.Vector3(x + KAART.b / 2, 0.06 + KAART.h * Math.cos(0.52), OPEN.z - KAART.h * Math.sin(0.52))]);
