@@ -20,17 +20,19 @@ De kracht zegt wat er gebeurt, in zo weinig mogelijk woorden, zoals op een kaart
 | Kracht | Volledige regel | Op de kaart |
 |---|---|---|
 | Navolging (Plato) | Draai de bovenste kaart van de stapel om. Is die denker na 428 v.Chr. geboren? Schuif de kaart onder deze denker. Anders leg je ze af. | Draai de bovenste kaart om. Geboren na 428 v.Chr.? Schuif ze onder Plato. |
-| Out of the box denken (Pascal) | Gooi alle stenen die niet in de Bibliotheek liggen. Valt er minstens 1 idee Metafysica? Bewaar 1 idee Metafysica uit de voorraad op deze denker. | Gooi de stenen die naast de Bibliotheek liggen. Valt er idee Metafysica? Bewaar 1 idee Metafysica op Pascal. |
+| Out of the box denken (Pascal) | Gooi alle stenen die niet in de Bibliotheek liggen. Valt er minstens 1 idee Metafysica? Bewaar 1 idee Metafysica uit de voorraad op deze denker. | Gooi de stenen die naast de Bibliotheek liggen. Valt er een idee Metafysica? Bewaar 1 idee Metafysica uit de voorraad op Pascal. |
 | Citeer (Montaigne) | Schuif 1 kaart uit je hand onder deze denker. Doe je dat, dan volgt: pak 1 idee Waarneming of Identiteit uit de voorraad. | Schuif 1 kaart uit je hand onder Montaigne en pak 1 idee Waarneming of Identiteit uit de voorraad. |
+| Citeer (Schopenhauer) | Je mag 1 idee Identiteit afgeven. Doe je dat, dan volgt: citeer 2 kaarten van de stapel (schuif ze onder deze denker). | Geef 1 idee Identiteit af en schuif 2 kaarten van de stapel onder Schopenhauer. |
 | Tijdgeest (Arendt) | Als een andere speler Spreken kiest: trek 1 kaart. | Kiest een andere speler Spreken? Trek 1 kaart. |
 | Tijdens de beurt (Socrates) | Je mag 1 boek weghalen bij een andere denker. Doe je dat, dan volgt: pak 2 ideeën naar keuze uit de voorraad. | Haal 1 boek weg bij een andere denker en pak 2 ideeën naar keuze uit de voorraad. |
 | Tijdens de beurt (Rawls) | Wie de minste denkers in Spreken heeft, trekt 1 kaart. Bij een gelijke stand geldt dat voor elk van hen. Jij kiest wie begint. | De speler(s) met de minste denkers in Spreken: trek 1 kaart. |
+| Tijdens de beurt (Erasmus) | Ligt deze denker achteraan in de rij? Dan mag je de kaart gratis naar een andere rij verplaatsen. | Staat Erasmus achteraan in de rij? Je mag de kaart gratis naar een andere rij verplaatsen. |
 | Bij aanstelling (Thales) | Je mag meteen nog een denker aanstellen in Lezen. Je betaalt de gewone kosten. | Je mag meteen nog een denker aanstellen in Lezen, tegen de gewone kosten. |
 | Einde van de ronde (Marcus Aurelius) | Leg 1 boek op deze denker. | Leg 1 boek op Marcus Aurelius. |
 
-De werking van de krachten is niet veranderd. De volledige regel staat in de Spelregels en in `../denkers.md`, en het spel gebruikt ze voor schermlezers. De korte tekst komt uit `krachtKort` in `../academie-3d/src/data/tekst.js`. Een test (`../academie-3d/test/kaart.test.mjs`) kijkt voor alle 170 denkers na dat de korte tekst dezelfde tekens en getallen gebruikt als de volledige en niet langer is.
+De werking van de krachten is niet veranderd. De volledige regel staat in de Spelregels en in `../denkers.md`. De korte tekst komt uit `krachtKort` in `../academie-3d/src/data/tekst.js`. Tests (`../academie-3d/test/kaart.test.mjs`) kijken voor alle 170 denkers na dat de korte tekst dezelfde tekens en getallen gebruikt als de volledige en niet langer is, en dat elke denker die meetelt voor het levenswerk Kroniekschrijver of Vrij Onderzoek de naam van die kracht op de kaart toont.
 
-Samen tellen de krachten 2477 woorden in de volledige regels en 1927 woorden op de kaart: 22 % minder. Bij 62 denkers was de regel al kort en is ze gelijk gebleven.
+Samen tellen de krachten 2477 woorden in de volledige regels en 1981 woorden op de kaart: 20 % minder. Bij 64 denkers was de regel al kort en is ze gelijk gebleven.
 
 ## De zin over de denker
 
@@ -65,7 +67,7 @@ De Academie volgt de regels van Wingspan. De korte kracht volgt de bewoording va
 | Kracht op de kaart in De Academie | Kaart van Wingspan, Engels | Kaart van Wingspan, Nederlandse uitgave |
 |---|---|---|
 | Navolging: "Draai de bovenste kaart om. Geboren na 428 v.Chr.? Schuif ze onder Plato." | "Look at a card from the deck. If <75cm, tuck it behind this bird. If not, discard it." | "bekijk een kaart van de gedekte stapel. Is die < 75 cm, stop hem dan weg onder deze kaart. Zo niet, leg hem dan af." |
-| Out of the box denken: "Gooi de stenen die naast de Bibliotheek liggen. Valt er Metafysica? Bewaar 1 Metafysica op Pascal." | "Roll all dice not in birdfeeder. If any are rodent, gain 1 rodent and cache it on this card." | "werp alle dobbelstenen die niet in het vogelhuisje liggen. Gooi je ten minste 1 knaagdier, pak dan 1 knaagdier en bewaar die op deze kaart." |
+| Out of the box denken: "Gooi de stenen die naast de Bibliotheek liggen. Valt er een Metafysica? Bewaar 1 Metafysica uit de voorraad op Pascal." | "Roll all dice not in birdfeeder. If any are rodent, gain 1 rodent and cache it on this card." | "werp alle dobbelstenen die niet in het vogelhuisje liggen. Gooi je ten minste 1 knaagdier, pak dan 1 knaagdier en bewaar die op deze kaart." |
 | Citeer: "Schuif 1 kaart uit je hand onder Cicero en trek 1 kaart." | "Tuck a card from your hand behind this bird. If you do, draw 1 card." | "stop een kaart uit je hand onder deze vogel weg. Doe je dat, trek dan 1 kaart." |
 | Tijdgeest: "Kiest een andere speler Spreken? Trek 1 kaart." | "When another player takes the 'lay eggs' action, this bird lays 1 egg on another bird with a ground nest." | "als een andere speler de actie 'Eieren leggen' uitvoert, legt deze vogel 1 ei op een andere vogel met een grondnest." |
 | "De speler(s) met de minste denkers in Spreken: trek 1 kaart." | "Player(s) with the fewest [wetland] birds: draw 1 [card]." | "de speler(s) met de minste [wetland]-vogels: trek 1 [card]." |
@@ -84,7 +86,7 @@ Wanneer een kracht werkt, lees je in het infovenster bij de naam van de soort. D
 
 Twee dingen zijn in De Academie anders dan in Wingspan. Ze waren al zo en zijn niet veranderd.
 
-- **Weigeren.** In Wingspan mag je elke kracht weigeren ("Bird powers are always optional"). In De Academie mag dat enkel bij een kracht die iets kost of ook een ander helpt. Het spel vraagt het dan zelf. Op de kaart staat het niet meer.
+- **Weigeren.** In Wingspan mag je elke kracht weigeren ("Bird powers are always optional"). In De Academie mag dat enkel bij een kracht die iets kost of ook een ander helpt. Het spel vraagt het dan zelf, en bij zo'n ruil staat het niet meer op de kaart. Waar je vrij kiest zonder dat het iets kost, zoals een denker verplaatsen, staat er "Je mag".
 - **Namen.** De Nederlandse uitgave van Wingspan zegt: Als geactiveerd, Als gespeeld, Eenmalig tussen beurten, Einde ronde, Einde spel. De Academie zegt: Tijdens de beurt, Bij aanstelling, Tijdgeest, Einde van de ronde, Einde van het spel.
 
 Waar de tekst van Wingspan vandaan komt:
@@ -96,7 +98,7 @@ Waar de tekst van Wingspan vandaan komt:
 
 ## Op gsm
 
-Op een liggend gsm-scherm van 844 x 390 staat de tekening naast de naam. Op dat scherm is elke kaart 196 tot 286 punten hoog en is er 305 punten plaats: je moet bij geen enkele denker schuiven om de kaart te lezen. Dat is gemeten voor alle 170 denkers. Telt een kaart mee voor een levenswerk of kan je ze niet spelen, dan komt er een regel bij en kan schuiven wel nodig zijn.
+Op een liggend gsm-scherm van 844 x 390 staat de tekening naast de naam. Op dat scherm is elke kaart 196 tot 301 punten hoog en is er 305 punten plaats: je moet bij geen enkele denker schuiven om de kaart te lezen. Dat is gemeten voor alle 170 denkers. Telt een kaart mee voor een levenswerk of kan je ze niet spelen, dan komt er een regel bij en kan schuiven wel nodig zijn.
 
 ![Twaalf denkers met de nieuwe kaart, op een liggend gsm-scherm](kaart-gsm.webp)
 

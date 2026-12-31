@@ -170,12 +170,12 @@ function kortzin(op, naam) {
     case 'citeerHand': return `Schuif 1 {kaart} uit je hand onder ${naam} en ${vervolg(op.dan, naam, true)}.`;
     case 'citeerStapel': return `Schuif ${op.n || 1} {kaart} van de stapel onder ${naam}.`;
     case 'jaag': return `Draai de bovenste {kaart} om. Geboren ${op.na !== undefined ? `na ${jaartal(op.na)}` : `voor ${jaartal(op.voor)}`}? Schuif ze onder ${naam}.`;
-    case 'gooi': return `Gooi de stenen die naast de Bibliotheek liggen. Valt er ${idee(op.t)}? Bewaar 1 ${idee(op.t)} op ${naam}.`;
+    case 'gooi': return `Gooi de stenen die naast de Bibliotheek liggen. Valt er een ${idee(op.t)}? Bewaar 1 ${idee(op.t)} uit de voorraad op ${naam}.`;
     case 'ruilBoek': return `Haal 1 {boek} weg${op.ander ? ' bij een andere denker' : ''} en ${vervolg(op.dan, naam)}.`;
     case 'ruilIdee':
       if (op.t === '*' && op.dan[0].o === 'idee') return 'Ruil 1 idee voor een ander idee uit de voorraad.';
       return `Geef 1 ${idee(op.t)} af en ${vervolg(op.dan, naam)}.`;
-    case 'verplaats': return `Staat ${naam} achteraan in de rij? Verplaats de kaart gratis naar een andere rij.`;
+    case 'verplaats': return `Staat ${naam} achteraan in de rij? Je mag de kaart gratis naar een andere rij verplaatsen.`;
     case 'herhaal': return 'Herhaal een bruine kracht van een andere denker in deze rij.';
     case 'speel': return `Je mag meteen nog een denker aanstellen${op.rij.length === 1 ? ` in {r${op.rij[0]}}` : ''}, tegen de gewone kosten.`;
     case 'minste': {
@@ -183,9 +183,6 @@ function kortzin(op, naam) {
       const wat = d.o === 'trek' ? 'trek 1 {kaart}' : d.o === 'idee' ? 'pak 1 idee uit de Bibliotheek' : 'leg 1 {boek} op een denker naar keuze';
       return `De speler(s) met de minste denkers in {r${op.rij}}: ${wat}.`; // zo staat het ook op de kaarten van Wingspan
     }
-    case 'allen':
-      if (op.doe[0].o === 'boek') return `Elke speler legt 1 {boek} op een ${tr(op.doe[0].trad)} denker. Jij legt er nog 1 op een andere.`;
-      return volzin(op);
     case 'verdeel': return 'Trek 1 {kaart} per speler en 1 extra. Elke speler kiest er 1, jij eerst. De laatste is voor jou.';
     default: return volzin(op);
   }
@@ -195,15 +192,30 @@ const KORTEAANLEIDING = (bij) => {
   if (bij === 'P') return 'Kiest een andere speler {r2}?';
   if (bij === 'jaag') return 'Lukt out of the box denken, kritiek of navolging bij een andere speler?';
   if (bij[0] === 'A') return `Stelt een andere speler een denker aan in {r${bij[1]}}?`;
-  if (bij[0] === 'L') return `Pakt een andere speler {${IDEETEKEN[+bij[1]]}} met {r0}?`;
+  if (bij[0] === 'L') return `Pakt een andere speler een {${IDEETEKEN[+bij[1]]}} met {r0}?`;
   throw new Error(`Onbekende aanleiding ${bij}`);
 };
 export function krachtKort(kracht, naam) {
   if (!kracht) return '';
-  if (kracht.tekst) return krachtDelen(kracht).tekst; // een eigen tekst uit de Excel staat er zoals hij is
+  if (kracht.tekst) return krachtDelen(kracht).tekst.replaceAll('deze denker', naam); // een eigen tekst uit de Excel staat er zoals hij is
   const ops = kracht.op;
   const t = ops[0].o === 'hergooi' ? `Gooi alle stenen opnieuw. ${kortzin(ops[1], naam)}` : ops[0].o === 'ververs' ? `${zin(ops[0])}. ${kortzin(ops[1], naam)}` : ops.map((op) => kortzin(op, naam)).join(' ');
   return (kracht.kl === 'roze' ? `${KORTEAANLEIDING(kracht.bij)} ${t}` : t).replaceAll('deze denker', naam);
+}
+
+// De kracht zoals ze op de grote kaart staat: de naam die er vet voor komt (of null) en de korte tekst erna. Citeren van de stapel
+// (Schopenhauer) begint in de volledige regel niet met Citeer, maar telt wel mee voor het levenswerk Kroniekschrijver: ook daar
+// staat de naam ervoor. Bij een eigen tekst uit de Excel blijft de tekst zoals hij geschreven is.
+export function krachtOpKaart(kracht, naam) {
+  if (!kracht) return { naam: null, tekst: '' };
+  if (kracht.tekst) {
+    const krachtnaam = krachtDelen(kracht).naam;
+    return { naam: krachtnaam, tekst: (krachtnaam ? kracht.tekst.slice(krachtnaam.length + 2) : kracht.tekst).replaceAll('deze denker', naam) };
+  }
+  const eerste = kracht.op[0];
+  const krachtnaam = krachtDelen(kracht).naam ?? (eerste.dan?.some((x) => x.o === 'citeerStapel') ? 'Citeer' : null);
+  const kort = krachtKort(kracht, naam);
+  return { naam: krachtnaam, tekst: krachtnaam ? klein(kort) : kort };
 }
 
 // Dezelfde tekst zonder pictogrammen, voor voorlezen en schermlezers.

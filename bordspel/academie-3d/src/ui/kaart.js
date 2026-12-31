@@ -2,14 +2,13 @@
 // Opbouw van een kaart: de tekening over heel de breedte, een band in de kleur van de traditie met de naam, een strook
 // met de spelgegevens, het idee van de denker en onderaan de kracht.
 import { BOEKKOST, bonusPunten, telBonus, telDoel } from '../engine/motor.js';
-import { IDEETEKEN, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, krachtDelen, krachtKort, krachtPicto, krachtTekst, platteTekst } from '../data/tekst.js';
+import { IDEETEKEN, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, krachtOpKaart, krachtPicto, krachtTekst, platteTekst } from '../data/tekst.js';
 import { korteNaam, leefjaren, stad } from '../data/namen.js';
 import { portret } from './portret.js';
 import { prent } from './beelden.js';
 import { el, ico, metInfo, munt, rijk } from './basis.js';
 
 // Een zin na een dubbelepunt begint met een kleine letter, tenzij er een naam vooraan staat.
-const klein = (z) => (/^(God|Afrika)\b/.test(z) ? z : z.charAt(0).toLowerCase() + z.slice(1));
 const lijst = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} of ${a.at(-1)}`);
 
 // info: geef elk teken een infovenster. Dat is zo op een grote kaart. In de hand staan geen infovensters.
@@ -84,13 +83,14 @@ const citaatmaat = (t) => (t.length <= 24 ? '.kort' : t.length <= 46 ? '' : '.la
 export const citaat = (k) => el(`blockquote${citaatmaat(k.citaat)}`, {}, el('i', { 'aria-hidden': 'true' }, '\u00ab'), k.citaat, el('i', { 'aria-hidden': 'true' }, '\u00bb'));
 
 // De kracht op de grote kaart, kort zoals op een kaart van Wingspan: erboven wanneer ze werkt, dan wat ze doet (krachtKort in
-// tekst.js), dan een zin over de denker (de aanloop uit de kaartteksten). Heeft de kracht een naam, dan staat die vet voor de zin.
+// tekst.js), dan een zin over de denker (de aanloop uit de kaartteksten). Heeft de kracht een naam, dan staat die vet voor de zin
+// (krachtOpKaart).
 function krachtblok(k) {
   const kr = k.kracht; if (!kr) return el('div.gk-kracht.kgeen', {}, el('p.kort', {}, 'Deze denker heeft geen kracht.'));
-  const krachtnaam = krachtDelen(kr).naam; const tekst = krachtKort(kr, korteNaam(k));
+  const { naam: krachtnaam, tekst } = krachtOpKaart(kr, korteNaam(k));
   return el(`div.gk-kracht.k${kr.kl}`, {},
     el('div.kr-kop', {}, metInfo(el('b', {}, ico(kr.kl), KRACHT[kr.kl].naam), kr.kl), picto(kr, true)),
-    el('p.kort', {}, krachtnaam ? el('b.kn', {}, `${krachtnaam}: `) : null, el('span', {}, rijk(krachtnaam ? klein(tekst) : tekst))),
+    el('p.kort', {}, krachtnaam ? el('b.kn', {}, `${krachtnaam}: `) : null, el('span', {}, rijk(tekst))),
     el('p.ref', {}, k.aanloop));
 }
 
