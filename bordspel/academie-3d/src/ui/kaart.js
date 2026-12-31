@@ -38,7 +38,7 @@ function picto(kr, info = false) {
   const d = krachtPicto(kr);
   const teken = (k, i) => {
     const e = IDEETEKEN.includes(k) || k === 'idee' ? munt(k, { stil: true }) : info ? el('span.pt', {}, ico(k)) : ico(k);
-    return info ? metInfo(e, k === 'mens' && d[i + 1] === 'elk' ? 'elk' : k) : e;
+    return info ? metInfo(e, k === 'mens' && d[i + 1] === 'elk' ? 'elk' : ['punt', 'zegel'].includes(k) ? `kracht${k}` : k) : e; // in een kracht betekenen die twee iets anders
   };
   return el('span.picto', info ? { role: 'group', 'aria-label': 'De kracht in tekens' } : { 'aria-hidden': 'true' }, d.map((x, i) => (typeof x === 'string' ? el('span', { 'aria-hidden': 'true' }, x) : teken(x.k, i))));
 }

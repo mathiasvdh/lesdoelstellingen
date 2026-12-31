@@ -2,8 +2,8 @@
 import './ui/stijl.css';
 import { maakAcademie } from './data/set.js';
 import { metTeksten } from './data/teksten.js';
-import { korteNaam } from './data/namen.js';
-import { RONDENAAM } from './data/tekst.js';
+import { korteNaam, metNamen } from './data/namen.js';
+import { RONDENAAM, voorbij } from './data/tekst.js';
 import { Tafel } from './spel/tafel.js';
 import { Regie } from './spel/regie.js';
 import { pasToe, schermAf, zichtVan } from './spel/zicht.js';
@@ -23,9 +23,9 @@ import { onlinevenster, wachtenOp, wachtkamer } from './ui/lobby.js';
 import { alleenvenster } from './ui/alleenvenster.js';
 import { eindzin, isAlleen, standVan, telUitslag } from './spel/alleen.js';
 import { rijTekst } from './spel/vragen.js';
-import { leertafel, lesBij, naRonde1, startkeuze, vasteOptie, vasteStap } from './spel/leerspel.js';
+import { leertafel, lesBij, naRonde1, startkeuze, vasteOptie, vasteStap, vosZin } from './spel/leerspel.js';
 import { Raad, uitlegger } from './spel/raad.js';
-import { RONDETIP, STARTTIP, WELKOM } from './data/leerspel.js';
+import { EINDETIP, RONDETIP, STARTTIP, WELKOM } from './data/leerspel.js';
 import { LES } from './data/uitleg.js';
 import { proef } from './data/kaartproef.js';
 import { winnaars } from './engine/motor.js';
@@ -38,6 +38,8 @@ const BASIS = maakAcademie();
 const R = metTeksten(BASIS);
 const TEMPO = { rustig: 0.65, gewoon: 1, vlot: 1.9, meteen: Infinity };
 const STANDAARD = { tempo: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'meteen' : 'gewoon', geluid: 0.6, tekst: 1, kwaliteit: 'midden', meekijken: false, bevestig: true };
+
+const voorlezer = () => (kanVoorlezen() ? leesVoor : null); // zonder Nederlandse stem komt er geen knop Lees voor
 
 // Vensters waarin de speler iets leest. Die blijven open als de verbinding even weg was.
 const LEESVENSTER = '.denkervenster, .logvenster, .boekvenster';
@@ -78,7 +80,7 @@ class App {
   doen() {
     return {
       menu: () => this.instellen(),
-      logboek: () => logboek(this.regie.log, this.T.spelers),
+      logboek: () => { this.scherm.gelezen(); logboek(this.regie.log, this.T.spelers); },
       uitleg: (deel) => this.uitleg(deel),
       doel: (r) => doelvenster(R, this.regie.z, r, this.T.spelers, this.regie.wie),
       bekijk: (p) => this.bekijk(p),
@@ -102,14 +104,15 @@ class App {
   // Toont de tip van nu. Uitleg over iets wat net voor het eerst gebeurde, gaat voor en blijft staan tot de speler verder klikt.
   toonLeer() {
     const L = this.T?.leer; if (!L) { this.scherm.toonTip(null); return; }
-    const lees = kanVoorlezen() ? leesVoor : null; const vast = this.T.s.ronde === 0; const { tipKnop } = this.scherm;
+    const lees = voorlezer(); const vast = this.T.s.ronde === 0; const { tipKnop } = this.scherm;
     tipKnop.hidden = vast || this.T.s.fase === 'einde'; tipKnop.setAttribute('aria-pressed', L.tips); const breed = L.tips || vast;
     if (this.scherm.metTips !== breed) { this.scherm.metTips = breed; this.maat(); }
     const uitleg = L.tips ? L.wacht[0] : null; const uit = vast ? null : () => this.zetTips(false);
     if (uitleg !== undefined && uitleg !== null) {
-      const x = typeof uitleg === 'number' ? RONDETIP[uitleg] : LES[uitleg];
-      this.scherm.toonTip(x, { lees, uit, verder: () => { L.wacht.shift(); this.bewaarLeer(); this.toonLeer(); } });
-    } else this.scherm.toonTip(breed ? this.leertip : null, { lees, uit: this.leertip?.speler === undefined ? uit : null });
+      const x = Array.isArray(uitleg) ? RONDETIP[uitleg[0]]?.[uitleg[1]] : LES[uitleg.les]; if (!x) { L.wacht.shift(); this.toonLeer(); return; }
+      const net = uitleg.les ? `Net gebeurd bij ${uitleg.p === this.regie.kijker ? 'jou' : this.T.spelers[uitleg.p].naam}, met ${korteNaam(R.kaarten[uitleg.c])}.` : null;
+      this.scherm.toonTip({ ...metNamen(R, x), uitleg: true, net }, { lees, uit, verder: () => { L.wacht.shift(); this.bewaarLeer(); this.toonLeer(); } });
+    } else this.scherm.toonTip(breed && this.leertip ? metNamen(R, this.leertip) : null, { lees, uit: this.leertip?.speler === undefined ? uit : null });
   }
 
   zetTips(aan) { const L = this.T.leer; L.tips = aan; if (!aan) L.wacht = []; if (aan && this.leerkeuze) this.leertip = this.leerkeuze(); this.toonLeer(); this.bewaarLeer(); }
@@ -119,19 +122,26 @@ class App {
   // De regie toonde net gebeurtenis e. Werkt er iets voor het eerst, dan komt daar uitleg over.
   leerBij(e, z) {
     const L = this.T?.leer; if (!L || !L.tips || z.ronde === 0) return;
-    const k = lesBij(R, z, e); if (!k || L.gezien.includes(k)) return;
-    L.gezien.push(k); L.wacht.push(k); this.toonLeer();
+    const k = lesBij(R, z, e); if (!k || L.gezien.includes(k.les)) return;
+    L.gezien.push(k.les); L.wacht.push(k); this.toonLeer();
+  }
+
+  // Ronde 1 van het leerspel: wat Vos deed, blijft staan tot de speler op Verder klikt.
+  async leerPauze(p) {
+    const tip = { speler: p, kop: `${this.T.spelers[p].naam} was aan de beurt`, tekst: vosZin(this.T), moet: true };
+    await new Promise((ja) => { this.scherm.toonTip(metNamen(R, tip), { lees: voorlezer(), verder: ja }); });
+    this.leertip = null; this.scherm.toonTip(null);
   }
 
   // De keuze van de speler in het leerspel. Geeft wat het scherm moet weten: welke keuze de tip aanraadt, en of enkel die kan.
   leervraag(d, vast) {
     const { T } = this; const L = T.leer;
-    if (vast) { const raad = vasteOptie(R, T.s, vast); this.leerkeuze = null; this.leertip = vast.tip; this.toonLeer(); return raad < 0 ? {} : { raad, enkel: true, doe: vast.doe }; }
-    if (L.ronde < T.s.ronde) { L.ronde = T.s.ronde; if (T.s.ronde === 1) naRonde1(L); if (L.tips && RONDETIP[T.s.ronde]) L.wacht.unshift(T.s.ronde); }
+    if (vast) { const raad = vasteOptie(R, T.s, vast); this.leerkeuze = null; this.leertip = vast.tip; this.toonLeer(); return raad < 0 ? {} : { raad, enkel: true, doe: vast.doe.map((x) => metNamen(R, x)) }; }
+    if (L.ronde < T.s.ronde) { L.ronde = T.s.ronde; if (T.s.ronde === 1) naRonde1(L); if (L.tips) L.wacht.unshift(...RONDETIP[T.s.ronde].map((_, i) => [T.s.ronde, i])); }
     this.raadgever ??= new Raad(R); let raad = null;
     this.leerkeuze = () => { const x = this.raadgever.geef(T.s); raad = x.i; return { wie: uitlegger(R, L, T.s, x.soort, x.over), kop: x.kop, tekst: x.tekst }; };
     this.leertip = this.leerkeuze(); this.toonLeer();
-    return { raad };
+    return { raad, tip: L.tips ? tipstrook(R, this.leertip) : null };
   }
 
   // Uitleg vragen. Zonder onderdeel komt eerst de lijst om uit te kiezen. Dan licht enkel dat onderdeel op en speel je verder.
@@ -139,21 +149,22 @@ class App {
     const { sein } = this; this.wereld.heelBeeld(); this.scherm.verbergGroot();
     let k = deel ?? await uitleglijst(R);
     while (k && sein === this.sein) {
-      if (k === 'alles') { await rondleiding(this.lagen, { R, lees: leesVoor, volgers: this.wereld.volgers }); return; }
-      const r = /^rij([012])$/.exec(k)?.[1]; const { z, kijker } = this.regie;
-      const nu = r === undefined ? '' : `Nu: ${rijTekst(z.sp[kijker].rijen[r].length, +r)}.`;
-      k = await rondleiding(this.lagen, { R, lees: leesVoor, enkel: k, nu, volgers: this.wereld.volgers }) === 'lijst' && sein === this.sein ? await uitleglijst(R) : null;
+      if (k === 'alles') { await rondleiding(this.lagen, { R, lees: voorlezer(), volgers: this.wereld.volgers }); break; }
+      const r = /^rij([012])$/.exec(k)?.[1]; const { z, kijker, bord } = this.regie;
+      const nu = r === undefined || bord !== kijker ? '' : `Kies je deze rij, dan ${rijTekst(z.sp[kijker].rijen[r].length, +r).replace(' ', ' je nu ')}.`;
+      k = await rondleiding(this.lagen, { R, lees: voorlezer(), enkel: k, nu, volgers: this.wereld.volgers }) === 'lijst' && sein === this.sein ? await uitleglijst(R) : null;
     }
+    if (sein === this.sein) this.scherm.naUitleg();
   }
 
   // De uitslag van een ronde. Wie nog iets leest, leest eerst verder.
   async toonUitslag(e, z, zin) {
     const { sein, scherm } = this;
-    const toon = () => doelvenster(R, z, e.ronde, this.T.spelers, this.regie.wie, { uitslag: true, extra: this.T.leer && e.ronde === 0 ? tipstrook(R, LES.blauw) : null });
+    const toon = () => doelvenster(R, z, e.ronde, this.T.spelers, this.regie.wie, { uitslag: true, extra: this.T.leer && e.ronde === 0 ? tipstrook(R, metNamen(R, EINDETIP)) : null });
     // Leid je een online spel, dan speelt dit toestel voor iedereen. Het wacht dus niet tot jij klaar bent met lezen of de
     // uitslag gezien hebt. Na de laatste ronde wacht er niemand meer.
     if (this.net && e.ronde < 3) { if (scherm.leest()) scherm.uitgelezen().then(() => { if (sein === this.sein) toon(); }); else toon(); return; }
-    if (await this.regie.naLezen(`${RONDENAAM[e.ronde]} is voorbij. ${zin} Het spel gaat verder`)) await toon();
+    if (await this.regie.naLezen(`${voorbij(e.ronde)}. ${zin} Het spel gaat verder`)) await toon();
   }
 
   pasIn() {
@@ -294,7 +305,7 @@ class App {
     // Wie eerst kijkt: wie aan zet is, of anders de mens die daarna aan de beurt komt.
     const zet = T.dec ? T.dec.p : 0;
     const kijker = T.spelers.map((_, i) => (zet + i) % T.spelers.length).find((p) => mensen.includes(p)) ?? 0;
-    this.regie.log = T.log || [];
+    this.regie.log = T.log || []; this.scherm.berichtenBij(this.regie.log); // berichten van een vorig spel gaan weg
     this.wereld.sfeer(T.s.ronde, false);
     // Samen aan dit scherm: eerst doorgeven, dan pas de hand tonen.
     if (mensen.length > 1 && T.s.fase === 'spel') { await this.geefDoor(kijker); if (sein !== this.sein) return; }
@@ -317,7 +328,7 @@ class App {
   // De rondleiding begint zodra de eerste vraag er staat. Zo komt ook de vraagbalk aan bod.
   async rondStraks(sein) {
     while (sein === this.sein && !this.scherm.kies) await new Promise((ja) => { setTimeout(ja, 120); });
-    if (sein === this.sein) await rondleiding(this.lagen, { R, lees: leesVoor });
+    if (sein === this.sein) await rondleiding(this.lagen, { R, lees: voorlezer() });
   }
 
   toonStand(kijker = this.regie.kijker, bord = kijker) {
@@ -333,7 +344,7 @@ class App {
       if (T.spelers[p].soort === 'ver') continue;
       if (this.mensen.length > 1) await doorgeven(T.spelers[p]);
       this.toonStand(p);
-      const keuze = await opzetvenster(R, T.s.sp[p].opzet, { naam: T.spelers[p].naam, doelen: T.s.doelen, alleen: this.mensen.length <= 1, rond, leer: T.leer ? { tip: STARTTIP, keuze: startkeuze(R, p) } : null });
+      const keuze = await opzetvenster(R, T.s.sp[p].opzet, { naam: T.spelers[p].naam, doelen: T.s.doelen, alleen: this.mensen.length <= 1, rond, leer: T.leer ? { tip: metNamen(R, STARTTIP), keuze: startkeuze(R, p) } : null });
       if (sein !== this.sein) return;
       stappen.push(T.opzet(p, keuze));
     }
@@ -382,9 +393,10 @@ class App {
         if (this.regie.kijker !== p) { await this.geefDoor(p); if (sein !== this.sein) return; this.scherm.meldWeg(); this.toonStand(p); } else { await this.eigenBord(d); if (sein !== this.sein) return; }
         const a = await this.scherm.vraag(d, { terug: !vast && T.kanTerug(p), ...(T.leer ? this.leervraag(d, vast) : {}) });
         if (sein !== this.sein) return;
-        this.geluid.speel('klik');
+        this.geluid.speel('klik'); this.leerkeuze = null; // de raad hoorde bij deze keuze
         if (a.terug) { this.herstel(T.terug()); continue; }
         stap = T.doe(a.i, null, this.regie.log.length);
+        if (T.leer && stap.klaar) { this.leertip = null; this.toonLeer(); }
       }
       if (vast) T.leer.stap++;
       if (stap.klaar && (sp.soort === 'ver' || (sp.soort === 'mens' && this.I.bevestig)) && (vast || T.kanTerug(p))) {
@@ -401,6 +413,11 @@ class App {
         if (!x) { this.herstel(T.terug(true)); continue; }
         T.sluitAf();
         this.zend(stap.ev.slice(j + 1));
+        await this.regie.speel(stap.ev.slice(j + 1));
+      } else if (vast && stap.klaar && sp.soort === 'computer') {
+        const j = stap.ev.findIndex((e) => e.e === 'eindeBeurt');
+        await this.regie.speel(stap.ev.slice(0, j + 1)); if (sein !== this.sein) return;
+        await this.leerPauze(p); if (sein !== this.sein) return;
         await this.regie.speel(stap.ev.slice(j + 1));
       } else {
         this.zend(stap.ev);
@@ -607,7 +624,7 @@ class App {
   }
 
   // behalve: vensters die open mogen blijven.
-  sluitVensters(behalve = null) { for (const d of $$('#vensters dialog')) if (!behalve || !d.matches(behalve)) { if (d.open) d.close(); d.remove(); } gewoneMaat(); }
+  sluitVensters(behalve = null) { if (!behalve) for (const e of $$('.rondleiding')) e.kies?.(99); for (const d of $$('#vensters dialog')) if (!behalve || !d.matches(behalve)) { if (d.open) d.close(); d.remove(); } gewoneMaat(); }
 
   async slot() {
     const gast = !this.T.s; // wie online meespeelde, heeft geen eigen motor
@@ -617,7 +634,7 @@ class App {
     const samen = this.net || gast; const alleen = samen || leer ? null : isAlleen(this.T.spelers);
     if (alleen && !this.eindzin) this.eindzin = this.telAlleen(alleen);
     if (!await this.regie.naLezen('Het spel is afgelopen. De uitslag komt')) return;
-    const x = await einde(R, this.regie.z, this.T.spelers, this.regie.kijker, alleen ? this.eindzin : leer ? 'Dit was het leerspel. Speel nu zelf een spel tegen de computer.' : null);
+    const x = await einde(R, this.regie.z, this.T.spelers, this.regie.kijker, alleen ? this.eindzin : leer ? 'Dit was het leerspel. Speel nu een gewoon spel, zonder tips.' : null);
     if (x === 'nieuw' && (samen || alleen || leer)) { this.menu(); this.kies(samen ? 'online' : 'alleen'); } else if (x === 'nieuw') this.nieuw(this.T.spelers);
     else if (x === 'menu') this.menu();
     else { this.nakijken = this.sein; this.naspel(); }

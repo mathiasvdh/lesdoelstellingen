@@ -12,13 +12,13 @@ const hoofd = (R, tip, spelers) => {
     el('div', {}, sp ? null : el('p.gids-wie', {}, denkernaam(R, tip.wie)), el('h3', {}, rijk(tip.kop))));
 };
 
-// Vult het tipvak. tip: { wie of speler, kop, tekst }. verder: de tip is uitleg die je wegtikt. uit: zet de tips uit.
+// Vult het tipvak. tip: { wie of speler, kop, tekst, net }. net: bij uitleg over een kracht, bij wie ze net werkte. verder: de tip is uitleg die je wegtikt. uit: zet de tips uit.
 export function vulTip(vak, R, tip, spelers, { lees = null, verder = null, uit = null } = {}) {
   const knop = (tekst, doen, klas = '') => el(`button.knop.klein${klas}`, { type: 'button', onclick: doen }, tekst);
-  leeg(vak).append(hoofd(R, tip, spelers), el('p.tip-tekst', {}, rijk(tip.tekst)),
+  leeg(vak).append(hoofd(R, tip, spelers), tip.net ? el('p.tip-net', {}, tip.net) : '', el('p.tip-tekst', {}, rijk(tip.tekst)),
     lees || verder || uit ? el('div.tip-knoppen', {},
       uit ? knop('Tips uit', uit) : null,
-      lees ? el('button.knop.klein.voorlees', { type: 'button', 'aria-label': 'Lees voor', onclick: () => lees(`${platteTekst(tip.kop)}. ${platteTekst(tip.tekst)}`) }, ico('geluid')) : null,
+      lees ? el('button.knop.klein.voorlees', { type: 'button', 'aria-label': 'Lees voor', onclick: () => lees([platteTekst(tip.kop) + '.', tip.net, platteTekst(tip.tekst)].filter(Boolean).join(' ')) }, ico('geluid')) : null,
       verder ? knop('Verder', verder, '.hoofd') : null) : '');
 }
 

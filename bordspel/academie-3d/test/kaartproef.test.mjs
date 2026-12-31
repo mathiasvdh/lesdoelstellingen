@@ -2,11 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { maakAcademie } from '../src/data/set.js';
-import { metTeksten } from '../src/data/teksten.js';
 import { korteNaam } from '../src/data/namen.js';
 import { CITAATVRAGEN, proef, proefVan } from '../src/data/kaartproef.js';
 
-const R = metTeksten(maakAcademie());
+const R = maakAcademie();
 
 test('de proef gaat over zes denkers met een citaat en een vraag', () => {
   const zes = R.kaarten.filter((k) => CITAATVRAGEN[k.id]);

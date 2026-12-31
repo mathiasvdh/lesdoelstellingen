@@ -21,6 +21,11 @@ export function kortUit(naam) {
 // Heeft de kaart een eigen korte naam (zie teksten.js), dan geldt die.
 export const korteNaam = (k) => k.kort || kortUit(k.naam);
 
+// In een vaste tekst staat een denker als {d4}, met het nummer uit denkers.js, en een levenswerk als {w:De Klassieken}. Dit zet er de
+// naam van nu voor in de plaats. x: een tekst, of een tip met kop en tekst.
+export const metNamen = (R, x) => (typeof x !== 'string' ? { ...x, kop: metNamen(R, x.kop), tekst: metNamen(R, x.tekst) }
+  : x.replace(/\{d(\d+)\}/g, (_, id) => korteNaam(R.kaarten.find((k) => k.id === +id))).replace(/\{w:([^}]+)\}/g, (_, s) => R.bonussen.find((b) => b.sleutel === s).naam));
+
 // Jaren zoals op de kaart: "(1533-1592)", "(ca. 469-399 v.Chr.)", "(ca. 4 v.Chr.-65 n.Chr.)" en "(°1942)" voor wie nog
 // leeft of van wie het sterfjaar onbekend is.
 export function leefjaren(k) {

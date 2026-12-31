@@ -70,6 +70,9 @@ function knopEerst(t) {
 
 const vind = (e) => e?.closest?.('[data-info]') ?? null;
 
+// De muis ligt op dit element, ook al meldt de browser dat niet omdat het er net bij kwam.
+export function wijsTeken(e) { const t = vind(e); if (!t || t === bij) return; clearTimeout(klok); klok = setTimeout(() => toon(t), WACHT); }
+
 // Roep dit op voor het spel zelf begint te luisteren. Dan komt de uitleg altijd eerst, ook als je ingezoomd bent: daar houdt
 // zoomen.js een tik op een keuze nog even vast.
 export function startInfo() {
@@ -122,8 +125,8 @@ export function startInfo() {
 
 // Tekens op een grote kaart in een venster: een tabstop voor heel de kaart, en met de pijltjes ga je van teken naar teken.
 export function metPijltjes(kaart) {
-  const tekens = $$('[data-info]', kaart).filter((e) => !e.closest('[aria-hidden=true]'));
-  tekens.forEach((e, i) => { e.tabIndex = i ? -1 : 0; e.setAttribute('role', 'img'); if (!e.hasAttribute('aria-label')) e.setAttribute('aria-label', platteTekst(lees(e).naam)); });
+  const tekens = $$('[data-info]', kaart).filter((e) => !e.parentElement.closest('[aria-hidden=true]'));
+  tekens.forEach((e, i) => { e.removeAttribute('aria-hidden'); e.tabIndex = i ? -1 : 0; e.setAttribute('role', 'img'); if (!e.hasAttribute('aria-label')) e.setAttribute('aria-label', platteTekst(lees(e).naam)); });
   kaart.addEventListener('keydown', (e) => {
     const i = tekens.indexOf(document.activeElement); const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (i < 0 || !d) return;

@@ -52,6 +52,9 @@ export function leertafel(R, spelers = [{ naam: 'Speler', soort: 'mens', avatar:
 // Is ronde 1 nog bezig? Dan geeft dit de vaste keuze die nu aan de beurt is, anders null.
 export const vasteStap = (T) => (T.leer && T.s.fase === 'spel' && T.s.ronde === 0 ? RONDE1[T.leer.stap] ?? null : null);
 
+// Wat Vos deed in zijn laatste vaste beurt.
+export const vosZin = (T) => RONDE1.slice(0, T.leer.stap).filter((x) => x.zin).at(-1)?.zin ?? '';
+
 // Welke optie van de motor hoort bij deze vaste keuze? -1 als ze niet mag.
 export function vasteOptie(R, s, x) {
   const d = s.dec;
@@ -69,16 +72,18 @@ export function vasteOptie(R, s, x) {
 // Na ronde 1 is dit al uitgelegd.
 export const naRonde1 = (leer) => { leer.gezien = [...new Set([...leer.gezien, ...GEZIEN])]; };
 
-// Welke uitleg hoort bij deze gebeurtenis? Een sleutel van LES in data/uitleg.js, of null.
+// Welke uitleg hoort bij deze gebeurtenis? { les, p, c }: een sleutel van LES in data/uitleg.js, bij wie het gebeurde en met welke
+// denker. Of null.
 export function lesBij(R, z, e) {
-  const kracht = (p, r, i) => R.kaarten[z.sp[p].rijen[r][i]?.c]?.kracht;
+  const c = e.e === 'plaats' ? e.c : e.r === undefined || e.i === undefined ? undefined : z.sp[e.p].rijen[e.r][e.i]?.c; const kracht = R.kaarten[c]?.kracht;
+  const uit = (les) => (les && c !== undefined ? { les, p: e.p, c } : null);
   switch (e.e) {
-    case 'toets': { const o = kracht(e.p, e.r, e.i)?.op.find((x) => x.o === 'jaag'); return !o ? null : o.voor === undefined ? 'navolging' : 'kritiek'; }
-    case 'citeer': return e.van === 'toets' ? null : 'citeren';
-    case 'worp': return 'onderzoek';
-    case 'bewaar': return 'bewaren';
-    case 'kracht': return e.kl;
-    case 'plaats': return R.kaarten[e.c]?.kracht?.kl === 'geel' ? 'geel' : null;
+    case 'toets': { const o = kracht?.op.find((x) => x.o === 'jaag'); return uit(!o ? null : o.voor === undefined ? 'navolging' : 'kritiek'); }
+    case 'citeer': return uit(e.van === 'toets' ? null : 'citeren');
+    case 'worp': return uit('onderzoek');
+    case 'bewaar': return uit('bewaren');
+    case 'kracht': return uit(e.kl);
+    case 'plaats': return uit(kracht?.kl === 'geel' ? 'geel' : null);
     default: return null;
   }
 }

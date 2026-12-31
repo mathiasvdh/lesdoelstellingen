@@ -136,7 +136,7 @@ ${legende([
     ['Jouw levenswerk.', 'Je persoonlijke doel, met je stand.'],
     ['Vraagteken.', 'Kies waarover je uitleg wil.'],
   ]).replace('class="legende"', 'class="legende kolommen"')}
-${tip('Geel omrand', 'Wat een gele rand heeft, kan je nu aanklikken. Ga met de muis over een kaart om ze groot te lezen. Op een gsm tik je op de kaart. Klik je op een denker op tafel, dan lees je er meer over. Ga over een teken of tik erop, en je leest wat het betekent.')}
+${tip('Geel omrand', 'Wat een gele rand heeft, kan je nu aanklikken. Ga met de muis over een kaart om ze groot te lezen. Op een gsm tik je op de kaart. Klik je op een denker op tafel, dan lees je er meer over. Ga over een teken of tik erop, en je leest wat het betekent. Kan je het ook kiezen, hou je vinger er dan even op.')}
 </section>
 
 <section class="blad"><h2>4. Hoe het spel werkt</h2>

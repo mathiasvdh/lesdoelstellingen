@@ -3,20 +3,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { maakAcademie } from '../src/data/set.js';
 import { metTeksten } from '../src/data/teksten.js';
-import { korteNaam } from '../src/data/namen.js';
-import { tekort } from '../src/engine/motor.js';
-import { GEZIEN, RONDE1, RONDETIP, START, STARTTIP, UITLEGGERS, WELKOM } from '../src/data/leerspel.js';
+import { korteNaam, metNamen } from '../src/data/namen.js';
+import { OPBRENGST, tekort } from '../src/engine/motor.js';
+import { krachtZinnen } from '../src/data/krachtzin.js';
+import { EINDETIP, GEZIEN, RONDE1, RONDETIP, START, STARTTIP, UITLEGGERS, WELKOM } from '../src/data/leerspel.js';
 import { LES } from '../src/data/uitleg.js';
-import { beginstand, leertafel, lesBij, startkeuze, vasteDenkers, vasteOptie, vasteStap } from '../src/spel/leerspel.js';
+import { beginstand, leertafel, lesBij, startkeuze, vasteDenkers, vasteOptie, vasteStap, vosZin } from '../src/spel/leerspel.js';
 import { Raad, uitlegger } from '../src/spel/raad.js';
 import { dobbel } from '../src/spel/computer.js';
 import { Tafel } from '../src/spel/tafel.js';
+import { beschrijf, enkelKeuze } from '../src/spel/vragen.js';
+import { zichtVan } from '../src/spel/zicht.js';
 import { controleer } from './hulp.mjs';
 
-const R = metTeksten(maakAcademie());
+// De basisteksten, niet die uit de Excel. Zo kan een andere naam of tekst op een kaart deze tests nooit laten falen.
+const R = maakAcademie();
 const denker = (id) => R.kaarten.find((k) => k.id === id);
 const zinnen = (t) => t.replace(/v\.Chr\./g, 'vChr').split(/(?<=[.!?])\s+/).filter(Boolean);
-const kort = (tip, waar) => {
+const kort = (x, waar) => {
+  const tip = metNamen(R, x); assert.doesNotMatch(`${tip.kop} ${tip.tekst}`, /\{(d\d|w:)/, waar);
   assert.ok(tip.kop && tip.tekst, `${waar}: lege tip`); assert.ok(zinnen(tip.tekst).length <= 3, `${waar}: meer dan drie zinnen`);
   for (const z of zinnen(tip.tekst)) assert.ok(z.split(/\s+/).length <= 26, `${waar}: lange zin: ${z}`);
 };
@@ -75,15 +80,45 @@ test('een bewaard leerspel gaat verder waar het was', () => {
 });
 
 test('de tips van ronde 1 zijn kort en kloppen met de kaarten', () => {
-  const tips = RONDE1.filter((x) => x.p === 0); for (const x of tips) { kort(x.tip, x.tip.kop); assert.ok(denker(x.tip.wie), x.tip.kop); if (x.k === 'hoofd') assert.equal(x.doe.length, 2, x.tip.kop); }
+  const tips = RONDE1.filter((x) => x.p === 0); for (const x of tips) { kort(x.tip, x.tip.kop); assert.ok(denker(x.tip.wie), x.tip.kop); assert.equal(x.doe.length, 2, x.tip.kop); }
   for (const x of RONDE1.filter((y) => y.p === 1 && y.k === 'hoofd')) assert.ok(zinnen(x.zin).length <= 3, x.zin);
-  for (const x of [STARTTIP, ...RONDETIP.filter(Boolean)]) { kort(x, x.kop); assert.ok(denker(x.wie), x.kop); }
+  for (const x of [STARTTIP, EINDETIP, ...RONDETIP.flat()]) { kort(x, x.kop); assert.ok(denker(x.wie), x.kop); }
+  assert.deepEqual(RONDETIP.map((x) => x.length > 0), [false, true, true, true]);
   assert.equal(WELKOM.length, 2); for (const k of GEZIEN) assert.ok(LES[k], k);
   // Wat de tips over kosten, plaatsen en punten zeggen.
   const kost = (id) => [denker(id).kost.join(''), denker(id).wild];
   assert.deepEqual([kost(4), kost(10), kost(8)], [['00001', 0], ['10000', 0], ['01010', 1]]);
   assert.deepEqual([denker(4).cap, denker(8).cap, denker(63).vp, denker(98).kostTot, denker(9).kostTot, denker(98).cap, denker(9).cap], [1, 5, 6, 0, 0, 1, 1]);
-  for (const id of START.ik.hou) assert.ok(denker(id).maat < 1600); assert.deepEqual(R.beurten.slice(2), [6, 5]);
+  for (const id of START.ik.hou) assert.ok(denker(id).maat < 1600); assert.deepEqual(R.beurten, [8, 7, 6, 5]);
+  assert.deepEqual(OPBRENGST[1].slice(0, 3), [2, 2, 3]); // ronde 2: met 2 denkers in Schrijven leg je 3 boeken in plaats van 2
+});
+
+test('in ronde 1 blijft bij elke keuze precies de aangeraden zet over', () => {
+  const T = leertafel(R); for (const p of [0, 1]) T.opzet(p, startkeuze(R, p)); assert.deepEqual(T.spelers.map((x) => x.niveau ?? x.soort), ['mens', 'student']);
+  while (vasteStap(T)) {
+    const x = vasteStap(T); const i = vasteOptie(R, T.s, x);
+    if (x.p === 0) { const v = enkelKeuze(beschrijf(R, zichtVan(T.s, 0), T.dec), i); const alle = [...v.doelen, ...v.knoppen]; assert.equal(alle.length, 1, `${x.k} ${x.tip.kop}`); assert.equal(alle[0].i, i); }
+    T.doe(i); T.sluitAf(); T.leer.stap++;
+  }
+});
+
+test('de tips gebruiken de namen uit de Excel', () => {
+  const E = metTeksten(R, { denkers: Object.fromEntries(vasteDenkers().map((id) => [id, { naam: `Denker ${id}`, kort: `Naam${id}` }])), levenswerken: { 'De Klassieken': { naam: 'Oude Meesters' } } });
+  const alles = [STARTTIP, EINDETIP, ...RONDETIP.flat(), ...Object.values(LES), ...RONDE1.flatMap((x) => [x.tip, x.zin && { kop: 'Vos', tekst: x.zin }, x.doe && { kop: x.doe[0], tekst: x.doe[1] }].filter(Boolean))].map((x) => metNamen(E, x)).map((x) => `${x.kop} ${x.tekst}`).join(' ');
+  for (const n of ['Naam4', 'Naam10', 'Naam8', 'Naam98', 'Naam1', 'Naam63', 'Naam118', 'Oude Meesters']) assert.ok(alles.includes(n), n);
+  for (const id of [...START.ik.kaarten, ...START.vos.kaarten, ...START.open, ...START.boven]) assert.ok(!alles.includes(korteNaam(denker(id))), korteNaam(denker(id)));
+  assert.doesNotMatch(alles, /Klassieken|\{d|\{w:/);
+  // Een eigen tekst bij een gele kracht verandert de zinnen van de tips niet.
+  const kant = denker(43).kracht; assert.deepEqual(krachtZinnen({ ...kant, tekst: 'Op het einde van het spel krijg je 2 punten.' }, 'Kant'), krachtZinnen(kant, 'Kant'));
+});
+
+test('na elke beurt van Vos staat er wat Vos deed', () => {
+  const T = leertafel(R); for (const p of [0, 1]) T.opzet(p, startkeuze(R, p)); let n = 0; let vorige = '';
+  while (vasteStap(T)) {
+    const x = vasteStap(T); const { ev } = T.doe(vasteOptie(R, T.s, x)); T.sluitAf(); T.leer.stap++;
+    if (x.p === 1 && ev.some((e) => e.e === 'eindeBeurt')) { const zin = vosZin(T); assert.ok(zin.startsWith('Vos '), zin); assert.notEqual(zin, vorige); vorige = zin; n++; }
+  }
+  assert.equal(n, 8);
 });
 
 test('wie een tip uitlegt, doet het zelf', () => {
@@ -129,20 +164,70 @@ test('wat een tip over ideeën zegt, klopt met de hand', () => {
   assert.ok(n > 10);
 });
 
+// Wat de tip bij een rij belooft, komt ook in de tips die erop volgen.
+test('de tips van een beurt spreken elkaar niet tegen', () => {
+  const tel = { lezen: 0, schrijven: 0, spreken: 0 }; let q = null;
+  const sluit = () => { if (q?.leg) assert.ok(q.telt, q.leg); q = null; };
+  for (const zaad of [51, 52, 53, 54, 55, 56]) {
+    verder(zaad, 1, (T, x) => {
+      const d = T.dec; const naam = (i) => /^Neem (.+)$/.exec(x.kop)?.[1] ?? i;
+      if (d.k === 'hoofd') {
+        sluit(); q = {};
+        const m = /Voor (.+?) mis je nog (.+?)\./.exec(x.tekst); if (x.kop === 'Kies {r0}' && m) q.mist = { c: m[1], t: [...m[2].matchAll(/\{(\w)\}/g)].map((y) => 'WOILM'.indexOf(y[1])) };
+        if (x.kop === 'Kies {r1}' && x.tekst.includes('denkrichting van deze ronde')) { q.leg = x.tekst; q.telt = false; }
+        q.open = x.kop === 'Kies {r2}' ? /(?:^|\. )([^.]+?) ligt open/.exec(x.tekst)?.[1] : undefined;
+      } else if (d.k === 'steen' && q?.mist) {
+        const kan = q.mist.t.filter((t) => d.opt.some((o) => o.t === t)); if (kan.length && !d.bij) { tel.lezen++; assert.ok(kan.includes(d.opt[x.i].t), `${x.kop} ${x.tekst}: ${q.mist.c} mist iets anders`); } q.mist = null;
+      } else if (d.k === 'leg' && q?.leg) { if (x.tekst.includes('denkrichting van deze ronde')) { if (!q.telt) tel.schrijven++; q.telt = true; }
+      } else if (d.k === 'trek' && q?.open) { tel.spreken++; assert.equal(naam(), q.open); q.open = undefined; }
+    }); q = null;
+  }
+  assert.ok(tel.lezen > 5 && tel.schrijven > 5 && tel.spreken > 3, JSON.stringify(tel));
+});
+
+test('in de laatste beurt praat geen tip meer over later', () => {
+  let n = 0;
+  for (const [zaad, volgt] of [[61, 1], [62, 1], [63, 0.6], [64, 0.6], [65, 0.3]]) verder(zaad, volgt, (T, x) => {
+    if (T.s.ronde !== 3 || T.s.sp[0].blok - (T.dec.k === 'hoofd' ? 1 : 0) > 0) return;
+    n++; assert.doesNotMatch(x.tekst, /straks|later|nog nodig|volgende|meer keuze/, `${x.kop}: ${x.tekst}`);
+  });
+  assert.ok(n > 15);
+});
+
+test('over elke kracht bestaat een korte zin met de naam van de denker', () => {
+  for (const k of R.kaarten.filter((x) => x.kracht)) for (const o of [{ hand: true }, { hand: true, r: k.rijen[0] }, { r: k.rijen[0] }, { r: k.rijen[0], laatste: true }]) {
+    const z = krachtZinnen(k.kracht, korteNaam(k), o); assert.ok(z.length && z.length <= 2, k.naam); kort({ kop: k.naam, tekst: z.join(' ').replace('J.S. Mill', 'JS Mill') }, k.naam);
+    assert.doesNotMatch(z.join(' '), /undefined|null|NaN|  /, k.naam); if (o.hand || k.kracht.op[0].o !== 'speel') assert.ok(z.join(' ').includes(korteNaam(k)), z.join(' '));
+  }
+});
+
+// De partij die iedereen krijgt die in het echte leerspel elke tip volgt.
+test('de rode draad: vanaf ronde 2 Schrijven uitbouwen, in de laatste ronde vooral boeken', () => {
+  const { T } = ronde1(); const raad = new Raad(R); const bouw = [0, 0, 0, 0]; const keuze = [0, 0, 0].map(() => 0); let beurten = 0;
+  while (T.s.fase === 'spel') {
+    const d = T.dec; if (d.p) { const { i, extra } = T.denk(1); T.doe(i, extra); T.sluitAf(); continue; }
+    const { i } = d.opt.length < 2 ? { i: 0 } : raad.geef(T.s); const o = d.opt[i];
+    if (d.k === 'hoofd') { if (o.a === 'A' && o.r === 1) bouw[T.s.ronde]++; if (T.s.ronde === 3) { beurten++; if (o.a === 'R') keuze[o.r]++; } }
+    T.doe(i); T.sluitAf();
+  }
+  assert.ok(bouw[1] >= 2, `ronde 2: ${bouw[1]} denkers in Schrijven`); assert.equal(beurten, 5); assert.ok(keuze[1] >= 3, `laatste ronde: ${keuze[1]} van 5 beurten Schrijven`);
+  assert.ok(T.s.eind[0].totaal > T.s.eind[1].totaal);
+});
+
 test('wie de tips volgt, wint van Vos en legt in de laatste ronde vooral boeken', () => {
   let laatste = 0; let boeken = 0;
   for (const zaad of [31, 32, 33, 34]) {
     const e = verder(zaad, 1, (T, x) => { if (T.s.ronde === 3 && T.dec.k === 'hoofd') { laatste++; const o = T.dec.opt[x.i]; if (o.a === 'R' && o.r === 1) boeken++; } });
     assert.ok(e[0].totaal > e[1].totaal);
   }
-  assert.ok(boeken / laatste > 0.4, `${boeken} van ${laatste}`);
+  assert.ok(boeken / laatste > 0.5, `${boeken} van ${laatste}`);
 });
 
 test('de uitleg komt bij wat er echt gebeurt', () => {
-  const gezien = new Set();
-  for (const zaad of [41, 42, 43, 44, 45, 46]) {
+  const gezien = new Set(); const nodig = ['navolging', 'kritiek', 'citeren', 'onderzoek', 'bewaren', 'geel', 'wit', 'roze', 'blauw'];
+  for (let zaad = 41; zaad < 71 && nodig.some((k) => !gezien.has(k)); zaad++) {
     const { T } = ronde1(); T.seed = zaad; const raad = new Raad(R);
-    while (T.s.fase === 'spel') { const { i, extra } = T.dec.p ? T.denk(1) : { i: raad.kies(T.s), extra: null }; const { ev } = T.doe(i, extra); T.sluitAf(); if (T.s.fase !== 'spel') break; for (const e of ev) { const k = lesBij(R, T.s, e); if (k) { assert.ok(LES[k], k); gezien.add(k); } } }
+    while (T.s.fase === 'spel') { const { i, extra } = T.dec.p ? T.denk(1) : { i: raad.kies(T.s), extra: null }; const { ev } = T.doe(i, extra); T.sluitAf(); if (T.s.fase !== 'spel') break; for (const e of ev) { const k = lesBij(R, T.s, e); if (k) { assert.ok(LES[k.les], k.les); assert.ok(R.kaarten[k.c] && [0, 1].includes(k.p), k.les); gezien.add(k.les); } } }
   }
-  for (const k of ['navolging', 'kritiek', 'citeren', 'onderzoek', 'bewaren', 'geel']) assert.ok(gezien.has(k), `${k} komt nooit voor`);
+  for (const k of nodig) assert.ok(gezien.has(k), `${k} komt nooit voor`);
 });

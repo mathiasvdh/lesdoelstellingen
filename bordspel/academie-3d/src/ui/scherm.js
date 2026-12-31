@@ -5,7 +5,7 @@ import { MEEST } from '../scene/zoom.js';
 import { BOEKKOST, MAX_RIJ, OPBRENGST, RUIL, tussenstand } from '../engine/motor.js';
 import { IDEENAAM, IDEETEKEN, RIJNAAM, RONDENAAM, TRADTEKEN, jaartal, platteTekst } from '../data/tekst.js';
 import { korteNaam } from '../data/namen.js';
-import { beschrijf, overalTeKiezen, rijTekst, waaromNiet } from '../spel/vragen.js';
+import { beschrijf, enkelKeuze, overalTeKiezen, rijTekst, waaromNiet } from '../spel/vragen.js';
 import { enigeBetaling, gelegd, isVol, leg, maakLeeg, maakVakken, watNog } from '../spel/betaling.js';
 import { doelkort, doeltegel, grotekaart, handkaart, kosten, levenswerk } from './kaart.js';
 import { portret } from './portret.js';
@@ -13,7 +13,8 @@ import { ideekader, ideeknoppen } from './vensters.js';
 import { vulTip } from './tip.js';
 import { ONDERDEEL } from '../data/uitleg.js';
 import { Zoomen } from './zoomen.js';
-import { besteZone } from './plaatsing.js';
+import { wijsTeken } from './info.js';
+import { besteZone, vrijStuk } from './plaatsing.js';
 import { dier, prent } from './beelden.js';
 import { $, $$, el, ico, leeg, metInfo, munt, rijk, ververs, voeg, vul } from './basis.js';
 
@@ -21,6 +22,9 @@ export const rem = () => parseFloat(getComputedStyle(document.documentElement).f
 const wacht = (ms) => new Promise((ja) => { setTimeout(ja, ms); });
 const VLUCHT = 340; // zo lang vliegt een idee naar een vakje van de kost, in ms
 const BERICHTEN = 3; // zoveel berichten blijven er hoogstens staan
+
+// Ligt dit punt op het vak van e?
+const raakt = (e, x, y, ruim = 0) => { const r = e.getBoundingClientRect(); return r.width > 0 && x >= r.left - ruim && x <= r.right + ruim && y >= r.top - ruim && y <= r.bottom + ruim; };
 
 export class Scherm {
   // doe: { menu, logboek, uitleg(onderdeel), bekijk(p), terug(begin), lees(tekst), geluid(naam, x), tips }
@@ -70,7 +74,7 @@ export class Scherm {
       this.rondeVak = metInfo(el('div.ronde'), 'beurten'),
       this.doelVak = el('div.doelen', { role: 'group', 'aria-label': 'Denkrichtingen' }),
       this.spelerVak = el('div.spelers', { role: 'group', 'aria-label': 'Spelers' }),
-      metInfo(el('button.knop.rondje', { type: 'button', 'aria-label': 'Logboek', 'aria-keyshortcuts': 'L', onclick: () => d.logboek() }, ico('lijst')), 'logboek'),
+      this.logKnop = metInfo(el('button.knop.rondje', { type: 'button', 'aria-label': 'Logboek', 'aria-keyshortcuts': 'L', onclick: () => d.logboek() }, ico('lijst')), 'logboek'),
       metInfo(el('button.knop.rondje', { type: 'button', 'aria-label': 'Uitleg', 'aria-keyshortcuts': '?', onclick: () => d.uitleg() }, ico('vraag')), 'uitleg'));
     // Bij elk onderdeel een klein vraagteken dat meteen de uitleg ervan opent.
     const vraagje = (k) => el('button.vraagje', { type: 'button', 'aria-label': `Uitleg: ${k.startsWith('rij') && k !== 'rijen' ? RIJNAAM[k.at(-1)] : ONDERDEEL[k].kop}`, onclick: () => d.uitleg(k) }, ico('vraag'));
@@ -189,6 +193,9 @@ export class Scherm {
       if (stenen.length && (uitBeeld || (!dichtbij && !this.bijStenen))) { this.bijStenen = true; this.w.vanDichtbij([(stenen[0][0] + stenen.at(-1)[0]) / 2, stenen[0][1]]); } else if (uitBeeld) this.w.heelBeeld();
     });
   }
+
+  // Na een uitleg staat het bord weer volledig in beeld. Moet de speler nog kiezen, dan komt het zo nodig opnieuw dichterbij.
+  naUitleg() { this.bijStenen = false; if (this.kies) this.toonKeuzes(); }
 
   // Kwam het bord vanzelf dichterbij voor de stenen, dan gaat het ook vanzelf terug.
   vanStenen() { if (this.bijStenen) { this.bijStenen = false; this.w.heelBeeld(); } }
@@ -352,11 +359,16 @@ export class Scherm {
     const vast = e.timeStamp - this.muisT < 90 ? 0.6 : 0; // lag de muis even stil, dan telt de vorige beweging niet meer
     this.vaart = [vast * this.vaart[0] + x - (this.muisX ?? x), vast * this.vaart[1] + y - (this.muisY ?? y)];
     this.muisX = x; this.muisY = y; this.muisT = e.timeStamp;
-    if (this.vatbaar) { this.grootVak.classList.toggle('vat', !this.opHandkaart(x, y)); onder &&= document.elementFromPoint(x, y); }
+    if (this.vatbaar) {
+      const vat = this.opTeken(x, y) || !this.opAnder(x, y); const net = vat && !this.grootVak.matches('.vat');
+      this.grootVak.classList.toggle('vat', vat); onder &&= document.elementFromPoint(x, y); if (net && this.grootVak.contains(onder)) wijsTeken(onder);
+    }
     const opTafel = onder === this.w.doek || this.plekken.contains(onder) || this.onder.contains(onder); // en niet op een balk of venster
     const thuis = vak && opTafel && x >= vak.left && x <= vak.right && y >= vak.top && y <= vak.bottom;
     if (thuis || (groot && this.grootVak.contains(onder))) { clearTimeout(this.grootKlok); this.onderMuis = thuis ? groot.bij : undefined; this.onderKaart = thuis ? groot.c : undefined; return; }
     const b = onder?.closest('button'); const wat = this.wijzers.get(b)?.(); const knop = wat ? b : null; const kaart = wat?.c;
+    // Een kaart die onder de grote kaart ligt, telt pas als de muis er even op rust. Zo kom je er ook over naar een teken.
+    if (this.vatbaar && raakt(this.grootVak, x, y)) { clearTimeout(this.grootKlok); this.onderMuis = knop; this.onderKaart = kaart; this.grootKlok = setTimeout(() => (knop ? this.wijs(knop) : this.verbergGroot()), 220); return; }
     // Gaat de muis naar de grote kaart, dan blijft die nog even staan. Zo kom je bij de tekens erop, ook als je onderweg over een
     // andere kaart gaat.
     const erheen = this.naarGroot(x, y); const was = this.erheen; this.erheen = erheen;
@@ -367,18 +379,22 @@ export class Scherm {
     else if (erheen) this.grootKlok = setTimeout(() => this.verbergGroot(), 400); else this.verbergGroot();
   }
 
-  // Ligt er op deze plaats een andere kaart uit de hand onder de grote kaart? Die moet je altijd kunnen aanwijzen en kiezen.
-  opHandkaart(x, y) { return $$('.hk', this.handVak).some((h) => { const r = h.getBoundingClientRect(); return h !== this.groot?.bij && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }); }
+  // Ligt er op deze plaats een andere kaart uit de hand of een open kaart onder de grote kaart? Die moet je altijd kunnen aanwijzen en
+  // kiezen. Een teken op de grote kaart zelf gaat voor.
+  opAnder(x, y) { return [...this.handVak.children, ...this.openKnop].some((e) => e !== this.groot?.bij && raakt(e, x, y)); }
+  opTeken(x, y) { return $$('[data-info]', this.grootVak).some((e) => raakt(e, x, y, 3)); }
 
-  // Beweegt de muis naar de grote kaart toe?
+  // Beweegt de muis naar de grote kaart toe? Dat is zo als de rechte lijn waarop ze beweegt de kaart raakt.
   naarGroot(x, y) {
     if (!this.groot || !this.vatbaar) return false;
-    const g = this.grootVak.getBoundingClientRect(); const [dx, dy] = this.vaart;
-    if (x > g.left && x < g.right && y > g.top && y < g.bottom) return false; // ze is er al, maar op een kaart uit de hand
-    const kant = x < g.left ? g.left : g.right; const ruim = 3 * rem();
-    if (!dx || (kant - x) / dx < 0) return false;
-    const hoogte = y + (dy * (kant - x)) / dx; // zo hoog komt ze aan
-    return hoogte > g.top - ruim && hoogte < g.bottom + ruim;
+    const g = this.grootVak.getBoundingClientRect(); const [dx, dy] = this.vaart; const ruim = 3 * rem();
+    if (x > g.left && x < g.right && y > g.top && y < g.bottom) return false; // ze is er al, maar op iets wat eronder ligt
+    let van = 0; let tot = dx || dy ? Infinity : -1;
+    for (const [p, d, a, b] of [[x, dx, g.left, g.right], [y, dy, g.top - ruim, g.bottom + ruim]]) {
+      if (!d) { if (p < a || p > b) return false; continue; }
+      van = Math.max(van, Math.min((a - p) / d, (b - p) / d)); tot = Math.min(tot, Math.max((a - p) / d, (b - p) / d));
+    }
+    return tot > 0 && van <= tot;
   }
 
   // Ligt er onder de grote kaart niets wat je nu kan kiezen, dan kan de muis erop. Is ze er al, dan blijft dat zo.
@@ -407,25 +423,47 @@ export class Scherm {
   // rechts: laat het bord vrij, want daar moet nog een plaats gekozen worden.
   toonGroot(bij, { c, slot = null, lw = null }, { vast = false, rechts = false } = {}) {
     const v = bij.getBoundingClientRect();
-    clearTimeout(this.grootKlok);
+    clearTimeout(this.grootKlok); if (vast) this.straksBerichten();
     this.groot = lw === null ? { c, slot, bij, vak: v } : { bij, vak: v };
     this.grootVak.classList.toggle('vast', !!vast);
     this.grootVak.classList.toggle('bijwerk', lw !== null);
     if (lw !== null) { leeg(this.grootVak).append(levenswerk(this.R, lw, { z: this.z, p: this.kijker })); this.grootVak.classList.remove('links', 'vat'); this.vatbaar = false; this.grootVak.hidden = false; return; }
     const reden = !slot && this.kies && ['hoofd', 'extra'].includes(this.kies.d.k) && this.z.sp[this.kijker].hand.includes(c) ? waaromNiet(this.R, this.z.sp[this.kijker], c) : '';
     leeg(this.grootVak).append(grotekaart(this.R, c, { slot, werken: this.werken(), extra: reden ? el('p.reden', {}, rijk(reden)) : null }));
-    // Rechts, zodat de namen van de rijen vrij blijven. Zou ze daar op de kaart zelf liggen, dan links.
-    this.grootVak.hidden = false;
-    this.grootVak.classList.toggle('links', !rechts && v.right > innerWidth - this.grootVak.offsetWidth - rem());
-    if (!rechts) this.wijk();
-    this.grootVak.scrollTop = 0;
-    // Past een lange tekst niet op het scherm, dan wordt eerst de tekening minder hoog. Helpt dat niet genoeg, dan worden
-    // de letters op de kaart iets kleiner. Op een gsm schuif je de kaart.
-    const s = this.grootVak.style; s.fontSize = ''; s.setProperty('--bh', 205); this.zetVat();
-    if (getComputedStyle(this.grootVak).overflowY === 'auto') return;
+    const s = this.grootVak.style; s.left = ''; s.right = ''; this.grootVak.hidden = false; this.grootVak.scrollTop = 0;
+    const opGsm = getComputedStyle(this.grootVak).overflowY === 'auto'; // daar schuif je de kaart
+    if (vast || rechts || opGsm) {
+      this.grootVak.classList.toggle('links', !rechts && v.right > innerWidth - this.grootVak.offsetWidth - rem());
+      if (!rechts) this.wijk();
+      if (opGsm) { s.top = ''; s.fontSize = ''; s.setProperty('--bh', 205); } else this.pasGroot();
+    } else this.legGroot(v);
+    this.zetVat();
+  }
+
+  // Past een lange tekst niet op het scherm, dan wordt eerst de tekening minder hoog. Helpt dat niet genoeg, dan worden de letters op
+  // de kaart iets kleiner. Ligt er een tip op dezelfde plaats, dan komt de kaart eronder, zodat je ze samen kan lezen.
+  pasGroot() {
+    const s = this.grootVak.style; s.top = ''; s.fontSize = ''; s.setProperty('--bh', 205); let laagst = 160;
+    const g = this.grootVak.getBoundingClientRect(); const tip = this.tipVak.hidden ? null : this.tipVak.getBoundingClientRect();
+    if (tip && tip.right > g.left && tip.left < g.right && innerHeight - tip.bottom > 26 * rem()) { s.top = `${tip.bottom + 0.55 * rem()}px`; laagst = 100; }
     const teLang = () => this.grootVak.getBoundingClientRect().bottom > innerHeight - 6;
-    for (let h = 190; h >= 160 && teLang(); h -= 15) s.setProperty('--bh', h);
+    for (let h = 190; h >= laagst && teLang(); h -= 15) s.setProperty('--bh', h);
     for (let m = 0.96; m > 0.7 && teLang(); m -= 0.04) s.fontSize = `calc(${m.toFixed(2)}rem * var(--tekst))`;
+  }
+
+  // De plaats van de grote kaart bij de muis en het toetsenbord. Nooit over wat je aanwijst (v). Liefst rechts, want daar blijven de
+  // rijen vrij, en anders ernaast of links. Een plaats waar ze niets bedekt wat je nu kan kiezen, gaat voor: daar kan de muis erop.
+  legGroot(v) {
+    const r = rem(); const g = this.grootVak; const b = g.offsetWidth; const kan = $$('.kan', this.laag).filter((e) => !this.handVak.contains(e)).map((e) => e.getBoundingClientRect());
+    const over = (x, a) => x.right > a.left && x.left < a.right && x.bottom > a.top && x.top < a.bottom; let beste = null;
+    for (const links of [innerWidth - b - 0.8 * r, v.left - b - 0.7 * r, v.right + 0.7 * r, 0.8 * r]) {
+      if (links < 0.4 * r || links + b > innerWidth - 0.4 * r) continue;
+      g.style.left = `${links}px`; g.style.right = 'auto'; this.pasGroot(); const vak = g.getBoundingClientRect();
+      const last = (over(vak, v) ? 100 : 0) + (kan.some((x) => over(vak, x)) ? 10 : 0); if (!beste || last < beste.last) beste = { links, last };
+      if (!last) break;
+    }
+    if (beste && `${beste.links}px` !== g.style.left) { g.style.left = `${beste.links}px`; this.pasGroot(); }
+    g.classList.toggle('links', !!beste && beste.links < innerWidth / 2 - b / 2);
   }
 
   // Een kaart die je met de vinger opent, blijft staan. Ligt er iets onder wat je nu kan kiezen, dan gaat ze naar de andere kant.
@@ -436,19 +474,18 @@ export class Scherm {
     if (dekt(g.left, g.right) > dekt(innerWidth - g.right, innerWidth - g.left)) this.grootVak.classList.toggle('links');
   }
 
-  verbergGroot() { this.groot = null; clearTimeout(this.grootKlok); this.grootKlok = setTimeout(() => { this.grootVak.hidden = true; }, 60); }
+  verbergGroot() { if (this.groot && this.grootVak.matches('.vast')) this.straksBerichten(); this.groot = null; clearTimeout(this.grootKlok); this.grootKlok = setTimeout(() => { this.grootVak.hidden = true; }, 60); }
 
   // --- vragen ---
-  // Stelt de vraag en wacht op het antwoord: { i } of { terug: 1 }. In het leerspel: raad is de keuze die de tip aanraadt. Met enkel kan
-  // de speler alleen die keuze maken, en doe zegt dan in de vraagbalk hoe.
-  vraag(d, { terug = false, raad = null, enkel = false, doe = null } = {}) {
-    const v = beschrijf(this.R, this.z, d);
-    if (enkel) for (const k of ['doelen', 'knoppen']) v[k] = v[k].filter((x) => x.i === raad);
+  // Stelt de vraag en wacht op het antwoord: { i } of { terug: 1 }. In het leerspel: raad is de keuze die de tip aanraadt, en tip de tip
+  // zelf. Met enkel kan de speler alleen die keuze maken, en doe zegt dan in de vraagbalk hoe.
+  vraag(d, { terug = false, raad = null, enkel = false, doe = null, tip = null } = {}) {
+    let v = beschrijf(this.R, this.z, d); if (enkel) v = enkelKeuze(v, raad);
     if (doe) [v.kop, v.uitleg] = doe;
     return new Promise((ja) => {
       // Wie antwoordt, is klaar met lezen. Een gedwongen idee komt ertussen: daarna staat de grote kaart er nog.
       // Volgt er nog een steen, dan blijft het bord dichtbij.
-      this.kies = { d, v, kaart: null, terug, raad, enkel, antwoord: (x) => { if (!v.door) this.verbergGroot(); this.wis(d.k === 'steen' && (d.n > 1 || !!d.opt[x.i]?.her)); ja(x); } };
+      this.kies = { d, v, kaart: null, terug, raad, enkel, tip, antwoord: (x) => { if (!v.door) this.verbergGroot(); this.wis(d.k === 'steen' && (d.n > 1 || !!d.opt[x.i]?.her)); ja(x); } };
       this.toonVraag(); this.wijk(); this.zetVat(); this.toonKeuzes();
       // Bij het begin van je eigen beurt speelt de regie het beurtgeluid. Hier is het voor een keuze in de beurt van een ander.
       if (this.z.aan !== this.kijker) this.doe.geluid('beurt');
@@ -516,7 +553,7 @@ export class Scherm {
     this.wisMerken();
     leeg(this.vraagKnoppen);
     // Een idee pakken buiten je beurt: dat gebeurt in een kader in het midden.
-    if (v.door) { this.kader ||= ideekader(this.R, v, { bib: this.z.bib, speler: this.spelers[v.door.p], kies: (i) => this.antwoord(i), terug: terug ? () => this.kies.antwoord({ terug: 1 }) : null }); return; }
+    if (v.door) { this.kader ||= ideekader(this.R, v, { bib: this.z.bib, speler: this.spelers[v.door.p], kies: (i) => this.antwoord(i), terug: terug ? () => this.kies.antwoord({ terug: 1 }) : null, tip: this.kies.tip, raad: this.kies.raad }); return; }
     this.kopTekst(v.kop, v.uitleg, v.bron);
     if (v.bron && v.bron[0] === this.bord) this.slotKnop[v.bron[1]][v.bron[2]].classList.add('doelwit');
 
@@ -667,24 +704,28 @@ export class Scherm {
   // tip: zie vulTip in tip.js. null haalt het vak weg.
   toonTip(tip, knoppen = {}) {
     this.tip = tip; if (tip) vulTip(this.tipVak, this.R, tip, this.spelers, knoppen); else leeg(this.tipVak);
-    this.plaatsLampje(); this.plaatsBerichten();
+    this.plaatsLampje(); this.plaatsBerichten(); if (tip?.moet && this.metToetsen) $('.tip-knoppen .hoofd', this.tipVak)?.focus();
   }
 
-  // Het vak staat waar het niets bedekt. Past het nergens, dan valt eerst het portret weg en daarna de uitleg.
+  // Het vak staat waar het niets bedekt. Past het nergens, dan valt eerst het portret weg (krap), dan worden de letters kleiner (fijn),
+  // dan schuif je de tekst (schuif), en pas als er echt geen plaats is blijft enkel de kop over (kort). Wacht het spel op deze tip
+  // (moet), dan is er niets te kiezen en mag hij wel iets bedekken.
   plaatsTip() {
     const v = this.tipVak; v.hidden = !this.tip; if (!this.tip) return;
-    const r = rem(); const hinder = this.hindernissen(); const zones = this.zones(18);
-    for (const klas of ['', 'krap', 'kort']) {
-      v.classList.toggle('krap', klas !== ''); v.classList.toggle('kort', klas === 'kort');
-      const x = besteZone(zones, hinder, (breedte) => { v.style.width = `${breedte}px`; return [v.offsetHeight]; }, { ruim: 0.35 * r });
-      if (x) { v.style.width = `${x.stuk.r - x.stuk.l}px`; v.style.left = `${x.stuk.l}px`; v.style.top = `${x.stuk.t}px`; return; }
-    }
-    v.hidden = true;
+    const r = rem(); const vol = this.hindernissen(); const zones = this.zones(18); const { moet } = this.tip; const ruim = 0.35 * r;
+    const zet = (s) => { v.style.width = `${s.r - s.l}px`; v.style.left = `${s.l}px`; v.style.top = `${s.t}px`; };
+    const klas = (...aan) => { for (const k of ['krap', 'fijn', 'schuif', 'kort']) v.classList.toggle(k, aan.includes(k)); v.style.maxHeight = ''; };
+    const past = (hinder) => { const x = besteZone(zones, hinder, (breedte) => { v.style.width = `${breedte}px`; return [v.offsetHeight]; }, { ruim }); if (x) zet(x.stuk); return !!x; };
+    for (const hinder of moet ? [vol, []] : [vol]) for (const k of [[], ['krap'], ['krap', 'fijn']]) { klas(...k); if (past(hinder)) return; }
+    const stuk = zones.map((zone) => vrijStuk(zone, moet ? [] : vol, ruim)).filter((s) => s.r - s.l >= 9 * r).sort((a, b) => b.b - b.t - (a.b - a.t))[0];
+    if (stuk && stuk.b - stuk.t >= 6 * r) { klas('krap', 'fijn', 'schuif'); zet(stuk); v.style.maxHeight = `${stuk.b - stuk.t}px`; v.scrollTop = 0; return; }
+    klas('krap', 'kort'); if (past(vol)) return;
+    v.hidden = !moet;
   }
 
   // Wat hoort er op het scherm bij de keuze die de tip aanraadt? null als die nu niet te zien is.
   raadPlek() {
-    const K = this.kies; if (!K || K.raad === null || K.raad === undefined || !this.tip) return null;
+    const K = this.kies; if (!K || K.raad === null || K.raad === undefined || !this.tip || this.tip.uitleg) return null; // eerst de uitleg lezen
     if (this.bord !== this.kijker && !overalTeKiezen(K.v)) return null;
     const x = K.v.doelen.find((y) => y.i === K.raad); const bijI = (vak) => $(`[data-i="${K.raad}"]`, vak);
     if (!x) return bijI(this.vraagKnoppen);
@@ -703,8 +744,9 @@ export class Scherm {
   }
 
   plaatsLampje() {
-    const v = this.raadPlek()?.getBoundingClientRect(); this.lampje.hidden = !v?.width; if (!v?.width) return;
-    this.lampje.style.left = `${v.left + v.width / 2}px`; this.lampje.style.top = `${v.top}px`;
+    const e = this.raadPlek(); const v = e?.getBoundingClientRect(); this.lampje.hidden = !v?.width; if (!v?.width) return;
+    const onder = !!e.closest('.wild'); this.lampje.classList.toggle('onder', onder); // in dat venstertje staat boven de knop de vraag
+    this.lampje.style.left = `${v.left + v.width / 2}px`; this.lampje.style.top = `${onder ? v.bottom : v.top}px`;
   }
 
   // --- klikken ---
@@ -902,20 +944,27 @@ export class Scherm {
     const uit = [...bord, this.wildVak, this.zoomVak, this.ideeVak, ...this.handVak.children, ...this.werkVak.children].map((e) => e.getBoundingClientRect());
     // De vraagbalk schuift nog even bij het openen. Hier telt waar ze terechtkomt.
     const b = this.vraagVak; if (b.matches('.open')) uit.push({ left: b.offsetLeft, top: b.offsetTop, right: b.offsetLeft + b.offsetWidth, bottom: b.offsetTop + b.offsetHeight, width: b.offsetWidth, height: b.offsetHeight });
+    if (this.groot && this.grootVak.matches('.vast')) uit.push(this.grootVak.getBoundingClientRect()); // een kaart die je met de vinger opent, blijft staan
     return uit.filter((v) => v.width && v.height);
   }
 
-  // Eerst de tip, dan de berichten ernaast.
+  // Eerst de tip, dan de berichten ernaast. Passen ze niet samen op een plaats, dan komen de oudste ergens anders. Is er nergens nog
+  // plaats, dan toont het Logboek hoeveel er nog zijn.
   plaatsBerichten() {
-    clearTimeout(this.berKlok); this.plaatsTip(); const v = this.berVak; const stuks = [...v.children]; const r = rem();
-    v.hidden = !stuks.length; if (!stuks.length) return;
-    const hoogtes = (breedte) => { v.style.width = `${breedte}px`; v.classList.toggle('smal', breedte < 14 * r); return stuks.map((e) => { e.hidden = false; return e.offsetHeight; }); };
-    const tip = this.tipVak.getBoundingClientRect();
-    const x = besteZone(this.zones(), tip.width ? [...this.hindernissen(), tip] : this.hindernissen(), hoogtes, { ruim: 0.35 * r, tussen: 0.45 * r });
-    if (!x) { v.hidden = true; return; }
-    hoogtes(x.stuk.r - x.stuk.l); stuks.forEach((e, i) => { e.hidden = i < stuks.length - x.n; });
-    v.style.left = `${x.stuk.l}px`; v.style.top = `${x.stuk.t}px`;
+    clearTimeout(this.berKlok); this.plaatsTip(); const v = this.berVak; let rest = [...v.children]; const r = rem(); const tussen = 0.45 * r;
+    v.hidden = !rest.length; const tip = this.tipVak.getBoundingClientRect(); const hinder = tip.width ? [...this.hindernissen(), tip] : this.hindernissen();
+    while (rest.length) {
+      const hoogtes = (breedte) => rest.map((e) => { e.hidden = false; e.style.width = `${breedte}px`; e.classList.toggle('smal', breedte < 14 * r); return e.offsetHeight; });
+      const x = besteZone(this.zones(), hinder, hoogtes, { ruim: 0.35 * r, tussen }); if (!x) { for (const e of rest) e.hidden = true; break; }
+      const h = hoogtes(x.stuk.r - x.stuk.l); let top = x.stuk.t;
+      for (let i = rest.length - x.n; i < rest.length; i++) { rest[i].style.left = `${x.stuk.l}px`; rest[i].style.top = `${top}px`; top += h[i] + tussen; }
+      hinder.push({ left: x.stuk.l, right: x.stuk.r, top: x.stuk.t, bottom: top - tussen, width: 1, height: 1 }); rest = rest.slice(0, rest.length - x.n);
+    }
+    if (rest.length) this.logKnop.dataset.nog = rest.length; else delete this.logKnop.dataset.nog;
   }
+
+  // De speler opent het Logboek: wat niet meer op het scherm paste, leest hij daar.
+  gelezen() { for (const b of $$('.bericht[hidden]', this.berVak)) b.remove(); this.plaatsBerichten(); }
 
   // --- meldingen en vliegende stukken ---
   meld(tekst, { p = null, duur = 0 } = {}) {

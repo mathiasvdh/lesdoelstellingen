@@ -6,11 +6,11 @@
 // Het nummer is dat van de denker in denkers.js.
 export const CITAATVRAGEN = {
   4: ['Wat verandert er: de rivier, jij of allebei?', 'Ben jij nog dezelfde als vijf jaar geleden?'], // Heraclitus
-  7: ['Waarover verwonder jij je soms?', 'Kan je je ook verwonderen over iets heel gewoons?'], // Plato
-  8: ['Ben je eerlijk als je een keer de waarheid zegt?', 'Hoe vaak moet je iets doen voor het een gewoonte is?'], // Aristoteles
+  7: ['Waarover verwonder jij je soms?', 'Welk gewoon ding wordt vreemd als je er lang over nadenkt?'], // Plato
+  8: ['Hoeveel mooie dagen heb je nodig om gelukkig te zijn?', 'Hoe vaak moet je iets doen voor het een gewoonte is?'], // Aristoteles
   63: ['Wie is schuldig: wie een bevel geeft, wie het uitvoert of allebei?', 'Wanneer zou jij nee zeggen tegen een bevel?'], // Hannah Arendt
   43: ['Waarom is er moed nodig om zelf na te denken?', 'Wanneer laat jij een ander voor jou denken?'], // Kant
-  35: ['Kan je uitleggen waarom je van iemand houdt?', 'Wanneer volg jij je gevoel, en wanneer je verstand?'], // Pascal
+  35: ['Hoe leg je uit waarom je van iemand houdt?', 'Wanneer volg jij je gevoel, en wanneer je verstand?'], // Pascal
 };
 export const proef = { versie: null };
 // Welke versie geldt voor deze denker? 'A', 'B' of null.

@@ -2,16 +2,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { maakAcademie } from '../src/data/set.js';
-import { metTeksten } from '../src/data/teksten.js';
 import { krachtPicto, krachtTekst } from '../src/data/tekst.js';
 import { REGELS } from '../src/data/regels.js';
 import { LES, ONDERDEEL, RIJDEEL, RONDLEIDING, SYMBOLEN, TEKEN } from '../src/data/uitleg.js';
 
-const R = metTeksten(maakAcademie());
+const R = maakAcademie(); // de basisteksten: een andere naam in de Excel mag deze tests niet laten falen
 const zinnen = (t) => t.split(/(?<=[.!?])\s+/).filter(Boolean);
 const woorden = (z) => z.replace(/\{\w+\}/g, 'teken').split(/\s+/).length;
 const uitgewerkt = (x) => (typeof x === 'function' ? [x(false), x(true)] : x ? [x] : []);
-const tekensIn = (t) => [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
+const tekensIn = (t) => [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).filter((k) => !/^d\d+$/.test(k)); // {d4} is een denker, zie metNamen
 
 test('elk teken heeft een naam en hoogstens twee korte zinnen', () => {
   for (const [k, x] of Object.entries(TEKEN)) {
@@ -23,7 +22,7 @@ test('elk teken heeft een naam en hoogstens twee korte zinnen', () => {
 
 test('elk teken op een kaart, in een kracht en in een tekst heeft uitleg', () => {
   const nodig = new Set();
-  for (const k of R.kaarten) if (k.kracht) { nodig.add(k.kracht.kl); for (const d of krachtPicto(k.kracht)) if (d.k) nodig.add(d.k); for (const t of tekensIn(krachtTekst(k.kracht))) nodig.add(t); }
+  for (const k of R.kaarten) if (k.kracht) { nodig.add(k.kracht.kl); for (const d of krachtPicto(k.kracht)) if (d.k) nodig.add(['punt', 'zegel'].includes(d.k) ? `kracht${d.k}` : d.k); for (const t of tekensIn(krachtTekst(k.kracht))) nodig.add(t); }
   for (const x of [...R.bonussen, ...R.doelen]) for (const t of tekensIn(x.tekst)) nodig.add(t);
   for (const t of tekensIn(JSON.stringify(REGELS))) nodig.add(t);
   for (const x of [...Object.values(TEKEN), ...Object.values(LES), ...RONDLEIDING]) for (const t of [x.tekst, x.meer].flatMap(uitgewerkt).flatMap(tekensIn)) nodig.add(t);
@@ -52,7 +51,7 @@ test('wie iets uitlegt, bestaat en doet het zelf', () => {
     const denker = R.kaarten.find((y) => y.id === x.wie);
     assert.ok(denker, `${k}: denker ${x.wie} bestaat niet`);
     assert.ok(zinnen(x.tekst).length <= 3, `${k}: meer dan drie zinnen`);
-    assert.ok(x.tekst.includes(denker.naam.split(' ').at(-1)) || x.tekst.includes(denker.naam.split(' ')[0]), `${k}: ${denker.naam} staat niet in de tekst`);
+    assert.ok(x.tekst.includes(`{d${x.wie}}`), `${k}: ${denker.naam} staat niet in de tekst`);
     assert.ok(past[k](denker.kracht), `${k}: ${denker.naam} doet dit niet`);
   }
 });

@@ -34,7 +34,7 @@ export const TEKEN = {
   punt: { naam: 'Punten', tekst: 'Zoveel punten is deze denker waard. Wie op het einde de meeste punten heeft, wint.' },
   zegel: { naam: 'Levenswerk', tekst: 'Je eigen doel voor het einde van het spel. Staat dit zegel op een kaart, dan telt die denker mee.' },
   // Tradities
-  ...Object.fromEntries(TRADTEKEN.map((t, i) => [`t${t}`, { naam: groot(TRADNAAM[i]), tekst: `Deze denkers ${TRADUITLEG[i]}.${i < 4 ? ' Sommige doelen en krachten letten hierop.' : ''}` }])),
+  ...Object.fromEntries(TRADTEKEN.map((t, i) => [`t${t}`, { naam: groot(TRADNAAM[i]), tekst: `Deze denkers ${TRADUITLEG[i]}.${i < 4 ? ' Sommige denkrichtingen, levenswerken en krachten letten hierop.' : ''}` }])),
   // Wanneer een kracht werkt
   ...Object.fromEntries(Object.entries(KLEUR).map(([k, x]) => [k, { naam: x.naam, tekst: x.uitleg }])),
   // Enkel op de kaart
@@ -44,13 +44,15 @@ export const TEKEN = {
   plaats: { naam: 'Plaats voor boeken', tekst: 'Zoveel boeken passen er op deze denker. Elk boek is 1 punt.' },
   elk: { naam: 'Elke speler', tekst: 'Deze kracht geeft ook de andere spelers iets.' },
   mens: { naam: 'Denker', tekst: 'Je mag meteen nog een denker aanstellen. Je betaalt de gewone kosten.' },
+  krachtpunt: { naam: 'Punten op het einde', tekst: 'Zoveel punten krijg je op het einde van het spel, telkens voor wat erachter staat.' },
+  krachtzegel: { naam: 'Levenswerk erbij', tekst: 'Je krijgt er een levenswerk bij: nog een eigen doel voor het einde van het spel.' },
   // Enkel op het bord
-  op0: { naam: 'Opbrengst', tekst: 'Zoveel ideeën pak je met {r0} als dit de eerste lege plaats in de rij is.' },
-  op1: { naam: 'Opbrengst', tekst: 'Zoveel boeken leg je met {r1} als dit de eerste lege plaats in de rij is.' },
-  op2: { naam: 'Opbrengst', tekst: 'Zoveel kaarten trek je met {r2} als dit de eerste lege plaats in de rij is.' },
-  ruil0: { naam: 'Ruilen', tekst: 'Is dit de eerste lege plaats en kies je {r0}, dan mag je ook 1 kaart afleggen voor 1 extra idee.' },
-  ruil1: { naam: 'Ruilen', tekst: 'Is dit de eerste lege plaats en kies je {r1}, dan mag je ook 1 idee afgeven voor 1 extra boek.' },
-  ruil2: { naam: 'Ruilen', tekst: 'Is dit de eerste lege plaats en kies je {r2}, dan mag je ook 1 boek weghalen voor 1 extra kaart.' },
+  op0: { naam: 'Opbrengst', tekst: 'Zoveel ideeën pak je met {r0}. Enkel de eerste lege plaats in de rij telt.' },
+  op1: { naam: 'Opbrengst', tekst: 'Zoveel boeken leg je met {r1}. Enkel de eerste lege plaats in de rij telt.' },
+  op2: { naam: 'Opbrengst', tekst: 'Zoveel kaarten trek je met {r2}. Enkel de eerste lege plaats in de rij telt.' },
+  ruil0: { naam: 'Ruilen', tekst: 'Staat dit teken op de eerste lege plaats en kies je {r0}, dan mag je ook 1 kaart afleggen voor 1 extra idee.' },
+  ruil1: { naam: 'Ruilen', tekst: 'Staat dit teken op de eerste lege plaats en kies je {r1}, dan mag je ook 1 idee afgeven voor 1 extra boek.' },
+  ruil2: { naam: 'Ruilen', tekst: 'Staat dit teken op de eerste lege plaats en kies je {r2}, dan mag je ook 1 boek weghalen voor 1 extra kaart.' },
   prijs: { naam: 'Prijs in boeken', tekst: 'Zoveel boeken haal je weg als je hier een denker aanstelt. Je kiest zelf bij wie.' },
   stapel: { naam: 'Stapel', tekst: 'Met {r2} trek je de bovenste kaart van de stapel. Of je neemt een open kaart.' },
   koers: { naam: '2 voor 1', tekst: TWEEVOOREEN },
@@ -87,32 +89,33 @@ export const ONDERDEEL = {
   ideeen: { kop: 'Je ideeën', icoon: 'idee', bij: ['.ideeen'], tekst: `Hiermee betaal je denkers. ${TWEEVOOREEN}`, meer: 'Je tikt hier de ideeën aan die je geeft.', tekens: ['W', 'O', 'I', 'L', 'M'] },
   bibliotheek: { kop: 'De Bibliotheek', icoon: 'steen', bij: ['.plekken .steen'], tekst: 'De stenen tonen welke ideeën er nu zijn. Je pakt ze met {r0}.', meer: 'De ster is het Wilde Idee: dat telt als elk idee. Is de Bibliotheek leeg, dan worden de vijf stenen opnieuw gegooid.' },
   open: { kop: 'Open kaarten en stapel', icoon: 'boeken', bij: ['.plekken .open'], tekst: 'Met {r2} neem je een open kaart of de bovenste van de stapel.', meer: 'Na elke ronde komen er drie nieuwe open kaarten.' },
-  doelen: { kop: 'Denkrichtingen', icoon: 'vlag', bij: ['.doelen'], tekst: 'Er is er een per ronde. Wie er op het einde van de ronde het meest van heeft, krijgt de meeste punten.', meer: 'Die met de donkere rand telt in deze ronde. Het getal toont hoeveel jij er nu hebt.' },
+  doelen: { kop: 'Denkrichtingen', icoon: 'vlag', bij: ['.doelen'], tekst: 'Elke ronde heeft een denkrichting: een doel voor alle spelers, zoals boeken in {r1}. Wie daar op het einde van de ronde het meest van heeft, krijgt de meeste punten.', meer: 'Het doel van deze ronde heeft een donkere rand. Het getal toont hoeveel jij er nu van hebt.' },
   werken: { kop: 'Je levenswerk', icoon: 'zegel', bij: ['.werken'], tekst: 'Dit doel ken jij alleen. Het telt op het einde van het spel.', meer: 'Staat er een zegel op een kaart, dan telt die denker ervoor mee.' },
   ronde: { kop: 'Beurten', icoon: 'terug', bij: ['.ronde'], tekst: BEURTEN, meer: 'Na vier rondes is het spel gedaan.' },
-  spelers: { kop: 'De spelers', icoon: 'mensen', bij: ['.spelers'], tekens: ['tafelpunten', 'voorraad', 'handkaarten'], tekst: (veel) => (veel ? 'Je ziet hoeveel punten elke speler op tafel heeft. Klik op een speler om die academie te bekijken.' : 'Je ziet de punten op tafel, de ideeën en het aantal kaarten van elke speler. Klik op een speler om die academie te bekijken.'), meer: (veel) => `${veel ? 'Dan lees je ook hoeveel ideeën en kaarten die heeft. ' : ''}Is het jouw beurt, dan staat je eigen bord er weer.` },
-  vraag: { kop: 'Jouw keuze', icoon: 'ja', bij: ['.vraag'], tekst: 'Hier staat altijd wat je kan doen. Wat geel omrand is, kan je aanklikken.', meer: 'Begin met een denker aan te stellen, of kies {r0} als je nog ideeën mist.' },
+  spelers: { kop: 'De spelers', icoon: 'mensen', bij: ['.spelers'], tekens: ['tafelpunten', 'voorraad', 'handkaarten'], tekst: (veel) => (veel ? 'Je ziet hoeveel punten elke speler op tafel heeft. Klik op een speler om de academie van die speler te bekijken.' : 'Je ziet de punten op tafel, de ideeën en het aantal kaarten van elke speler. Klik op een speler om de academie van die speler te bekijken.'), meer: (veel) => `${veel ? 'Dan lees je ook hoeveel ideeën en kaarten die heeft. ' : ''}Is het jouw beurt, dan staat je eigen bord er weer.` },
+  vraag: { kop: 'Jouw keuze', icoon: 'ja', bij: ['.vraag'], tekst: 'Hier staat altijd wat je kan doen. Wat een gele rand heeft, kan je aanklikken.', meer: 'Staat er een knop Terug, dan kan je je vorige keuze nog veranderen.' },
   zoom: { kop: 'Dichterbij kijken', icoon: 'zoek', bij: ['.zoom'], tekst: 'Met plus en min zoom je in en uit. Dat kan ook met het wiel van de muis, of door met twee vingers te knijpen.', meer: 'Sleep het bord om een ander deel te zien. Met de vinger tik je twee keer op het bord om weer alles te zien.' },
 };
 // De volgorde van de volledige rondleiding.
-export const RONDLEIDING = [welkom, ...['rijen', 'hand', 'ideeen', 'bibliotheek', 'open', 'zoom', 'doelen', 'werken', 'spelers', 'ronde', 'vraag'].map((k) => ONDERDEEL[k])];
+export const RONDLEIDING = [welkom, ...['rijen', 'hand', 'ideeen', 'bibliotheek', 'open', 'zoom', 'doelen', 'werken', 'spelers', 'ronde'].map((k) => ONDERDEEL[k]), { ...ONDERDEEL.vraag, meer: 'Begin met een denker aan te stellen, of kies {r0} als je nog ideeën mist.' }];
 // Een vraagteken bij een rij opent de uitleg van die rij, met haar tekens.
 export const RIJDEEL = [0, 1, 2].map((r) => ({ kop: RIJNAAM[r], icoon: `r${r}`, bij: [`.plekken .rijbord.r${r}`, `.plekken .slot.r${r}`], tekst: TEKEN[`r${r}`].tekst, tekens: [`op${r}`, `ruil${r}`, 'prijs'] }));
 
 // --- Krachten en stukken, uitgelegd met een denker die het zelf doet ---
 // wie: het nummer van de denker in denkers.js. De tekst is van het spel, geen uitspraak van de denker. Hoogstens drie korte zinnen.
+// {d4} wordt de naam van die denker: zie metNamen in namen.js.
 export const LES = {
-  stenen: { kop: 'Stenen pakken', wie: 4, tekst: 'Elke steen toont een idee. Pak je er een, dan gaat die steen uit de Bibliotheek. Heraclitus gooit eerst alle stenen opnieuw.' },
-  kaarten: { kop: 'Kaarten trekken', wie: 10, tekst: 'Neem een open kaart of trek de bovenste van de stapel. Epicurus laat je er telkens 1 extra trekken.' },
-  boeken: { kop: 'Boeken', wie: 8, tekst: 'Elk boek is 1 punt. Je betaalt er ook verdere plaatsen in een rij mee. Aristoteles legt er telkens 1 extra.' },
-  bruin: { kop: 'Tijdens de beurt', wie: 98, tekst: 'Een bruine kracht werkt telkens als je de actie van haar rij kiest, van rechts naar links. Laozi pakt zo {M} als het er ligt.' },
-  wit: { kop: 'Bij aanstelling', wie: 1, tekst: 'Een witte kracht werkt een keer, op het moment dat je de denker aanstelt. Na Thales mag je meteen nog een denker aanstellen in {r0}.' },
-  roze: { kop: 'Tijdgeest', wie: 63, tekst: 'Een roze kracht werkt tijdens de beurt van een ander. Met Arendt trek jij een kaart als een andere speler {r2} kiest.' },
-  blauw: { kop: 'Einde van de ronde', wie: 15, tekst: 'Na de laatste beurt werken de groenblauwe krachten. Op Marcus Aurelius komt dan 1 {boek}. Daarna telt de denkrichting van deze ronde.' },
-  geel: { kop: 'Punten op het einde', wie: 43, tekst: 'Een gele kracht geeft punten op het einde van het spel. Met Kant krijg je 2 punten per denker in je kortste rij.' },
-  navolging: { kop: 'Navolging', wie: 7, tekst: 'Draai de bovenste kaart van de stapel om. Is die denker later geboren dan Plato, dan schuift de kaart onder hem. Dat is 1 punt.' },
-  kritiek: { kop: 'Kritiek', wie: 68, tekst: 'Draai de bovenste kaart van de stapel om. Is die denker vroeger geboren dan Popper, dan schuift de kaart onder hem. Dat is 1 punt.' },
-  citeren: { kop: 'Citeren', wie: 29, tekst: 'Schuif een kaart uit je hand onder je denker. Ze is 1 punt waard. Bij Montaigne krijg je er een idee voor terug.' },
-  onderzoek: { kop: 'Out of the box denken', wie: 30, tekst: 'Gooi de stenen die niet in de Bibliotheek liggen. Valt het gezochte idee of het Wilde Idee, dan bewaar je 1 keer het gezochte idee. Francis Bacon zoekt {O}.' },
-  bewaren: { kop: 'Bewaren', wie: 118, tekst: 'Een bewaard idee ligt op je denker en is 1 punt waard. Je kan er niet meer mee betalen. Hildegard bewaart telkens {M}.' },
+  stenen: { kop: 'Stenen pakken', wie: 4, tekst: 'Elke steen toont een idee. Pak je er een, dan gaat die steen uit de Bibliotheek. Daarna gooit {d4} alle stenen opnieuw en pak je er nog 1.' },
+  kaarten: { kop: 'Kaarten trekken', wie: 10, tekst: 'Je neemt een open kaart of trekt de bovenste van de stapel. {d10} laat je er telkens 1 extra trekken.' },
+  boeken: { kop: 'Boeken', wie: 8, tekst: 'Elk boek is 1 punt. Je betaalt er ook verdere plaatsen in een rij mee. {d8} legt er telkens 1 extra.' },
+  bruin: { kop: 'Tijdens de beurt', wie: 98, tekst: 'Een bruine kracht werkt telkens als je de rij kiest waar de denker staat. Staan er meer in die rij, dan werken ze van rechts naar links. {d98} pakt zo {M} als het er ligt.' },
+  wit: { kop: 'Bij aanstelling', wie: 1, tekst: 'Een witte kracht werkt één keer, op het moment dat je de denker aanstelt. Na {d1} mag je meteen nog een denker aanstellen in {r0}.' },
+  roze: { kop: 'Tijdgeest', wie: 63, tekst: 'Een roze kracht werkt tijdens de beurt van een ander. Staat {d63} op je bord, dan trek jij een kaart als een andere speler {r2} kiest.' },
+  blauw: { kop: 'Einde van de ronde', wie: 15, tekst: 'Na de laatste beurt werken de groenblauwe krachten. Op {d15} komt dan 1 {boek}. Daarna telt de denkrichting van deze ronde.' },
+  geel: { kop: 'Einde van het spel', wie: 43, tekst: 'Een gele kracht geeft punten op het einde van het spel. Met {d43} krijg je 2 punten per denker in je kortste rij.' },
+  navolging: { kop: 'Navolging', wie: 7, tekst: 'Je draait de bovenste kaart van de stapel om. Is die denker later geboren dan {d7}, dan schuift de kaart onder hem. Dat is 1 punt.' },
+  kritiek: { kop: 'Kritiek', wie: 68, tekst: 'Je draait de bovenste kaart van de stapel om. Is die denker vroeger geboren dan {d68}, dan schuift de kaart onder hem. Dat is 1 punt.' },
+  citeren: { kop: 'Citeren', wie: 29, tekst: 'Je schuift een kaart uit je hand onder je denker. Die kaart is 1 punt waard. Bij {d29} krijg je er een idee voor terug.' },
+  onderzoek: { kop: 'Out of the box denken', wie: 30, tekst: 'Je gooit de stenen die niet in de Bibliotheek liggen. Valt het gezochte idee of het Wilde Idee, dan bewaar je 1 keer het gezochte idee. {d30} zoekt {O}.' },
+  bewaren: { kop: 'Bewaren', wie: 118, tekst: 'Een bewaard idee ligt op je denker en is 1 punt waard. Je kan er niet meer mee betalen. {d118} bewaart telkens {M}.' },
 };

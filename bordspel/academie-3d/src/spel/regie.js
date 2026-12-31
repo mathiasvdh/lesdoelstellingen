@@ -152,7 +152,7 @@ export class Regie {
         const weg = this.vlieg(this.kaartje(e.c), van, this.slot(e.p, e.r, e.i), 440);
         pas();
         g.speel('citeer');
-        await weg;
+        await weg; if (nr !== this.nr) break;
         bericht();
         if (hier) await w.bord.toon(z.sp[this.bord].rijen);
         break;

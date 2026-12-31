@@ -3,7 +3,7 @@ import { IDEENAAM, RONDENAAM } from '../data/tekst.js';
 import { DOELPUNTEN } from '../engine/motor.js';
 import { PLAATS, startregel } from '../spel/vragen.js';
 import { grotekaart, levenswerk } from './kaart.js';
-import { denkervenster, venster } from './vensters.js';
+import { denkervenster, raadlamp, venster } from './vensters.js';
 import { prent } from './beelden.js';
 import { tipstrook } from './tip.js';
 import { el, ico, leeg, munt, rijk } from './basis.js';
@@ -35,12 +35,12 @@ export function opzetvenster(R, opzet, { naam, doelen, alleen, rond = false, lee
   });
   const werkknop = opzet.bonus.map((b) => {
     const e = levenswerk(R, b, { knop: true });
-    e.setAttribute('aria-pressed', 'false');
+    e.setAttribute('aria-pressed', 'false'); e.append(el('span.vinkje', { 'aria-hidden': 'true' }, ico('ja')));
     e.addEventListener('click', () => { bonus = b; teken(); });
     return e;
   });
   if (leer) {
-    const raad = (knop, wel) => { if (wel) knop.classList.add('aangeraden'); else { knop.setAttribute('aria-disabled', 'true'); knop.addEventListener('click', (e) => e.stopImmediatePropagation(), true); } };
+    const raad = (knop, wel) => { if (wel) { knop.classList.add('aangeraden'); knop.append(raadlamp()); } else { knop.setAttribute('aria-disabled', 'true'); knop.addEventListener('click', (e) => e.stopImmediatePropagation(), true); } };
     kaartknop.forEach((b) => raad(b, leer.keuze.kaarten.includes(+b.dataset.c))); ideeknop.forEach((b, t) => raad(b, leer.keuze.idee[t] > 0)); werkknop.forEach((b, j) => raad(b, opzet.bonus[j] === leer.keuze.bonus));
   }
   const inhoud = el('div.opzet', {},

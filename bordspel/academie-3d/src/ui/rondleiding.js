@@ -1,7 +1,7 @@
 // Uitleg op het scherm zelf: een onderdeel in het licht, met een korte tekst ernaast. Een vraagteken op het bord of een keuze uit de
 // lijst toont één onderdeel. De rondleiding toont ze allemaal na elkaar. De teksten staan in data/uitleg.js.
 import { platteTekst } from '../data/tekst.js';
-import { korteNaam } from '../data/namen.js';
+import { korteNaam, metNamen } from '../data/namen.js';
 import { LES, ONDERDEEL, RIJDEEL, RONDLEIDING, TEKEN } from '../data/uitleg.js';
 import { portret } from './portret.js';
 import { tekenbeeld } from './info.js';
@@ -61,7 +61,7 @@ export async function rondleiding(laag, { R, lees = null, enkel = null, nu = '',
   let i = 0; let stap = 0;
   while (i >= 0 && i < stappen.length) {
     const s = stappen[i]; const laatste = i === stappen.length - 1;
-    const uitleg = [zin(s.tekst), zin(s.meer), nu].filter(Boolean).join(' ');
+    const uitleg = metNamen(R, [zin(s.tekst), zin(s.meer), nu].filter(Boolean).join(' '));
     const knop = (tekst2, waarde, hoofd = false) => el(`button.knop${hoofd ? '.hoofd' : ''}`, { type: 'button', onclick: () => dek.kies(waarde) }, tekst2);
     stap = await new Promise((ja) => {
       dek.kies = ja;

@@ -13,6 +13,7 @@ export const TRADUITLEG = ['denken na over het innerlijk leven en over wat er be
 export const TRADBIJ = ['contemplatieve', 'empirische', 'dialectische', 'normatieve', 'eclectische'];
 export const RIJNAAM = ['Lezen', 'Schrijven', 'Spreken'];
 export const RONDENAAM = ['De Oudheid', 'De Middeleeuwen', 'De Verlichting', 'De Moderne Tijd'];
+export const voorbij = (r) => `${RONDENAAM[r]} ${r === 1 ? 'zijn' : 'is'} voorbij`;
 export const KLEUR = {
   bruin: { naam: 'Tijdens de beurt', uitleg: 'Werkt telkens als je de actie van deze rij kiest, van rechts naar links.' },
   wit: { naam: 'Bij aanstelling', uitleg: 'Werkt een keer, op het moment dat je deze denker aanstelt.' },
