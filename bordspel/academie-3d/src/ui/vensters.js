@@ -1,12 +1,14 @@
 // Vensters boven het spel: menu, nieuw spel, spelregels, Denkersgids, logboek, instellingen, eindscherm.
 import { REGELS } from '../data/regels.js';
-import { IDEENAAM, IDEETEKEN, KENMERK, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, platteTekst } from '../data/tekst.js';
+import { IDEENAAM, IDEETEKEN, KENMERK, RONDENAAM, TRADNAAM, TRADTEKEN, platteTekst } from '../data/tekst.js';
+import { SYMBOLEN, TEKEN } from '../data/uitleg.js';
 import { korteNaam } from '../data/namen.js';
 import { MAKERS } from './iconenlijst.js';
 import { NIVEAUS } from '../spel/computer.js';
 import { wieCiteert } from '../spel/verhaal.js';
 import { eindscore, winnaars } from '../engine/motor.js';
 import { doeltegel, grotekaart, leestekst, levenswerk, pasKaart } from './kaart.js';
+import { metPijltjes, tekenbeeld } from './info.js';
 import { BORDNAAM, STANDAARDBORD } from '../scene/bordstijlen.js';
 import { portret } from './portret.js';
 import { dier, prent } from './beelden.js';
@@ -100,15 +102,9 @@ const blok = (b) => {
   if (b.stappen) return el('ol', {}, b.stappen.map((x) => el('li', {}, rijk(x, { woorden: true }))));
   return el('table', {}, el('thead', {}, el('tr', {}, b.tabel.kop.map((x) => el('th', { scope: 'col' }, rijk(String(x)))))), el('tbody', {}, b.tabel.rijen.map((r) => el('tr', {}, r.map((x, i) => el(i ? 'td' : 'th', i ? {} : { scope: 'row' }, rijk(String(x))))))));
 };
-const symbool = (teken, naam, uitleg) => el('li', {}, teken, el('span', {}, el('b', {}, naam), uitleg ? ` ${uitleg}` : ''));
-function symbolen() {
-  return el('section', { id: 'regel-symbolen' }, el('h3', {}, 'Symbolen'),
-    el('div.symbolen', {},
-      el('div', {}, el('h4', {}, 'Ideeën'), el('ul', {}, IDEENAAM.map((x, i) => symbool(munt(i, { stil: true }), x)), symbool(munt('idee', { stil: true }), 'Naar keuze', 'of het Wilde Idee'))),
-      el('div', {}, el('h4', {}, 'Tradities'), el('ul', {}, TRADNAAM.map((x, i) => symbool(el(`span.vlak.t${TRADTEKEN[i]}`, {}, ico(`t${TRADTEKEN[i]}`)), x.charAt(0).toUpperCase() + x.slice(1), i === 4 ? 'telt als elke traditie' : '')))),
-      el('div', {}, el('h4', {}, 'Rijen en stukken'), el('ul', {}, RIJNAAM.map((x, i) => symbool(el(`span.rij.r${i}`, {}, ico(`r${i}`)), x)), [['boek', 'Boek'], ['kaart', 'Kaart'], ['steen', 'Steen uit de Bibliotheek'], ['punt', 'Punten']].map(([k, x]) => symbool(el('span.vlak.kaal', {}, ico(k)), x)))),
-      el('div', {}, el('h4', {}, 'Krachten'), el('ul', {}, Object.entries(KRACHT).map(([k, x]) => symbool(el(`span.vlak.k${k}`, {}, ico(k)), x.naam))))));
-}
+// De lijst met symbolen: dezelfde tekst als in het infovenster bij elk teken.
+const symbolen = () => el('section', { id: 'regel-symbolen' }, el('h3', {}, 'Symbolen'), el('p', {}, 'Je krijgt deze uitleg ook tijdens het spel, als je een teken aanwijst of erop tikt.'),
+  SYMBOLEN.map(([kop, tekens]) => el('div', {}, el('h4', {}, kop), el('ul.tekenlijst', {}, tekens.map((k) => el('li', {}, tekenbeeld(k), el('p', {}, el('b', {}, TEKEN[k].naam), ' ', rijk(TEKEN[k].tekst))))))));
 export function regels(naar = null) {
   const inhoud = el('div.regels');
   const nav = el('nav', { 'aria-label': 'Hoofdstukken' });
@@ -142,7 +138,7 @@ function denkertekst(R, c, naar) {
 export function denkervenster(R, c, { slot = null, werken = [] } = {}) {
   const detail = el('div.gids-detail');
   const v = venster('Over deze denker', detail, { klas: 'denkervenster', breed: true });
-  const toon = (i) => { leeg(detail).append(grotekaart(R, i, { slot: i === c ? slot : null, werken }), denkertekst(R, i, toon)); pasKaart($('.gk', detail)); $('.venster-in', v.dialoog).scrollTop = 0; };
+  const toon = (i) => { leeg(detail).append(grotekaart(R, i, { slot: i === c ? slot : null, werken }), denkertekst(R, i, toon)); pasKaart($('.gk', detail)); metPijltjes($('.gk', detail)); $('.venster-in', v.dialoog).scrollTop = 0; };
   toon(c);
   return v;
 }
@@ -158,7 +154,7 @@ export function gids(R, eerst = null) {
   const toon = (c) => {
     gekozen = c;
     leeg(detail).append(grotekaart(R, c), denkertekst(R, c, (i) => { toon(i); $(`[data-c="${i}"]`, lijst)?.scrollIntoView({ block: 'nearest' }); }));
-    pasKaart($('.gk', detail));
+    pasKaart($('.gk', detail)); metPijltjes($('.gk', detail));
     for (const e of $$('[role=option]', lijst)) e.setAttribute('aria-selected', +e.dataset.c === c);
   };
   const teken = () => {

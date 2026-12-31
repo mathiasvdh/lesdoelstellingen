@@ -10,16 +10,17 @@ import { enigeBetaling, gelegd, isVol, leg, maakLeeg, maakVakken, watNog } from 
 import { doelkort, doeltegel, grotekaart, handkaart, kosten, levenswerk } from './kaart.js';
 import { portret } from './portret.js';
 import { ideekader, ideeknoppen } from './vensters.js';
+import { ONDERDEEL } from '../data/uitleg.js';
 import { Zoomen } from './zoomen.js';
 import { dier, prent } from './beelden.js';
-import { $, $$, el, ico, leeg, munt, rijk, ververs, voeg, vul } from './basis.js';
+import { $, $$, el, ico, leeg, metInfo, munt, rijk, ververs, voeg, vul } from './basis.js';
 
 export const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
 const wacht = (ms) => new Promise((ja) => { setTimeout(ja, ms); });
 const VLUCHT = 340; // zo lang vliegt een idee naar een vakje van de kost, in ms
 
 export class Scherm {
-  // doe: { menu, logboek, bekijk(p), terug(begin), lees(tekst), geluid(naam, x) }
+  // doe: { menu, logboek, uitleg(onderdeel), bekijk(p), terug(begin), lees(tekst), geluid(naam, x) }
   constructor(laag, { R, wereld, doe }) {
     this.R = R; this.w = wereld; this.doe = doe; this.laag = laag;
     this.z = null; this.kijker = 0; this.bord = 0; // bord = wiens academie nu te zien is
@@ -28,6 +29,7 @@ export class Scherm {
     this.groot = null; // wat de speler nu op de grote kaart leest: { c, slot, bij, vak }. vak is de plaats van knop `bij`
     this.bijStenen = false; // het bord kwam vanzelf dichterbij, omdat de speler op een gsm een steen kiest
     this.wijzers = new WeakMap(); // wat er groot te lezen valt bij een knop
+    this.vaart = [0, 0]; // hoe de muis net bewoog
     this.bouw();
     this.w.volgers.add(() => this.plaats());
     this.stop = new AbortController();
@@ -60,29 +62,33 @@ export class Scherm {
   bouw() {
     const d = this.doe;
     this.boven = el('header.boven', {},
-      el('button.knop.rondje', { type: 'button', title: 'Menu (Esc)', 'aria-label': 'Menu', onclick: () => d.menu() }, ico('tandwiel')),
-      this.rondeVak = el('div.ronde'),
+      metInfo(el('button.knop.rondje', { type: 'button', 'aria-label': 'Menu', 'aria-keyshortcuts': 'Escape', onclick: () => d.menu() }, ico('tandwiel')), 'menu'),
+      this.rondeVak = metInfo(el('div.ronde'), 'beurten'),
       this.doelVak = el('div.doelen', { role: 'group', 'aria-label': 'Denkrichtingen' }),
       this.spelerVak = el('div.spelers', { role: 'group', 'aria-label': 'Spelers' }),
-      el('button.knop.rondje', { type: 'button', title: 'Logboek (L)', 'aria-label': 'Logboek', onclick: () => d.logboek() }, ico('lijst')),
-      el('button.knop.rondje', { type: 'button', title: 'Uitleg bij het scherm (?)', 'aria-label': 'Uitleg bij het scherm', onclick: () => d.uitleg() }, ico('vraag')));
-    this.vraagVak = el('section.vraag', { 'aria-label': 'Wat nu?' },
+      metInfo(el('button.knop.rondje', { type: 'button', 'aria-label': 'Logboek', 'aria-keyshortcuts': 'L', onclick: () => d.logboek() }, ico('lijst')), 'logboek'),
+      metInfo(el('button.knop.rondje', { type: 'button', 'aria-label': 'Uitleg', 'aria-keyshortcuts': '?', onclick: () => d.uitleg() }, ico('vraag')), 'uitleg'));
+    // Bij elk onderdeel een klein vraagteken dat meteen de uitleg ervan opent.
+    const vraagje = (k) => el('button.vraagje', { type: 'button', 'aria-label': `Uitleg: ${k.startsWith('rij') && k !== 'rijen' ? RIJNAAM[k.at(-1)] : ONDERDEEL[k].kop}`, onclick: () => d.uitleg(k) }, ico('vraag'));
+    this.vraagVak = el('section.vraag', { 'aria-label': 'Wat nu?' }, vraagje('vraag'),
       this.vraagTekst = el('div.vraag-tekst', { role: 'status', 'aria-live': 'polite' }),
       this.vraagKnoppen = el('div.vraag-knoppen'));
     this.plekken = el('div.plekken', { role: 'group', 'aria-label': 'Tafel' });
     // Vaste knoppen boven de 3D-plaatsen
     this.rijKnop = [0, 1, 2].map((r) => el(`button.rijbord.r${r}`, { type: 'button', onclick: () => this.klikRij(r) }));
-    this.slotKnop = [0, 1, 2].map((r) => [0, 1, 2, 3, 4].map((i) => this.aanwijs(el('button.slot', { type: 'button', onclick: () => this.klikSlot(r, i) }), () => { const x = this.opBord(r, i); return x && { c: x.c, slot: x }; })));
+    // Op een lege plaats staan de prijs, de opbrengst en het ruilen. Over elk van die tekens ligt een vakje voor het infovenster.
+    const tekens = (r, i) => el('span.slottekens', { 'aria-hidden': 'true' }, metInfo(el('i.op'), `op${r}`), BOEKKOST[i] ? metInfo(el('i.prijs'), 'prijs') : null, RUIL[i] ? metInfo(el('i.ruil'), `ruil${r}`) : null);
+    this.slotKnop = [0, 1, 2].map((r) => [0, 1, 2, 3, 4].map((i) => this.aanwijs(el(`button.slot.r${r}`, { type: 'button', onclick: () => this.klikSlot(r, i) }, tekens(r, i)), () => { const x = this.opBord(r, i); return x && { c: x.c, slot: x }; })));
     this.openKnop = [0, 1, 2].map((i) => this.aanwijs(el('button.open', { type: 'button', onclick: () => this.klikOpen(i) }), () => (this.z.open[i] >= 0 ? { c: this.z.open[i] } : null)));
-    this.stapelKnop = el('button.open.stapel', { type: 'button', onclick: () => this.klikDoel('stapel', () => true) });
+    this.stapelKnop = metInfo(el('button.open.stapel', { type: 'button', onclick: () => this.klikDoel('stapel', () => true) }), 'stapel');
     this.steenKnop = [0, 1, 2, 3, 4].map((i) => el('button.steen', { type: 'button', onclick: () => this.klikSteen(i) }));
     voeg(this.plekken, [this.rijKnop, this.slotKnop, this.steenKnop, this.openKnop, this.stapelKnop]);
     // Met het toetsenbord schuift een ingezoomd bord mee naar de plaats waar je bent.
     this.plekken.addEventListener('focusin', (e) => { if (this.metToetsen) this.toonPlek(e.target); });
     // Ingezoomd loopt het bord door achter de balken en de hand. Daar is het donkerder en vangen deze randen de klikken op.
     this.randen = [el('div.rand'), el('div.rand.onderaan')];
-    const zoomknop = (icoon, naam, kant) => el('button.knop.rondje', { type: 'button', title: naam, 'aria-label': naam, onclick: () => this.w.zoomStap(kant) }, ico(icoon));
-    this.zoomVak = el('div.zoom', { role: 'group', 'aria-label': 'Zoomen op het bord' }, this.zoomIn = zoomknop('plus', 'Inzoomen', 1), this.zoomUit = zoomknop('min', 'Uitzoomen', -1));
+    const zoomknop = (icoon, naam, kant) => metInfo(el('button.knop.rondje', { type: 'button', 'aria-label': naam, onclick: () => this.w.zoomStap(kant) }, ico(icoon)), icoon);
+    this.zoomVak = el('div.zoom', { role: 'group', 'aria-label': 'Zoomen op het bord' }, vraagje('zoom'), this.zoomIn = zoomknop('plus', 'Inzoomen', 1), this.zoomUit = zoomknop('min', 'Uitzoomen', -1));
     this.onder = el('footer.onder', {},
       this.ideeVak = el('div.ideeen', { role: 'group', 'aria-label': 'Jouw ideeën' }),
       this.handVak = el('div.hand', { role: 'group', 'aria-label': 'Jouw hand' }),
@@ -93,7 +99,10 @@ export class Scherm {
     this.meldVak = el('div.melding', { role: 'status', 'aria-live': 'polite' });
     this.vliegVak = el('div.vlieg', { 'aria-hidden': 'true' });
     this.blad = el('div.blad', { hidden: true });
-    voeg(leeg(this.laag), [this.boven, this.plekken, this.randen, this.zoomVak, this.wildVak, this.vraagVak, this.meldVak, this.onder, this.grootVak, this.vliegVak, this.blad]);
+    // Deze vraagtekens liggen op een eigen laag, zodat een tik erop nooit een zet is, en volgen het onderdeel waar ze bij horen: zie
+    // plaatsVraagjes().
+    this.vraagjes = Object.fromEntries(['ronde', 'doelen', 'spelers', 'rij0', 'rij1', 'rij2', 'bibliotheek', 'open', 'ideeen', 'hand', 'werken'].map((k) => [k, vraagje(k)]));
+    voeg(leeg(this.laag), [this.boven, this.plekken, this.randen, this.zoomVak, this.wildVak, el('div.vraagjes', { role: 'group', 'aria-label': 'Uitleg bij elk onderdeel' }, Object.values(this.vraagjes)), this.vraagVak, this.meldVak, this.onder, this.grootVak, this.vliegVak, this.blad]);
   }
 
   // Vrije ruimte voor de 3D-wereld, in pixels.
@@ -120,13 +129,27 @@ export class Scherm {
     for (let i = 0; i < 3; i++) zet(this.openKnop[i], w.vakOpen(i), 2);
     zet(this.stapelKnop, w.vakOpen(3), 2);
     for (let i = 0; i < 5; i++) zet(this.steenKnop[i], w.vakSteen(i));
-    this.plaatsWild();
+    this.plaatsWild(); this.plaatsVraagjes();
     this.laag.classList.toggle('ingezoomd', s > 1); w.doek.classList.toggle('grijp', s > 1);
     // Kan een knop niets meer doen, dan geeft hij de focus door aan de andere.
     for (const [knop, ander, op] of [[this.zoomIn, this.zoomUit, s >= MEEST], [this.zoomUit, this.zoomIn, s === 1]]) if (knop.disabled !== op) {
       if (op && document.activeElement === knop) { ander.disabled = false; ander.focus(); }
       knop.disabled = op;
     }
+  }
+
+  // De vraagtekens op het bord staan naast hun onderdeel en gaan mee als je zoomt. Ligt dat onderdeel dan achter de balken of de
+  // hand, dan is het vraagteken weg. De andere hangen aan een hoek van hun vak.
+  plaatsVraagjes(vakken = false) {
+    const r = rem(); const { w } = this; const [, boven, , onder] = this.vrij();
+    const zet = (k, x, y, bord = false) => { const e = this.vraagjes[k]; e.style.left = `${x}px`; e.style.top = `${y}px`; e.hidden = bord && w.zoom.s > 1 && (y < boven || y > onder || x < 0 || x > innerWidth); };
+    for (let i = 0; i < 3; i++) { const v = w.vakRij(i); zet(`rij${i}`, w.zoom.s > 1 ? v.l - r : Math.max(0.8 * r, v.l - r), v.t + v.h / 2, true); }
+    const bak = w.vakBak(); zet('bibliotheek', bak.l + bak.b + 0.2 * r, bak.t + bak.h / 2, true);
+    const [kaart, stapel] = [w.vakOpen(2), w.vakOpen(3)]; const rechts = kaart.l + kaart.b + 0.95 * r;
+    if (rechts < innerWidth - r) zet('open', rechts, kaart.t + kaart.h / 2, true); else zet('open', stapel.l + 0.6 * r, stapel.t + stapel.h + 0.95 * r, true);
+    if (!vakken) return;
+    for (const [k, vak, kant] of [['ronde', this.rondeVak, 0], ['doelen', this.doelVak, 0], ['spelers', this.spelerVak, 0], ['ideeen', this.ideeVak, 1], ['werken', this.werkVak.firstElementChild ?? this.werkVak, 0]]) { const v = vak.getBoundingClientRect(); zet(k, kant ? v.right - 0.15 * r : v.left + 0.15 * r, v.top + 0.15 * r); }
+    const h = this.handVak.firstElementChild?.getBoundingClientRect(); if (h) zet('hand', h.left - 0.7 * r, h.bottom - 0.9 * r);
   }
 
   // --- zoomen ---
@@ -164,7 +187,7 @@ export class Scherm {
   // --- stand tonen ---
   toon(z, { kijker = this.kijker, bord = this.bord, spelers = this.spelers } = {}) {
     this.z = z; this.kijker = kijker; this.bord = bord; this.spelers = spelers;
-    this.toonBoven(); this.toonIdeeen(); this.toonHand(); this.toonWerken(); this.toonTafel();
+    this.toonBoven(); this.toonIdeeen(); this.toonHand(); this.toonWerken(); this.toonTafel(); this.plaatsVraagjes(true);
   }
 
   toonBoven() {
@@ -179,7 +202,7 @@ export class Scherm {
       const nu = r === z.ronde && z.fase !== 'einde';
       const mijn = t.tel[this.kijker];
       return el(`button.doel${nu ? '.nu' : ''}${t.klaar ? '.klaar' : ''}`, {
-        type: 'button', title: `${t.d.naam}: ${platteTekst(t.d.tekst)}`, 'aria-label': `${t.naam}: ${t.d.naam}. ${platteTekst(t.d.tekst)}. ${t.klaar ? `Jij kreeg ${t.pt[this.kijker]} punten` : `Jij hebt er ${mijn}`}`,
+        type: 'button', 'data-info': 'doel', 'data-beeld': 'vlag', 'data-naam': `${t.d.naam}.`, 'data-tekst': `${t.d.tekst}. ${t.klaar ? `Jij kreeg ${t.pt[this.kijker]} punten.` : `Jij hebt er nu ${mijn}.`}`, 'aria-label': `${t.naam}: ${t.d.naam}. ${platteTekst(t.d.tekst)}. ${t.klaar ? `Jij kreeg ${t.pt[this.kijker]} punten` : `Jij hebt er ${mijn}`}`,
         onclick: () => this.doe.doel(r),
       }, z.n > 2 ? null : el('span.doel-tekst', { 'aria-hidden': 'true' }, rijk(t.d.tekst, { kort: true })), el('span.doel-kort', { 'aria-hidden': 'true' }, doelkort(t.d)), el('b', { 'aria-hidden': 'true' }, t.klaar ? `+${t.pt[this.kijker]}` : mijn));
     }));
@@ -194,7 +217,7 @@ export class Scherm {
         onclick: () => this.doe.bekijk(p),
       }, el('span.avatar', { 'aria-hidden': 'true' }, dier(sp.avatar, sp.kleur)),
       el('span.sp-naam', { 'aria-hidden': 'true' }, s.naam),
-      el('span.sp-cijfers', { 'aria-hidden': 'true' }, ico('punt'), el('span', {}, pt), ico('idee', 'los'), el('span', {}, s.idee.reduce((a, b) => a + b)), ico('kaart', 'los'), el('span', {}, s.hand.length)));
+      el('span.sp-cijfers', { 'aria-hidden': 'true' }, metInfo(ico('punt'), 'tafelpunten'), el('span', {}, pt), metInfo(ico('idee', 'los'), 'voorraad'), el('span', {}, s.idee.reduce((a, b) => a + b)), metInfo(ico('kaart', 'los'), 'handkaarten'), el('span', {}, s.hand.length)));
     }));
   }
 
@@ -207,8 +230,8 @@ export class Scherm {
       const n = heb - weg[t];
       const inhoud = [munt(t, { stil: true }), el('b', { 'aria-hidden': 'true' }, n), el('span.idee-naam', { 'aria-hidden': 'true' }, IDEENAAM[t])];
       this.ideeVak.append(tikken && n
-        ? el('button.idee.kan', { type: 'button', 'data-t': t, 'aria-label': `Betaal met ${IDEENAAM[t]}. Je hebt er nog ${n}`, onclick: () => this.tikIdee(t) }, inhoud)
-        : el(`div.idee${n ? '' : '.nul'}`, { 'data-t': t, title: IDEENAAM[t] }, inhoud, el('span.sr', {}, `${n} ${IDEENAAM[t]}`)));
+        ? el('button.idee.kan', { type: 'button', 'data-t': t, 'data-info': IDEETEKEN[t], 'aria-label': `Betaal met ${IDEENAAM[t]}. Je hebt er nog ${n}`, onclick: () => this.tikIdee(t) }, inhoud)
+        : el(`div.idee${n ? '' : '.nul'}`, { 'data-t': t, 'data-info': IDEETEKEN[t] }, inhoud, el('span.sr', {}, `${n} ${IDEENAAM[t]}`)));
     });
     if (tikken) this.ideeVak.append(el('span.merk', { 'aria-hidden': 'true' }, 'Tik je ideeën aan'));
   }
@@ -263,7 +286,8 @@ export class Scherm {
       const b = this.rijKnop[r];
       leeg(b);
       const wat = ['steen', 'boek', 'kaart'][r];
-      b.append(el('span.rb-naam', { 'aria-hidden': 'true' }, ico(`r${r}`), RIJNAAM[r]), el('span.rb-op', { 'aria-hidden': 'true' }, Array.from({ length: OPBRENGST[r][len] }, () => ico(wat))));
+      const nu = rijTekst(len, r); const zin = `${nu.charAt(0).toUpperCase()}${nu.slice(1)}.`;
+      b.append(metInfo(el('span.rb-naam', { 'aria-hidden': 'true' }, ico(`r${r}`), RIJNAAM[r]), `r${r}`), el('span.rb-op', { 'aria-hidden': 'true', 'data-info': `op${r}`, 'data-naam': 'Dit levert de rij nu op:', 'data-tekst': zin }, Array.from({ length: OPBRENGST[r][len] }, () => ico(wat))));
       b.setAttribute('aria-label', `${RIJNAAM[r]}: ${platteTekst(rijTekst(len, r))}`);
       for (let i = 0; i < 5; i++) {
         const x = q.rijen[r][i];
@@ -284,7 +308,7 @@ export class Scherm {
     for (let i = 0; i < 5; i++) {
       const t = z.bib[i];
       this.steenKnop[i].hidden = t === undefined;
-      if (t !== undefined) this.steenKnop[i].setAttribute('aria-label', t === 5 ? 'Steen: het Wilde Idee' : `Steen: ${IDEENAAM[t]}`);
+      if (t !== undefined) metInfo(this.steenKnop[i], t === 5 ? 'wild' : IDEETEKEN[t]).setAttribute('aria-label', t === 5 ? 'Steen: het Wilde Idee' : `Steen: ${IDEENAAM[t]}`);
     }
   }
 
@@ -312,16 +336,39 @@ export class Scherm {
   // is de plaats dezelfde gebleven. Blijft de muis binnen het vak waar de kaart lag, dan lees je gewoon verder, ook als een
   // ander de kaart daar intussen wegnam.
   beweeg(e, onder) {
-    const { clientX: x, clientY: y } = e; const vak = this.groot?.vak;
+    const { clientX: x, clientY: y } = e; const { groot } = this; const vak = groot?.vak;
     if (e.pointerType === 'touch' || (x === this.muisX && y === this.muisY)) return;
-    this.muisX = x; this.muisY = y;
+    const vast = e.timeStamp - this.muisT < 90 ? 0.6 : 0; // lag de muis even stil, dan telt de vorige beweging niet meer
+    this.vaart = [vast * this.vaart[0] + x - (this.muisX ?? x), vast * this.vaart[1] + y - (this.muisY ?? y)];
+    this.muisX = x; this.muisY = y; this.muisT = e.timeStamp;
     const opTafel = onder === this.w.doek || this.plekken.contains(onder) || this.onder.contains(onder); // en niet op een balk of venster
-    if (vak && opTafel && x >= vak.left && x <= vak.right && y >= vak.top && y <= vak.bottom) return;
-    const b = onder?.closest('button'); const knop = this.wijzers.has(b) ? b : null; const kaart = knop && this.wijzers.get(knop)()?.c;
-    if (knop === this.onderMuis && kaart === this.onderKaart) return;
+    const thuis = vak && opTafel && x >= vak.left && x <= vak.right && y >= vak.top && y <= vak.bottom;
+    if (thuis || (groot && this.grootVak.contains(onder))) { clearTimeout(this.grootKlok); this.onderMuis = thuis ? groot.bij : undefined; this.onderKaart = thuis ? groot.c : undefined; return; }
+    const b = onder?.closest('button'); const wat = this.wijzers.get(b)?.(); const knop = wat ? b : null; const kaart = wat?.c;
+    // Gaat de muis naar de grote kaart, dan blijft die nog even staan. Zo kom je bij de tekens erop, ook als je onderweg over een
+    // andere kaart gaat.
+    const erheen = this.naarGroot(x, y); const was = this.erheen; this.erheen = erheen;
+    if (!erheen && !was && knop === this.onderMuis && kaart === this.onderKaart) return;
     this.onderMuis = knop; this.onderKaart = kaart;
     clearTimeout(this.grootKlok);
-    if (knop) this.grootKlok = setTimeout(() => this.wijs(knop), this.grootVak.hidden ? 160 : 40); else this.verbergGroot();
+    if (knop) this.grootKlok = setTimeout(() => this.wijs(knop), this.grootVak.hidden ? 160 : erheen ? 200 : 40);
+    else if (erheen) this.grootKlok = setTimeout(() => this.verbergGroot(), 400); else this.verbergGroot();
+  }
+
+  // Beweegt de muis naar de grote kaart toe?
+  naarGroot(x, y) {
+    if (!this.groot || !this.grootVak.matches('.vat')) return false;
+    const g = this.grootVak.getBoundingClientRect(); const [dx, dy] = this.vaart; const kant = x < g.left ? g.left : g.right; const ruim = 3 * rem();
+    if (!dx || (kant - x) / dx < 0) return false;
+    const hoogte = y + (dy * (kant - x)) / dx; // zo hoog komt ze aan
+    return hoogte > g.top - ruim && hoogte < g.bottom + ruim;
+  }
+
+  // Ligt er onder de grote kaart niets wat je nu kan kiezen, dan kan de muis erop. Is ze er al, dan blijft dat zo.
+  zetVat() {
+    const v = this.grootVak; if (!this.groot || v.matches('.vast')) { v.classList.remove('vat'); return; }
+    const g = v.getBoundingClientRect(); const dekt = $$('.kan', this.laag).map((e) => e.getBoundingClientRect()).some((r) => r.right > g.left && r.left < g.right && r.bottom > g.top && r.top < g.bottom);
+    v.classList.toggle('vat', this.groot.c !== undefined && (!dekt || (v.matches('.vat') && v.matches(':hover'))));
   }
 
   // Leest de speler nog iets: een grote kaart, of een venster dat openstaat?
@@ -347,15 +394,16 @@ export class Scherm {
     this.groot = lw === null ? { c, slot, bij, vak: v } : { bij, vak: v };
     this.grootVak.classList.toggle('vast', !!vast);
     this.grootVak.classList.toggle('bijwerk', lw !== null);
-    if (lw !== null) { leeg(this.grootVak).append(levenswerk(this.R, lw, { z: this.z, p: this.kijker })); this.grootVak.classList.remove('links'); this.grootVak.hidden = false; return; }
+    if (lw !== null) { leeg(this.grootVak).append(levenswerk(this.R, lw, { z: this.z, p: this.kijker })); this.grootVak.classList.remove('links', 'vat'); this.grootVak.hidden = false; return; }
     const reden = !slot && this.kies && ['hoofd', 'extra'].includes(this.kies.d.k) && this.z.sp[this.kijker].hand.includes(c) ? waaromNiet(this.R, this.z.sp[this.kijker], c) : '';
     leeg(this.grootVak).append(grotekaart(this.R, c, { slot, werken: this.werken(), extra: reden ? el('p.reden', {}, rijk(reden)) : null }));
-    this.grootVak.classList.toggle('links', !rechts && (v.left + v.right) / 2 > innerWidth * 0.5);
+    // Rechts, zodat de namen van de rijen vrij blijven. Zou ze daar op de kaart zelf liggen, dan links.
     this.grootVak.hidden = false;
+    this.grootVak.classList.toggle('links', !rechts && v.right > innerWidth - this.grootVak.offsetWidth - rem());
     this.grootVak.scrollTop = 0;
     // Past een lange tekst niet op het scherm, dan wordt eerst de tekening minder hoog. Helpt dat niet genoeg, dan worden
     // de letters op de kaart iets kleiner. Op een gsm schuif je de kaart.
-    const s = this.grootVak.style; s.fontSize = ''; s.setProperty('--bh', 205);
+    const s = this.grootVak.style; s.fontSize = ''; s.setProperty('--bh', 205); this.zetVat();
     if (getComputedStyle(this.grootVak).overflowY === 'auto') return;
     const teLang = () => this.grootVak.getBoundingClientRect().bottom > innerHeight - 6;
     for (let h = 190; h >= 160 && teLang(); h -= 15) s.setProperty('--bh', h);
@@ -380,7 +428,7 @@ export class Scherm {
       // Wie antwoordt, is klaar met lezen. Een gedwongen idee komt ertussen: daarna staat de grote kaart er nog.
       // Volgt er nog een steen, dan blijft het bord dichtbij.
       this.kies = { d, v, kaart: null, terug, antwoord: (x) => { if (!v.door) this.verbergGroot(); this.wis(d.k === 'steen' && (d.n > 1 || !!d.opt[x.i]?.her)); ja(x); } };
-      this.toonVraag(); this.wijk(); this.toonKeuzes();
+      this.toonVraag(); this.wijk(); this.zetVat(); this.toonKeuzes();
       // Bij het begin van je eigen beurt speelt de regie het beurtgeluid. Hier is het voor een keuze in de beurt van een ander.
       if (this.z.aan !== this.kijker) this.doe.geluid('beurt');
       if (!v.door) this.roep();
@@ -503,7 +551,7 @@ export class Scherm {
     this.kopTekst(v.kop, watNog(vakken, idee.map((n, t) => n - x[t])), null);
     leeg(this.vraagKnoppen).append(el('div.kost', { role: 'group', 'aria-label': 'Kost', stijl: { '--duur': `${VLUCHT / this.w.klok.snelheid}ms` } },
       vakken.map((y, j) => this.vakje(y, j, j === komt)),
-      el('span.koers', { title: 'Twee andere ideeën tellen samen als 1 idee dat je mist' }, el('span', { 'aria-hidden': 'true' }, '2:1'), el('span.sr', {}, 'Twee andere ideeën tellen samen als 1 idee dat je mist.'))));
+      el('span.koers', { 'data-info': 'koers' }, el('span', { 'aria-hidden': 'true' }, '2:1'), el('span.sr', {}, 'Twee andere ideeën tellen samen als 1 idee dat je mist.'))));
     const b = this.knop('Betaal', () => { this.betaald = vakken.flatMap((y, j) => y.in.map((t) => [t, this.vakPunt(j)])); this.antwoord(keuze.i); }, null, true);
     b.disabled = !keuze;
     if (keuze) b.setAttribute('aria-label', platteTekst(keuze.tekst));
@@ -514,7 +562,7 @@ export class Scherm {
   // Een vakje van de kost. Leeg toont het wat er gevraagd is. Een tik op een gevuld vakje geeft terug wat erin ligt.
   vakje(v, j, komt) {
     const vraagt = v.vrij ? 'idee naar keuze' : v.past.map((t) => IDEENAAM[t]).join(' of ');
-    const teken = v.vrij ? munt('idee', { stil: true }) : v.past.map((t, i) => [i ? el('span.of', {}, 'of') : null, munt(t, { stil: true })]);
+    const teken = v.vrij ? metInfo(munt('idee', { stil: true }), 'idee') : v.past.map((t, i) => [i ? el('span.of', {}, 'of') : null, metInfo(munt(t, { stil: true }), IDEETEKEN[t])]);
     const klas = v.past.length > 1 ? 'vakje.keuze' : 'vakje';
     if (!v.in.length) return el(`span.${klas}`, { role: 'img', 'aria-label': `Leeg vakje: ${vraagt}` }, teken);
     const ligt = v.in.map((t, i) => munt(t, { stil: true, klas: komt && i === v.in.length - 1 ? 'komt' : '' }));

@@ -6,18 +6,20 @@ import { IDEETEKEN, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, kr
 import { korteNaam, leefjaren, stad } from '../data/namen.js';
 import { portret } from './portret.js';
 import { prent } from './beelden.js';
-import { el, ico, munt, rijk } from './basis.js';
+import { el, ico, metInfo, munt, rijk } from './basis.js';
 
 // Een zin na een dubbelepunt begint met een kleine letter, tenzij er een naam vooraan staat.
 const klein = (z) => (/^(God|Afrika)\b/.test(z) ? z : z.charAt(0).toLowerCase() + z.slice(1));
 const lijst = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} of ${a.at(-1)}`);
 
-export function kosten(k, { klas = '' } = {}) {
+// info: geef elk teken een infovenster. Dat is zo op een grote kaart. In de hand staan geen infovensters.
+export function kosten(k, { klas = '', info = false } = {}) {
+  const m = (t) => (info ? metInfo(munt(t), typeof t === 'number' ? IDEETEKEN[t] : t) : munt(t));
   const uit = el(`span.kosten${klas ? `.${klas}` : ''}`);
   if (!k.kostTot) { uit.append(el('span.gratis', {}, 'gratis')); return uit; }
   let eerste = true;
-  k.kost.forEach((n, i) => { for (let j = 0; j < n; j++) { if (k.of && !eerste) uit.append(el('span.of', {}, 'of')); uit.append(munt(i)); eerste = false; } });
-  for (let j = 0; j < k.wild; j++) uit.append(munt('idee'));
+  k.kost.forEach((n, i) => { for (let j = 0; j < n; j++) { if (k.of && !eerste) uit.append(el('span.of', {}, 'of')); uit.append(m(i)); eerste = false; } });
+  for (let j = 0; j < k.wild; j++) uit.append(m('idee'));
   return uit;
 }
 export const kostTekst = (k) => {
@@ -30,8 +32,14 @@ export const punten = (n) => el('span.punten', { role: 'img', 'aria-label': `${n
 export const boekjes = (n, vol = 0) => el('span.boekjes', { role: 'img', 'aria-label': vol ? `${vol} van ${n} boeken` : `plaats voor ${n} ${n === 1 ? 'boek' : 'boeken'}` }, Array.from({ length: n }, (_, i) => ico('boek', i < vol ? 'vol' : '')));
 const rijtekens = (k) => el('span.rijen', { role: 'img', 'aria-label': `kan in ${lijst(k.rijen.map((r) => RIJNAAM[r]))}` }, [0, 1, 2].map((r) => el(`span.rij.r${r}${k.rijen.includes(r) ? '' : '.niet'}`, {}, ico(`r${r}`))));
 
-function picto(kr) {
-  return el('span.picto', { 'aria-hidden': 'true' }, krachtPicto(kr).map((d) => (typeof d === 'string' ? el('span', {}, d) : IDEETEKEN.includes(d.k) || d.k === 'idee' ? munt(d.k, { stil: true }) : ico(d.k))));
+// De kracht in tekens. Op een grote kaart (info) heeft elk teken een infovenster.
+function picto(kr, info = false) {
+  const d = krachtPicto(kr);
+  const teken = (k, i) => {
+    const e = IDEETEKEN.includes(k) || k === 'idee' ? munt(k, { stil: true }) : info ? el('span.pt', {}, ico(k)) : ico(k);
+    return info ? metInfo(e, k === 'mens' && d[i + 1] === 'elk' ? 'elk' : k) : e;
+  };
+  return el('span.picto', info ? { role: 'group', 'aria-label': 'De kracht in tekens' } : { 'aria-hidden': 'true' }, d.map((x, i) => (typeof x === 'string' ? el('span', { 'aria-hidden': 'true' }, x) : teken(x.k, i))));
 }
 
 // Is een naam te lang voor een kaart in de hand, dan worden de letters kleiner. Zo valt er niets van de naam weg.
@@ -70,7 +78,7 @@ export function handkaart(R, c, { werken = [] } = {}) {
 export const telt = (R, b, c) => !!(R.bonussen[b].past && R.bonussen[b].past[c]);
 
 // De rijen waarin een denker kan staan. Is dat er maar een, dan staat de naam erbij.
-const rijkeuze = (k) => el('span.rijen', { role: 'img', 'aria-label': `kan in ${lijst(k.rijen.map((r) => RIJNAAM[r]))}` }, k.rijen.map((r) => el(`span.rij.r${r}${k.rijen.length === 1 ? '.met' : ''}`, {}, ico(`r${r}`), k.rijen.length === 1 ? el('span', {}, RIJNAAM[r]) : null)));
+const rijkeuze = (k) => el('span.rijen', { role: 'group', 'aria-label': `kan in ${lijst(k.rijen.map((r) => RIJNAAM[r]))}` }, k.rijen.map((r) => metInfo(el(`span.rij.r${r}${k.rijen.length === 1 ? '.met' : ''}`, {}, ico(`r${r}`), k.rijen.length === 1 ? el('span', {}, RIJNAAM[r]) : null), `in${r}`)));
 // Een kort citaat staat groter dan een lang.
 const citaatmaat = (t) => (t.length <= 24 ? '.kort' : t.length <= 46 ? '' : '.lang');
 
@@ -83,7 +91,7 @@ export function grotekaart(R, c, { slot = null, extra = null, lees = null, werke
   const teltVoor = werken.filter((b) => telt(R, b, c)).map((b) => R.bonussen[b].naam);
   const citaten = slot && slot.g.length ? slot.g.filter((x) => x >= 0).map((x) => korteNaam(R.kaarten[x])) : [];
   const bij = [
-    teltVoor.length ? el('p.teltvoor', {}, el('span.telt', { 'aria-hidden': 'true' }, ico('zegel')), el('span', {}, 'Telt mee voor ', el('b', {}, teltVoor.join(' en ')))) : null,
+    teltVoor.length ? el('p.teltvoor', {}, metInfo(el('span.telt', {}, ico('zegel')), 'zegel'), el('span', {}, 'Telt mee voor ', el('b', {}, teltVoor.join(' en ')))) : null,
     citaten.length ? el('p', {}, el('b', {}, 'Geciteerde kaarten: '), citaten.join(', ')) : null,
     slot && slot.b ? el('p', {}, el('b', {}, 'Bewaarde ideeën: '), slot.b) : null,
     extra].filter(Boolean);
@@ -94,18 +102,18 @@ export function grotekaart(R, c, { slot = null, extra = null, lees = null, werke
         el('div.wie', {},
           el('h3', {}, naam),
           el('p.jaren', {}, ook ? `${ook} ` : null, leefjaren(k), k.plaats ? [' \u00b7 ', el('span', {}, stad(k.plaats))] : null)),
-        el('p.trad', {}, ico(`t${TRADTEKEN[k.trad]}`), el('span', {}, TRADNAAM[k.trad])))),
+        metInfo(el('p.trad', {}, ico(`t${TRADTEKEN[k.trad]}`), el('span', {}, TRADNAAM[k.trad])), `t${TRADTEKEN[k.trad]}`))),
     el('div.gk-spel', {},
-      el('span', {}, el('small', {}, 'Kost'), kosten(k)),
+      el('span', {}, el('small', {}, 'Kost'), kosten(k, { info: true })),
       el('span', {}, el('small', {}, 'Rij'), rijkeuze(k)),
-      el('span', {}, el('small', {}, 'Boeken'), !k.cap ? el('b.geen', {}, 'geen') : slot ? boekjes(k.cap, slot.e) : boekjes(k.cap)),
-      el('span', {}, el('small', {}, 'Punten'), punten(k.vp))),
+      el('span', {}, el('small', {}, 'Boeken'), !k.cap ? el('b.geen', {}, 'geen') : metInfo(boekjes(k.cap, slot ? slot.e : 0), 'plaats')),
+      el('span', {}, el('small', {}, 'Punten'), metInfo(punten(k.vp), 'punt'))),
     el('div.gk-idee', {},
       el(`blockquote${citaatmaat(k.citaat)}`, {}, el('i', { 'aria-hidden': 'true' }, '\u00ab'), k.citaat, el('i', { 'aria-hidden': 'true' }, '\u00bb')),
       el('p.vraag-op-kaart', {}, k.vraag),
       el('p.kern', {}, el('b', {}, `${k.begrip}: `), klein(k.kernidee))),
     kr ? el(`div.gk-kracht.k${kr.kl}`, {},
-      el('div.kr-kop', {}, el('b', {}, ico(kr.kl), KRACHT[kr.kl].naam), picto(kr)),
+      el('div.kr-kop', {}, metInfo(el('b', {}, ico(kr.kl), KRACHT[kr.kl].naam), kr.kl), picto(kr, true)),
       krachtnaam ? el('h4', {}, krachtnaam) : null,
       el('p.aanloop', {}, k.aanloop),
       el('p.regel', {}, rijk(regel))) : el('div.gk-kracht.kgeen', {}, el('p.regel', {}, 'Deze denker heeft geen kracht.')),

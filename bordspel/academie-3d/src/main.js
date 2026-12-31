@@ -16,10 +16,12 @@ import { laadBeelden } from './ui/beelden.js';
 import { tekenPortret } from './ui/portret.js';
 import { Scherm, rem } from './ui/scherm.js';
 import { opzetvenster } from './ui/opzet.js';
-import { rondleiding } from './ui/rondleiding.js';
+import { rondleiding, uitleglijst } from './ui/rondleiding.js';
+import { startInfo } from './ui/info.js';
 import { onlinevenster, wachtenOp, wachtkamer } from './ui/lobby.js';
 import { alleenvenster } from './ui/alleenvenster.js';
 import { eindzin, isAlleen, standVan, telUitslag } from './spel/alleen.js';
+import { rijTekst } from './spel/vragen.js';
 import { winnaars } from './engine/motor.js';
 import { AVATARS, bordMislukt, denkervenster, doelvenster, doorgeven, einde, gids, hoofdmenu, instellingen, logboek, nieuwspel, over, regels, venster } from './ui/vensters.js';
 import { laadStijl } from './scene/borden.js';
@@ -71,12 +73,24 @@ class App {
     return {
       menu: () => this.instellen(),
       logboek: () => logboek(this.regie.log, this.T.spelers),
-      uitleg: () => { this.wereld.heelBeeld(); rondleiding(this.lagen, { lees: leesVoor }); },
+      uitleg: (deel) => this.uitleg(deel),
       doel: (r) => doelvenster(R, this.regie.z, r, this.T.spelers, this.regie.wie),
       bekijk: (p) => this.bekijk(p),
       geluid: (n, x) => this.geluid.speel(n, x),
       denker: (c, slot = null) => denkervenster(R, c, { slot, werken: this.scherm.werken() }),
     };
+  }
+
+  // Uitleg vragen. Zonder onderdeel komt eerst de lijst om uit te kiezen. Dan licht enkel dat onderdeel op en speel je verder.
+  async uitleg(deel = null) {
+    const { sein } = this; this.wereld.heelBeeld(); this.scherm.verbergGroot();
+    let k = deel ?? await uitleglijst(R);
+    while (k && sein === this.sein) {
+      if (k === 'alles') { await rondleiding(this.lagen, { R, lees: leesVoor, volgers: this.wereld.volgers }); return; }
+      const r = /^rij([012])$/.exec(k)?.[1]; const { z, kijker } = this.regie;
+      const nu = r === undefined ? '' : `Nu: ${rijTekst(z.sp[kijker].rijen[r].length, +r)}.`;
+      k = await rondleiding(this.lagen, { R, lees: leesVoor, enkel: k, nu, volgers: this.wereld.volgers }) === 'lijst' && sein === this.sein ? await uitleglijst(R) : null;
+    }
   }
 
   // De uitslag van een ronde. Wie nog iets leest, leest eerst verder.
@@ -248,7 +262,7 @@ class App {
   // De rondleiding begint zodra de eerste vraag er staat. Zo komt ook de vraagbalk aan bod.
   async rondStraks(sein) {
     while (sein === this.sein && !this.scherm.kies) await new Promise((ja) => { setTimeout(ja, 120); });
-    if (sein === this.sein) await rondleiding(this.lagen, { lees: leesVoor });
+    if (sein === this.sein) await rondleiding(this.lagen, { R, lees: leesVoor });
   }
 
   toonStand(kijker = this.regie.kijker, bord = kijker) {
@@ -617,7 +631,7 @@ async function start() {
     leeg($('#lagen')).append(el('div.geen3d', {}, ico('stop'), el('h1', {}, 'Het 3D-beeld start niet'), el('p', {}, 'Dit spel heeft WebGL nodig. Zet hardwareversnelling aan in je browser, of probeer Chrome, Edge of Firefox.')));
     throw e;
   }
-  app.menu();
+  app.menu(); startInfo();
   window.academie = app;
   bord.then((x) => { if (x !== undefined && x !== app.stijl && !app.bordkeer) app.zetBord(x); });
   const code = vraag.get('spel');
