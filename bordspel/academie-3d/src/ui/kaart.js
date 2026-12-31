@@ -5,7 +5,7 @@ import { BOEKKOST, bonusPunten, telBonus, telDoel } from '../engine/motor.js';
 import { IDEETEKEN, KLEUR as KRACHT, RIJNAAM, RONDENAAM, TRADNAAM, TRADTEKEN, krachtDelen, krachtLevert, krachtPicto, krachtTekst, platteTekst } from '../data/tekst.js';
 import { WAARD } from '../data/uitleg.js';
 import { korteNaam, leefjaren, stad } from '../data/namen.js';
-import { CITAATVRAGEN, aanloopVan, proefVan } from '../data/kaartproef.js';
+import { CITAATVRAGEN, KORT, VERSIES, aanloopVan, proefVan } from '../data/kaartproef.js';
 import { portret } from './portret.js';
 import { prent } from './beelden.js';
 import { el, ico, metInfo, munt, rijk } from './basis.js';
@@ -101,6 +101,27 @@ function krachtstappen(regel) {
 // dan staat ze er met naam.
 const wanneer = (kr, rij) => { const z = KRACHT[kr.kl].uitleg.split(/(?<=\.)\s+/)[0]; return rij === null ? z : z.replace('de rij van deze denker', `{r${rij}}`); };
 
+// Proef B1 tot B5: de korte kracht, zoals op een kaart van Wingspan. De tekst is in elke versie dezelfde (KORT en AANLOOP in
+// data/kaartproef.js), de opmaak verschilt. Geeft het blok van de kracht en, bij B5, de regel die boven het citaat komt.
+function korteKracht(k, kr, versie, hier, krachtnaam) {
+  const naam = korteNaam(k); const tekst = KORT[k.id]; const ref = aanloopVan(k);
+  const soort = (inlijn = false) => metInfo(el('b.soort', {}, ico(kr.kl), el('span', {}, `${KRACHT[kr.kl].naam}${inlijn ? ':' : ''}`)), kr.kl);
+  const merk = () => metInfo(el('span.kteken', {}, ico(kr.kl)), kr.kl);
+  // De naam van de kracht (Navolging, Kritiek ...) staat vet voor de zin. Na een dubbelepunt begint de zin met een kleine letter.
+  const zin = (voor = null, laag = false, metNaam = true) => { const kn = metNaam ? krachtnaam : null; return el('p.kort', {}, voor, voor ? ' ' : null, kn ? el('b.kn', {}, `${kn}: `) : null, el('span.doe', {}, rijk(kn || laag ? klein(tekst) : tekst))); };
+  const verwijzing = () => el('p.ref', {}, ref);
+  // Wanneer de kracht werkt, als begin van een gewone zin.
+  const aanzet = { bruin: hier === null ? `Kies je de rij van ${naam}?` : `Kies je {r${hier}}?`, wit: 'Bij aanstelling:', roze: null, blauw: 'Op het einde van de ronde:', geel: 'Op het einde van het spel:' }[kr.kl];
+  const klas = `div.gk-kracht.k${kr.kl}.kv.kv${versie[1]}`;
+  switch (versie) {
+    case 'B1': return [el(klas, {}, el('div.kr-kop', {}, soort()), zin(), verwijzing()), null];
+    case 'B2': return [el(klas, {}, merk(), el('div.tekst', {}, zin(aanzet ? el('span.aanzet', {}, rijk(aanzet)) : null, !!aanzet && aanzet.endsWith(':')), verwijzing())), null];
+    case 'B3': return [el(klas, {}, el('div.kr-kop', {}, soort(), picto(kr, true)), zin(), verwijzing()), null];
+    case 'B4': return [el(klas, {}, el('div.links', {}, merk(), el('b', {}, KRACHT[kr.kl].naam)), el('div.tekst', {}, zin(), verwijzing())), null];
+    default: return [el(klas, {}, zin(soort(true), true, false)), el('p.brug', {}, krachtnaam ? el('b', {}, `${krachtnaam}. `) : null, ref)];
+  }
+}
+
 // Grote kaart om te lezen. slot: toestand op het bord ({e,b,g}) als de denker al aangesteld is. rij: de rij waar hij dan staat.
 // werken: de levenswerken van de speler, om te tonen voor welk ervan deze denker meetelt.
 export function grotekaart(R, c, { slot = null, rij = null, extra = null, lees = null, werken = [] } = {}) {
@@ -118,16 +139,17 @@ export function grotekaart(R, c, { slot = null, rij = null, extra = null, lees =
   // In de proef staat het blok in een vaste volgorde: wanneer de kracht werkt, wat ze doet, wat dat waard is en wat ze met de denker
   // te maken heeft. De eerste drie zeggen wat de Spelregels zeggen, het laatste is de link met de denker.
   const hier = rij ?? (k.rijen.length === 1 ? k.rijen[0] : null);
-  const kracht = kr ? el(`div.gk-kracht.k${kr.kl}${regel.length > 95 ? '.lang' : regel.length < 50 ? '.kort' : ''}`, {},
+  const [kortBlok, brug] = kr && versie in VERSIES ? korteKracht(k, kr, versie, hier, krachtnaam) : [null, null];
+  const kracht = kortBlok ?? (kr ? el(`div.gk-kracht.k${kr.kl}${regel.length > 95 ? '.lang' : regel.length < 50 ? '.kort' : ''}`, {},
     el('div.kr-kop', {}, metInfo(el('b', {}, ico(kr.kl), KRACHT[kr.kl].naam), kr.kl), picto(kr, true)),
     versie ? el('p.wanneer', {}, rijk(wanneer(kr, hier))) : null,
     krachtnaam ? el('h4', {}, krachtnaam) : null,
     versie ? null : el('p.aanloop', {}, aanloopVan(k)),
     el('p.regel', {}, versie ? krachtstappen(regel) : rijk(regel)),
     versie ? krachtLevert(kr).map((w) => el('p.waard', {}, el('span.punten', { 'aria-hidden': 'true' }, ico('punt'), el('b', {}, 1)), el('span', {}, WAARD[w]))) : null,
-    versie ? el('p.aanloop', {}, el('b', {}, 'Waarom deze kracht? '), aanloopVan(k)) : null) : el('div.gk-kracht.kgeen', {}, el('p.regel', {}, 'Deze denker heeft geen kracht.'));
+    versie ? el('p.aanloop', {}, el('b', {}, 'Waarom deze kracht? '), aanloopVan(k)) : null) : el('div.gk-kracht.kgeen', {}, el('p.regel', {}, 'Deze denker heeft geen kracht.')));
   const filosofie = versie === 'A' ? el('div.gk-filo', {}, el('p.filo-vraag', {}, k.vraag))
-    : versie === 'B' ? el('div.gk-filo', {}, citaat(k), el('ul.filo-vragen', {}, CITAATVRAGEN[k.id].map((x) => el('li', {}, x)))) : null;
+    : versie ? el('div.gk-filo', {}, brug, citaat(k), el('ul.filo-vragen', {}, CITAATVRAGEN[k.id].map((x) => el('li', {}, x)))) : null;
   return el(`article.gk.t${TRADTEKEN[k.trad]}${versie ? '.krachtvoorop' : ''}`, { 'data-c': c, 'aria-label': k.naam },
     el('div.gk-kop', {},
       el('div.beeld', { 'aria-hidden': 'true' }, portret(k, { groot: true })),

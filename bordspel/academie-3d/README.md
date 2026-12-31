@@ -31,7 +31,7 @@ Nodig: [Node.js](https://nodejs.org) (gemaakt en getest met versie 22).
 | Leerspel: de vaste start, de zetten van ronde 1 en de tekst van de tips | `src/data/leerspel.js` |
 | Leerspel: wat de tips vanaf ronde 2 aanraden en hoe ze dat uitleggen | `src/spel/raad.js`, met de zinnen over elke kracht in `src/data/krachtzin.js` |
 | Citaat, vraag, aanloop en bron op de kaarten | `src/data/citaten.json`, met ook de herkomst van de Nederlandse tekst |
-| Proef met een andere grote kaart, te zien met `?kaart=A` of `?kaart=B` achter het adres | `src/data/kaartproef.js` (de zin bij de kracht en de vragen bij het citaat), met de beelden in `../voorstellen-kaart/` |
+| Proef met een andere grote kaart, te zien met `?kaart=A`, `?kaart=B` of `?kaart=B1` tot `?kaart=B5` achter het adres | `src/data/kaartproef.js` (de korte kracht, de zin bij de kracht en de vragen bij het citaat), met de uitleg in `../voorstellen-kaart/` |
 | Tekeningen van de denkers | `../app/denkers/`, webp van 840 op 456 beeldpunten |
 | Andere prenten | `../prenten/`, met in `prenten.json` welk bestand waarbij hoort |
 

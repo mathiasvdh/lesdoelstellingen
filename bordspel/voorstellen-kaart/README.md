@@ -7,7 +7,31 @@ De kracht staat voorop. De volgorde is: tekening met naam en jaren, spelgegevens
 
 Kernbegrip, kernidee en de rest staan in het venster "Over deze denker". Dat opent als je op de denker klikt. In A staat daar ook het citaat, in B de filosofische vraag.
 
-De proef geldt voor zes denkers: Heraclitus, Plato, Aristoteles, Arendt, Kant en Pascal. De andere kaarten zijn nog zoals voorheen. Zet `?kaart=A` of `?kaart=B` achter het adres van het spel om een versie te zien. Zonder dat verandert er niets.
+De proef begon met zes denkers: Heraclitus, Plato, Aristoteles, Arendt, Kant en Pascal. De andere kaarten zijn nog zoals voorheen. Zet `?kaart=A` of `?kaart=B` achter het adres van het spel om een versie te zien. Zonder dat verandert er niets.
+
+## Vervolg: B met een korte kracht, in vijf versies
+
+De keuze viel op B, maar de kracht nam te veel plaats in. In B1 tot B5 is de kracht kort, zoals op een kaart van Wingspan:
+
+- De kracht zegt wat er gebeurt, in zo weinig mogelijk woorden. Wat vanzelf spreekt, staat er niet. Bij Navolging en Kritiek staat er dus niet meer dat de kaart anders wordt afgelegd.
+- Er staat een korte verwijzing naar de denker bij.
+- De werking van de kracht is niet veranderd. Een test kijkt na dat de korte tekst geen andere tekens of getallen gebruikt dan de volledige.
+
+De tekst is in elke versie dezelfde, enkel de opmaak verschilt:
+
+| Versie | Opmaak |
+|---|---|
+| B1 Band | Erboven staat wanneer de kracht werkt, dan de korte zin, dan de verwijzing naar de denker. |
+| B2 Volzin | Wanneer de kracht werkt, staat in de zin zelf. Het teken van de kleur staat ernaast. |
+| B3 Pictogram | De kracht in tekens staat groot bovenaan, de zin klein eronder. |
+| B4 Twee kolommen | Links wanneer de kracht werkt, rechts wat ze doet. |
+| B5 Brug | In de band staat enkel de kracht. De verwijzing naar de denker staat erna, boven het citaat. |
+
+De proef telt nu twaalf denkers, zodat elke soort kracht erbij zit: Thales, Heraclitus, Socrates, Plato, Aristoteles, Marcus Aurelius, Montaigne, Pascal, Kant, Arendt, Popper en Hildegard van Bingen. Zet `?kaart=B1` tot `?kaart=B5` achter het adres van het spel om een versie te zien.
+
+De korte krachten, de verwijzingen en de vragen staan in `../academie-3d/src/data/kaartproef.js`. Ze zijn een voorstel. Bij Thales, Marcus Aurelius en Montaigne is de verwijzing de bestaande zin van de kaart.
+
+Wat hieronder staat, beschrijft de eerdere proef met A en B. Die versies bestaan nog.
 
 ## Wat er in de kracht staat
 
