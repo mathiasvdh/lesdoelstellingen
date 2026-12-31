@@ -115,7 +115,7 @@ class App {
     } else this.scherm.toonTip(breed && this.leertip ? metNamen(R, this.leertip) : null, { lees, uit: this.leertip?.speler === undefined ? uit : null });
   }
 
-  zetTips(aan) { const L = this.T.leer; L.tips = aan; if (!aan) L.wacht = []; if (aan && this.leerkeuze) this.leertip = this.leerkeuze(); this.toonLeer(); this.bewaarLeer(); }
+  zetTips(aan) { const L = this.T.leer; L.tips = aan; for (const e of $$('.blad .tipstrook, .gd .tipstrook')) e.hidden = !aan; if (!aan) L.wacht = []; if (aan && this.leerkeuze) this.leertip = this.leerkeuze(); this.toonLeer(); this.bewaarLeer(); }
 
   bewaarLeer() { const x = bewaard.lees('spel'); if (x?.leer) { x.leer = this.T.leer; bewaard.zet('spel', x); } }
 

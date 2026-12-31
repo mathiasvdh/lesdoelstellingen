@@ -9,11 +9,11 @@ import { beschrijf, enkelKeuze, overalTeKiezen, rijTekst, waaromNiet } from '../
 import { enigeBetaling, gelegd, isVol, leg, maakLeeg, maakVakken, watNog } from '../spel/betaling.js';
 import { doelkort, doeltegel, grotekaart, handkaart, kosten, levenswerk } from './kaart.js';
 import { portret } from './portret.js';
-import { ideekader, ideeknoppen } from './vensters.js';
+import { ideekader, ideeknoppen, raadlamp } from './vensters.js';
 import { vulTip } from './tip.js';
 import { ONDERDEEL } from '../data/uitleg.js';
 import { Zoomen } from './zoomen.js';
-import { wijsTeken } from './info.js';
+import { bijLangeDruk, wijsTeken } from './info.js';
 import { besteZone, vrijStuk } from './plaatsing.js';
 import { dier, prent } from './beelden.js';
 import { $, $$, el, ico, leeg, metInfo, munt, rijk, ververs, voeg, vul } from './basis.js';
@@ -36,6 +36,8 @@ export class Scherm {
     this.groot = null; // wat de speler nu op de grote kaart leest: { c, slot, bij, vak }. vak is de plaats van knop `bij`
     this.bijStenen = false; // het bord kwam vanzelf dichterbij, omdat de speler op een gsm een steen kiest
     this.wijzers = new WeakMap(); // wat er groot te lezen valt bij een knop
+    // Hou je je vinger stil op een kaart op je bord die je nu kan kiezen, dan lees je ze groot. Er gebeurt geen zet.
+    bijLangeDruk((knop) => { const x = this.wijzers.get(knop)?.(); if (x) this.toonGroot(knop, x, { vast: true }); });
     this.vaart = [0, 0]; // hoe de muis net bewoog
     this.vatbaar = false; // kan de muis op de grote kaart gaan staan?
     this.bouw();
@@ -77,7 +79,7 @@ export class Scherm {
       this.logKnop = metInfo(el('button.knop.rondje', { type: 'button', 'aria-label': 'Logboek', 'aria-keyshortcuts': 'L', onclick: () => d.logboek() }, ico('lijst')), 'logboek'),
       metInfo(el('button.knop.rondje', { type: 'button', 'aria-label': 'Uitleg', 'aria-keyshortcuts': '?', onclick: () => d.uitleg() }, ico('vraag')), 'uitleg'));
     // Bij elk onderdeel een klein vraagteken dat meteen de uitleg ervan opent.
-    const vraagje = (k) => el('button.vraagje', { type: 'button', 'aria-label': `Uitleg: ${k.startsWith('rij') && k !== 'rijen' ? RIJNAAM[k.at(-1)] : ONDERDEEL[k].kop}`, onclick: () => d.uitleg(k) }, ico('vraag'));
+    const vraagje = (k) => el(`button.vraagje${/^rij\d$/.test(k) ? '.bijrij' : ''}`, { type: 'button', 'aria-label': `Uitleg: ${k.startsWith('rij') && k !== 'rijen' ? RIJNAAM[k.at(-1)] : ONDERDEEL[k].kop}`, onclick: () => d.uitleg(k) }, ico('vraag'));
     this.vraagVak = el('section.vraag', { 'aria-label': 'Wat nu?' }, vraagje('vraag'),
       this.vraagTekst = el('div.vraag-tekst', { role: 'status', 'aria-live': 'polite' }),
       this.vraagKnoppen = el('div.vraag-knoppen'));
@@ -155,8 +157,12 @@ export class Scherm {
   // hand, dan is het vraagteken weg. De andere hangen aan een hoek van hun vak.
   plaatsVraagjes(vakken = false) {
     const r = rem(); const { w } = this; const [, boven, , onder] = this.vrij();
-    const zet = (k, x, y, bord = false) => { const e = this.vraagjes[k]; e.style.left = `${x}px`; e.style.top = `${y}px`; e.hidden = bord && w.zoom.s > 1 && (y < boven || y > onder || x < 0 || x > innerWidth); };
-    for (let i = 0; i < 3; i++) { const v = w.vakRij(i); zet(`rij${i}`, w.zoom.s > 1 ? v.l - r : Math.max(0.8 * r, v.l - r), v.t + v.h / 2, true); }
+    const b = this.vraagVak; const balk = b.matches('.open') ? { l: b.offsetLeft, r: b.offsetLeft + b.offsetWidth, t: b.offsetTop, o: b.offsetTop + b.offsetHeight } : null;
+    // Een vraagteken van het bord dat onder de vraagbalk valt, is weg: het zou bij die vraag lijken te horen.
+    const zet = (k, x, y, bord = false) => { const e = this.vraagjes[k]; e.style.left = `${x}px`; e.style.top = `${y}px`; e.hidden = bord && ((w.zoom.s > 1 && (y < boven || y > onder || x < 0 || x > innerWidth)) || (!!balk && x > balk.l - 0.7 * r && x < balk.r + 0.7 * r && y > balk.t && y < balk.o + 0.7 * r)); };
+    // Het vraagteken van een rij staat los van het blok van die rij: een tik ernaast mag de rij niet kiezen. Het raakvlak van dat blok
+    // loopt links nog wat door (zie .rijbord::before).
+    for (let i = 0; i < 3; i++) { const v = w.vakRij(i); zet(`rij${i}`, w.zoom.s > 1 ? v.l - 2.4 * r : Math.max(0.8 * r, v.l - 2.4 * r), v.t + v.h / 2, true); }
     const bak = w.vakBak(); zet('bibliotheek', bak.l + bak.b + 0.2 * r, bak.t + bak.h / 2, true);
     const [kaart, stapel] = [w.vakOpen(2), w.vakOpen(3)]; const rechts = kaart.l + kaart.b + 0.95 * r;
     if (rechts < innerWidth - r) zet('open', rechts, kaart.t + kaart.h / 2, true); else zet('open', stapel.l + 0.6 * r, stapel.t + stapel.h + 0.95 * r, true);
@@ -429,7 +435,8 @@ export class Scherm {
     this.grootVak.classList.toggle('bijwerk', lw !== null);
     if (lw !== null) { leeg(this.grootVak).append(levenswerk(this.R, lw, { z: this.z, p: this.kijker })); this.grootVak.classList.remove('links', 'vat'); this.vatbaar = false; this.grootVak.hidden = false; return; }
     const reden = !slot && this.kies && ['hoofd', 'extra'].includes(this.kies.d.k) && this.z.sp[this.kijker].hand.includes(c) ? waaromNiet(this.R, this.z.sp[this.kijker], c) : '';
-    leeg(this.grootVak).append(grotekaart(this.R, c, { slot, werken: this.werken(), extra: reden ? el('p.reden', {}, rijk(reden)) : null }));
+    const rij = slot ? [0, 1, 2].find((r) => bij.classList.contains(`r${r}`)) ?? null : null; // de rij op het bord, voor de uitleg bij een bruine kracht
+    leeg(this.grootVak).append(grotekaart(this.R, c, { slot, rij, werken: this.werken(), extra: reden ? el('p.reden', {}, rijk(reden)) : null }));
     const s = this.grootVak.style; s.left = ''; s.right = ''; this.grootVak.hidden = false; this.grootVak.scrollTop = 0;
     const opGsm = getComputedStyle(this.grootVak).overflowY === 'auto'; // daar schuif je de kaart
     if (vast || rechts || opGsm) {
@@ -528,7 +535,7 @@ export class Scherm {
     this.sluitBlad();
     for (const e of $$('.roep')) e.remove();
     if (this.kader) { this.kader.dicht(); this.kader = null; }
-    this.plaatsLampje(); this.straksBerichten();
+    this.plaatsVraagjes(); this.plaatsLampje(); this.straksBerichten();
   }
 
   // Haalt weg wat toonde wat je kon kiezen.
@@ -545,7 +552,7 @@ export class Scherm {
     this.vraagVak.classList.add('open');
   }
 
-  toonVraag() { this.vulVraag(); this.plaatsLampje(); this.plaatsBerichten(); }
+  toonVraag() { this.vulVraag(); this.plaatsVraagjes(); this.plaatsLampje(); this.plaatsBerichten(); }
 
   vulVraag() {
     const { d, v, kaart, terug } = this.kies;
@@ -617,7 +624,7 @@ export class Scherm {
     b.disabled = !keuze;
     if (keuze) b.setAttribute('aria-label', platteTekst(keuze.tekst));
     if (terug) this.knop('Terug', () => this.kies.antwoord({ terug: 1 }), 'terug');
-    this.toonIdeeen(); this.plaatsLampje();
+    this.toonIdeeen(); this.plaatsLampje(); this.straksBerichten(); // de balk kan hoger worden: de tip schuift mee
   }
 
   // Een vakje van de kost. Leeg toont het wat er gevraagd is. Een tik op een gevuld vakje geeft terug wat erin ligt.
@@ -691,7 +698,8 @@ export class Scherm {
       this.uitgelezen().then(() => { if (this.kies === kies && this.blad.hidden) toon(); });
       return;
     }
-    leeg(this.blad).append(el('div.blad-in', { role: 'group', 'aria-label': platteTekst(v.kop) }, v.doelen.map((x) => {
+    // In het leerspel staat de tip boven de kaarten: het blad ligt over het vak waar hij anders staat.
+    leeg(this.blad).append(kies.tip ?? '', el('div.blad-in', { role: 'group', 'aria-label': platteTekst(v.kop) }, v.doelen.map((x) => {
       if (x.w === 'levenswerk') { const b = levenswerk(R, x.b, { z: this.z, p: this.kijker, knop: true }); b.dataset.i = x.i; b.addEventListener('click', () => this.antwoord(x.i)); return b; }
       return el('button.kaartknop', { type: 'button', 'data-i': x.i, 'aria-label': x.tekst, onclick: () => this.antwoord(x.i) }, grotekaart(R, x.c, { werken: this.werken() }));
     })));
@@ -743,10 +751,16 @@ export class Scherm {
     }
   }
 
+  // Het lampje staat boven wat de tip aanraadt. Een knop in de vraagbalk krijgt het lampje zelf, zodat het nooit over een andere knop
+  // ligt. Zou het over de vraagbalk komen, dan staat het eronder.
   plaatsLampje() {
-    const e = this.raadPlek(); const v = e?.getBoundingClientRect(); this.lampje.hidden = !v?.width; if (!v?.width) return;
-    const onder = !!e.closest('.wild'); this.lampje.classList.toggle('onder', onder); // in dat venstertje staat boven de knop de vraag
-    this.lampje.style.left = `${v.left + v.width / 2}px`; this.lampje.style.top = `${onder ? v.bottom : v.top}px`;
+    const e = this.raadPlek(); const oud = $('.raad', this.vraagKnoppen); const inBalk = !!e && this.vraagKnoppen.contains(e);
+    if (oud && oud !== e) { oud.classList.remove('raad'); $('.raadlamp', oud)?.remove(); }
+    if (inBalk) { if (!e.classList.contains('raad')) { e.classList.add('raad'); e.prepend(raadlamp()); } this.lampje.hidden = true; return; }
+    const v = e?.getBoundingClientRect(); this.lampje.hidden = !v?.width; if (!v?.width) return;
+    const r = rem(); const x = v.left + v.width / 2; const b = this.vraagVak; const balk = b.matches('.open') ? { l: b.offsetLeft, r: b.offsetLeft + b.offsetWidth, o: b.offsetTop + b.offsetHeight } : null;
+    const onder = !!e.closest('.wild') || (!!balk && v.top - 2 * r < balk.o && x + r > balk.l && x - r < balk.r); this.lampje.classList.toggle('onder', onder);
+    this.lampje.style.left = `${x}px`; this.lampje.style.top = `${onder ? v.bottom : v.top}px`;
   }
 
   // --- klikken ---

@@ -136,7 +136,7 @@ ${legende([
     ['Jouw levenswerk.', 'Je persoonlijke doel, met je stand.'],
     ['Vraagteken.', 'Kies waarover je uitleg wil.'],
   ]).replace('class="legende"', 'class="legende kolommen"')}
-${tip('Geel omrand', 'Wat een gele rand heeft, kan je nu aanklikken. Ga met de muis over een kaart om ze groot te lezen. Op een gsm tik je op de kaart. Klik je op een denker op tafel, dan lees je er meer over. Ga over een teken of tik erop, en je leest wat het betekent. Kan je het ook kiezen, hou je vinger er dan even op.')}
+${tip('Geel omrand', 'Wat een gele rand heeft, kan je nu aanklikken. Ga met de muis over een kaart of een teken, of tik erop: dan lees je wat het is. Klik je op een denker op tafel, dan lees je er meer over.')}
 </section>
 
 <section class="blad"><h2>4. Hoe het spel werkt</h2>
@@ -208,8 +208,7 @@ ${beeld('kaart', `Grote kaart van ${merken.kaart.naam} met genummerde onderdelen
 
 <section><h2>9. Snelle tips</h2>
 <ul class="tips">
-<li><b>Zit je vast?</b> Klik op het vraagteken (rechtsboven) en kies waarover je uitleg wil. Bij elk onderdeel staat ook een klein vraagteken.</li>
-<li><b>Een bericht gemist?</b> Berichten over citeren, navolging, kritiek en out of the box denken blijven staan tot je ze wegklikt. Oudere staan in het logboek.</li>
+<li><b>Zit je vast?</b> Klik op een vraagteken: rechtsboven of bij een onderdeel.</li>
 <li><b>Is het bord te klein?</b> Zoom in met plus en min, met het wiel van de muis of met twee vingers.</li>
 <li><b>Kan je een kaart niet spelen?</b> Klik op de kaart. Dan staat er waarom het niet lukt.</li>
 <li><b>Verkeerd geklikt?</b> Klik op ${knop('Terug')}. Na je beurt kan je soms nog op ${knop('Overdoen')} klikken. Dat kan enkel zolang je niets nieuws zag, zoals een nieuwe kaart.</li>

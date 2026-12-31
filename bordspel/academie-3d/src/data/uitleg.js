@@ -77,6 +77,13 @@ export const SYMBOLEN = [
   ['Krachten', ['wit', 'bruin', 'roze', 'blauw', 'geel']],
 ];
 
+// Wat een kaart onder een denker en een bewaard idee waard zijn. De grote kaart zegt het erbij, bij elke kracht die dat doet
+// (krachtLevert in tekst.js). Het is dezelfde regel als in de Spelregels, bij Krachten en bij Punten tellen.
+export const WAARD = {
+  onder: 'Elke kaart onder een denker is 1 punt waard.',
+  bewaard: 'Elk bewaard idee is 1 punt waard. Je kan er niet meer mee betalen.',
+};
+
 // --- Onderdelen van het scherm ---
 // De volgorde is die van de lijst achter het vraagteken.
 // bij: wat er oplicht. tekst: hoogstens twee korte zinnen. meer: wat de uitleg en de rondleiding er nog bij zeggen. Hangt een
@@ -93,7 +100,7 @@ export const ONDERDEEL = {
   werken: { kop: 'Je levenswerk', icoon: 'zegel', bij: ['.werken'], tekst: 'Dit doel ken jij alleen. Het telt op het einde van het spel.', meer: 'Staat er een zegel op een kaart, dan telt die denker ervoor mee.' },
   ronde: { kop: 'Beurten', icoon: 'terug', bij: ['.ronde'], tekst: BEURTEN, meer: 'Na vier rondes is het spel gedaan.' },
   spelers: { kop: 'De spelers', icoon: 'mensen', bij: ['.spelers'], tekens: ['tafelpunten', 'voorraad', 'handkaarten'], tekst: (veel) => (veel ? 'Je ziet hoeveel punten elke speler op tafel heeft. Klik op een speler om de academie van die speler te bekijken.' : 'Je ziet de punten op tafel, de ideeën en het aantal kaarten van elke speler. Klik op een speler om de academie van die speler te bekijken.'), meer: (veel) => `${veel ? 'Dan lees je ook hoeveel ideeën en kaarten die heeft. ' : ''}Is het jouw beurt, dan staat je eigen bord er weer.` },
-  vraag: { kop: 'Jouw keuze', icoon: 'ja', bij: ['.vraag'], tekst: 'Hier staat altijd wat je kan doen. Wat een gele rand heeft, kan je aanklikken.', meer: 'Staat er een knop Terug, dan kan je je vorige keuze nog veranderen.' },
+  vraag: { kop: 'Jouw keuze', icoon: 'ja', bij: ['.vraag'], tekst: 'Hier staat altijd wat je kan doen. Wat een gele rand heeft, kan je aanklikken.', meer: 'Wil je eerst uitleg bij een teken met een gele rand? Ga erover met de muis, of hou er je vinger even op.' },
   zoom: { kop: 'Dichterbij kijken', icoon: 'zoek', bij: ['.zoom'], tekst: 'Met plus en min zoom je in en uit. Dat kan ook met het wiel van de muis, of door met twee vingers te knijpen.', meer: 'Sleep het bord om een ander deel te zien. Met de vinger tik je twee keer op het bord om weer alles te zien.' },
 };
 // De volgorde van de volledige rondleiding.

@@ -231,6 +231,8 @@ html:not(.vergroot) :is(#wereld, .plekken button) { touch-action: none; }
 /* Kleine vraagtekens bij elk onderdeel van het scherm. Rond het teken is er wat ruimte om het ook met de vinger te raken. */
 .vraagje { position: absolute; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; margin: -.625rem 0 0 -.625rem; padding: 0; border: .1rem solid var(--inkt); border-radius: 50%; background: var(--papier); color: var(--inkt); font-size: .8rem; opacity: .88; z-index: 2; }
 .vraagje::after { content: ''; position: absolute; inset: -.55rem; border-radius: 50%; }
+/* Naast een rij ligt het raakvlak naar links: rechts begint het blok van de rij. */
+.vraagje.bijrij::after { inset: -.55rem -.1rem -.55rem -1rem; border-radius: .6rem; }
 .vraagje:hover, .vraagje:focus-visible { opacity: 1; background: var(--kan); }
 .vraag > .vraagje, .zoom > .vraagje { left: .15rem; top: .15rem; }
 .vraag:not(.open) > .vraagje { display: none; }
@@ -413,10 +415,16 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .krachtvoorop .kr-kop b { font-size: .84em; } .krachtvoorop .kr-kop .picto { font-size: 1.06em; }
 .krachtvoorop .gk-kracht h4 { margin-top: .4em; font-size: 1.5em; }
 /* De zin bij de kracht is gewone uitleg: rechte letters, geen citaat. Elke stap van de kracht staat op een eigen regel. */
-.krachtvoorop .gk-kracht .aanloop { margin-top: .5em; font-family: inherit; font-style: normal; font-weight: 450; font-size: 1.02em; line-height: 1.34; }
+/* Wanneer de kracht werkt en wat ze waard is: gewone tekst, kleiner dan de regel zelf. */
+.krachtvoorop .gk-kracht :is(.wanneer, .waard) { margin-top: .35em; font-weight: 450; font-size: 1.02em; line-height: 1.32; text-wrap: pretty; }
+.krachtvoorop .gk-kracht .wanneer :is(.rijw, .i) { font-weight: 650; }
+.krachtvoorop .gk-kracht .waard { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .55em; margin-top: .6em; }
+.krachtvoorop .gk-kracht .waard .punten { width: 1.7em; height: 1.7em; } .krachtvoorop .gk-kracht .waard .punten b { font-size: 1em; } .krachtvoorop .gk-kracht .waard > span:last-child { text-wrap: balance; }
+/* De link met de denker staat onderaan, onder een lijn: dat is geen spelregel. */
+.krachtvoorop .gk-kracht .aanloop { margin-top: .75em; padding-top: .6em; border-top: .09em solid color-mix(in srgb, currentColor 34%, transparent); font-family: inherit; font-style: normal; font-weight: 450; font-size: 1em; line-height: 1.34; }
+.krachtvoorop .gk-kracht .aanloop b { font-weight: 700; }
 .krachtvoorop .gk-kracht .regel { margin-top: .5em; font-size: 1.36em; line-height: 1.24; font-weight: 680; text-wrap: balance; }
 .krachtvoorop .gk-kracht.kort .regel { font-size: 1.5em; } .krachtvoorop .gk-kracht.lang .regel { font-size: 1.16em; line-height: 1.28; }
-.krachtvoorop .gk-kracht h4 + .aanloop { margin-top: .25em; }
 .krachtvoorop .regel :is(.zin, .als) { display: block; } .krachtvoorop .regel .zin + .zin { margin-top: .3em; }
 .krachtvoorop .regel .als { margin-bottom: .2em; font-size: .78em; font-weight: 550; line-height: 1.3; }
 .krachtvoorop .regel :is(.ja, .nee) { display: grid; grid-template-columns: 1.15em minmax(0, 1fr); gap: .38em; }
@@ -430,7 +438,8 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .filo-vragen li { position: relative; padding-left: 1.5em; font-weight: 600; line-height: 1.3; text-wrap: pretty; }
 @media (max-height: 480px) {
   .krachtvoorop .gk-kracht { padding: .5em 1em .65em; } .krachtvoorop .gk-kracht h4 { margin-top: .2em; font-size: 1.32em; }
-  .krachtvoorop .gk-kracht .aanloop { margin-top: .3em; font-size: .98em; line-height: 1.24; } .krachtvoorop .gk-kracht h4 + .aanloop { margin-top: .1em; }
+  .krachtvoorop .gk-kracht :is(.wanneer, .waard) { margin-top: .2em; font-size: .96em; line-height: 1.22; } .krachtvoorop .gk-kracht .waard { margin-top: .35em; gap: .45em; }
+  .krachtvoorop .gk-kracht .aanloop { margin-top: .45em; padding-top: .4em; font-size: .96em; line-height: 1.24; }
   .krachtvoorop .gk-kracht .regel { margin-top: .3em; font-size: 1.2em; line-height: 1.2; text-wrap: pretty; } .krachtvoorop .gk-kracht.kort .regel { font-size: 1.3em; } .krachtvoorop .gk-kracht.lang .regel { font-size: 1.04em; line-height: 1.2; }
   .krachtvoorop .regel .zin + .zin { margin-top: .2em; }
   /* Op een gsm is elke regel kostbaar: de tekening is lager en het teken van de traditie staat naast de naam. */
@@ -513,7 +522,7 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .tipvak .avatar { width: 2.6rem; height: 2.6rem; font-size: 1.7rem; flex: none; }
 .tipvak .denkerbeeld .beeld { width: 3.7rem; height: 3.7rem; }
 .tip-tekst { font-size: calc(1.02rem * var(--tekst)); line-height: 1.34; text-wrap: pretty; }
-.tip-knoppen { display: flex; justify-content: flex-end; align-items: center; gap: .5rem; margin-top: .1rem; }
+.tip-knoppen { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .4rem .5rem; margin-top: .1rem; }
 .tip-knoppen > :first-child:not(:only-child) { margin-right: auto; }
 .tip-knoppen .voorlees { padding: .15rem .5rem; }
 .tip-net { color: var(--zacht); font-size: calc(.95rem * var(--tekst)); line-height: 1.25; margin-top: -.1rem; }
@@ -532,6 +541,13 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .lampje { position: absolute; z-index: 19; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; margin: -1.25rem 0 0 -.95rem; border-radius: 50%; background: var(--kan); color: var(--inkt); box-shadow: 0 0 0 .13rem var(--inkt), 0 .2rem 0 rgba(12, 30, 38, .3); font-size: 1.3rem; pointer-events: none; animation: tip 1.6s ease-in-out infinite; }
 @media (max-height: 480px) { .lampje { margin-top: -1.6rem; } }
 .lampje.onder { margin-top: -.55rem; }
+/* In de vraagbalk draagt de aangeraden knop het lampje zelf. */
+.vraag-knoppen .raad { box-shadow: 0 0 0 .2rem var(--kan), 0 0 0 .32rem var(--inkt); }
+.vraag-knoppen .raadlamp { position: static; flex: none; width: 1.35rem; height: 1.35rem; margin: 0 .05rem 0 -.35rem; font-size: .95rem; }
+/* De tip boven een blad met kaarten waaruit je kiest. */
+.blad > .tipstrook { align-self: center; max-width: min(44rem, 94vw); margin-bottom: .7rem; box-shadow: 0 0 0 .13rem var(--inkt); } .tipstrook[hidden] { display: none; }
+.blad:has(> .tipstrook) { grid-template-rows: auto 1fr; align-content: center; } #lagen:has(.blad > .tipstrook) > .tipvak { visibility: hidden; }
+@media (max-height: 480px) { .blad:not(:has(.toets)):has(> .tipstrook) { flex-direction: column; } .blad > .tipstrook { flex: none; margin: 0 auto .5rem; padding: .35rem .7rem; } .blad > .tipstrook .denkerbeeld { display: none; } }
 @keyframes tip { 50% { transform: translateY(-.25rem); } }
 .tipknop[aria-pressed=true] { background: var(--kan); }
 /* Dezelfde tip als strook in een venster. */

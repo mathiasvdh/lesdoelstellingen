@@ -29,9 +29,9 @@ Nodig: [Node.js](https://nodejs.org) (gemaakt en getest met versie 22).
 | Hoe sterk de computers spelen | `src/spel/computer.js` |
 | Alle uitleg in het spel: de tekens, de onderdelen van het scherm en de krachten | `src/data/uitleg.js`; het infovenster, de symbolenlijst in de Spelregels, de vraagtekens op het bord en de rondleiding halen hun tekst daar |
 | Leerspel: de vaste start, de zetten van ronde 1 en de tekst van de tips | `src/data/leerspel.js` |
-| Leerspel: wat de tips vanaf ronde 2 aanraden en hoe ze dat uitleggen | `src/spel/raad.js` |
+| Leerspel: wat de tips vanaf ronde 2 aanraden en hoe ze dat uitleggen | `src/spel/raad.js`, met de zinnen over elke kracht in `src/data/krachtzin.js` |
 | Citaat, vraag, aanloop en bron op de kaarten | `src/data/citaten.json`, met ook de herkomst van de Nederlandse tekst |
-| Proef met een andere grote kaart, te zien met `?kaart=A` of `?kaart=B` achter het adres | `src/data/kaartproef.js`, met de beelden in `../voorstellen-kaart/` |
+| Proef met een andere grote kaart, te zien met `?kaart=A` of `?kaart=B` achter het adres | `src/data/kaartproef.js` (de zin bij de kracht en de vragen bij het citaat), met de beelden in `../voorstellen-kaart/` |
 | Tekeningen van de denkers | `../app/denkers/`, webp van 840 op 456 beeldpunten |
 | Andere prenten | `../prenten/`, met in `prenten.json` welk bestand waarbij hoort |
 

@@ -3,7 +3,8 @@
 // staat hij in data-naam en data-tekst.
 //
 // Een tik voor uitleg voert nooit een zet uit. Ligt het teken op iets wat je nu kan kiezen, dan is een gewone tik een keuze en
-// krijg je de uitleg door je vinger even stil te houden. Na zo'n lange tik gebeurt er verder niets.
+// krijg je de uitleg door je vinger even stil te houden. Na zo'n lange tik gebeurt er verder niets. Hetzelfde geldt voor een kaart op
+// je bord die je kan kiezen: hou je je vinger erop, dan lees je ze groot.
 import { TEKEN } from '../data/uitleg.js';
 import { IDEETEKEN, platteTekst } from '../data/tekst.js';
 import { $$, el, ico, leeg, munt, rijk } from './basis.js';
@@ -34,6 +35,8 @@ const lees = (e) => {
 let vak = null; // het infovenster
 let bij = null; // het teken waar het nu bij staat
 let klok = 0; let vinger = null; let muis = [-1, -1]; let getoetst = -Infinity;
+let langeDruk = null; // wat er gebeurt als je je vinger stilhoudt op een kaart op het bord die je kan kiezen
+export const bijLangeDruk = (f) => { langeDruk = f; };
 
 function verberg() {
   clearTimeout(klok);
@@ -96,7 +99,9 @@ export function startInfo() {
     const t = vind(e.target); verberg(); vinger = null;
     if (e.pointerType !== 'touch') return;
     vinger = { t, x: e.clientX, y: e.clientY, lang: false };
+    const kaart = t ? null : e.target.closest?.('.plekken .slot.vol.kan');
     if (t) klok = setTimeout(() => { if (vinger) { vinger.lang = true; toon(t, 22); } }, LANG);
+    else if (kaart && langeDruk) klok = setTimeout(() => { if (vinger) { vinger.lang = true; langeDruk(kaart); } }, LANG);
   });
   luister('pointerup', () => { if (vinger && !vinger.lang) clearTimeout(klok); });
   luister('pointercancel', () => { clearTimeout(klok); vinger = null; });
