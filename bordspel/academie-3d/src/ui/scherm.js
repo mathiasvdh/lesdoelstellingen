@@ -33,6 +33,7 @@ export class Scherm {
     this.bijStenen = false; // het bord kwam vanzelf dichterbij, omdat de speler op een gsm een steen kiest
     this.wijzers = new WeakMap(); // wat er groot te lezen valt bij een knop
     this.vaart = [0, 0]; // hoe de muis net bewoog
+    this.vatbaar = false; // kan de muis op de grote kaart gaan staan?
     this.bouw();
     this.w.volgers.add(() => this.plaats());
     this.stop = new AbortController();
@@ -349,6 +350,7 @@ export class Scherm {
     const vast = e.timeStamp - this.muisT < 90 ? 0.6 : 0; // lag de muis even stil, dan telt de vorige beweging niet meer
     this.vaart = [vast * this.vaart[0] + x - (this.muisX ?? x), vast * this.vaart[1] + y - (this.muisY ?? y)];
     this.muisX = x; this.muisY = y; this.muisT = e.timeStamp;
+    if (this.vatbaar) { this.grootVak.classList.toggle('vat', !this.opHandkaart(x, y)); onder &&= document.elementFromPoint(x, y); }
     const opTafel = onder === this.w.doek || this.plekken.contains(onder) || this.onder.contains(onder); // en niet op een balk of venster
     const thuis = vak && opTafel && x >= vak.left && x <= vak.right && y >= vak.top && y <= vak.bottom;
     if (thuis || (groot && this.grootVak.contains(onder))) { clearTimeout(this.grootKlok); this.onderMuis = thuis ? groot.bij : undefined; this.onderKaart = thuis ? groot.c : undefined; return; }
@@ -363,10 +365,15 @@ export class Scherm {
     else if (erheen) this.grootKlok = setTimeout(() => this.verbergGroot(), 400); else this.verbergGroot();
   }
 
+  // Ligt er op deze plaats een andere kaart uit de hand onder de grote kaart? Die moet je altijd kunnen aanwijzen en kiezen.
+  opHandkaart(x, y) { return $$('.hk', this.handVak).some((h) => { const r = h.getBoundingClientRect(); return h !== this.groot?.bij && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }); }
+
   // Beweegt de muis naar de grote kaart toe?
   naarGroot(x, y) {
-    if (!this.groot || !this.grootVak.matches('.vat')) return false;
-    const g = this.grootVak.getBoundingClientRect(); const [dx, dy] = this.vaart; const kant = x < g.left ? g.left : g.right; const ruim = 3 * rem();
+    if (!this.groot || !this.vatbaar) return false;
+    const g = this.grootVak.getBoundingClientRect(); const [dx, dy] = this.vaart;
+    if (x > g.left && x < g.right && y > g.top && y < g.bottom) return false; // ze is er al, maar op een kaart uit de hand
+    const kant = x < g.left ? g.left : g.right; const ruim = 3 * rem();
     if (!dx || (kant - x) / dx < 0) return false;
     const hoogte = y + (dy * (kant - x)) / dx; // zo hoog komt ze aan
     return hoogte > g.top - ruim && hoogte < g.bottom + ruim;
@@ -374,9 +381,9 @@ export class Scherm {
 
   // Ligt er onder de grote kaart niets wat je nu kan kiezen, dan kan de muis erop. Is ze er al, dan blijft dat zo.
   zetVat() {
-    const v = this.grootVak; if (!this.groot || v.matches('.vast')) { v.classList.remove('vat'); return; }
-    const g = v.getBoundingClientRect(); const dekt = $$('.kan', this.laag).map((e) => e.getBoundingClientRect()).some((r) => r.right > g.left && r.left < g.right && r.bottom > g.top && r.top < g.bottom);
-    v.classList.toggle('vat', this.groot.c !== undefined && (!dekt || (v.matches('.vat') && v.matches(':hover'))));
+    const v = this.grootVak; if (!this.groot || v.matches('.vast')) { this.vatbaar = false; v.classList.remove('vat'); return; }
+    const g = v.getBoundingClientRect(); const dekt = $$('.kan', this.laag).filter((e) => !this.handVak.contains(e)).map((e) => e.getBoundingClientRect()).some((r) => r.right > g.left && r.left < g.right && r.bottom > g.top && r.top < g.bottom);
+    this.vatbaar = this.groot.c !== undefined && (!dekt || (this.vatbaar && v.matches(':hover'))); v.classList.toggle('vat', this.vatbaar);
   }
 
   // Leest de speler nog iets: een grote kaart, of een venster dat openstaat?
@@ -402,7 +409,7 @@ export class Scherm {
     this.groot = lw === null ? { c, slot, bij, vak: v } : { bij, vak: v };
     this.grootVak.classList.toggle('vast', !!vast);
     this.grootVak.classList.toggle('bijwerk', lw !== null);
-    if (lw !== null) { leeg(this.grootVak).append(levenswerk(this.R, lw, { z: this.z, p: this.kijker })); this.grootVak.classList.remove('links', 'vat'); this.grootVak.hidden = false; return; }
+    if (lw !== null) { leeg(this.grootVak).append(levenswerk(this.R, lw, { z: this.z, p: this.kijker })); this.grootVak.classList.remove('links', 'vat'); this.vatbaar = false; this.grootVak.hidden = false; return; }
     const reden = !slot && this.kies && ['hoofd', 'extra'].includes(this.kies.d.k) && this.z.sp[this.kijker].hand.includes(c) ? waaromNiet(this.R, this.z.sp[this.kijker], c) : '';
     leeg(this.grootVak).append(grotekaart(this.R, c, { slot, werken: this.werken(), extra: reden ? el('p.reden', {}, rijk(reden)) : null }));
     // Rechts, zodat de namen van de rijen vrij blijven. Zou ze daar op de kaart zelf liggen, dan links.

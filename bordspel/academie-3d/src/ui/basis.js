@@ -74,11 +74,14 @@ export function rijk(tekst, { woorden = false, kort = false } = {}) {
       if (leesteken && vorig?.nodeType === 1) { vorig.replaceWith(el('span.samen', {}, vorig.cloneNode(true), leesteken)); d = d.slice(leesteken.length); }
       zicht.append(d.replace(/(\d) /g, '$1\u00a0')); continue;
     }
-    const t = d.slice(1, -1);
+    const t = d.slice(1, -1); const voor = zicht.lastChild;
     if (IDEETEKEN.includes(t) || t === 'idee') zicht.append(metInfo(munt(t, { klas: 'inl', stil: true }), t));
     else if (t[0] === 'r' && t.length === 2) zicht.append(metInfo(el(`span.rijw.r${t[1]}`, {}, ico(t), RIJNAAM[+t[1]]), t));
     else if (t[0] === 't' && t.length === 2) zicht.append(metInfo(el(`span.tradw.${t}`, {}, ico(t), kort ? '' : TRADBIJ[TRADTEKEN.indexOf(t[1])]), t));
     else zicht.append(metInfo(el('span.ding', {}, ico(t), woorden ? (t === 'boek' && tekst.startsWith('{boek}') ? 'boeken' : LOS[t]) : ''), t));
+    // Een getal voor een teken blijft er ook bij staan.
+    const getal = voor?.nodeType === 3 && /\d+\u00a0$/.exec(voor.data);
+    if (getal) { voor.data = voor.data.slice(0, getal.index); const teken = zicht.lastChild; const samen = el('span.samen'); teken.replaceWith(samen); samen.append(getal[0], teken); }
   }
   f.append(zicht, el('span.sr', {}, platteTekst(tekst)));
   return f;
