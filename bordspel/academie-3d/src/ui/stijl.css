@@ -231,6 +231,8 @@ html:not(.vergroot) :is(#wereld, .plekken button) { touch-action: none; }
 .vraagje::after { content: ''; position: absolute; inset: -.55rem; border-radius: 50%; }
 .vraagje:hover, .vraagje:focus-visible { opacity: 1; background: var(--kan); }
 .vraag > .vraagje, .zoom > .vraagje { left: .15rem; top: .15rem; }
+.vraag:not(.open) > .vraagje { display: none; }
+.samen { white-space: nowrap; }
 
 /* Het infovenster bij een teken, met een pijltje ernaar (--x is de plaats van het teken). */
 .info { position: fixed; z-index: 70; display: flex; align-items: flex-start; gap: .6rem; width: max-content; max-width: min(21rem, 92vw); padding: .5rem .8rem .6rem .6rem; border-radius: .6rem; background: var(--papier); color: var(--inkt); box-shadow: 0 0 0 .13rem var(--inkt), 0 .32rem 0 rgba(12, 30, 38, .3); font-size: calc(.98rem * var(--tekst)); line-height: 1.32; pointer-events: none; }
@@ -467,6 +469,42 @@ button.idee { padding: 0; border: 0; border-radius: .4rem; background: none; lin
 .toets-kaart b { font: 700 1.15rem/1.3 Vollkorn, serif; margin-top: .3rem; }
 .toets-uit { display: flex; align-items: center; gap: .5rem; font: 700 1.6rem/1 Vollkorn, serif; }
 .toets.lukt .toets-uit { color: #1b7043; } .toets.mis .toets-uit { color: var(--fout); }
+/* Het leerspel: het vak met de tip, met het portret van wie iets uitlegt. Is er weinig plaats, dan valt het portret weg (.krap), en
+   daarna de uitleg (.kort). */
+.tipvak { position: absolute; z-index: 5; display: grid; gap: .45rem; padding: .75rem .9rem .8rem; border-radius: .6rem; background: var(--papier); box-shadow: 0 0 0 .13rem var(--inkt), 0 .32rem 0 rgba(12, 30, 38, .3); }
+.tipvak[hidden], .lampje[hidden], .tipknop[hidden] { display: none; }
+.tipvak .gids-kop { gap: .75rem; }
+.tipvak h3 { font: 700 calc(1.24rem * var(--tekst))/1.14 Vollkorn, serif; text-wrap: balance; }
+.tipvak .gids-wie { font-size: .92rem; }
+.tipvak .avatar { width: 2.6rem; height: 2.6rem; font-size: 1.7rem; flex: none; }
+.tipvak .denkerbeeld .beeld { width: 3.7rem; height: 3.7rem; }
+.tip-tekst { font-size: calc(1.02rem * var(--tekst)); line-height: 1.34; text-wrap: pretty; }
+.tip-knoppen { display: flex; justify-content: flex-end; align-items: center; gap: .5rem; margin-top: .1rem; }
+.tip-knoppen > :first-child:not(:only-child) { margin-right: auto; }
+.tip-knoppen .voorlees { padding: .15rem .5rem; }
+.tipvak.krap .denkerbeeld, .tipvak.kort .tip-tekst { display: none; }
+#lagen .tipvak { pointer-events: auto; }
+@media (max-height: 480px) {
+  .tipvak { gap: .3rem; padding: .5rem .65rem .55rem; }
+  .tipvak .gids-kop { gap: .55rem; } .tipvak h3 { font-size: calc(1.16rem * var(--tekst)); }
+  .tipvak .denkerbeeld .beeld { width: 2.9rem; height: 2.9rem; }
+  .tip-tekst { line-height: 1.28; }
+  .doelvenster:has(.tipstrook) .strook { display: none; }
+}
+/* Een lampje bij wat de tip aanraadt. */
+.lampje { position: absolute; z-index: 21; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; margin: -1.25rem 0 0 -.95rem; border-radius: 50%; background: var(--kan); color: var(--inkt); box-shadow: 0 0 0 .13rem var(--inkt), 0 .2rem 0 rgba(12, 30, 38, .3); font-size: 1.3rem; pointer-events: none; animation: tip 1.6s ease-in-out infinite; }
+@media (max-height: 480px) { .lampje { margin-top: -1.6rem; } }
+@keyframes tip { 50% { transform: translateY(-.25rem); } }
+.tipknop[aria-pressed=true] { background: var(--kan); }
+/* Dezelfde tip als strook in een venster. */
+.tipstrook { display: flex; align-items: center; gap: .9rem; padding: .6rem .9rem .65rem .8rem; border-radius: .6rem; background: #fff3c4; }
+.venster .tipstrook p { flex: 1; max-width: none; line-height: 1.34; text-wrap: pretty; } .tipstrook small { display: block; color: #4c5a5f; font-size: .92rem; }
+.tipstrook .denkerbeeld .beeld { width: 3.4rem; height: 3.4rem; }
+/* In het leerspel kan je bij de startkeuze enkel kiezen wat aangeraden is. */
+.kies-kaart[aria-disabled] .gk, .kies-idee[aria-disabled], .opzet-werk .lw[aria-disabled] { filter: saturate(.35); opacity: .5; }
+.kies-kaart[aria-disabled], .kies-idee[aria-disabled], .opzet-werk .lw[aria-disabled] { cursor: default; }
+.kies-kaart.aangeraden:not([aria-pressed=true]) .gk, .kies-idee.aangeraden:not([aria-pressed=true]), .opzet-werk .lw.aangeraden:not([aria-pressed=true]) { animation: wenk 1.5s ease-in-out infinite; box-shadow: 0 0 0 .24rem var(--kan), 0 0 0 .38rem var(--inkt); }
+
 /* Berichten die blijven staan tot je ze wegtikt: het dier van de speler, de kaart waarover het gaat, met groen of rood of het lukte,
    en de zin uit het logboek. In een smalle kolom valt de tekening weg. */
 .berichten { position: absolute; display: grid; gap: .45rem; z-index: 5; }

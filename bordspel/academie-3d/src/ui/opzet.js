@@ -5,6 +5,7 @@ import { PLAATS, startregel } from '../spel/vragen.js';
 import { grotekaart, levenswerk } from './kaart.js';
 import { denkervenster, venster } from './vensters.js';
 import { prent } from './beelden.js';
+import { tipstrook } from './tip.js';
 import { el, ico, leeg, munt, rijk } from './basis.js';
 
 // Wat een denkrichting opbrengt voor de eerste, tweede en derde plaats. De plaats staat naast de medaille, want niet iedereen
@@ -16,7 +17,8 @@ const medailles = (punten) => el('div.medailles', {}, punten.map((n, i) => {
 
 // opzet = { kaarten: [5], bonus: [2] }. Geeft { kaarten, idee: [0/1 x 5], bonus }.
 // Alles staat eerst uit: de speler tikt aan wat hij houdt. De regel onderaan telt mee.
-export function opzetvenster(R, opzet, { naam, doelen, alleen, rond = false }) {
+// leer: { tip, keuze } in het leerspel. Dan kan enkel de aangeraden keuze.
+export function opzetvenster(R, opzet, { naam, doelen, alleen, rond = false, leer = null }) {
   const kaarten = new Set(); const idee = [0, 0, 0, 0, 0]; let bonus = null;
   const status = el('p.opzet-status', { role: 'status', 'aria-live': 'polite' });
   const kaartknop = opzet.kaarten.map((c) => {
@@ -37,8 +39,12 @@ export function opzetvenster(R, opzet, { naam, doelen, alleen, rond = false }) {
     e.addEventListener('click', () => { bonus = b; teken(); });
     return e;
   });
+  if (leer) {
+    const raad = (knop, wel) => { if (wel) knop.classList.add('aangeraden'); else { knop.setAttribute('aria-disabled', 'true'); knop.addEventListener('click', (e) => e.stopImmediatePropagation(), true); } };
+    kaartknop.forEach((b) => raad(b, leer.keuze.kaarten.includes(+b.dataset.c))); ideeknop.forEach((b, t) => raad(b, leer.keuze.idee[t] > 0)); werkknop.forEach((b, j) => raad(b, opzet.bonus[j] === leer.keuze.bonus));
+  }
   const inhoud = el('div.opzet', {},
-    el('div.opzet-doelen', {},
+    leer ? tipstrook(R, leer.tip) : el('div.opzet-doelen', {},
       el('div.opzet-doelkop', {}, el('h3', {}, 'De denkrichtingen van dit spel'), el('p', {}, 'Eén per ronde. Wie er op het einde van die ronde het meest van heeft, krijgt de meeste punten.')),
       doelen.map((d, r) => el('div.opzet-doel', {}, prent(`pv:${R.doelen[d].sleutel}`), el('div', {}, el('small', {}, RONDENAAM[r]), rijk(R.doelen[d].tekst), medailles(DOELPUNTEN[r]))))),
     el('div.opzet-kaarten', { role: 'group', 'aria-label': 'Denkers' }, kaartvak),
@@ -58,6 +64,6 @@ export function opzetvenster(R, opzet, { naam, doelen, alleen, rond = false }) {
     begin.disabled = !klaar;
   }
   teken();
-  v.dialoog.querySelector('.kies-kaart').focus({ preventScroll: true });
+  v.dialoog.querySelector('.kies-kaart:not([aria-disabled])').focus({ preventScroll: true });
   return v;
 }

@@ -10,6 +10,7 @@ import { enigeBetaling, gelegd, isVol, leg, maakLeeg, maakVakken, watNog } from 
 import { doelkort, doeltegel, grotekaart, handkaart, kosten, levenswerk } from './kaart.js';
 import { portret } from './portret.js';
 import { ideekader, ideeknoppen } from './vensters.js';
+import { vulTip } from './tip.js';
 import { ONDERDEEL } from '../data/uitleg.js';
 import { Zoomen } from './zoomen.js';
 import { besteZone } from './plaatsing.js';
@@ -22,7 +23,7 @@ const VLUCHT = 340; // zo lang vliegt een idee naar een vakje van de kost, in ms
 const BERICHTEN = 3; // zoveel berichten blijven er hoogstens staan
 
 export class Scherm {
-  // doe: { menu, logboek, uitleg(onderdeel), bekijk(p), terug(begin), lees(tekst), geluid(naam, x) }
+  // doe: { menu, logboek, uitleg(onderdeel), bekijk(p), terug(begin), lees(tekst), geluid(naam, x), tips }
   constructor(laag, { R, wereld, doe }) {
     this.R = R; this.w = wereld; this.doe = doe; this.laag = laag;
     this.z = null; this.kijker = 0; this.bord = 0; // bord = wiens academie nu te zien is
@@ -90,7 +91,8 @@ export class Scherm {
     // Ingezoomd loopt het bord door achter de balken en de hand. Daar is het donkerder en vangen deze randen de klikken op.
     this.randen = [el('div.rand'), el('div.rand.onderaan')];
     const zoomknop = (icoon, naam, kant) => metInfo(el('button.knop.rondje', { type: 'button', 'aria-label': naam, onclick: () => this.w.zoomStap(kant) }, ico(icoon)), icoon);
-    this.zoomVak = el('div.zoom', { role: 'group', 'aria-label': 'Zoomen op het bord' }, vraagje('zoom'), this.zoomIn = zoomknop('plus', 'Inzoomen', 1), this.zoomUit = zoomknop('min', 'Uitzoomen', -1));
+    this.zoomVak = el('div.zoom', { role: 'group', 'aria-label': 'Zoomen op het bord' }, vraagje('zoom'), this.zoomIn = zoomknop('plus', 'Inzoomen', 1), this.zoomUit = zoomknop('min', 'Uitzoomen', -1),
+      this.tipKnop = metInfo(el('button.knop.rondje.tipknop', { type: 'button', hidden: true, 'aria-label': 'Tips', 'aria-pressed': 'false', onclick: () => d.tips() }, ico('lamp')), 'lamp'));
     this.onder = el('footer.onder', {},
       this.ideeVak = el('div.ideeen', { role: 'group', 'aria-label': 'Jouw ideeën' }),
       this.handVak = el('div.hand', { role: 'group', 'aria-label': 'Jouw hand' }),
@@ -100,16 +102,19 @@ export class Scherm {
     this.wildVak = el('div.wild', { role: 'dialog', 'aria-label': 'Welk idee wordt het?', hidden: true });
     this.meldVak = el('div.melding', { role: 'status', 'aria-live': 'polite' });
     this.berVak = el('div.berichten', { role: 'log', 'aria-label': 'Berichten', hidden: true });
+    // Het leerspel: het vak met de tip, en een lampje bij wat de tip aanraadt.
+    this.tipVak = el('aside.tipvak', { role: 'status', 'aria-live': 'polite', 'aria-label': 'Tip', hidden: true });
+    this.lampje = el('span.lampje', { 'aria-hidden': 'true', hidden: true }, ico('lamp'));
     this.vliegVak = el('div.vlieg', { 'aria-hidden': 'true' });
     this.blad = el('div.blad', { hidden: true });
     // Deze vraagtekens liggen op een eigen laag, zodat een tik erop nooit een zet is, en volgen het onderdeel waar ze bij horen: zie
     // plaatsVraagjes().
     this.vraagjes = Object.fromEntries(['ronde', 'doelen', 'spelers', 'rij0', 'rij1', 'rij2', 'bibliotheek', 'open', 'ideeen', 'hand', 'werken'].map((k) => [k, vraagje(k)]));
-    voeg(leeg(this.laag), [this.boven, this.plekken, this.randen, this.zoomVak, this.wildVak, el('div.vraagjes', { role: 'group', 'aria-label': 'Uitleg bij elk onderdeel' }, Object.values(this.vraagjes)), this.berVak, this.vraagVak, this.meldVak, this.onder, this.grootVak, this.vliegVak, this.blad]);
+    voeg(leeg(this.laag), [this.boven, this.plekken, this.randen, this.zoomVak, this.wildVak, el('div.vraagjes', { role: 'group', 'aria-label': 'Uitleg bij elk onderdeel' }, Object.values(this.vraagjes)), this.berVak, this.tipVak, this.vraagVak, this.meldVak, this.onder, this.grootVak, this.vliegVak, this.blad, this.lampje]);
   }
 
-  // Vrije ruimte voor de 3D-wereld, in pixels.
-  marge() { const r = rem(); return { l: 0.4 * r, r: 0.4 * r, t: 3.4 * r, b: 10.9 * r }; }
+  // Vrije ruimte voor de 3D-wereld, in pixels. Op een gsm schuift het bord op voor de tips van het leerspel.
+  marge() { const r = rem(); return { l: (this.metTips && this.laagScherm.matches ? 14.5 : 0.4) * r, r: 0.4 * r, t: 3.4 * r, b: 10.9 * r }; }
 
   opBord(r, i) { return this.z ? this.z.sp[this.bord].rijen[r][i] : null; }
 
@@ -132,7 +137,7 @@ export class Scherm {
     for (let i = 0; i < 3; i++) zet(this.openKnop[i], w.vakOpen(i), 2);
     zet(this.stapelKnop, w.vakOpen(3), 2);
     for (let i = 0; i < 5; i++) zet(this.steenKnop[i], w.vakSteen(i));
-    this.plaatsWild(); this.plaatsVraagjes(); this.straksBerichten();
+    this.plaatsWild(); this.plaatsVraagjes(); this.plaatsLampje(); this.straksBerichten();
     this.laag.classList.toggle('ingezoomd', s > 1); w.doek.classList.toggle('grijp', s > 1);
     // Kan een knop niets meer doen, dan geeft hij de focus door aan de andere.
     for (const [knop, ander, op] of [[this.zoomIn, this.zoomUit, s >= MEEST], [this.zoomUit, this.zoomIn, s === 1]]) if (knop.disabled !== op) {
@@ -190,7 +195,7 @@ export class Scherm {
   // --- stand tonen ---
   toon(z, { kijker = this.kijker, bord = this.bord, spelers = this.spelers } = {}) {
     this.z = z; this.kijker = kijker; this.bord = bord; this.spelers = spelers;
-    this.toonBoven(); this.toonIdeeen(); this.toonHand(); this.toonWerken(); this.toonTafel(); this.plaatsVraagjes(true); this.straksBerichten();
+    this.toonBoven(); this.toonIdeeen(); this.toonHand(); this.toonWerken(); this.toonTafel(); this.plaatsVraagjes(true); this.plaatsLampje(); this.straksBerichten();
   }
 
   toonBoven() {
@@ -425,14 +430,17 @@ export class Scherm {
   verbergGroot() { this.groot = null; clearTimeout(this.grootKlok); this.grootKlok = setTimeout(() => { this.grootVak.hidden = true; }, 60); }
 
   // --- vragen ---
-  // Stelt de vraag en wacht op het antwoord: { i } of { terug: 1 }.
-  vraag(d, { terug = false } = {}) {
+  // Stelt de vraag en wacht op het antwoord: { i } of { terug: 1 }. In het leerspel: raad is de keuze die de tip aanraadt. Met enkel kan
+  // de speler alleen die keuze maken, en doe zegt dan in de vraagbalk hoe.
+  vraag(d, { terug = false, raad = null, enkel = false, doe = null } = {}) {
     const v = beschrijf(this.R, this.z, d);
+    if (enkel) for (const k of ['doelen', 'knoppen']) v[k] = v[k].filter((x) => x.i === raad);
+    if (doe) [v.kop, v.uitleg] = doe;
     return new Promise((ja) => {
       // Wie antwoordt, is klaar met lezen. Een gedwongen idee komt ertussen: daarna staat de grote kaart er nog.
       // Volgt er nog een steen, dan blijft het bord dichtbij.
-      this.kies = { d, v, kaart: null, terug, antwoord: (x) => { if (!v.door) this.verbergGroot(); this.wis(d.k === 'steen' && (d.n > 1 || !!d.opt[x.i]?.her)); ja(x); } };
-      this.toonVraag(); this.wijk(); this.zetVat(); this.toonKeuzes(); this.straksBerichten();
+      this.kies = { d, v, kaart: null, terug, raad, enkel, antwoord: (x) => { if (!v.door) this.verbergGroot(); this.wis(d.k === 'steen' && (d.n > 1 || !!d.opt[x.i]?.her)); ja(x); } };
+      this.toonVraag(); this.wijk(); this.zetVat(); this.toonKeuzes();
       // Bij het begin van je eigen beurt speelt de regie het beurtgeluid. Hier is het voor een keuze in de beurt van een ander.
       if (this.z.aan !== this.kijker) this.doe.geluid('beurt');
       if (!v.door) this.roep();
@@ -454,7 +462,7 @@ export class Scherm {
   eerstBetalen(i, c, x) {
     const K = this.kies; const d = { k: 'betaal', p: K.d.p, c, opt: [x] };
     const terug = () => { K.kaart = null; this.kies = K; this.toonIdeeen(); this.toonVraag(); this.toonKeuzes(); if (this.metToetsen) this.zetFocus(); };
-    this.kies = { d, v: beschrijf(this.R, this.z, d), kaart: null, terug: true, antwoord: (y) => { if (y.terug) { this.doe.geluid('klik'); terug(); } else K.antwoord({ i }); } };
+    this.kies = { d, v: beschrijf(this.R, this.z, d), kaart: null, terug: true, raad: K.raad === i ? 0 : null, enkel: K.enkel, antwoord: (y) => { if (y.terug) { this.doe.geluid('klik'); terug(); } else K.antwoord({ i }); } };
     this.doe.geluid('klik');
     this.toonVraag(); if (this.metToetsen) this.zetFocus();
   }
@@ -474,7 +482,7 @@ export class Scherm {
     this.sluitBlad();
     for (const e of $$('.roep')) e.remove();
     if (this.kader) { this.kader.dicht(); this.kader = null; }
-    this.straksBerichten();
+    this.plaatsLampje(); this.straksBerichten();
   }
 
   // Haalt weg wat toonde wat je kon kiezen.
@@ -491,7 +499,9 @@ export class Scherm {
     this.vraagVak.classList.add('open');
   }
 
-  toonVraag() {
+  toonVraag() { this.vulVraag(); this.plaatsLampje(); this.plaatsBerichten(); }
+
+  vulVraag() {
     const { d, v, kaart, terug } = this.kies;
     const antw = (i) => () => this.antwoord(i);
     this.wisMerken();
@@ -536,12 +546,12 @@ export class Scherm {
     for (const x of v.doelen) {
       if (x.w === 'open') this.openKnop[x.o].classList.add('kan');
       if (x.w === 'stapel') this.stapelKnop.classList.add('kan');
-      if (x.w === 'idee') this.knopMet([munt(x.t), IDEENAAM[x.t]], antw(x.i), x.tekst);
-      if (x.w === 'speler') this.knop(x.tekst, antw(x.i));
+      if (x.w === 'idee') this.knopMet([munt(x.t), IDEENAAM[x.t]], antw(x.i), x.tekst).dataset.i = x.i;
+      if (x.w === 'speler') this.knop(x.tekst, antw(x.i)).dataset.i = x.i;
     }
     this.lichtStenen(this.z.bib.flatMap((t, i) => (v.doelen.some((x) => x.w === 'steen' && x.z === t) ? [i] : [])));
     if (v.doelen.some((x) => x.w === 'kaart' || x.w === 'levenswerk')) this.toonKeuzeblad();
-    for (const k of v.knoppen) this.knop(k.tekst, antw(k.i), null, k.hoofd);
+    for (const k of v.knoppen) this.knop(k.tekst, antw(k.i), null, k.hoofd).dataset.i = k.i;
     if (!eigen && v.doelen.some((x) => ['rij', 'plek', 'vrij'].includes(x.w))) this.knop('Naar je eigen bord', () => this.doe.bekijk(this.kijker));
     if (terug && kaart === null) this.knop('Terug', () => this.kies.antwoord({ terug: 1 }), 'terug');
   }
@@ -561,7 +571,7 @@ export class Scherm {
     b.disabled = !keuze;
     if (keuze) b.setAttribute('aria-label', platteTekst(keuze.tekst));
     if (terug) this.knop('Terug', () => this.kies.antwoord({ terug: 1 }), 'terug');
-    this.toonIdeeen();
+    this.toonIdeeen(); this.plaatsLampje();
   }
 
   // Een vakje van de kost. Leeg toont het wat er gevraagd is. Een tik op een gevuld vakje geeft terug wat erin ligt.
@@ -636,13 +646,57 @@ export class Scherm {
       return;
     }
     leeg(this.blad).append(el('div.blad-in', { role: 'group', 'aria-label': platteTekst(v.kop) }, v.doelen.map((x) => {
-      if (x.w === 'levenswerk') { const b = levenswerk(R, x.b, { z: this.z, p: this.kijker, knop: true }); b.addEventListener('click', () => this.antwoord(x.i)); return b; }
-      return el('button.kaartknop', { type: 'button', 'aria-label': x.tekst, onclick: () => this.antwoord(x.i) }, grotekaart(R, x.c, { werken: this.werken() }));
+      if (x.w === 'levenswerk') { const b = levenswerk(R, x.b, { z: this.z, p: this.kijker, knop: true }); b.dataset.i = x.i; b.addEventListener('click', () => this.antwoord(x.i)); return b; }
+      return el('button.kaartknop', { type: 'button', 'data-i': x.i, 'aria-label': x.tekst, onclick: () => this.antwoord(x.i) }, grotekaart(R, x.c, { werken: this.werken() }));
     })));
     this.blad.hidden = false;
   }
 
   sluitBlad() { this.blad.hidden = true; leeg(this.blad); }
+
+  // --- tips van het leerspel ---
+  // tip: zie vulTip in tip.js. null haalt het vak weg.
+  toonTip(tip, knoppen = {}) {
+    this.tip = tip; if (tip) vulTip(this.tipVak, this.R, tip, this.spelers, knoppen); else leeg(this.tipVak);
+    this.plaatsLampje(); this.plaatsBerichten();
+  }
+
+  // Het vak staat waar het niets bedekt. Past het nergens, dan valt eerst het portret weg en daarna de uitleg.
+  plaatsTip() {
+    const v = this.tipVak; v.hidden = !this.tip; if (!this.tip) return;
+    const r = rem(); const hinder = this.hindernissen(); const zones = this.zones(18);
+    for (const klas of ['', 'krap', 'kort']) {
+      v.classList.toggle('krap', klas !== ''); v.classList.toggle('kort', klas === 'kort');
+      const x = besteZone(zones, hinder, (breedte) => { v.style.width = `${breedte}px`; return [v.offsetHeight]; }, { ruim: 0.35 * r });
+      if (x) { v.style.width = `${x.stuk.r - x.stuk.l}px`; v.style.left = `${x.stuk.l}px`; v.style.top = `${x.stuk.t}px`; return; }
+    }
+    v.hidden = true;
+  }
+
+  // Wat hoort er op het scherm bij de keuze die de tip aanraadt? null als die nu niet te zien is.
+  raadPlek() {
+    const K = this.kies; if (!K || K.raad === null || K.raad === undefined || !this.tip) return null;
+    if (this.bord !== this.kijker && !overalTeKiezen(K.v)) return null;
+    const x = K.v.doelen.find((y) => y.i === K.raad); const bijI = (vak) => $(`[data-i="${K.raad}"]`, vak);
+    if (!x) return bijI(this.vraagKnoppen);
+    switch (x.w) {
+      case 'rij': return K.kaart === null ? this.rijKnop[x.r] : null;
+      case 'plek': return this.slotKnop[x.r][x.p];
+      case 'vrij': return x.c === undefined || K.kaart === x.c ? this.slotKnop[x.r][x.p] : K.kaart === null ? $(`.hk[data-c="${x.c}"]`, this.handVak) : null;
+      case 'hand': return $(`.hk[data-c="${x.c}"]`, this.handVak);
+      case 'open': return this.openKnop[x.o];
+      case 'stapel': return this.stapelKnop;
+      case 'steen': return this.wildVak.hidden ? this.steenKnop[this.z.bib.indexOf(x.z)] : $$('.ideeknop', this.wildVak)[K.v.doelen.filter((y) => y.w === 'steen' && y.z === x.z).indexOf(x)];
+      case 'betaling': { if (!K.vakken) return null; const al = gelegd(K.vakken); const t = x.x.findIndex((n, j) => n > al[j]); return t >= 0 ? this.ideeVak.children[t] : $('.hoofd:not(:disabled)', this.vraagKnoppen); }
+      case 'kaart': case 'levenswerk': return bijI(this.blad) ?? bijI(this.vraagKnoppen);
+      default: return bijI(this.vraagKnoppen);
+    }
+  }
+
+  plaatsLampje() {
+    const v = this.raadPlek()?.getBoundingClientRect(); this.lampje.hidden = !v?.width; if (!v?.width) return;
+    this.lampje.style.left = `${v.left + v.width / 2}px`; this.lampje.style.top = `${v.top}px`;
+  }
 
   // --- klikken ---
   klikRij(r) {
@@ -709,6 +763,7 @@ export class Scherm {
     if (direct) { if (this.vinger && K.bekeken !== c) this.bekijk(e, c, direct); else this.antwoord(direct.i); return; }
     if (!['hoofd', 'extra'].includes(K.d.k)) { this.leesKaart(e, c); return; }
     const mag = K.v.doelen.filter((x) => x.w === 'vrij' && x.c === c);
+    if (K.enkel && !mag.length) { this.leesKaart(e, c); return; } // in ronde 1 van het leerspel kan enkel de aangeraden kaart
     K.kaart = K.kaart === c ? null : c;
     this.doe.geluid(mag.length ? 'kaart' : 'nee');
     this.toonVraag(); if (K.kaart !== null) this.toonKeuzes();
@@ -739,13 +794,13 @@ export class Scherm {
     this.wild = i;
     leeg(this.wildVak).append(el('p', { 'aria-hidden': 'true' }, 'Welk idee wordt het?'), ideeknoppen(doelen, (n) => this.antwoord(n)));
     this.wildVak.hidden = false;
-    this.plaatsWild();
+    this.plaatsWild(); this.plaatsLampje();
     $('button', this.wildVak).focus({ preventScroll: true });
   }
 
   sluitWild({ focus = false } = {}) {
     if (this.wildVak.hidden) return;
-    this.wildVak.hidden = true; leeg(this.wildVak);
+    this.wildVak.hidden = true; leeg(this.wildVak); this.plaatsLampje();
     if (focus) this.steenKnop[this.wild].focus();
   }
 
@@ -815,17 +870,18 @@ export class Scherm {
   }
 
   // Het bord schuift of er verandert iets: zoek straks opnieuw plaats, een keer als alles stilstaat.
-  straksBerichten() { if (!this.berVak.children.length) return; clearTimeout(this.berKlok); this.berKlok = setTimeout(() => this.plaatsBerichten(), this.w.beweegt ? 140 : 0); }
+  straksBerichten() { if (!this.berVak.children.length && !this.tip) return; clearTimeout(this.berKlok); this.berKlok = setTimeout(() => this.plaatsBerichten(), this.w.beweegt ? 140 : 0); }
 
-  // Waar iets kan blijven staan zonder dat het in de weg zit: boven de toren, boven de rijen of links van het bord.
-  zones() {
+  // Waar iets kan blijven staan zonder dat het in de weg zit: boven de toren, boven de rijen of links van het bord. breed: zo breed
+  // is het hoogstens, in rem.
+  zones(breed = 17) {
     const r = rem(); const [, , , onder] = this.vrij(); const t = this.boven.getBoundingClientRect().bottom + 0.55 * r; const rechts = this.zoomVak.getBoundingClientRect().left - 0.9 * r;
     const rijen = [0, 1, 2].map((i) => this.w.vakRij(i)); const dichtbij = this.w.zoom.s > 1;
     const links = dichtbij ? 11.5 * r : Math.min(...rijen.map((v) => v.l)) - 2 * r;
     const midden = this.vraagVak.getBoundingClientRect(); const naast = (midden.width ? midden.left : innerWidth / 2 - 13 * r) - 1.1 * r;
-    const toren = [17, 14, 11.5].map((breed) => ({ l: rechts - breed * r, r: rechts, t, b: onder })); // op een smal scherm loopt het bord verder naar rechts
+    const toren = [breed, 14, 11.5].map((b) => ({ l: rechts - b * r, r: rechts, t, b: onder })); // op een smal scherm loopt het bord verder naar rechts
     const Z = {
-      links: { l: 0.5 * r, r: Math.max(0.5 * r, links < 9 * r ? 0 : Math.min(links, 17 * r)), t, b: this.ideeVak.getBoundingClientRect().top - 0.5 * r },
+      links: { l: 0.5 * r, r: Math.max(0.5 * r, links < 9 * r ? 0 : Math.min(links, breed * r)), t, b: this.ideeVak.getBoundingClientRect().top - 0.5 * r },
       hoog: { l: 0.6 * r, r: Math.min(naast, 30 * r), t, b: dichtbij ? t + 9 * r : rijen[0].t - 0.5 * r },
     };
     return this.laagScherm.matches ? [Z.links, ...toren] : [...toren, Z.hoog, Z.links];
@@ -834,14 +890,19 @@ export class Scherm {
   // Wat vrij moet blijven. Bij het volledige beeld is dat het hele bord, ingezoomd enkel wat je nu kan kiezen.
   hindernissen() {
     const bord = this.w.zoom.s > 1 ? $$('.kan', this.plekken) : $$('button', this.plekken);
-    return [...bord, this.vraagVak, this.wildVak, this.zoomVak, this.ideeVak, ...this.handVak.children, ...this.werkVak.children].map((e) => e.getBoundingClientRect()).filter((v) => v.width && v.height);
+    const uit = [...bord, this.wildVak, this.zoomVak, this.ideeVak, ...this.handVak.children, ...this.werkVak.children].map((e) => e.getBoundingClientRect());
+    // De vraagbalk schuift nog even bij het openen. Hier telt waar ze terechtkomt.
+    const b = this.vraagVak; if (b.matches('.open')) uit.push({ left: b.offsetLeft, top: b.offsetTop, right: b.offsetLeft + b.offsetWidth, bottom: b.offsetTop + b.offsetHeight, width: b.offsetWidth, height: b.offsetHeight });
+    return uit.filter((v) => v.width && v.height);
   }
 
+  // Eerst de tip, dan de berichten ernaast.
   plaatsBerichten() {
-    clearTimeout(this.berKlok); const v = this.berVak; const stuks = [...v.children]; const r = rem();
+    clearTimeout(this.berKlok); this.plaatsTip(); const v = this.berVak; const stuks = [...v.children]; const r = rem();
     v.hidden = !stuks.length; if (!stuks.length) return;
     const hoogtes = (breedte) => { v.style.width = `${breedte}px`; v.classList.toggle('smal', breedte < 14 * r); return stuks.map((e) => { e.hidden = false; return e.offsetHeight; }); };
-    const x = besteZone(this.zones(), this.hindernissen(), hoogtes, { ruim: 0.35 * r, tussen: 0.45 * r });
+    const tip = this.tipVak.getBoundingClientRect();
+    const x = besteZone(this.zones(), tip.width ? [...this.hindernissen(), tip] : this.hindernissen(), hoogtes, { ruim: 0.35 * r, tussen: 0.45 * r });
     if (!x) { v.hidden = true; return; }
     hoogtes(x.stuk.r - x.stuk.l); stuks.forEach((e, i) => { e.hidden = i < stuks.length - x.n; });
     v.style.left = `${x.stuk.l}px`; v.style.top = `${x.stuk.t}px`;

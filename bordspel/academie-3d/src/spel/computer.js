@@ -24,6 +24,9 @@ export function dobbel(a) {
 let net = null;
 const hetNet = () => { net ??= netUitTekst(gewichten); return net; };
 
+// De raadgever van het leerspel weegt af zoals de professor. Hoe vaak hij iets uitprobeert, kiest hij zelf: zie raad.js.
+export const maakRaad = (R, seed) => new Denker(R, hetNet(), { temp: 0, kans: dobbel(seed) });
+
 export function maakBot(R, niveau, seed) {
   const kans = dobbel(seed);
   switch (niveau) {

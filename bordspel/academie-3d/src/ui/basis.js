@@ -66,9 +66,14 @@ const LOS = { boek: 'boek', kaart: 'kaart', steen: 'steen', punt: 'punt' };
 export function rijk(tekst, { woorden = false, kort = false } = {}) {
   const f = document.createDocumentFragment();
   const zicht = el('span', { 'aria-hidden': 'true' });
-  for (const d of tekst.split(/(\{\w+\})/)) {
+  for (let d of tekst.split(/(\{\w+\})/)) {
     if (!d) continue;
-    if (d[0] !== '{') { zicht.append(d.replace(/(\d) /g, '$1\u00a0')); continue; } // '2 ideeën' blijft samen op een regel
+    if (d[0] !== '{') {
+      // Een punt of komma na een teken blijft erbij staan, en '2 ideeën' blijft samen op een regel.
+      const [leesteken] = /^[.,:;?!)]*/.exec(d); const vorig = zicht.lastChild;
+      if (leesteken && vorig?.nodeType === 1) { vorig.replaceWith(el('span.samen', {}, vorig.cloneNode(true), leesteken)); d = d.slice(leesteken.length); }
+      zicht.append(d.replace(/(\d) /g, '$1\u00a0')); continue;
+    }
     const t = d.slice(1, -1);
     if (IDEETEKEN.includes(t) || t === 'idee') zicht.append(metInfo(munt(t, { klas: 'inl', stil: true }), t));
     else if (t[0] === 'r' && t.length === 2) zicht.append(metInfo(el(`span.rijw.r${t[1]}`, {}, ico(t), RIJNAAM[+t[1]]), t));

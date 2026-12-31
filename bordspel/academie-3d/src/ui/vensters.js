@@ -58,6 +58,7 @@ export function hoofdmenu({ bewaard, kies }) {
     el('p.start-lijn', {}, 'Een spel over 170 denkers, hun ideeën en hun gesprekken'),
     el('nav', { 'aria-label': 'Hoofdmenu' },
       bewaard ? knop('Verder spelen', 'verder', 'pijlR', true, bewaard) : null,
+      knop('Leerspel', 'leerspel', 'lamp', false, 'Leer het spel tegen Vos, met tips'),
       knop('Alleen spelen', 'alleen', 'mens', !bewaard, 'Tegen 1, 2 of 3 computers'),
       knop('Samen aan dit scherm', 'nieuw', 'mensen', false, 'Met 2 tot 5 spelers'),
       knop('Samen online spelen', 'online', 'net', false, 'Ieder op een eigen toestel'),
@@ -237,7 +238,8 @@ export function instellingen(I, wijzig, { inSpel = false, uit = false, online = 
 }
 
 // --- Denkrichting ---
-export function doelvenster(R, z, ronde, spelers, wie, { uitslag = false } = {}) {
+// extra: iets wat er in het leerspel nog onder komt.
+export function doelvenster(R, z, ronde, spelers, wie, { uitslag = false, extra = null } = {}) {
   const t = doeltegel(R, z, ronde);
   const orde = t.tel.map((_, p) => p).sort((a, b) => t.tel[b] - t.tel[a]);
   const top = Math.max(1, ...t.tel);
@@ -246,6 +248,7 @@ export function doelvenster(R, z, ronde, spelers, wie, { uitslag = false } = {})
     el('div.doelkop', {}, prent(`pv:${t.d.sleutel}`), el('div', {}, el('b', {}, t.d.naam), el('p', {}, rijk(t.d.tekst, { woorden: true })))),
     el('ol.stand', {}, orde.map((p) => el('li', { stijl: { '--kl': `var(--sp${spelers[p].kleur})` } }, el('span.avatar', { 'aria-hidden': 'true' }, dier(spelers[p].avatar, spelers[p].kleur)), el('span.stand-naam', {}, wie(p)), el('span.balk', { 'aria-hidden': 'true' }, el('i', { stijl: { width: `${(100 * t.tel[p]) / top}%` } })), el('b', {}, t.tel[p]), t.klaar ? el('span.stand-pt', {}, `${t.pt[p]} ${t.pt[p] === 1 ? 'punt' : 'punten'}`) : null))),
     t.klaar ? null : el('p.klein', {}, `Eerste ${t.prijs[0]}, tweede ${t.prijs[1]}, derde ${t.prijs[2]} punten. Wie er geen heeft, krijgt niets.`),
+    extra,
   ], { klas: 'doelvenster', knoppen: [['Verder', null, true]] });
 }
 

@@ -14,8 +14,9 @@ const BLIJFT = new Set(['citeer', 'toets', 'worp']);
 const STIL_VOOR_MIJ = new Set(['actie', 'stelAan', 'plaats', 'betaal', 'idee', 'ideeWeg', 'boek', 'boekWeg', 'bewaar', 'trek', 'weg', 'bonus', 'herrol', 'verplaats']);
 
 export class Regie {
-  constructor({ R, wereld, scherm, geluid, bijDoel }) {
-    this.R = R; this.w = wereld; this.s = scherm; this.g = geluid; this.bijDoel = bijDoel;
+  // bijDoel(e, z, zin): toont de uitslag van een ronde. bij(e, z): deze gebeurtenis is net getoond.
+  constructor({ R, wereld, scherm, geluid, bijDoel, bij = () => {} }) {
+    this.R = R; this.w = wereld; this.s = scherm; this.g = geluid; this.bijDoel = bijDoel; this.bij = bij;
     this.z = null; this.kijker = 0; this.bord = 0; this.volg = false; this.log = []; this.nr = 0;
     this.wie = (p) => (p === this.kijker && this.alleen ? 'Jij' : this.z.sp[p].naam);
   }
@@ -59,7 +60,7 @@ export class Regie {
   vlieg(stuk, a, b, duur = 520) { return this.s.vlieg(stuk, a, b, { duur, snelheid: this.snel }); }
 
   // Komt er intussen een ander beeld, of ga je naar het startscherm, dan stopt het afspelen.
-  async speel(ev) { const nr = this.nr; for (const e of ev) { if (nr !== this.nr) return; await this.een(e); } if (nr === this.nr) this.ververs(); }
+  async speel(ev) { const nr = this.nr; for (const e of ev) { if (nr !== this.nr) return; await this.een(e); if (nr === this.nr) this.bij(e, this.z); } if (nr === this.nr) this.ververs(); }
 
   stop() { this.nr++; }
 

@@ -64,6 +64,7 @@ export const TEKEN = {
   uitleg: { naam: 'Uitleg', tekst: 'Kies zelf waarover je uitleg wil.' },
   plus: { naam: 'Inzoomen', tekst: 'Je ziet het bord groter.' },
   min: { naam: 'Uitzoomen', tekst: 'Je ziet weer meer van het bord.' },
+  lamp: { naam: 'Tips', tekst: 'Zet de tips van het leerspel aan of uit.' },
 };
 // De symbolenlijst in de Spelregels.
 export const SYMBOLEN = [
